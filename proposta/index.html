@@ -4,51 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proposta Trion</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@500,600,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-/* VOICE work: a commercial proposal read by a training company's owners, sober and exact
-   IDEA the training certificate itself: navy side bars, centred authority, a seal of validation
-   PICTURE payback chart driven by a certificates-per-month slider: savings pile up until they cross the investment
-   COLOUR white ground, Trion navy #0d2b52 field, Trion green #4f9d2d for savings, grey #6b7686
-   TYPE Archivo wide 800 for titles and figures + Source Sans 3 for text
-   LAYOUT laptop: navy band with title+figures left, chart right; phone: title, chart, slider stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1424);--ink:light-dark(#0f1b2d,#e8eef7);--navy:light-dark(#0d2b52,#0f2f5a);--green:light-dark(#3f8a22,#6cc447);--muted:light-dark(#5b6676,#9fb0c6);--line:light-dark(#dfe4ec,#22324a);--panel:light-dark(#f4f7fb,#111f35)}
+/* VOICE work: a commercial proposal from a web studio to a safety-training school, confident and exact
+   IDEA Bless's own site: black stage, mint light, purple depth, the crowned lion as signature
+   PICTURE payback chart driven by a certificates-per-month slider; savings line draws itself in mint
+   COLOUR black #0a0a0a field, mint #2fedbf for savings and actions, purple #532df5 for the build schedule, white ground below
+   TYPE Clash Grotesk (Space Grotesk fallback) for titles and figures + Inter for text
+   LAYOUT laptop: black band with brand, title, figures left and chart right; phone: brand, title, chart, slider */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0a0a0a,#f2f2f2);--mint:#2fedbf;--mintink:light-dark(#0a7d62,#2fedbf);--purple:light-dark(#532df5,#7a5cff);--muted:light-dark(#5c5c66,#a3a3ad);--line:light-dark(#e6e6ec,#262629);--panel:light-dark(#f5f4fb,#141416);--logo:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABaCAMAAABE3mLdAAADAFBMVEUAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8HPQsIAAAA/3RSTlMAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1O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")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.fig-num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;text-wrap:balance}
-h2{font-size:clamp(26px,3vw,36px);font-weight:800;text-wrap:balance;margin-bottom:14px}
-h3{font-size:19px;font-weight:700;margin-bottom:6px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-num,.brand b{font-family:"Clash Grotesk","Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,54px);font-weight:600;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,38px);font-weight:600;text-wrap:balance;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
 p{margin:0 0 12px;max-width:68ch}
-.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(32px,4.5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.hero{background:#0d2b52;color:#fff;position:relative}
-.hero::before,.hero::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:#081d38}
-.hero::before{left:0}.hero::after{right:0}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:stretch}
-.from{color:#b9c8dc;font-size:16px;margin-bottom:14px}
-.lead{font-size:19px;color:#dbe5f2;margin-top:18px}
+.mark{display:inline-block;width:44px;height:33px;background:currentColor;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;flex:none}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.brand b{font-size:22px;font-weight:600}
+.brand>span{color:#fff}
+.brand span span{display:block;font-size:13px;color:#a3a3ad;font-family:Inter,sans-serif;letter-spacing:0}
+.hero{background:#0a0a0a;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -10% -40% 30%;height:90%;background:radial-gradient(closest-side,rgba(83,45,245,.45),transparent);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:-30% 55% auto -15%;height:70%;background:radial-gradient(closest-side,rgba(47,237,191,.16),transparent);pointer-events:none}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(24px,4vw,48px);position:relative;z-index:1}
+.top .for{font-size:15px;color:#a3a3ad}
+.top .for b{color:#fff}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:stretch;position:relative;z-index:1}
+.from{color:var(--mint);font-size:15px;font-weight:600;margin-bottom:14px}
+.lead{font-size:19px;color:#cfcfd6;margin-top:18px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;margin-top:26px}
-.figs div{border-top:2px solid #4f9d2d;padding-top:8px}
-.fig-num{font-size:clamp(26px,3vw,34px);font-weight:800;white-space:nowrap}
-.figs span{display:block;font-size:14px;color:#b9c8dc}
-.chart-card{background:#fff;color:#0f1b2d;border-radius:6px;padding:18px 18px 14px;display:flex;flex-direction:column}
-.chart-card h3{font-size:18px}
+.figs div{border-top:2px solid var(--mint);padding-top:8px}
+.fig-num{font-size:clamp(26px,3vw,34px);font-weight:600;white-space:nowrap}
+.figs span{display:block;font-size:14px;color:#a3a3ad}
+.chart-card{background:#141416;color:#fff;border:1px solid #2a2a30;border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column}
+.chart-card h3{font-size:19px}
+#pb{color:var(--mint)}
 .fig{position:relative;flex:1;min-height:300px;margin:8px 0}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Source Sans 3",sans-serif;fill:#45505f;paint-order:stroke;stroke:#fff;stroke-width:4px}
+svg text{font:13px Inter,sans-serif;fill:#a3a3ad;paint-order:stroke;stroke:#141416;stroke-width:4px}
 .slider{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px}
 .slider label{font-weight:600}
-.slider output{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;white-space:nowrap}
-input[type=range]{flex:1 1 200px;accent-color:#0d2b52;height:44px}
+.slider output{font-family:"Clash Grotesk","Space Grotesk",sans-serif;font-weight:600;font-size:22px;white-space:nowrap;color:var(--mint)}
+input[type=range]{flex:1 1 200px;accent-color:#2fedbf;height:44px}
 .note{font-size:14px;color:var(--muted)}
-.chart-card .note{color:#5b6676}
+.chart-card .note{color:#a3a3ad}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding:0;margin:0;list-style:none}
 .cols li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
-.cols li::before{content:"";position:absolute;left:2px;top:19px;width:14px;height:8px;border-left:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(-45deg)}
+.cols li::before{content:"";position:absolute;left:2px;top:19px;width:14px;height:8px;border-left:3px solid var(--mintink);border-bottom:3px solid var(--mintink);transform:rotate(-45deg)}
 .cols b{display:block}
 .gantt{margin-top:22px}
 .weeks,.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
@@ -57,37 +68,37 @@ input[type=range]{flex:1 1 200px;accent-color:#0d2b52;height:44px}
 .row .name b{display:block;font-size:16px}
 .row .name span{font-size:14px;color:var(--muted)}
 .track{position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
-.bar{position:absolute;top:4px;bottom:4px;background:var(--navy);border-radius:3px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
-.bar.go{background:var(--green)}
+.bar{position:absolute;top:4px;bottom:4px;background:var(--purple);border-radius:6px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;transform-origin:left}
+.bar.go{background:var(--mint);color:#0a0a0a}
 .miles{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px;font-size:15px}
-.miles span::before{content:"◆ ";color:var(--green)}
+.miles span::before{content:"◆ ";color:var(--purple)}
 .invest{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,3vw,44px);align-items:start}
-.base{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px}
+.base{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px}
 .base .fig-num{font-size:30px}
 .bumps{display:grid;gap:10px;margin-top:22px}
-.bump{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;border:1.5px dashed var(--line);border-radius:6px;padding:14px 16px;cursor:pointer}
-.bump:hover{border-color:var(--muted)}
-.bump:has(input:checked){border-style:solid;border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
-.bump input{width:22px;height:22px;margin:2px 0 0;accent-color:#3f8a22}
+.bump{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s}
+.bump:hover{border-color:var(--purple);transform:translateY(-2px)}
+.bump:has(input:checked){border-style:solid;border-color:var(--purple);background:color-mix(in srgb,var(--purple) 8%,transparent)}
+.bump input{width:22px;height:22px;margin:2px 0 0;accent-color:#532df5}
 .bump b{display:block}
 .bump small{display:block;font-size:15px;color:var(--muted)}
-.price{font-family:Archivo,sans-serif;font-weight:800;white-space:nowrap;text-align:right}
-.price small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:13px}
-.sum{position:sticky;top:16px;background:#0d2b52;color:#fff;border-radius:6px;padding:20px}
+.price{font-family:"Clash Grotesk","Space Grotesk",sans-serif;font-weight:600;white-space:nowrap;text-align:right}
+.sum{position:sticky;top:16px;background:#0a0a0a;color:#fff;border:1px solid #2a2a30;border-radius:14px;padding:20px}
 .sum h3{color:#fff}
 .pay{display:grid;gap:8px;margin:14px 0}
-.pay label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border:1px solid #2a4a75;border-radius:5px;cursor:pointer;font-size:15px}
-.pay label:has(input:checked){border-color:#6cc447;background:#123864}
-.pay input{width:18px;height:18px;margin:3px 0 0;accent-color:#6cc447}
-.pay b{display:block;font-size:16px}
-.lines{border-top:1px solid #2a4a75;padding-top:12px;font-size:15px}
+.pay label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border:1px solid #2a2a30;border-radius:10px;cursor:pointer;font-size:15px;color:#cfcfd6;transition:border-color .2s,background-color .2s}
+.pay label:has(input:checked){border-color:var(--mint);background:#10231e}
+.pay input{width:18px;height:18px;margin:3px 0 0;accent-color:#2fedbf}
+.pay b{display:block;font-size:16px;color:#fff}
+.lines{border-top:1px solid #2a2a30;padding-top:12px;font-size:15px;color:#cfcfd6}
 .lines div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
 .lines div span:last-child{white-space:nowrap}
-.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #2a4a75;margin-top:8px;padding-top:12px}
-.total .fig-num{font-size:30px}
-.sched{font-size:14px;color:#b9c8dc;margin:8px 0 14px}
-button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;width:100%;border:0;border-radius:5px;background:#6cc447;color:#0b2140;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #2a2a30;margin-top:8px;padding-top:12px}
+.total .fig-num{font-size:30px;color:var(--mint)}
+.sched{font-size:14px;color:#a3a3ad;margin:8px 0 14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;width:100%;border:0;border-radius:10px;background:#2fedbf;color:#0a0a0a;cursor:pointer;transition:transform .15s,box-shadow .2s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(47,237,191,.25)}
+button:focus-visible,input:focus-visible{outline:3px solid #7a5cff;outline-offset:2px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .tbl{width:100%;border-collapse:collapse;font-size:16px}
 .tbl th,.tbl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -95,29 +106,47 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offse
 .tbl td.n{text-align:right;white-space:nowrap}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0}
 .steps li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font:800 15px Archivo,sans-serif;display:grid;place-items:center}
-footer{background:#081d38;color:#b9c8dc;font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;font:600 15px "Clash Grotesk","Space Grotesk",sans-serif;display:grid;place-items:center}
+footer{background:#0a0a0a;color:#a3a3ad;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+footer a{color:var(--mint)}
 @media(max-width:900px){.hero-grid,.invest{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
-@media(max-width:600px){.cols,.two{grid-template-columns:minmax(0,1fr)}.weeks,.row{grid-template-columns:minmax(0,1fr);gap:6px}.weeks .label{display:none}.hero::before,.hero::after{width:5px}}
-@media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+@media(max-width:600px){.cols,.two{grid-template-columns:minmax(0,1fr)}.weeks,.row{grid-template-columns:minmax(0,1fr);gap:6px}.weeks .label{display:none}}
+/* transitions: progressive, content is visible if script never runs */
+@media(prefers-reduced-motion:no-preference){
+ .js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+ .js .rv.in{opacity:1;transform:none}
+ .js .row .bar{transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+ .js .gantt.in .bar{transform:scaleX(1)}
+ .js .cols li{opacity:0;transform:translateX(-12px);transition:opacity .5s,transform .5s;transition-delay:var(--d,0s)}
+ .js .cols.in li{opacity:1;transform:none}
+ #save{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s .3s cubic-bezier(.4,0,.2,1) forwards}
+ #area{opacity:0;animation:fade .8s 1.2s forwards}
+ .mark{animation:fade 1s both}
+ @keyframes draw{to{stroke-dashoffset:0}}
+ @keyframes fade{to{opacity:1}}
+}
 </style>
 </head>
 <body>
 
 <header class="band hero">
+ <div class="wrap top rv">
+  <a class="brand" href="https://blesstecnologia.com.br"><i class="mark" aria-hidden="true"></i><span><b>Bless Tecnologia</b><span>Soluções para a web ao seu alcance</span></span></a>
+  <span class="for">Proposta para <b>Trion Treinamentos e Serviços</b></span>
+ </div>
  <div class="wrap hero-grid">
-  <div>
-   <p class="from">Proposta comercial · Bless Tecnologia para Trion Treinamentos e Serviços · 28 de novembro de 2026</p>
+  <div class="rv" style="--d:.1s">
+   <p class="from">Proposta comercial · 28 de novembro de 2026</p>
    <h1>Plataforma própria de cursos de NR para a Trion</h1>
-   <p class="lead">Vitrine, venda, aulas, provas com IA, relatório de log e certificado com validação, tudo com a marca da Trion. A mensalidade e a taxa por certificado da plataforma atual deixam de existir.</p>
+   <p class="lead">Desenvolvida pela Bless Tecnologia: vitrine, venda, aulas, provas com IA, relatório de log e certificado com validação, tudo com a marca da Trion. A mensalidade e a taxa por certificado da plataforma atual deixam de existir.</p>
    <div class="figs">
     <div><span>Implantação</span><b class="fig-num">R$ 6.000</b></div>
     <div><span>Por certificado emitido</span><b class="fig-num">R$ 12</b></div>
     <div><span>Prazo até o curso piloto</span><b class="fig-num">8–10 sem.</b></div>
    </div>
   </div>
-  <div class="chart-card" aria-labelledby="ct">
+  <div class="chart-card rv" style="--d:.25s" aria-labelledby="ct">
    <h3 id="ct">O investimento se paga em <span id="pb">7,5 meses</span></h3>
    <p class="note" id="cmp">Hoje: R$ 1.700/mês · Nova plataforma: R$ 900/mês · Economia: R$ 800/mês</p>
    <div class="fig"><svg id="chart" role="img" aria-label="Economia acumulada comparada ao investimento"></svg></div>
@@ -133,7 +162,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="entrega">
  <div class="wrap">
-  <h2>O que está incluído na implantação</h2>
+  <h2 class="rv">O que está incluído na implantação</h2>
   <p>Tudo o que a Trion usa hoje para vender e certificar, mais a geração de provas com inteligência artificial.</p>
   <ul class="cols" id="incl"></ul>
  </div>
@@ -141,21 +170,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="prazos" style="background:var(--panel)">
  <div class="wrap">
-  <h2>Etapas e prazos: piloto em 8 semanas, operação completa em até 10</h2>
+  <h2 class="rv">Etapas e prazos: piloto em 8 semanas, operação completa em até 10</h2>
   <p>A contagem começa com a assinatura e o envio dos itens que dependem da Trion (lista no fim desta página). Cada etapa termina com uma entrega que a Trion pode testar.</p>
   <div class="gantt">
    <div class="weeks"><span class="label"></span><div class="scale" id="scale"></div></div>
    <div id="rows"></div>
   </div>
-  <div class="miles"><span>Semana 0: assinatura e 1ª parcela</span><span>Semana 8: curso piloto NR-10 SEP no ar e 2ª parcela</span><span>Semana 10: virada de todas as vendas para a nova plataforma</span></div>
+  <div class="miles rv"><span>Semana 0: assinatura e 1ª parcela</span><span>Semana 8: curso piloto NR-10 SEP no ar e 2ª parcela</span><span>Semana 10: virada de todas as vendas para a nova plataforma</span></div>
  </div>
 </section>
 
 <section class="band" id="investimento">
  <div class="wrap invest">
   <div>
-   <h2>Investimento: implantação única e um valor por certificado</h2>
-   <div class="base">
+   <h2 class="rv">Investimento: implantação única e um valor por certificado</h2>
+   <div class="base rv">
     <div><span class="note">Implantação da plataforma</span><br><b class="fig-num">R$ 6.000</b><p class="note" style="margin-top:6px">Tudo o que está na lista "O que está incluído".</p></div>
     <div><span class="note">Recorrente, por certificado emitido</span><br><b class="fig-num">R$ 12</b><p class="note" style="margin-top:6px">Faturado por mês pelo relatório do painel. Mínimo de R$ 300/mês. Reemissões e certificados antigos não contam.</p></div>
    </div>
@@ -163,7 +192,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    <p class="note">Marque o que interessar para ver o investimento atualizado ao lado. Elas podem ser contratadas agora ou depois da virada.</p>
    <div class="bumps" id="bumps"></div>
   </div>
-  <aside class="sum" aria-live="polite">
+  <aside class="sum rv" style="--d:.15s" aria-live="polite">
    <h3>Resumo do investimento</h3>
    <div class="pay" id="pay"></div>
    <div class="lines" id="lines"></div>
@@ -178,7 +207,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band" style="background:var(--panel)">
  <div class="wrap two">
   <div>
-   <h2>O que o valor por certificado cobre</h2>
+   <h2 class="rv">O que o valor por certificado cobre</h2>
    <table class="tbl">
     <thead><tr><th>Incluído nos R$ 12</th></tr></thead>
     <tbody>
@@ -191,7 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    </table>
   </div>
   <div>
-   <h2>Custos pagos direto pela Trion</h2>
+   <h2 class="rv">Custos pagos direto pela Trion</h2>
    <table class="tbl">
     <thead><tr><th>Serviço</th><th style="text-align:right">Estimativa/mês</th></tr></thead>
     <tbody>
@@ -210,7 +239,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band">
  <div class="wrap two">
   <div>
-   <h2>O que precisamos da Trion para começar</h2>
+   <h2 class="rv">O que precisamos da Trion para começar</h2>
    <ol class="steps">
     <li>Arquivos originais dos vídeos e materiais de cada curso</li>
     <li>Licença do LearnDash e contas no Asaas e no Bunny Stream</li>
@@ -220,7 +249,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    </ol>
   </div>
   <div>
-   <h2>Condições</h2>
+   <h2 class="rv">Condições</h2>
    <table class="tbl">
     <tbody>
      <tr><td>Validade desta proposta</td><td class="n">15 dias</td></tr>
@@ -235,10 +264,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  </div>
 </section>
 
-<footer class="band"><div class="wrap"><span>Bless Tecnologia · Proposta para Trion Treinamentos e Serviços</span><span>28/11/2026 · válida por 15 dias</span></div></footer>
+<footer class="band"><div class="wrap"><a class="brand" href="https://blesstecnologia.com.br"><i class="mark" aria-hidden="true"></i><span><b>Bless Tecnologia</b><span>blesstecnologia.com.br · @blesstecnologia</span></span></a><span>Proposta para Trion Treinamentos e Serviços · 28/11/2026 · válida por 15 dias</span></div></footer>
 
 <script>
 {
+document.documentElement.classList.add('js');
 const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const BASE=6000;
 const incl=[
@@ -285,7 +315,7 @@ const pays=[
 document.getElementById('pay').innerHTML=pays.map((p,i)=>`<label for="p-${p.id}"><input type="radio" name="pay" id="p-${p.id}" value="${p.id}"${i==1?' checked':''}><span><b>${p.t}</b>${p.d}</span></label>`).join('');
 
 const vol=document.getElementById('vol'),svg=document.getElementById('chart');
-const state={extra:0};
+const state={extra:0};let drawn=false;
 const calc=n=>{const now=200+30*n,nova=300+Math.max(12*n,300);return{now,nova,save:now-nova}};
 
 const draw=()=>{
@@ -301,28 +331,32 @@ const draw=()=>{
  const top=Math.ceil(ymax/step)*step;
  const x=m=>L+m/M*pw,y=v=>T+ph-v/top*ph;
  let g='';
- for(let v=0;v<=top;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8ef"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?(v/1000).toLocaleString('pt-BR')+' mil':v}</text>`}
+ for(let v=0;v<=top;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#26262b"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?(v/1000).toLocaleString('pt-BR')+' mil':v}</text>`}
  for(let m=0;m<=M;m+=W<520?6:3)g+=`<text x="${x(m)}" y="${H-8}" text-anchor="middle">${m===0?'mês 0':m}</text>`;
  if(save>0){
   const pts=[];for(let m=0;m<=M;m++)pts.push(`${x(m)},${y(Math.min(save*m,top))}`);
-  g+=`<polygon points="${x(0)},${y(0)} ${pts.join(' ')} ${x(M)},${y(0)}" fill="#4f9d2d" fill-opacity=".16"/><polyline points="${pts.join(' ')}" fill="none" stroke="#3f8a22" stroke-width="3"/>`;
+  g+=`<polygon id="area" points="${x(0)},${y(0)} ${pts.join(' ')} ${x(M)},${y(0)}" fill="#2fedbf" fill-opacity=".12"/><polyline id="save" points="${pts.join(' ')}" fill="none" stroke="#2fedbf" stroke-width="3" stroke-linecap="round"/>`;
   const end=save*M;
-  g+=`<text x="${W-R}" y="${Math.max(y(Math.min(end,top))-10,T+12)}" text-anchor="end" style="font-weight:700;fill:#2f6d18">${brl(end)} economizados em 2 anos</text>`;
+  g+=`<text x="${W-R}" y="${Math.max(y(Math.min(end,top))-10,T+12)}" text-anchor="end" style="font-weight:700;fill:#2fedbf">${brl(end)} economizados em 2 anos</text>`;
  }
- g+=`<line x1="${L}" x2="${W-R}" y1="${y(I)}" y2="${y(I)}" stroke="#0d2b52" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(I)-8}" style="font-weight:700;fill:#0d2b52">Investimento ${brl(I)}</text>`;
- if(pbm<=M){g+=`<circle cx="${x(pbm)}" cy="${y(I)}" r="6" fill="#3f8a22" stroke="#fff" stroke-width="2"/><text x="${Math.min(x(pbm)+10,W-R-90)}" y="${y(I)+20}" style="font-weight:700;fill:#2f6d18">se paga aqui</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(I)}" y2="${y(I)}" stroke="#9a86ff" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(I)-8}" style="font-weight:700;fill:#b9aaff">Investimento ${brl(I)}</text>`;
+ if(pbm<=M){g+=`<circle cx="${x(pbm)}" cy="${y(I)}" r="6" fill="#2fedbf" stroke="#141416" stroke-width="3"/><text x="${Math.min(x(pbm)+10,W-R-90)}" y="${y(I)+20}" style="font-weight:700;fill:#2fedbf">se paga aqui</text>`}
  svg.innerHTML=g;
+ const sl=document.getElementById('save');if(sl){const len=Math.ceil(sl.getTotalLength());sl.style.setProperty('--len',len);if(drawn){sl.style.animation='none';sl.style.strokeDashoffset=0;const ar=document.getElementById('area');if(ar){ar.style.animation='none';ar.style.opacity=1}}}
+ drawn=true;
 };
 const chartObs=new ResizeObserver(draw);chartObs.observe(svg);
 vol.addEventListener('input',draw);
 
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tween=(el,to)=>{const from=+el.dataset.v||to;el.dataset.v=to;if(reduce||from===to){el.textContent=brl(to);return}const t0=performance.now();const f=t=>{const k=Math.min((t-t0)/450,1),e=1-(1-k)**3;el.textContent=brl(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f);else el.textContent=brl(to)};requestAnimationFrame(f)};
 const sum=()=>{
  const chosen=bumps.filter(b=>document.getElementById('b-'+b.id).checked);
  state.extra=chosen.reduce((s,b)=>s+b.p,0);
  const pay=pays.find(p=>document.getElementById('p-'+p.id).checked);
  const sub=BASE+state.extra,disc=Math.round(sub*pay.disc*100)/100,tot=sub-disc;
  document.getElementById('lines').innerHTML=[[`Implantação da plataforma`,BASE],...chosen.map(b=>[b.t,b.p]),...(disc?[['Desconto PIX (5%)',-disc]]:[])].map(([t,v])=>`<div><span>${t}</span><span>${v<0?'− '+brl(-v):brl(v)}</span></div>`).join('');
- document.getElementById('tot').textContent=brl(tot);
+ tween(document.getElementById('tot'),tot);
  document.getElementById('sched').textContent=pay.sched(tot)+' Recorrente: R$ 12 por certificado (mínimo R$ 300/mês).';
  draw();
  return{chosen,pay,tot};
@@ -336,6 +370,12 @@ document.getElementById('copy').addEventListener('click',()=>{
  try{navigator.clipboard.writeText(txt).then(ok,()=>{document.getElementById('copied').hidden=false;document.getElementById('copied').textContent='Não foi possível copiar. Selecione o resumo acima.'})}catch(e){}
 });
 sum();
+document.querySelectorAll('.row .bar').forEach((b,i)=>b.style.setProperty('--d',(i*.12)+'s'));
+document.querySelectorAll('.cols li').forEach((li,i)=>li.style.setProperty('--d',(i*.05)+'s'));
+document.querySelectorAll('.gantt,#incl').forEach(e=>e.classList.add('rv-wrap'));
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12}):null;
+document.querySelectorAll('.rv,.gantt,.cols').forEach(e=>io?io.observe(e):e.classList.add('in'));
+setTimeout(()=>document.querySelectorAll('.rv,.gantt,.cols').forEach(e=>e.classList.add('in')),4000);
 }
 </script>
 </body>
