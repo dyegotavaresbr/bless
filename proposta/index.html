@@ -110,6 +110,26 @@ button:focus-visible,input:focus-visible{outline:3px solid #7a5cff;outline-offse
 footer{background:#0a0a0a;color:#a3a3ad;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 footer a{color:var(--mint)}
+.payback{margin:22px 0 36px}
+.payback .chart-card{min-height:440px}
+.cert-wrap{margin:0;display:flex;flex-direction:column;gap:12px;align-self:center}
+.cert{position:relative;background:#fff;color:#14233a;border-radius:6px;padding:clamp(22px,3vw,34px) clamp(30px,4vw,52px);text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);transform:rotate(-1.5deg)}
+.cert p{margin:0 auto;max-width:none}
+.cb{position:absolute;top:0;width:9px;height:62%;background:#0d2b52}
+.cb.l{left:18px}.cb.r{right:18px;top:auto;bottom:0}
+.c-t{font:700 clamp(26px,3.4vw,40px)/1 "Clash Grotesk","Space Grotesk",sans-serif;letter-spacing:.02em}
+.c-co{font-weight:700;font-size:16px;margin-top:4px!important}
+.c-s{font-size:13px;color:#4b5868;margin-top:8px!important}
+.c-n{font:600 clamp(20px,2.4vw,26px)/1.1 "Clash Grotesk","Space Grotesk",sans-serif;margin-top:4px!important}
+.c-c{font-weight:700;font-size:15px;margin-top:2px!important}
+.c-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:18px;text-align:left}
+.c-sig{border-top:1px solid #14233a;padding-top:6px;font-size:12px;font-weight:600;flex:1;max-width:220px}
+.c-sig span{display:block;font-weight:400;color:#4b5868}
+#qr{width:64px;height:64px;flex:none}
+.badge{align-self:center;background:#10231e;border:1px solid #2fedbf;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;margin-top:-26px;position:relative;z-index:1}
+.badge b{color:#2fedbf}
+.cert-wrap .note{color:#a3a3ad;text-align:center}
+@media(prefers-reduced-motion:no-preference){.cert{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.cert-wrap:hover .cert{transform:rotate(0) translateY(-4px)}.badge{animation:pop .5s 1.1s both}@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}}
 @media(max-width:900px){.hero-grid,.invest{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
 @media(max-width:600px){.cols,.two{grid-template-columns:minmax(0,1fr)}.weeks,.row{grid-template-columns:minmax(0,1fr);gap:6px}.weeks .label{display:none}}
 /* transitions: progressive, content is visible if script never runs */
@@ -141,21 +161,29 @@ footer a{color:var(--mint)}
    <h1>Plataforma própria de cursos de NR para a Trion</h1>
    <p class="lead">Desenvolvida pela Bless Tecnologia: vitrine, venda, aulas, provas com IA, relatório de log e certificado com validação, tudo com a marca da Trion. A mensalidade e a taxa por certificado da plataforma atual deixam de existir.</p>
    <div class="figs">
-    <div><span>Implantação</span><b class="fig-num">R$ 6.000</b></div>
-    <div><span>Por certificado emitido</span><b class="fig-num">R$ 12</b></div>
     <div><span>Prazo até o curso piloto</span><b class="fig-num">8–10 sem.</b></div>
+    <div><span>Provas de cada módulo</span><b class="fig-num">com IA</b></div>
+    <div><span>Certificado validado por</span><b class="fig-num">QR Code</b></div>
    </div>
   </div>
-  <div class="chart-card rv" style="--d:.25s" aria-labelledby="ct">
-   <h3 id="ct">O investimento se paga em <span id="pb">7,5 meses</span></h3>
-   <p class="note" id="cmp">Hoje: R$ 1.700/mês · Nova plataforma: R$ 900/mês · Economia: R$ 800/mês</p>
-   <div class="fig"><svg id="chart" role="img" aria-label="Economia acumulada comparada ao investimento"></svg></div>
-   <div class="slider">
-    <label for="vol">Certificados por mês</label>
-    <input type="range" id="vol" min="10" max="200" step="5" value="50">
-    <output id="volOut" for="vol">50</output>
+  <figure class="cert-wrap rv" style="--d:.25s" aria-label="Ilustração do certificado emitido pela plataforma">
+   <div class="cert">
+    <i class="cb l"></i><i class="cb r"></i>
+    <p class="c-t">CERTIFICADO</p>
+    <p class="c-co">Trion Treinamentos e Serviços</p>
+    <p class="c-s">Confere o presente certificado a</p>
+    <p class="c-n">Nome do Aluno</p>
+    <p class="c-s">CPF 000.***.***-00 · concluiu o treinamento de</p>
+    <p class="c-c">NR-10 Complementar – Segurança no SEP</p>
+    <p class="c-s">Carga horária de 40 horas</p>
+    <div class="c-foot">
+     <div class="c-sig"><span>Assinado digitalmente · ICP-Brasil</span>Resp. técnico / Instrutor</div>
+     <svg id="qr" viewBox="0 0 25 25" aria-hidden="true"></svg>
+    </div>
    </div>
-   <p class="note" style="margin:6px 0 0">Hoje: R$ 200/mês + R$ 30 por certificado. Nova: R$ 12 por certificado (mínimo de R$ 300/mês) + cerca de R$ 300/mês de infraestrutura, pagos diretamente pela Trion.</p>
+   <div class="badge"><b>✓</b> Certificado válido · conferido pelo QR Code</div>
+   <figcaption class="note">Ilustração do certificado gerado pela plataforma, com os dados do aluno.</figcaption>
+  </figure>
   </div>
  </div>
 </header>
@@ -176,17 +204,32 @@ footer a{color:var(--mint)}
    <div class="weeks"><span class="label"></span><div class="scale" id="scale"></div></div>
    <div id="rows"></div>
   </div>
-  <div class="miles rv"><span>Semana 0: assinatura e 1ª parcela</span><span>Semana 8: curso piloto NR-10 SEP no ar e 2ª parcela</span><span>Semana 10: virada de todas as vendas para a nova plataforma</span></div>
+  <div class="miles rv"><span>Semana 0: assinatura e início</span><span>Semana 8: curso piloto NR-10 SEP no ar</span><span>Semana 10: virada de todas as vendas para a nova plataforma</span></div>
  </div>
 </section>
 
 <section class="band" id="investimento">
+ <div class="wrap">
+  <h2 class="rv">Investimento: valor único, sem mensalidade e sem taxa por certificado</h2>
+  <p>A Trion paga a implantação uma vez. Depois disso, não há cobrança da Bless por mês nem por certificado emitido.</p>
+  <div class="payback">
+  <div class="chart-card rv" aria-labelledby="ct">
+   <h3 id="ct">O investimento se paga em <span id="pb">7,1 meses</span></h3>
+   <p class="note" id="cmp">Hoje: R$ 1.700/mês · Nova plataforma: R$ 300/mês · Economia: R$ 1.400/mês</p>
+   <div class="fig"><svg id="chart" role="img" aria-label="Economia acumulada comparada ao investimento"></svg></div>
+   <div class="slider">
+    <label for="vol">Certificados por mês</label>
+    <input type="range" id="vol" min="10" max="200" step="5" value="50">
+    <output id="volOut" for="vol">50</output>
+   </div>
+   <p class="note" style="margin:6px 0 0">Hoje: R$ 200/mês + R$ 30 por certificado. Nova: sem mensalidade e sem taxa por certificado para a Bless. Fica só a infraestrutura, cerca de R$ 300/mês, paga diretamente aos fornecedores.</p>
+  </div>
+ </div>
  <div class="wrap invest">
   <div>
-   <h2 class="rv">Investimento: implantação única e um valor por certificado</h2>
    <div class="base rv">
-    <div><span class="note">Implantação da plataforma</span><br><b class="fig-num">R$ 6.000</b><p class="note" style="margin-top:6px">Tudo o que está na lista "O que está incluído".</p></div>
-    <div><span class="note">Recorrente, por certificado emitido</span><br><b class="fig-num">R$ 12</b><p class="note" style="margin-top:6px">Faturado por mês pelo relatório do painel. Mínimo de R$ 300/mês. Reemissões e certificados antigos não contam.</p></div>
+    <div><span class="note">Implantação da plataforma</span><br><b class="fig-num">R$ 10.000</b><p class="note" style="margin-top:6px">Valor único. Tudo o que está na lista "O que está incluído".</p></div>
+    <div><span class="note">Mensalidade e taxa por certificado</span><br><b class="fig-num">R$ 0</b><p class="note" style="margin-top:6px">A Trion emite quantos certificados quiser sem pagar nada à Bless por isso.</p></div>
    </div>
    <h3 style="margin-top:30px">Funcionalidades adicionais (opcionais)</h3>
    <p class="note">Marque o que interessar para ver o investimento atualizado ao lado. Elas podem ser contratadas agora ou depois da virada.</p>
@@ -196,7 +239,7 @@ footer a{color:var(--mint)}
    <h3>Resumo do investimento</h3>
    <div class="pay" id="pay"></div>
    <div class="lines" id="lines"></div>
-   <div class="total"><span>Total da implantação</span><b class="fig-num" id="tot">R$ 6.000</b></div>
+   <div class="total"><span>Total da implantação</span><b class="fig-num" id="tot">R$ 10.000</b></div>
    <p class="sched" id="sched"></p>
    <button type="button" id="copy">Copiar escolha para enviar à Bless</button>
    <p class="note" id="copied" style="color:#b9c8dc;margin:8px 0 0" hidden>Copiado. Cole no WhatsApp ou e-mail.</p>
@@ -207,17 +250,18 @@ footer a{color:var(--mint)}
 <section class="band" style="background:var(--panel)">
  <div class="wrap two">
   <div>
-   <h2 class="rv">O que o valor por certificado cobre</h2>
+   <h2 class="rv">Garantia de 90 dias após a entrega</h2>
    <table class="tbl">
-    <thead><tr><th>Incluído nos R$ 12</th></tr></thead>
+    <thead><tr><th>Incluído na implantação</th></tr></thead>
     <tbody>
-     <tr><td>Gestão da hospedagem, backups diários e monitoramento</td></tr>
-     <tr><td>Atualizações de WordPress, LearnDash e plugins</td></tr>
      <tr><td>Correção de erros sem custo adicional</td></tr>
+     <tr><td>Ajustes finos de textos, layout do certificado e do log</td></tr>
      <tr><td>Suporte em horário comercial para a equipe da Trion</td></tr>
-     <tr><td>Relatório mensal de certificados emitidos</td></tr>
+     <tr><td>Acompanhamento das primeiras vendas e certificados</td></tr>
+     <tr><td>Treinamento da equipe para cadastrar cursos e alunos</td></tr>
     </tbody>
    </table>
+   <p class="note" style="margin-top:10px">Depois da garantia, suporte e atualizações podem ser contratados por hora ou em plano mensal opcional, sob consulta.</p>
   </div>
   <div>
    <h2 class="rv">Custos pagos direto pela Trion</h2>
@@ -253,8 +297,8 @@ footer a{color:var(--mint)}
    <table class="tbl">
     <tbody>
      <tr><td>Validade desta proposta</td><td class="n">15 dias</td></tr>
-     <tr><td>Fidelidade do contrato</td><td class="n">12 meses</td></tr>
-     <tr><td>Garantia de correções após a virada</td><td class="n">contínua</td></tr>
+     <tr><td>Mensalidade ou taxa por certificado</td><td class="n">nenhuma</td></tr>
+     <tr><td>Garantia após a entrega</td><td class="n">90 dias</td></tr>
      <tr><td>Treinamento da equipe</td><td class="n">incluído</td></tr>
      <tr><td>Propriedade do conteúdo e dos dados</td><td class="n">Trion</td></tr>
     </tbody>
@@ -270,7 +314,7 @@ footer a{color:var(--mint)}
 {
 document.documentElement.classList.add('js');
 const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
-const BASE=6000;
+const BASE=10000;
 const incl=[
  ['Vitrine de cursos','Página inicial com todos os cursos e página de venda própria para cada um, com preço, carga horária e conteúdo.'],
  ['Compra e matrícula automática','PIX, cartão e boleto pelo Asaas. Pagamento aprovado libera o acesso na hora.'],
@@ -310,13 +354,13 @@ document.getElementById('bumps').innerHTML=bumps.map(b=>`<label class="bump" for
 const pays=[
  {id:'pix',t:'PIX à vista',d:'5% de desconto na assinatura',disc:.05,sched:t=>`Pagamento único de ${brl(t)} na assinatura.`},
  {id:'half',t:'50% + 50%',d:'Na assinatura e na entrega do piloto',disc:0,sched:t=>`${brl(t/2)} na assinatura e ${brl(t/2)} na entrega do piloto (semana 8).`},
- {id:'card',t:'Cartão em até 6x sem juros',d:'Parcelas mensais a partir da assinatura',disc:0,sched:t=>`6 parcelas de ${brl(Math.round(t/6*100)/100)} no cartão.`}
+ {id:'card',t:'Cartão em até 10x sem juros',d:'Parcelas mensais a partir da assinatura',disc:0,sched:t=>`10 parcelas de ${brl(Math.round(t/10*100)/100)} no cartão.`}
 ];
 document.getElementById('pay').innerHTML=pays.map((p,i)=>`<label for="p-${p.id}"><input type="radio" name="pay" id="p-${p.id}" value="${p.id}"${i==1?' checked':''}><span><b>${p.t}</b>${p.d}</span></label>`).join('');
 
 const vol=document.getElementById('vol'),svg=document.getElementById('chart');
 const state={extra:0};let drawn=false;
-const calc=n=>{const now=200+30*n,nova=300+Math.max(12*n,300);return{now,nova,save:now-nova}};
+const calc=n=>{const now=200+30*n,nova=300;return{now,nova,save:now-nova}};
 
 const draw=()=>{
  const n=+vol.value,{now,nova,save}=calc(n),I=BASE+state.extra;
@@ -357,7 +401,7 @@ const sum=()=>{
  const sub=BASE+state.extra,disc=Math.round(sub*pay.disc*100)/100,tot=sub-disc;
  document.getElementById('lines').innerHTML=[[`Implantação da plataforma`,BASE],...chosen.map(b=>[b.t,b.p]),...(disc?[['Desconto PIX (5%)',-disc]]:[])].map(([t,v])=>`<div><span>${t}</span><span>${v<0?'− '+brl(-v):brl(v)}</span></div>`).join('');
  tween(document.getElementById('tot'),tot);
- document.getElementById('sched').textContent=pay.sched(tot)+' Recorrente: R$ 12 por certificado (mínimo R$ 300/mês).';
+ document.getElementById('sched').textContent=pay.sched(tot)+' Sem mensalidade e sem taxa por certificado.';
  draw();
  return{chosen,pay,tot};
 };
@@ -365,10 +409,11 @@ document.getElementById('bumps').addEventListener('change',sum);
 document.getElementById('pay').addEventListener('change',sum);
 document.getElementById('copy').addEventListener('click',()=>{
  const{chosen,pay,tot}=sum();
- const txt=['Proposta Bless × Trion – escolha','Implantação da plataforma: R$ 6.000',...chosen.map(b=>`+ ${b.t}: ${brl(b.p)}`),`Forma de pagamento: ${pay.t}`,`Total da implantação: ${brl(tot)}`,'Recorrente: R$ 12 por certificado (mínimo R$ 300/mês)'].join('\n');
+ const txt=['Proposta Bless × Trion – escolha','Implantação da plataforma: R$ 10.000',...chosen.map(b=>`+ ${b.t}: ${brl(b.p)}`),`Forma de pagamento: ${pay.t}`,`Total da implantação: ${brl(tot)}`,'Sem mensalidade e sem taxa por certificado'].join('\n');
  const ok=()=>{document.getElementById('copied').hidden=false};
  try{navigator.clipboard.writeText(txt).then(ok,()=>{document.getElementById('copied').hidden=false;document.getElementById('copied').textContent='Não foi possível copiar. Selecione o resumo acima.'})}catch(e){}
 });
+{const q=document.getElementById('qr');let r='',seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const fp=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#14233a"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#14233a"/>`;for(let y=0;y<25;y++)for(let x=0;x<25;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&rnd()>.52)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#14233a"/>`}q.innerHTML='<rect width="25" height="25" fill="#fff"/>'+r+fp(0,0)+fp(18,0)+fp(0,18)}
 sum();
 document.querySelectorAll('.row .bar').forEach((b,i)=>b.style.setProperty('--d',(i*.12)+'s'));
 document.querySelectorAll('.cols li').forEach((li,i)=>li.style.setProperty('--d',(i*.05)+'s'));
