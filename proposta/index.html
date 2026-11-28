@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposta Trion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE work: a commercial proposal read by a training company's owners, sober and exact
+   IDEA the training certificate itself: navy side bars, centred authority, a seal of validation
+   PICTURE payback chart driven by a certificates-per-month slider: savings pile up until they cross the investment
+   COLOUR white ground, Trion navy #0d2b52 field, Trion green #4f9d2d for savings, grey #6b7686
+   TYPE Archivo wide 800 for titles and figures + Source Sans 3 for text
+   LAYOUT laptop: navy band with title+figures left, chart right; phone: title, chart, slider stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1424);--ink:light-dark(#0f1b2d,#e8eef7);--navy:light-dark(#0d2b52,#0f2f5a);--green:light-dark(#3f8a22,#6cc447);--muted:light-dark(#5b6676,#9fb0c6);--line:light-dark(#dfe4ec,#22324a);--panel:light-dark(#f4f7fb,#111f35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px);font-weight:800;text-wrap:balance;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#0d2b52;color:#fff;position:relative}
+.hero::before,.hero::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:#081d38}
+.hero::before{left:0}.hero::after{right:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:stretch}
+.from{color:#b9c8dc;font-size:16px;margin-bottom:14px}
+.lead{font-size:19px;color:#dbe5f2;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;margin-top:26px}
+.figs div{border-top:2px solid #4f9d2d;padding-top:8px}
+.fig-num{font-size:clamp(26px,3vw,34px);font-weight:800;white-space:nowrap}
+.figs span{display:block;font-size:14px;color:#b9c8dc}
+.chart-card{background:#fff;color:#0f1b2d;border-radius:6px;padding:18px 18px 14px;display:flex;flex-direction:column}
+.chart-card h3{font-size:18px}
+.fig{position:relative;flex:1;min-height:300px;margin:8px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Source Sans 3",sans-serif;fill:#45505f;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.slider{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px}
+.slider label{font-weight:600}
+.slider output{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;white-space:nowrap}
+input[type=range]{flex:1 1 200px;accent-color:#0d2b52;height:44px}
+.note{font-size:14px;color:var(--muted)}
+.chart-card .note{color:#5b6676}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding:0;margin:0;list-style:none}
+.cols li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
+.cols li::before{content:"";position:absolute;left:2px;top:19px;width:14px;height:8px;border-left:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(-45deg)}
+.cols b{display:block}
+.gantt{margin-top:22px}
+.weeks,.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
+.weeks .scale{display:grid;grid-template-columns:repeat(10,1fr);font-size:13px;color:var(--muted);text-align:center}
+.row{padding:10px 0;border-bottom:1px solid var(--line)}
+.row .name b{display:block;font-size:16px}
+.row .name span{font-size:14px;color:var(--muted)}
+.track{position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.bar{position:absolute;top:4px;bottom:4px;background:var(--navy);border-radius:3px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.bar.go{background:var(--green)}
+.miles{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px;font-size:15px}
+.miles span::before{content:"◆ ";color:var(--green)}
+.invest{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,3vw,44px);align-items:start}
+.base{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px}
+.base .fig-num{font-size:30px}
+.bumps{display:grid;gap:10px;margin-top:22px}
+.bump{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;border:1.5px dashed var(--line);border-radius:6px;padding:14px 16px;cursor:pointer}
+.bump:hover{border-color:var(--muted)}
+.bump:has(input:checked){border-style:solid;border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
+.bump input{width:22px;height:22px;margin:2px 0 0;accent-color:#3f8a22}
+.bump b{display:block}
+.bump small{display:block;font-size:15px;color:var(--muted)}
+.price{font-family:Archivo,sans-serif;font-weight:800;white-space:nowrap;text-align:right}
+.price small{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:13px}
+.sum{position:sticky;top:16px;background:#0d2b52;color:#fff;border-radius:6px;padding:20px}
+.sum h3{color:#fff}
+.pay{display:grid;gap:8px;margin:14px 0}
+.pay label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border:1px solid #2a4a75;border-radius:5px;cursor:pointer;font-size:15px}
+.pay label:has(input:checked){border-color:#6cc447;background:#123864}
+.pay input{width:18px;height:18px;margin:3px 0 0;accent-color:#6cc447}
+.pay b{display:block;font-size:16px}
+.lines{border-top:1px solid #2a4a75;padding-top:12px;font-size:15px}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.lines div span:last-child{white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #2a4a75;margin-top:8px;padding-top:12px}
+.total .fig-num{font-size:30px}
+.sched{font-size:14px;color:#b9c8dc;margin:8px 0 14px}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;width:100%;border:0;border-radius:5px;background:#6cc447;color:#0b2140;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:14px;color:var(--muted);font-weight:600}
+.tbl td.n{text-align:right;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font:800 15px Archivo,sans-serif;display:grid;place-items:center}
+footer{background:#081d38;color:#b9c8dc;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:900px){.hero-grid,.invest{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+@media(max-width:600px){.cols,.two{grid-template-columns:minmax(0,1fr)}.weeks,.row{grid-template-columns:minmax(0,1fr);gap:6px}.weeks .label{display:none}.hero::before,.hero::after{width:5px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap hero-grid">
+  <div>
+   <p class="from">Proposta comercial · Bless Tecnologia para Trion Treinamentos e Serviços · 28 de novembro de 2026</p>
+   <h1>Plataforma própria de cursos de NR para a Trion</h1>
+   <p class="lead">Vitrine, venda, aulas, provas com IA, relatório de log e certificado com validação, tudo com a marca da Trion. A mensalidade e a taxa por certificado da plataforma atual deixam de existir.</p>
+   <div class="figs">
+    <div><span>Implantação</span><b class="fig-num">R$ 6.000</b></div>
+    <div><span>Por certificado emitido</span><b class="fig-num">R$ 12</b></div>
+    <div><span>Prazo até o curso piloto</span><b class="fig-num">8–10 sem.</b></div>
+   </div>
+  </div>
+  <div class="chart-card" aria-labelledby="ct">
+   <h3 id="ct">O investimento se paga em <span id="pb">7,5 meses</span></h3>
+   <p class="note" id="cmp">Hoje: R$ 1.700/mês · Nova plataforma: R$ 900/mês · Economia: R$ 800/mês</p>
+   <div class="fig"><svg id="chart" role="img" aria-label="Economia acumulada comparada ao investimento"></svg></div>
+   <div class="slider">
+    <label for="vol">Certificados por mês</label>
+    <input type="range" id="vol" min="10" max="200" step="5" value="50">
+    <output id="volOut" for="vol">50</output>
+   </div>
+   <p class="note" style="margin:6px 0 0">Hoje: R$ 200/mês + R$ 30 por certificado. Nova: R$ 12 por certificado (mínimo de R$ 300/mês) + cerca de R$ 300/mês de infraestrutura, pagos diretamente pela Trion.</p>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="entrega">
+ <div class="wrap">
+  <h2>O que está incluído na implantação</h2>
+  <p>Tudo o que a Trion usa hoje para vender e certificar, mais a geração de provas com inteligência artificial.</p>
+  <ul class="cols" id="incl"></ul>
+ </div>
+</section>
+
+<section class="band" id="prazos" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Etapas e prazos: piloto em 8 semanas, operação completa em até 10</h2>
+  <p>A contagem começa com a assinatura e o envio dos itens que dependem da Trion (lista no fim desta página). Cada etapa termina com uma entrega que a Trion pode testar.</p>
+  <div class="gantt">
+   <div class="weeks"><span class="label"></span><div class="scale" id="scale"></div></div>
+   <div id="rows"></div>
+  </div>
+  <div class="miles"><span>Semana 0: assinatura e 1ª parcela</span><span>Semana 8: curso piloto NR-10 SEP no ar e 2ª parcela</span><span>Semana 10: virada de todas as vendas para a nova plataforma</span></div>
+ </div>
+</section>
+
+<section class="band" id="investimento">
+ <div class="wrap invest">
+  <div>
+   <h2>Investimento: implantação única e um valor por certificado</h2>
+   <div class="base">
+    <div><span class="note">Implantação da plataforma</span><br><b class="fig-num">R$ 6.000</b><p class="note" style="margin-top:6px">Tudo o que está na lista "O que está incluído".</p></div>
+    <div><span class="note">Recorrente, por certificado emitido</span><br><b class="fig-num">R$ 12</b><p class="note" style="margin-top:6px">Faturado por mês pelo relatório do painel. Mínimo de R$ 300/mês. Reemissões e certificados antigos não contam.</p></div>
+   </div>
+   <h3 style="margin-top:30px">Funcionalidades adicionais (opcionais)</h3>
+   <p class="note">Marque o que interessar para ver o investimento atualizado ao lado. Elas podem ser contratadas agora ou depois da virada.</p>
+   <div class="bumps" id="bumps"></div>
+  </div>
+  <aside class="sum" aria-live="polite">
+   <h3>Resumo do investimento</h3>
+   <div class="pay" id="pay"></div>
+   <div class="lines" id="lines"></div>
+   <div class="total"><span>Total da implantação</span><b class="fig-num" id="tot">R$ 6.000</b></div>
+   <p class="sched" id="sched"></p>
+   <button type="button" id="copy">Copiar escolha para enviar à Bless</button>
+   <p class="note" id="copied" style="color:#b9c8dc;margin:8px 0 0" hidden>Copiado. Cole no WhatsApp ou e-mail.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap two">
+  <div>
+   <h2>O que o valor por certificado cobre</h2>
+   <table class="tbl">
+    <thead><tr><th>Incluído nos R$ 12</th></tr></thead>
+    <tbody>
+     <tr><td>Gestão da hospedagem, backups diários e monitoramento</td></tr>
+     <tr><td>Atualizações de WordPress, LearnDash e plugins</td></tr>
+     <tr><td>Correção de erros sem custo adicional</td></tr>
+     <tr><td>Suporte em horário comercial para a equipe da Trion</td></tr>
+     <tr><td>Relatório mensal de certificados emitidos</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div>
+   <h2>Custos pagos direto pela Trion</h2>
+   <table class="tbl">
+    <thead><tr><th>Serviço</th><th style="text-align:right">Estimativa/mês</th></tr></thead>
+    <tbody>
+     <tr><td>Hospedagem (Hostinger)</td><td class="n">R$ 30–80</td></tr>
+     <tr><td>Licença LearnDash (anual, diluída)</td><td class="n">≈ R$ 90</td></tr>
+     <tr><td>Hospedagem de vídeos protegidos</td><td class="n">R$ 50–150</td></tr>
+     <tr><td>Inteligência artificial das provas</td><td class="n">R$ 20–100</td></tr>
+     <tr><td>Certificado digital A1 (anual, diluído)</td><td class="n">≈ R$ 35</td></tr>
+    </tbody>
+   </table>
+   <p class="note" style="margin-top:10px">As contas ficam no nome da Trion. As taxas do gateway de pagamento são cobradas por venda. Funcionalidades novas são orçadas à parte.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>O que precisamos da Trion para começar</h2>
+   <ol class="steps">
+    <li>Arquivos originais dos vídeos e materiais de cada curso</li>
+    <li>Licença do LearnDash e contas no Asaas e no Bunny Stream</li>
+    <li>Certificado digital A1 (ICP-Brasil) do responsável técnico que assina os certificados</li>
+    <li>Domínio desejado (ex.: cursos.triontreinamentos.com.br)</li>
+    <li>Lista dos certificados emitidos na plataforma atual, para manter a validação dos QR Codes antigos</li>
+   </ol>
+  </div>
+  <div>
+   <h2>Condições</h2>
+   <table class="tbl">
+    <tbody>
+     <tr><td>Validade desta proposta</td><td class="n">15 dias</td></tr>
+     <tr><td>Fidelidade do contrato</td><td class="n">12 meses</td></tr>
+     <tr><td>Garantia de correções após a virada</td><td class="n">contínua</td></tr>
+     <tr><td>Treinamento da equipe</td><td class="n">incluído</td></tr>
+     <tr><td>Propriedade do conteúdo e dos dados</td><td class="n">Trion</td></tr>
+    </tbody>
+   </table>
+   <p class="note" style="margin-top:10px">Os certificados seguem a NR-1, Anexo II. Os textos finais do certificado e do relatório de log serão validados com o responsável técnico da Trion antes da virada.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap"><span>Bless Tecnologia · Proposta para Trion Treinamentos e Serviços</span><span>28/11/2026 · válida por 15 dias</span></div></footer>
+
+<script>
+{
+const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const BASE=6000;
+const incl=[
+ ['Vitrine de cursos','Página inicial com todos os cursos e página de venda própria para cada um, com preço, carga horária e conteúdo.'],
+ ['Compra e matrícula automática','PIX, cartão e boleto pelo Asaas. Pagamento aprovado libera o acesso na hora.'],
+ ['Área do aluno','Cursos em módulos e aulas, com progresso e liberação em ordem.'],
+ ['Controle de presença nos vídeos','O aluno não consegue pular trechos. O tempo assistido e o IP ficam registrados.'],
+ ['Provas com inteligência artificial','A IA gera as questões a partir do material do módulo e o tutor revisa e aprova antes de publicar.'],
+ ['Relatório de log em PDF','Todas as aulas e provas com data, hora, nota, tempo e IP, assinado pelo responsável técnico.'],
+ ['Certificado digital','Nome, CPF, carga horária, conteúdo programático, instrutores, assinatura digital ICP-Brasil e QR Code.'],
+ ['Validação pública','Página que confirma a autenticidade pelo QR Code, incluindo certificados já emitidos.'],
+ ['Painel administrativo','Cursos, alunos, instrutores, tentativas extras, reemissão de certificados e relatório mensal.'],
+ ['Curso piloto e treinamento','Curso NR-10 SEP montado por nós e treinamento da equipe para cadastrar os demais.']
+];
+document.getElementById('incl').innerHTML=incl.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join('');
+
+const phases=[
+ ['Fundação','Hospedagem, loja, pagamentos e vitrine',0,2],
+ ['Aulas e presença','Player protegido e curso piloto cadastrado',2,4],
+ ['Provas com IA','Gerador de questões e regras das provas',4,6],
+ ['Log e certificado','PDFs assinados e página de validação',5,7],
+ ['Testes completos','Compra, curso, prova e certificado de ponta a ponta',7,8],
+ ['Virada','Ajustes, cadastro dos cursos e migração das vendas',8,10,1]
+];
+document.getElementById('scale').innerHTML=Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('');
+document.getElementById('rows').innerHTML=phases.map(([n,d,a,b,g])=>`<div class="row"><div class="name"><b>${n}</b><span>${d}</span></div><div class="track"><div class="bar${g?' go':''}" style="left:${a*10}%;width:${(b-a)*10}%">sem. ${a+1}${b-a>1?'–'+b:''}</div></div></div>`).join('');
+
+const bumps=[
+ {id:'chk',t:'Checkout próprio de alta conversão',d:'Checkout de uma página com a marca da Trion, order bump e upsell de cursos, cupons e recuperação de carrinho abandonado por e-mail.',p:1800},
+ {id:'mat',t:'Geração de materiais por IA',d:'Apostila em PDF, resumo e roteiro de slides de cada módulo, gerados a partir do conteúdo e revisados pelo tutor.',p:2200},
+ {id:'vid',t:'Edição de vídeos (pacote de 20 aulas)',d:'Cortes, vinheta de abertura e encerramento com a marca da Trion, tratamento de áudio e legendas.',p:2400},
+ {id:'b2b',t:'Área para empresas',d:'A empresa compra vagas para vários funcionários, acompanha o progresso e baixa os certificados da equipe.',p:3500},
+ {id:'trs',t:'Provas geradas a partir dos vídeos',d:'Transcrição automática das aulas para a IA criar questões mesmo sem apostila escrita.',p:1200},
+ {id:'zap',t:'Avisos por WhatsApp',d:'Boas-vindas, lembrete de aula parada e aviso de certificado disponível. O custo da API do WhatsApp é pago à parte.',p:1500},
+ {id:'cad',t:'Cadastro de todos os cursos pela Bless',d:'Montamos módulos, aulas, vídeos e banco de questões de até 10 cursos, em vez de a equipe da Trion cadastrar.',p:1600}
+];
+document.getElementById('bumps').innerHTML=bumps.map(b=>`<label class="bump" for="b-${b.id}"><input type="checkbox" id="b-${b.id}" value="${b.id}"><span><b>${b.t}</b><small>${b.d}</small></span><span class="price">+ ${brl(b.p)}</span></label>`).join('');
+
+const pays=[
+ {id:'pix',t:'PIX à vista',d:'5% de desconto na assinatura',disc:.05,sched:t=>`Pagamento único de ${brl(t)} na assinatura.`},
+ {id:'half',t:'50% + 50%',d:'Na assinatura e na entrega do piloto',disc:0,sched:t=>`${brl(t/2)} na assinatura e ${brl(t/2)} na entrega do piloto (semana 8).`},
+ {id:'card',t:'Cartão em até 6x sem juros',d:'Parcelas mensais a partir da assinatura',disc:0,sched:t=>`6 parcelas de ${brl(Math.round(t/6*100)/100)} no cartão.`}
+];
+document.getElementById('pay').innerHTML=pays.map((p,i)=>`<label for="p-${p.id}"><input type="radio" name="pay" id="p-${p.id}" value="${p.id}"${i==1?' checked':''}><span><b>${p.t}</b>${p.d}</span></label>`).join('');
+
+const vol=document.getElementById('vol'),svg=document.getElementById('chart');
+const state={extra:0};
+const calc=n=>{const now=200+30*n,nova=300+Math.max(12*n,300);return{now,nova,save:now-nova}};
+
+const draw=()=>{
+ const n=+vol.value,{now,nova,save}=calc(n),I=BASE+state.extra;
+ document.getElementById('volOut').textContent=n;
+ document.getElementById('cmp').textContent=`Hoje: ${brl(now)}/mês · Nova plataforma: ${brl(nova)}/mês · ${save>0?'Economia: '+brl(save)+'/mês':'Sem economia neste volume'}`;
+ const pbm=save>0?I/save:Infinity;
+ document.getElementById('pb').textContent=save<=0?'— não compensa neste volume':pbm>36?'mais de 3 anos':(Math.round(pbm*10)/10).toLocaleString('pt-BR')+' meses';
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const M=24,L=W<520?44:62,R=14,T=16,B=30,pw=W-L-R,ph=H-T-B;
+ const ymax=Math.max(I*1.25,save>0?save*M:0,1000);
+ const step=[2000,5000,10000,20000,50000,100000].find(s=>ymax/s<=6)||200000;
+ const top=Math.ceil(ymax/step)*step;
+ const x=m=>L+m/M*pw,y=v=>T+ph-v/top*ph;
+ let g='';
+ for(let v=0;v<=top;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8ef"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?(v/1000).toLocaleString('pt-BR')+' mil':v}</text>`}
+ for(let m=0;m<=M;m+=W<520?6:3)g+=`<text x="${x(m)}" y="${H-8}" text-anchor="middle">${m===0?'mês 0':m}</text>`;
+ if(save>0){
+  const pts=[];for(let m=0;m<=M;m++)pts.push(`${x(m)},${y(Math.min(save*m,top))}`);
+  g+=`<polygon points="${x(0)},${y(0)} ${pts.join(' ')} ${x(M)},${y(0)}" fill="#4f9d2d" fill-opacity=".16"/><polyline points="${pts.join(' ')}" fill="none" stroke="#3f8a22" stroke-width="3"/>`;
+  const end=save*M;
+  g+=`<text x="${W-R}" y="${Math.max(y(Math.min(end,top))-10,T+12)}" text-anchor="end" style="font-weight:700;fill:#2f6d18">${brl(end)} economizados em 2 anos</text>`;
+ }
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(I)}" y2="${y(I)}" stroke="#0d2b52" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(I)-8}" style="font-weight:700;fill:#0d2b52">Investimento ${brl(I)}</text>`;
+ if(pbm<=M){g+=`<circle cx="${x(pbm)}" cy="${y(I)}" r="6" fill="#3f8a22" stroke="#fff" stroke-width="2"/><text x="${Math.min(x(pbm)+10,W-R-90)}" y="${y(I)+20}" style="font-weight:700;fill:#2f6d18">se paga aqui</text>`}
+ svg.innerHTML=g;
+};
+const chartObs=new ResizeObserver(draw);chartObs.observe(svg);
+vol.addEventListener('input',draw);
+
+const sum=()=>{
+ const chosen=bumps.filter(b=>document.getElementById('b-'+b.id).checked);
+ state.extra=chosen.reduce((s,b)=>s+b.p,0);
+ const pay=pays.find(p=>document.getElementById('p-'+p.id).checked);
+ const sub=BASE+state.extra,disc=Math.round(sub*pay.disc*100)/100,tot=sub-disc;
+ document.getElementById('lines').innerHTML=[[`Implantação da plataforma`,BASE],...chosen.map(b=>[b.t,b.p]),...(disc?[['Desconto PIX (5%)',-disc]]:[])].map(([t,v])=>`<div><span>${t}</span><span>${v<0?'− '+brl(-v):brl(v)}</span></div>`).join('');
+ document.getElementById('tot').textContent=brl(tot);
+ document.getElementById('sched').textContent=pay.sched(tot)+' Recorrente: R$ 12 por certificado (mínimo R$ 300/mês).';
+ draw();
+ return{chosen,pay,tot};
+};
+document.getElementById('bumps').addEventListener('change',sum);
+document.getElementById('pay').addEventListener('change',sum);
+document.getElementById('copy').addEventListener('click',()=>{
+ const{chosen,pay,tot}=sum();
+ const txt=['Proposta Bless × Trion – escolha','Implantação da plataforma: R$ 6.000',...chosen.map(b=>`+ ${b.t}: ${brl(b.p)}`),`Forma de pagamento: ${pay.t}`,`Total da implantação: ${brl(tot)}`,'Recorrente: R$ 12 por certificado (mínimo R$ 300/mês)'].join('\n');
+ const ok=()=>{document.getElementById('copied').hidden=false};
+ try{navigator.clipboard.writeText(txt).then(ok,()=>{document.getElementById('copied').hidden=false;document.getElementById('copied').textContent='Não foi possível copiar. Selecione o resumo acima.'})}catch(e){}
+});
+sum();
+}
+</script>
+</body>
+</html>
