@@ -1,5 +1,5 @@
 // Número do WhatsApp da Bless (só dígitos, com DDI 55 e DDD). Troque aqui se mudar.
-const WHATSAPP = '5584981192437';
+const WHATSAPP = '5584988840328';
 const waLink = (msg) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -117,7 +117,75 @@ function hoverPreview(items, img) {
   });
 }
 hoverPreview($$('.plist li'), $('.plist__preview'));
-hoverPreview($$('.work__list a'), $('.work__preview'));
+
+/* ---------- Projetos no ar: galeria horizontal ---------- */
+const rail = $('.work__rail');
+if (rail) {
+  const [prev, next] = $$('.work__btn');
+  const barFill = $('.work__bar span');
+  const step = () => (rail.querySelector('li')?.offsetWidth || 300) + (parseFloat(getComputedStyle(rail).columnGap) || 24);
+  const update = () => {
+    const max = rail.scrollWidth - rail.clientWidth;
+    const p = max > 0 ? rail.scrollLeft / max : 1;
+    barFill.style.setProperty('--p', Math.max(.08, p).toFixed(3));
+    prev.disabled = rail.scrollLeft <= 4;
+    next.disabled = rail.scrollLeft >= max - 4;
+  };
+  [prev, next].forEach((b) => b.addEventListener('click', () => {
+    rail.scrollBy({ left: step() * +b.dataset.dir, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  rail.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  rail.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    rail.scrollBy({ left: step() * (e.key === 'ArrowRight' ? 1 : -1), behavior: reduce ? 'auto' : 'smooth' });
+  });
+  // Arrastar com o mouse
+  if (finePointer) {
+    let down = false, moved = false, sx = 0, sl = 0;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 6) { moved = true; rail.classList.add('is-drag'); }
+      if (moved) rail.scrollLeft = sl - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      rail.classList.toggle('is-drag', false);
+      rail.scrollTo({ left: Math.round(rail.scrollLeft / step()) * step(), behavior: 'smooth' });
+    });
+    rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
+  update();
+}
+
+/* ---------- Como trabalhamos: a linha se preenche ao rolar ---------- */
+const stepsList = $('.steps__list');
+if (stepsList) {
+  const items = $$('li', stepsList);
+  if (reduce) items.forEach((li) => li.classList.add('is-on'));
+  else {
+    let ticking = false;
+    const paint = () => {
+      ticking = false;
+      const r = stepsList.getBoundingClientRect();
+      const mark = innerHeight * .6;
+      const fill = Math.min(1, Math.max(0, (mark - r.top - 22) / (r.height - 44)));
+      stepsList.style.setProperty('--fill', fill.toFixed(3));
+      items.forEach((li) => li.classList.toggle('is-on', li.getBoundingClientRect().top + 22 <= mark));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
+    addEventListener('resize', paint);
+    paint();
+  }
+}
 
 // Brilho dos cartões de produto
 $$('.pcard').forEach((c) => c.addEventListener('pointermove', (e) => {
@@ -175,7 +243,7 @@ function initMotion() {
   });
 
   // ---------- Abertura ----------
-  gsap.set('.hero__kicker, .hero__lead, .hero__cta', { autoAlpha: 0, y: 30 });
+  gsap.set('.hero__lead, .hero__cta', { autoAlpha: 0, y: 30 });
   gsap.set('.hero__stage .layer', { autoAlpha: 0 });
   const heroSplit = splits.find((s) => s.el.classList.contains('hero__title'));
   gsap.set(heroSplit.targets, { yPercent: 110 });
@@ -190,8 +258,7 @@ function initMotion() {
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=.1')
     .set(loader, { display: 'none' })
     .to(heroSplit.targets, { yPercent: 0, duration: 1.2, stagger: .1, ease: 'expo.out' }, '-=.55')
-    .to('.hero__kicker', { autoAlpha: 1, y: 0, duration: .8, ease: 'power3.out' }, '<.1')
-    .fromTo('.lion', { autoAlpha: 0, scale: 1.25 }, { autoAlpha: .9, scale: 1, duration: 1.8, ease: 'expo.out' }, '<')
+    .fromTo('.lion', { autoAlpha: 0, scale: 1.25 }, { autoAlpha: .9, scale: 1, duration: 1.8, ease: 'expo.out' }, '<.1')
     .fromTo('.dyego', { autoAlpha: 0, yPercent: 18 }, { autoAlpha: 1, yPercent: 0, duration: 1.4, ease: 'expo.out' }, '<.15')
     .fromTo('.hero__stage .card', { autoAlpha: 0, scale: .6, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: 1, stagger: .12, ease: 'back.out(1.6)' }, '<.4')
     .to('.sign', { autoAlpha: 1, duration: .8 }, '<.3')
@@ -299,8 +366,7 @@ function initMotion() {
   gsap.from('.timeline li', { autoAlpha: 0, x: -20, stagger: .2, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: tl, start: 'top 80%' } });
 
   // Portfólio e processo
-  gsap.from('.work__list li', { autoAlpha: 0, y: 50, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.work__list', start: 'top 85%' } });
-  gsap.from('.steps__list li', { autoAlpha: 0, y: 60, rotate: 2, stagger: .1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.steps__list', start: 'top 85%' } });
+  gsap.from('.work__rail li', { autoAlpha: 0, x: 120, stagger: .08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.work__rail', start: 'top 85%' } });
 
   // Orçamento: formulário sobe e o leão gira devagar ao fundo
   gsap.from('.form', { y: 100, rotate: -2, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.quote', start: 'top 70%' } });
@@ -327,7 +393,7 @@ function initMotion() {
     const cy = gsap.quickTo(cur, 'y', { duration: .25, ease: 'power3' });
     addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY); });
     document.addEventListener('pointerover', (e) => {
-      const view = e.target.closest('.work__list a');
+      const view = e.target.closest('.wcard');
       const link = e.target.closest('a, button, label, summary, .plist li');
       cur.classList.toggle('is-view', !!view);
       cur.classList.toggle('is-link', !view && !!link);
