@@ -194,10 +194,122 @@ $$('.pcard').forEach((c) => c.addEventListener('pointermove', (e) => {
   c.style.setProperty('--py', `${e.clientY - r.top}px`);
 }));
 
-/* ---------- Sem animação: mostra tudo e sai ---------- */
+/* ---------- Voltar ao topo ---------- */
+const toTop = $('.to-top');
+if (toTop) {
+  let ticking = false;
+  const paintTop = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    toTop.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    toTop.classList.toggle('is-on', scrollY > innerHeight * .8);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paintTop); } }, { passive: true });
+  addEventListener('resize', paintTop);
+  paintTop();
+  toTop.addEventListener('click', () => {
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6 });
+    else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    $('.brand').focus({ preventScroll: true });
+  });
+}
+
+/* ---------- Primeira dobra com Motion ---------- */
 const loader = $('.loader');
+if (reduce || !window.Motion) loader && loader.remove();
+else initHero(window.Motion);
+
+function initHero({ animate, stagger, scroll, inView }) {
+  const out = [.16, 1, .3, 1];
+  const hero = $('.hero');
+  const stage = $('.hero__stage');
+  const line = $('.hero__line');
+  line.innerHTML = line.textContent.trim().split(/\s+/).map((w) => `<span class="hw"><span class="hw__in">${w}</span></span>`).join(' ');
+  const words = [...$$('.hw__in', line), $('.rotator')];
+  const cards = $$('.hero__stage .card');
+
+  // Estado inicial (o loader cobre a tela enquanto isso)
+  const hide = (els) => els.forEach((el) => (el.style.opacity = 0));
+  hide([...words, ...$$('.hero__stage .layer'), $('.hero__lead'), $('.hero__cta'), $('.hero__scroll')]);
+
+  // Abertura: contador, leão some e a cortina sobe
+  const counter = $('.loader__count span');
+  loader.style.animation = 'none';
+  let started = false;
+  const start = async () => {
+    if (started) return;
+    started = true;
+    await animate(0, 100, { duration: 1.2, ease: [.65, 0, .35, 1], onUpdate: (v) => (counter.textContent = Math.round(v)) });
+    animate('.loader__lion', { scale: .8, opacity: 0 }, { duration: .35, ease: 'easeIn' });
+    animate('.loader__count', { opacity: 0 }, { duration: .25 });
+    animate(loader, { clipPath: ['inset(0 0 0% 0)', 'inset(0 0 100% 0)'] }, { duration: .9, ease: [.87, 0, .13, 1], delay: .15 })
+      .then(() => loader.remove());
+    setTimeout(reveal, 420);
+  };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  setTimeout(start, 2500); // não espera imagens lentas para sempre
+
+  function reveal() {
+    // Título: palavra por palavra, saindo do desfoque
+    animate(words, { y: ['110%', '0%'], rotate: [7, 0], opacity: [0, 1], filter: ['blur(14px)', 'blur(0px)'] },
+      { duration: 1.1, ease: out, delay: stagger(.065) });
+    animate('.hero__lead, .hero__cta', { y: [34, 0], opacity: [0, 1] }, { duration: 1, ease: out, delay: stagger(.12, { startDelay: .45 }) });
+
+    // Cena: leão abre, Dyego sobe, cartões saltam com mola
+    animate('.lion', { scale: [1.3, 1], opacity: [0, .9] }, { duration: 1.8, ease: out });
+    animate('.dyego', { y: ['22%', '0%'], opacity: [0, 1] }, { duration: 1.3, ease: out, delay: .15 });
+    animate(cards, { scale: [.4, 1], y: [50, 0], opacity: [0, 1] }, { type: 'spring', bounce: .45, duration: 1, delay: stagger(.12, { startDelay: .55 }) });
+    animate('.sign', { x: [24, 0], opacity: [0, 1] }, { duration: .9, ease: out, delay: 1.1 });
+    animate('.hero__scroll', { opacity: [0, 1] }, { duration: .6, delay: 1.5 });
+
+    setTimeout(() => {
+      cards.forEach((c) => c.classList.add('float'));
+      enableParallax();
+      startRotator();
+    }, 1800);
+  }
+
+  // Cursor: camadas seguem com física de mola, brilho acompanha
+  function enableParallax() {
+    if (!finePointer) return;
+    const glow = $('.hero__glow');
+    const layers = $$('[data-depth]', stage).map((el) => ({ el, d: parseFloat(el.dataset.depth) }));
+    let raf = 0, nx = 0, ny = 0;
+    hero.addEventListener('pointermove', (e) => {
+      nx = e.clientX / innerWidth - .5; ny = e.clientY / innerHeight - .5;
+      glow.style.setProperty('--mx', `${e.clientX}px`);
+      glow.style.setProperty('--my', `${e.clientY}px`);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        layers.forEach(({ el, d }) => animate(el, { x: -nx * 44 * d, y: -ny * 32 * d, rotate: nx * 2 * d }, { type: 'spring', stiffness: 90, damping: 18, mass: .9 }));
+      });
+    });
+    hero.addEventListener('pointerleave', () => layers.forEach(({ el }) => animate(el, { x: 0, y: 0, rotate: 0 }, { type: 'spring', stiffness: 60, damping: 14 })));
+  }
+
+  // Frase do título alterna entre os resultados
+  function startRotator() {
+    const items = $$('.rotator__word');
+    let i = 0, visible = true;
+    inView(hero, () => { visible = true; return () => { visible = false; }; });
+    setInterval(() => {
+      if (!visible || document.hidden) return;
+      const cur = items[i], next = items[(i = (i + 1) % items.length)];
+      animate(cur, { y: ['0%', '-90%'], opacity: [1, 0], filter: ['blur(0px)', 'blur(10px)'] }, { duration: .45, ease: [.7, 0, .84, 0] })
+        .then(() => cur.classList.remove('is-on'));
+      next.classList.add('is-on');
+      animate(next, { y: ['90%', '0%'], opacity: [0, 1], filter: ['blur(10px)', 'blur(0px)'] }, { duration: .8, ease: out, delay: .2 });
+    }, 2800);
+  }
+
+  // Ao rolar, o texto sobe e apaga e a cena recua
+  scroll(animate('.hero__copy', { y: [0, -160], opacity: [1, .1] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] });
+  scroll(animate(stage, { y: [0, 90], scale: [1, .92] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] });
+}
+
+/* ---------- Demais seções (GSAP) ---------- */
 if (reduce || !window.gsap) {
-  loader && loader.remove();
   $$('.manifesto__text .w').forEach((w) => (w.style.opacity = 1));
 } else {
   initMotion();
@@ -211,6 +323,7 @@ function initMotion() {
   let lenis = null;
   if (window.Lenis) {
     lenis = new Lenis({ lerp: .1, smoothWheel: true });
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -242,55 +355,8 @@ function initMotion() {
     return { el, targets: [el] };
   });
 
-  // ---------- Abertura ----------
-  gsap.set('.hero__lead, .hero__cta', { autoAlpha: 0, y: 30 });
-  gsap.set('.hero__stage .layer', { autoAlpha: 0 });
-  const heroSplit = splits.find((s) => s.el.classList.contains('hero__title'));
-  gsap.set(heroSplit.targets, { yPercent: 110 });
-
-  const counter = $('.loader__count span');
-  const intro = gsap.timeline({ paused: true });
-  const prog = { v: 0 };
-  intro
-    .to(prog, { v: 100, duration: 1.4, ease: 'power2.inOut', onUpdate: () => (counter.textContent = Math.round(prog.v)) })
-    .to('.loader__lion', { scale: .8, autoAlpha: 0, duration: .5, ease: 'power2.in' }, '-=.1')
-    .to('.loader__count', { autoAlpha: 0, duration: .3 }, '<')
-    .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=.1')
-    .set(loader, { display: 'none' })
-    .to(heroSplit.targets, { yPercent: 0, duration: 1.2, stagger: .1, ease: 'expo.out' }, '-=.55')
-    .fromTo('.lion', { autoAlpha: 0, scale: 1.25 }, { autoAlpha: .9, scale: 1, duration: 1.8, ease: 'expo.out' }, '<.1')
-    .fromTo('.dyego', { autoAlpha: 0, yPercent: 18 }, { autoAlpha: 1, yPercent: 0, duration: 1.4, ease: 'expo.out' }, '<.15')
-    .fromTo('.hero__stage .card', { autoAlpha: 0, scale: .6, y: 40 }, { autoAlpha: 1, scale: 1, y: 0, duration: 1, stagger: .12, ease: 'back.out(1.6)' }, '<.4')
-    .to('.sign', { autoAlpha: 1, duration: .8 }, '<.3')
-    .to('.hero__lead, .hero__cta', { autoAlpha: 1, y: 0, duration: .9, stagger: .1, ease: 'power3.out' }, '<-.6')
-    .add(() => $$('.hero__stage .card').forEach((c) => c.classList.add('float')));
-
-  loader.style.animation = 'none'; // o JS assume a abertura
-  const start = () => intro.play();
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-  setTimeout(start, 2500); // não espera imagens lentas para sempre
-
-  // Parallax do hero com o mouse + brilho que segue o cursor
-  const stage = $('.hero__stage'), glow = $('.hero__glow');
-  if (finePointer) {
-    const layers = $$('[data-depth]', stage).map((el) => ({
-      x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }),
-      y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }),
-      d: parseFloat(el.dataset.depth),
-    }));
-    $('.hero').addEventListener('pointermove', (e) => {
-      const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
-      layers.forEach((l) => { l.x(-nx * 40 * l.d); l.y(-ny * 30 * l.d); });
-      glow.style.setProperty('--mx', `${e.clientX}px`);
-      glow.style.setProperty('--my', `${e.clientY}px`);
-    });
-  }
-  // Hero se afasta ao rolar
-  gsap.to('.hero__copy', { yPercent: -25, autoAlpha: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to(stage, { yPercent: 12, scale: .94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-
   // Demais títulos revelam ao entrar na tela
-  splits.filter((s) => s !== heroSplit).forEach(({ el, targets }) => {
+  splits.forEach(({ el, targets }) => {
     gsap.from(targets, { yPercent: 110, duration: 1.1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
   });
   $$('[data-reveal]').filter((el) => !el.closest('.hero')).forEach((el) => {
