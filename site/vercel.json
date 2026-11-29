@@ -1,5 +1,19 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "blesstecnologia.com" }],
+      "destination": "https://blesstecnologia.com.br/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.blesstecnologia.com" }],
+      "destination": "https://blesstecnologia.com.br/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
   ]
