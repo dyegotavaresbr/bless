@@ -283,18 +283,84 @@
 <!-- Sob medida -->
 <section class="custom" id="sob-medida">
   <div class="wrap">
-    <h2 class="h2" data-split>Projetos sob medida</h2>
-    <p class="lead" data-reveal>Cada projeto tem orçamento próprio: você recebe escopo, preço e prazo por escrito depois de 20 minutos de conversa.</p>
-    <ul class="plist">
-      <li data-img="img/ref/Mobile-App-Hero-Image-2-1.webp"><span>Landing page</span><span>Página de venda com WhatsApp e pixel de anúncios</span><span>5 a 10 dias</span></li>
-      <li data-img="img/ref/responsivo.webp"><span>Site institucional</span><span>Até 5 páginas, SEO local, Google Business e LGPD</span><span>15 a 20 dias</span></li>
-      <li data-img="img/projetos/tricks.webp"><span>Loja virtual</span><span>Catálogo, frete, Pix e cartão, marketplaces</span><span>20 a 45 dias</span></li>
-      <li data-img="img/ref/suporte.webp"><span>Sistema web</span><span>Cadastros, agenda, financeiro e relatórios</span><span>2 a 4 meses</span></li>
-      <li data-img="img/ref/Mobile-App-CTA-Image-1.webp"><span>Aplicativo</span><span>Android e iOS com painel administrativo</span><span>3 a 6 meses</span></li>
-    </ul>
+    <div class="custom__head">
+      <h2 class="h2" data-split>Projetos sob medida</h2>
+      <p class="lead" data-reveal>Cada projeto tem orçamento próprio: você recebe escopo, preço e prazo por escrito depois de 20 minutos de conversa.</p>
+    </div>
+    <div class="configurator">
+      <div class="ctabs" role="tablist" aria-label="Tipos de projeto">
+        <span class="ctabs__ind" aria-hidden="true"></span>
+        <button class="ctab is-on" type="button" role="tab" id="tab-landing" aria-controls="painel-landing" aria-selected="true">
+          <span class="ctab__name">Landing page</span><span class="ctab__time">5 a 10 dias</span>
+        </button>
+        <button class="ctab" type="button" role="tab" id="tab-site" aria-controls="painel-site" aria-selected="false" tabindex="-1">
+          <span class="ctab__name">Site institucional</span><span class="ctab__time">15 a 20 dias</span>
+        </button>
+        <button class="ctab" type="button" role="tab" id="tab-loja" aria-controls="painel-loja" aria-selected="false" tabindex="-1">
+          <span class="ctab__name">Loja virtual</span><span class="ctab__time">20 a 45 dias</span>
+        </button>
+        <button class="ctab" type="button" role="tab" id="tab-sistema" aria-controls="painel-sistema" aria-selected="false" tabindex="-1">
+          <span class="ctab__name">Sistema web</span><span class="ctab__time">2 a 4 meses</span>
+        </button>
+        <button class="ctab" type="button" role="tab" id="tab-app" aria-controls="painel-app" aria-selected="false" tabindex="-1">
+          <span class="ctab__name">Aplicativo</span><span class="ctab__time">3 a 6 meses</span>
+        </button>
+      </div>
+      <div class="cpanels">
+      <article class="cpanel" role="tabpanel" id="painel-landing" aria-labelledby="tab-landing">
+        <figure class="cpanel__shot"><img src="img/projetos/poupe.webp" alt="Exemplo de landing page feito pela Bless" loading="lazy"></figure>
+        <div class="cpanel__body">
+          <p class="cpanel__time">Prazo médio: 5 a 10 dias</p>
+          <h3>Landing page</h3>
+          <p class="cpanel__desc">Uma página só, feita para transformar visita de anúncio em conversa no WhatsApp.</p>
+          <ul class="cpanel__list"><li>Texto e layout pensados para conversão</li><li>Botão de WhatsApp e formulário de contato</li><li>Pixel do Meta e tag do Google Ads instalados</li><li>Carrega rápido no celular</li></ul>
+          <a class="btn btn--lime magnetic" data-wa="Olá! Quero um orçamento para uma landing page com a Bless." href="#"><span>Pedir orçamento</span></a>
+        </div>
+      </article>
+      <article class="cpanel" role="tabpanel" id="painel-site" aria-labelledby="tab-site" hidden>
+        <figure class="cpanel__shot"><img src="img/ref/responsivo.webp" alt="Exemplo de site institucional feito pela Bless" loading="lazy"></figure>
+        <div class="cpanel__body">
+          <p class="cpanel__time">Prazo médio: 15 a 20 dias</p>
+          <h3>Site institucional</h3>
+          <p class="cpanel__desc">O endereço oficial da sua empresa no Google, com a sua cara e fácil de atualizar.</p>
+          <ul class="cpanel__list"><li>Até 5 páginas com painel para editar</li><li>SEO local para aparecer na sua cidade</li><li>Perfil no Google Business configurado</li><li>Política de privacidade e cookies (LGPD)</li></ul>
+          <a class="btn btn--lime magnetic" data-wa="Olá! Quero um orçamento para um site institucional com a Bless." href="#"><span>Pedir orçamento</span></a>
+        </div>
+      </article>
+      <article class="cpanel" role="tabpanel" id="painel-loja" aria-labelledby="tab-loja" hidden>
+        <figure class="cpanel__shot"><img src="img/projetos/tricks.webp" alt="Exemplo de loja virtual feito pela Bless" loading="lazy"></figure>
+        <div class="cpanel__body">
+          <p class="cpanel__time">Prazo médio: 20 a 45 dias</p>
+          <h3>Loja virtual</h3>
+          <p class="cpanel__desc">Venda pela internet com catálogo completo, frete calculado e pagamento na hora.</p>
+          <ul class="cpanel__list"><li>Catálogo com variações, estoque e cupons</li><li>Pix, cartão e boleto</li><li>Cálculo de frete e etiquetas de envio</li><li>Integração com marketplaces</li></ul>
+          <a class="btn btn--lime magnetic" data-wa="Olá! Quero um orçamento para uma loja virtual com a Bless." href="#"><span>Pedir orçamento</span></a>
+        </div>
+      </article>
+      <article class="cpanel" role="tabpanel" id="painel-sistema" aria-labelledby="tab-sistema" hidden>
+        <figure class="cpanel__shot"><img src="img/ref/suporte.webp" alt="Exemplo de sistema web feito pela Bless" loading="lazy"></figure>
+        <div class="cpanel__body">
+          <p class="cpanel__time">Prazo médio: 2 a 4 meses</p>
+          <h3>Sistema web</h3>
+          <p class="cpanel__desc">Um sistema do tamanho do seu processo, para sair das planilhas e do papel.</p>
+          <ul class="cpanel__list"><li>Cadastros, agenda e financeiro</li><li>Relatórios e painéis de acompanhamento</li><li>Acesso por perfil para cada pessoa da equipe</li><li>Integrações com ERP, nota fiscal e WhatsApp</li></ul>
+          <a class="btn btn--lime magnetic" data-wa="Olá! Quero um orçamento para um sistema web com a Bless." href="#"><span>Pedir orçamento</span></a>
+        </div>
+      </article>
+      <article class="cpanel" role="tabpanel" id="painel-app" aria-labelledby="tab-app" hidden>
+        <figure class="cpanel__shot"><img src="img/ref/Mobile-App-CTA-Image-1.webp" alt="Exemplo de aplicativo feito pela Bless" loading="lazy"></figure>
+        <div class="cpanel__body">
+          <p class="cpanel__time">Prazo médio: 3 a 6 meses</p>
+          <h3>Aplicativo</h3>
+          <p class="cpanel__desc">Seu negócio na tela inicial do celular do cliente, com notificações e compra em dois toques.</p>
+          <ul class="cpanel__list"><li>Android e iOS com o mesmo código</li><li>Painel administrativo na web</li><li>Notificações para os seus clientes</li><li>Publicação na Play Store e na App Store</li></ul>
+          <a class="btn btn--lime magnetic" data-wa="Olá! Quero um orçamento para um aplicativo com a Bless." href="#"><span>Pedir orçamento</span></a>
+        </div>
+      </article>
+      </div>
+    </div>
     <p class="note" data-reveal>Manutenção mensal opcional. Parcelamos em até 12x no cartão.</p>
   </div>
-  <img class="plist__preview" alt="" aria-hidden="true">
 </section>
 
 <!-- Sobre Dyego -->

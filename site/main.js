@@ -97,26 +97,50 @@ form.addEventListener('submit', (e) => {
 });
 show(0, false);
 
-/* ---------- Pré-visualização que segue o cursor (preços e portfólio) ---------- */
-function hoverPreview(items, img) {
-  if (!finePointer) return;
-  let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
-  const loop = () => {
-    cx += (x - cx) * .15; cy += (y - cy) * .15;
-    img.style.transform = `translate(${cx + 24}px, ${cy - img.offsetHeight / 2}px) rotate(${(x - cx) * .05}deg)`;
-    raf = requestAnimationFrame(loop);
+/* ---------- Projetos sob medida: abas ---------- */
+const ctabs = $$('.ctab');
+if (ctabs.length) {
+  const panels = ctabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const ind = $('.ctabs__ind');
+  const M = !reduce && window.Motion;
+  const moveInd = (tab, instant) => {
+    const box = { top: `${tab.offsetTop}px`, height: `${tab.offsetHeight}px` };
+    if (M && !instant) M.animate(ind, box, { type: 'spring', bounce: .25, duration: .6 });
+    else Object.assign(ind.style, box);
   };
-  items.forEach((el) => {
-    el.addEventListener('mouseenter', (e) => {
-      img.src = el.dataset.img; img.classList.add('on');
-      cx = x = e.clientX; cy = y = e.clientY;
-      cancelAnimationFrame(raf); loop();
+  const select = (i, focus) => {
+    const prevIdx = ctabs.findIndex((t) => t.classList.contains('is-on'));
+    if (i === prevIdx) return;
+    ctabs.forEach((t, k) => {
+      const on = k === i;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
     });
-    el.addEventListener('mousemove', (e) => { x = e.clientX; y = e.clientY; });
-    el.addEventListener('mouseleave', () => { img.classList.remove('on'); setTimeout(() => cancelAnimationFrame(raf), 400); });
+    if (focus) ctabs[i].focus();
+    ctabs[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    moveInd(ctabs[i]);
+    if (M) {
+      const p = panels[i], dir = i > prevIdx ? 1 : -1;
+      M.animate($('img', p), { x: [60 * dir, 0], rotate: [4 * dir, 0], scale: [.9, 1], opacity: [0, 1] }, { type: 'spring', bounce: .3, duration: .8 });
+      M.animate($$('.cpanel__body > *, .cpanel__list li', p), { y: [24, 0], opacity: [0, 1] }, { duration: .6, ease: [.16, 1, .3, 1], delay: M.stagger(.04) });
+    }
+  };
+  ctabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (e.key in keys) { e.preventDefault(); select((i + keys[e.key] + ctabs.length) % ctabs.length, true); }
+      if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      if (e.key === 'End') { e.preventDefault(); select(ctabs.length - 1, true); }
+    });
   });
+  const sync = () => moveInd(ctabs.find((t) => t.classList.contains('is-on')), true);
+  sync();
+  addEventListener('resize', sync);
+  document.fonts && document.fonts.ready.then(sync);
 }
-hoverPreview($$('.plist li'), $('.plist__preview'));
 
 /* ---------- Projetos no ar: galeria horizontal ---------- */
 const rail = $('.work__rail');
@@ -418,7 +442,8 @@ function initMotion() {
   cards.forEach((c) => gsap.from($('img', c), { scale: 1.25, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'top top', scrub: true } }));
 
   // Linhas de preço entram em sequência
-  gsap.from('.plist li', { autoAlpha: 0, y: 30, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.plist', start: 'top 85%' } });
+  gsap.from('.ctab', { autoAlpha: 0, x: -30, stagger: .07, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.configurator', start: 'top 85%' } });
+  gsap.from('.cpanels', { autoAlpha: 0, y: 60, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.configurator', start: 'top 85%' } });
 
   // Sobre: foto revela por cortina + parallax interno
   gsap.fromTo('.about__photo', { clipPath: 'inset(100% 0 0 0 round 32px)' }, { clipPath: 'inset(0% 0 0 0 round 32px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
@@ -460,7 +485,7 @@ function initMotion() {
     addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY); });
     document.addEventListener('pointerover', (e) => {
       const view = e.target.closest('.wcard');
-      const link = e.target.closest('a, button, label, summary, .plist li');
+      const link = e.target.closest('a, button, label, summary');
       cur.classList.toggle('is-view', !!view);
       cur.classList.toggle('is-link', !view && !!link);
     });
