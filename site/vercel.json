@@ -2,19 +2,37 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "blesstecnologia.com" }],
-      "destination": "https://blesstecnologia.com.br/:path*",
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "blesstecnologia.com"
+        }
+      ],
+      "destination": "https://blesstecnologia.com.br/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.blesstecnologia.com" }],
-      "destination": "https://blesstecnologia.com.br/:path*",
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.blesstecnologia.com"
+        }
+      ],
+      "destination": "https://blesstecnologia.com.br/$1",
       "permanent": true
     }
   ],
   "headers": [
-    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
   ]
 }
