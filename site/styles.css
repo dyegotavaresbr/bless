@@ -297,6 +297,13 @@ p { margin: 0 0 1em; }
 .hint { color: #5B5578; margin-bottom: 18px; }
 .field-title { font-weight: 600; margin: 18px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.svcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.svc { padding: 14px 16px 16px; border-radius: 20px; background: rgba(59, 49, 103, .06); box-shadow: inset 0 0 0 1px rgba(18, 14, 36, .07); transition: background .3s, box-shadow .3s; }
+.svc:has(input:checked) { background: rgba(139, 92, 246, .12); box-shadow: inset 0 0 0 1.5px rgba(139, 92, 246, .45); }
+.svc__title { margin: 0 0 10px; font: 700 .95rem var(--display); color: var(--roxo); }
+.svc:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.svc .chips span { padding: 8px 14px; font-size: .9rem; }
+@media (max-width: 520px) { .svcs { grid-template-columns: 1fr; } }
 .chips label { cursor: pointer; position: relative; }
 .chips input { position: absolute; opacity: 0; pointer-events: none; }
 .chips span { display: inline-block; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(18, 14, 36, .16); font-size: .95rem; transition: background .25s, color .25s, box-shadow .25s, transform .25s var(--ease); }
@@ -318,16 +325,25 @@ p { margin: 0 0 1em; }
 .foot__cta { display: grid; justify-items: center; text-align: center; gap: 32px; margin-bottom: clamp(70px, 10vh, 110px); }
 .foot__title { font: 800 clamp(2.2rem, 5.4vw, 4.6rem)/1 var(--display); letter-spacing: -.03em; margin: 0; max-width: 18ch; }
 .foot__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.foot__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 40px; padding-top: 48px; border-top: 1px solid var(--line); }
+.foot__grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 40px; padding-top: 48px; border-top: 1px solid var(--line); }
+.foot__icons { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; }
+.ficon {
+  position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--lavanda);
+  background: rgba(245, 243, 255, .06); box-shadow: inset 0 0 0 1px var(--line); transition: background .3s, color .3s, box-shadow .3s, scale .4s var(--ease), rotate .4s var(--ease);
+}
+.ficon:hover, .ficon:focus-visible { background: var(--lima); color: var(--ink); box-shadow: 0 0 28px -4px rgba(212, 255, 58, .7); scale: 1.08; rotate: -6deg; }
+.ficon--wa:hover, .ficon--wa:focus-visible { background: #25D366; color: #fff; box-shadow: 0 0 28px -4px rgba(37, 211, 102, .7); }
+.ficon:focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
+.ficon::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 6px; white-space: nowrap; padding: 5px 10px; border-radius: 999px;
+  background: var(--lavanda); color: var(--ink); font-size: .78rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, translate .3s var(--ease);
+}
+.ficon:hover::after, .ficon:focus-visible::after { opacity: 1; translate: -50% 0; }
 .foot__brand { display: grid; gap: 18px; align-content: start; }
 .foot__brand p { color: var(--muted); max-width: 32ch; margin: 0; }
 .foot h3 { font: 600 .95rem var(--body); color: var(--lavanda); margin-bottom: 16px; }
-.foot__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.foot__col a { color: var(--muted); text-decoration: none; transition: color .25s, padding .35s var(--ease); }
-.foot__col a:hover, .foot__col a:focus-visible { color: var(--lima); padding-left: 6px; }
-.foot__where { margin: 18px 0 0; color: var(--menta); font-size: .92rem; }
 .foot__giant { font: 800 clamp(6rem, 27vw, 26rem)/.8 var(--display); letter-spacing: -.06em; margin: 70px 0 28px; text-align: center; background: linear-gradient(180deg, var(--violeta), transparent 85%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
-.foot__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.foot__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .foot__legal p { margin: 0; }
 
 /* WhatsApp flutuante */
@@ -575,8 +591,6 @@ p { margin: 0 0 1em; }
   .cpanel { grid-template-columns: 1fr; min-height: 0; }
   .cpanel__shot img { max-height: 240px; }
   .quote__in { grid-template-columns: 1fr; }
-  .foot__grid { grid-template-columns: 1fr 1fr; }
-  .foot__brand { grid-column: 1 / -1; }
   /* Menu de pontos no celular: mais compacto, com o nome da seção ativa ao rolar */
   .dots { left: 4px; }
   .dots ul { padding: 8px 3px; gap: 1px; background: rgba(18, 14, 36, .62); }
