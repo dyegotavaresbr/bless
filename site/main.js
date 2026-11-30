@@ -13,14 +13,23 @@ $$('[data-wa]').forEach((el) => { el.href = waLink(el.dataset.wa); el.target = '
 $('#ano').textContent = new Date().getFullYear();
 
 const nav = $('.nav'), toggle = $('.nav__toggle');
-toggle.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
+const setMenu = (open) => {
+  nav.classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
+  document.documentElement.classList.toggle('nav-open', open);
   document.body.style.overflow = open ? 'hidden' : '';
-});
-$$('a', nav).forEach((a) => a.addEventListener('click', () => {
-  nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '';
-}));
+  if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
+  (window.__heroAnims || []).forEach((a) => (open ? a.pause() : a.play()));
+};
+toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+$$('a', nav).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); } });
+
+// Pulso e brilho dos botões só enquanto estão na tela
+if ('IntersectionObserver' in window && !reduce) {
+  const io = new IntersectionObserver((es) => es.forEach((en) => en.target.classList.toggle('is-live', en.isIntersecting)), { rootMargin: '60px' });
+  $$('.btn').forEach((b) => io.observe(b));
+}
 
 // Faixa de clientes (duplicada para rolar sem emenda)
 const logos = ['thermas_logo.webp', 'logo_sopudim.webp', 'tricks.webp', 'mgo.webp', 'solidariedade.webp', 'poupe.webp', 'fixe.png', 'engefixe.png', 'decora.png', 'f5.png', 'rnemd.png', 'ccom.png', 'meubox.png', 'bqmil.webp', 'logo_balcao.webp', 'logo_ellephant.webp', 'logo_hcm.webp', 'valeveneto.webp', 'milmares.webp', 'jpatricio.webp', 'blogdosaulo.webp', 'logo-3-1.webp'];
@@ -275,6 +284,7 @@ else initHero(window.Motion);
 
 function initHero({ animate, stagger, scroll, inView }) {
   const out = [.16, 1, .3, 1];
+  const small = matchMedia('(max-width: 860px)').matches;
   const hero = $('.hero');
   const stage = $('.hero__stage');
   const line = $('.hero__line');
@@ -300,8 +310,9 @@ function initHero({ animate, stagger, scroll, inView }) {
       .then(() => loader.remove());
     setTimeout(reveal, 420);
   };
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-  setTimeout(start, 2500); // não espera imagens lentas para sempre
+  const heroImgs = $$('.hero__stage img').map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
+  Promise.all(heroImgs).then(start);
+  setTimeout(start, 1600); // não espera imagens lentas para sempre
 
   function reveal() {
     // Título: palavra por palavra, saindo do desfoque
@@ -358,18 +369,22 @@ function initHero({ animate, stagger, scroll, inView }) {
   }
 
   // Fundo: manchas de luz flutuando, grade em movimento e faíscas subindo
-  animate('.blob--a', { x: [0, 120, -40, 0], y: [0, 60, 120, 0], scale: [1, 1.15, .95, 1] }, { duration: 22, repeat: Infinity, ease: 'easeInOut' });
-  animate('.blob--b', { x: [0, -140, -60, 0], y: [0, 90, -30, 0], scale: [1, .9, 1.2, 1] }, { duration: 26, repeat: Infinity, ease: 'easeInOut' });
-  animate('.blob--c', { x: [0, 90, -110, 0], y: [0, -70, -20, 0], scale: [1, 1.2, 1, 1] }, { duration: 30, repeat: Infinity, ease: 'easeInOut' });
-  animate('.hero__grid', { backgroundPosition: ['0px 0px', '0px 64px'] }, { duration: 3, repeat: Infinity, ease: 'linear' });
+  const heroAnims = window.__heroAnims = [];
+  const keep = (a) => (heroAnims.push(a), a);
+  keep(animate('.blob--a', { x: [0, 120, -40, 0], y: [0, 60, 120, 0], scale: [1, 1.15, .95, 1] }, { duration: 22, repeat: Infinity, ease: 'easeInOut' }));
+  keep(animate('.blob--b', { x: [0, -140, -60, 0], y: [0, 90, -30, 0], scale: [1, .9, 1.2, 1] }, { duration: 26, repeat: Infinity, ease: 'easeInOut' }));
+  if (!small) keep(animate('.blob--c', { x: [0, 90, -110, 0], y: [0, -70, -20, 0], scale: [1, 1.2, 1, 1] }, { duration: 30, repeat: Infinity, ease: 'easeInOut' }));
+  if (!small) keep(animate('.hero__grid i', { y: [0, 64] }, { duration: 3, repeat: Infinity, ease: 'linear' }));
   const sparks = $('.hero__sparks');
-  for (let k = 0; k < 22; k++) {
+  for (let k = 0; k < (small ? 8 : 18); k++) {
     const s = document.createElement('i');
     s.style.left = `${Math.random() * 100}%`;
     sparks.appendChild(s);
-    animate(s, { y: [0, -(innerHeight * (.5 + Math.random() * .6))], x: [0, (Math.random() - .5) * 80], opacity: [0, 1, 0] },
-      { duration: 6 + Math.random() * 7, delay: Math.random() * 8, repeat: Infinity, ease: 'linear' });
+    keep(animate(s, { y: [0, -(innerHeight * (.5 + Math.random() * .6))], x: [0, (Math.random() - .5) * 80], opacity: [0, 1, 0] },
+      { duration: 6 + Math.random() * 7, delay: Math.random() * 8, repeat: Infinity, ease: 'linear' }));
   }
+
+  inView(hero, () => { heroAnims.forEach((a) => a.play()); return () => heroAnims.forEach((a) => a.pause()); });
 
   // Ao rolar, o texto sobe e apaga e a cena recua
   scroll(animate('.hero__copy', { y: [0, -160], opacity: [1, .1] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] });
@@ -450,8 +465,10 @@ function initMotion() {
     const dir = parseFloat(row.dataset.velocity);
     const half = () => row.scrollWidth / 2;
     let x = dir > 0 ? 0 : -half(), boost = 0;
-    ScrollTrigger.create({ trigger: '.bigmarquee', onUpdate: (s) => { boost = gsap.utils.clamp(-30, 30, s.getVelocity() / 120); } });
+    let onScreen = false;
+    ScrollTrigger.create({ trigger: '.bigmarquee', start: 'top bottom', end: 'bottom top', onToggle: (s) => (onScreen = s.isActive), onUpdate: (s) => { boost = gsap.utils.clamp(-30, 30, s.getVelocity() / 120); } });
     gsap.ticker.add(() => {
+      if (!onScreen || document.documentElement.classList.contains('nav-open')) return;
       boost *= .92;
       x -= (1 + Math.abs(boost)) * dir;
       const h = half();
