@@ -242,7 +242,15 @@ if (toTop) {
 const dotLinks = $$('.dots a');
 if (dotLinks.length) {
   const targets = dotLinks.map((a) => document.getElementById(a.dataset.dot)).filter(Boolean);
-  let tick = false;
+  const dotsNav = $('.dots');
+  let tick = false, quiet = 0, lastId = '';
+  // No celular, o nome da seção ativa aparece enquanto a pessoa rola e some logo depois
+  const talk = () => {
+    dotsNav.classList.add('is-talking');
+    clearTimeout(quiet);
+    quiet = setTimeout(() => dotsNav.classList.remove('is-talking'), 1600);
+  };
+  addEventListener('scroll', talk, { passive: true });
   const paintDots = () => {
     tick = false;
     const mid = innerHeight * .45;
@@ -250,6 +258,7 @@ if (dotLinks.length) {
     targets.forEach((t) => { if (t.getBoundingClientRect().top <= mid) cur = t; });
     dotLinks.forEach((a) => {
       const on = a.dataset.dot === cur.id;
+      if (on && cur.id !== lastId) { lastId = cur.id; talk(); }
       a.classList.toggle('is-on', on);
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
@@ -479,17 +488,6 @@ function initMotion() {
   // Linhas de preço entram em sequência
   gsap.from('.ctab', { autoAlpha: 0, x: -30, stagger: .07, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.configurator', start: 'top 85%' } });
   gsap.from('.cpanels', { autoAlpha: 0, y: 60, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.configurator', start: 'top 85%' } });
-
-  // Sobre: foto revela por cortina + parallax interno
-  gsap.fromTo('.about__photo', { clipPath: 'inset(100% 0 0 0 round 32px)' }, { clipPath: 'inset(0% 0 0 0 round 32px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
-  gsap.fromTo('.about__photo img', { yPercent: -10 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
-  $$('[data-count]').forEach((el) => {
-    const o = { v: 0 };
-    gsap.to(o, { v: +el.dataset.count, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => (el.textContent = Math.round(o.v)) });
-  });
-  const tl = $('.timeline');
-  gsap.fromTo(tl, { '--draw': 0 }, { '--draw': 1, ease: 'none', scrollTrigger: { trigger: tl, start: 'top 80%', end: 'bottom 55%', scrub: true } });
-  gsap.from('.timeline li', { autoAlpha: 0, x: -20, stagger: .2, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: tl, start: 'top 80%' } });
 
   // Portfólio e processo
   gsap.from('.work__rail li', { autoAlpha: 0, x: 120, stagger: .08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.work__rail', start: 'top 85%' } });
