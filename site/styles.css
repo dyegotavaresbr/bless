@@ -591,15 +591,15 @@ p { margin: 0 0 1em; }
   .cpanel { grid-template-columns: 1fr; min-height: 0; }
   .cpanel__shot img { max-height: 240px; }
   .quote__in { grid-template-columns: 1fr; }
-  /* Menu de pontos no celular: mais compacto, com o nome da seção ativa ao rolar */
-  .dots { left: 4px; }
-  .dots ul { padding: 8px 3px; gap: 1px; background: rgba(18, 14, 36, .62); }
-  .dots a { width: 16px; height: 16px; }
+  /* Menu de pontos no celular: horizontal, ao lado do botão de voltar ao topo */
+  .dots { left: auto; right: 86px; top: auto; bottom: 31px; translate: none; }
+  .dots ul { display: flex; align-items: center; gap: 0; padding: 4px 6px; background: rgba(18, 14, 36, .72); }
+  .dots a { width: 17px; height: 22px; }
   .dots__pt { width: 5px; height: 5px; }
-  .dots a.is-on .dots__pt { width: 5px; height: 14px; }
-  .dots__label { left: calc(100% + 8px); padding: 4px 10px; font-size: .72rem; }
+  .dots a.is-on .dots__pt { width: 14px; height: 5px; }
+  .dots__label { left: 50%; top: auto; bottom: calc(100% + 10px); translate: -50% 4px; padding: 4px 10px; font-size: .72rem; }
   .dots a:hover .dots__label { opacity: 0; }
-  .dots.is-talking a.is-on .dots__label, .dots a:focus-visible .dots__label { opacity: 1; translate: 0 -50%; }
+  .dots.is-talking a.is-on .dots__label, .dots a:focus-visible .dots__label { opacity: 1; translate: -50% 0; }
 }
 @media (max-width: 520px) {
   body { font-size: 16px; }
