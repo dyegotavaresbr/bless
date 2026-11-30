@@ -44,7 +44,12 @@ const track = $('#clientes');
 
 // Manifesto: cada palavra vira um span para acender ao rolar
 const manifesto = $('[data-words]');
-manifesto.innerHTML = manifesto.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+const splitWords = (el, make) => {
+  const words = el.textContent.trim().split(/\s+/);
+  el.textContent = '';
+  words.forEach((w, i) => { if (i) el.append(' '); el.append(make(w)); });
+};
+splitWords(manifesto, (w) => Object.assign(document.createElement('span'), { className: 'w', textContent: w }));
 
 // Cartões de segmento: índice para o empilhamento
 $$('.scard').forEach((c, i) => c.style.setProperty('--i', i));
@@ -288,7 +293,11 @@ function initHero({ animate, stagger, scroll, inView }) {
   const hero = $('.hero');
   const stage = $('.hero__stage');
   const line = $('.hero__line');
-  line.innerHTML = line.textContent.trim().split(/\s+/).map((w) => `<span class="hw"><span class="hw__in">${w}</span></span>`).join(' ');
+  splitWords(line, (w) => {
+    const outer = Object.assign(document.createElement('span'), { className: 'hw' });
+    outer.append(Object.assign(document.createElement('span'), { className: 'hw__in', textContent: w }));
+    return outer;
+  });
   const words = [...$$('.hw__in', line), $('.rotator')];
   const cards = $$('.hero__stage .card');
 
