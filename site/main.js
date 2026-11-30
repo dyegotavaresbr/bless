@@ -238,6 +238,27 @@ if (toTop) {
   });
 }
 
+/* ---------- Menu vertical com pontos ---------- */
+const dotLinks = $$('.dots a');
+if (dotLinks.length) {
+  const targets = dotLinks.map((a) => document.getElementById(a.dataset.dot)).filter(Boolean);
+  let tick = false;
+  const paintDots = () => {
+    tick = false;
+    const mid = innerHeight * .45;
+    let cur = targets[0];
+    targets.forEach((t) => { if (t.getBoundingClientRect().top <= mid) cur = t; });
+    dotLinks.forEach((a) => {
+      const on = a.dataset.dot === cur.id;
+      a.classList.toggle('is-on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(paintDots); } }, { passive: true });
+  addEventListener('resize', paintDots);
+  paintDots();
+}
+
 /* ---------- Primeira dobra com Motion ---------- */
 const loader = $('.loader');
 if (reduce || !window.Motion) loader && loader.remove();
@@ -325,6 +346,20 @@ function initHero({ animate, stagger, scroll, inView }) {
       next.classList.add('is-on');
       animate(next, { y: ['90%', '0%'], opacity: [0, 1], filter: ['blur(10px)', 'blur(0px)'] }, { duration: .8, ease: out, delay: .2 });
     }, 2800);
+  }
+
+  // Fundo: manchas de luz flutuando, grade em movimento e faíscas subindo
+  animate('.blob--a', { x: [0, 120, -40, 0], y: [0, 60, 120, 0], scale: [1, 1.15, .95, 1] }, { duration: 22, repeat: Infinity, ease: 'easeInOut' });
+  animate('.blob--b', { x: [0, -140, -60, 0], y: [0, 90, -30, 0], scale: [1, .9, 1.2, 1] }, { duration: 26, repeat: Infinity, ease: 'easeInOut' });
+  animate('.blob--c', { x: [0, 90, -110, 0], y: [0, -70, -20, 0], scale: [1, 1.2, 1, 1] }, { duration: 30, repeat: Infinity, ease: 'easeInOut' });
+  animate('.hero__grid', { backgroundPosition: ['0px 0px', '0px 64px'] }, { duration: 3, repeat: Infinity, ease: 'linear' });
+  const sparks = $('.hero__sparks');
+  for (let k = 0; k < 22; k++) {
+    const s = document.createElement('i');
+    s.style.left = `${Math.random() * 100}%`;
+    sparks.appendChild(s);
+    animate(s, { y: [0, -(innerHeight * (.5 + Math.random() * .6))], x: [0, (Math.random() - .5) * 80], opacity: [0, 1, 0] },
+      { duration: 6 + Math.random() * 7, delay: Math.random() * 8, repeat: Infinity, ease: 'linear' });
   }
 
   // Ao rolar, o texto sobe e apaga e a cena recua
