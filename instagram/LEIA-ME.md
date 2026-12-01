@@ -2,9 +2,10 @@
 
 Abra `index.html` no navegador (funciona offline). Escolha uma **ideia de post** ou monte do zero, envie a **foto real** do aparelho e clique em **Baixar PNG** (1080 px).
 
-## Três tipos de arte
+## Quatro tipos de arte
 | Tipo | Para quê | Destaques |
 |---|---|---|
+| **Vitrine** (padrão) | Disponibilidade, no estilo dos posts da loja | Foto cheia (aparelho na mão, caixas), nome do modelo no topo, pílulas de GB e cor, selo NOVO-LACRADO, botão Disponível. No seminovo: painel de baixo com GIGAS, garantia, bateria com ciclos e preço |
 | **Produto** | Anúncio do aparelho | Modelo gigante, cartões de **GB** e **bateria** (barra de 10 segmentos), cor, preço no Pix, parcelado e garantia |
 | **Destaque** | Um número que conta a história | "92%" de bateria, "256 GB", "10x", "Troca" em tamanho máximo, com título e texto |
 | **Dica** | Educativo / carrossel | Título, subtítulo e lista numerada de 3 a 5 itens |

@@ -33,7 +33,7 @@ input[type=file]{font-size:12px;color:#B9B3E6;width:100%}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid #0E0B22;cursor:pointer}
 .sw button.on{outline:2px solid #fff}
 .f{display:none}
-body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
+body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
 .hint{font-size:11.5px;color:#8C86B8;line-height:1.45;margin-top:6px}
 .dl{width:100%;font:inherit;font-weight:700;font-size:15px;padding:14px;border:0;border-radius:12px;background:#FF2FA8;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 0 24px rgba(255,47,168,.45)}
 .ideas{display:grid;gap:7px}
@@ -176,12 +176,58 @@ body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[
 .art.story .it p,.art.reels .it p{font-size:28px}
 .art.reels .dtitle,.art.reels .dsub{text-align:center}
 
+
+/* ---- vitrine (padrão de loja: foto cheia + pílulas) ---- */
+.art{--k:.82}
+.art.story,.art.reels{--k:1}
+.art.l-loja .giant{display:none}
+.art.l-loja .shade{display:block;opacity:var(--shade,.85);background:linear-gradient(180deg,rgba(7,6,26,.88) 0,rgba(7,6,26,.25) 24%,rgba(7,6,26,0) 40%,rgba(7,6,26,0) 62%,rgba(7,6,26,.9) 100%)}
+.art.l-loja.semi .shade{background:linear-gradient(180deg,rgba(7,6,26,.55) 0,rgba(7,6,26,0) 20%,rgba(7,6,26,0) 34%,rgba(7,6,26,.93) 62%,rgba(7,6,26,.98) 100%)}
+.art.l-loja .bgfx{opacity:1}
+.art.l-loja.full .bgfx{opacity:0}
+.art.l-loja .loja{display:flex}
+.art.l-loja.cut .photo{top:25%;bottom:30%}
+.loja{align-items:center;text-align:center}
+.lj-top,.lj-bot{display:flex;flex-direction:column;align-items:center;gap:calc(14px*var(--k));width:100%}
+.lj-bot{gap:calc(12px*var(--k))}
+.lj-title{font-family:'Bricolage Grotesque';font-weight:700;letter-spacing:-.035em;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.65);color:#fff}
+.lj-title .l1{display:inline-flex;align-items:center;gap:calc(16px*var(--k));font-size:calc(116px*var(--k));white-space:nowrap}
+.lj-title .l2{display:block;font-size:calc(88px*var(--k));font-weight:400;margin-top:calc(-6px*var(--k));white-space:nowrap}
+.lj-title.one .l1{font-size:calc(92px*var(--k))}
+.lj-title em{font-style:normal;color:var(--neon);text-shadow:0 0 36px var(--neonG),0 6px 24px rgba(0,0,0,.6)}
+.lj-title svg.apple{height:calc(96px*var(--k));width:auto;flex:none}
+.lj-title.one svg.apple{height:calc(78px*var(--k))}
+.lj-sub{display:flex;align-items:center;gap:calc(18px*var(--k));font-family:'Instrument Serif';font-style:italic;font-size:calc(52px*var(--k));color:var(--neon);text-shadow:0 0 24px var(--neonG);line-height:1}
+.lj-sub:before,.lj-sub:after{content:"";width:calc(120px*var(--k));height:2px;background:linear-gradient(90deg,transparent,var(--neon))}
+.lj-sub:after{transform:scaleX(-1)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:calc(14px*var(--k));padding:calc(12px*var(--k)) calc(34px*var(--k));border-radius:99px;background:rgba(10,8,32,.8);border:calc(3px*var(--k)) solid rgba(255,255,255,.6);box-shadow:0 10px 26px rgba(0,0,0,.45);font-weight:700;font-size:calc(40px*var(--k));letter-spacing:.01em;color:#fff;white-space:nowrap}
+.pill b{color:var(--neon);text-shadow:0 0 18px var(--neonG);font-weight:800}
+.pill.neon{border-color:var(--neon);box-shadow:0 0 28px var(--neonG),0 10px 26px rgba(0,0,0,.45)}
+.pill.fill{background:var(--neon);border-color:rgba(255,255,255,.7);color:var(--ink);font-weight:800;font-size:calc(46px*var(--k));text-transform:uppercase;box-shadow:0 0 44px var(--neonG),0 10px 26px rgba(0,0,0,.45)}
+.pill.sm{font-size:calc(31px*var(--k));padding:calc(9px*var(--k)) calc(26px*var(--k))}
+.pill svg{height:calc(40px*var(--k));width:auto;flex:none}
+.pill.wide{min-width:78%}
+.prow{display:flex;gap:calc(14px*var(--k));justify-content:center;flex-wrap:wrap}
+.cdot{width:calc(38px*var(--k));height:calc(38px*var(--k));border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25);flex:none}
+.bat-ico{display:inline-flex;gap:3px;padding:3px;border:calc(3px*var(--k)) solid #fff;border-radius:calc(9px*var(--k));position:relative;margin-right:calc(8px*var(--k))}
+.bat-ico:after{content:"";position:absolute;right:calc(-10px*var(--k));top:30%;height:40%;width:calc(5px*var(--k));background:#fff;border-radius:0 3px 3px 0}
+.bat-ico i{width:calc(15px*var(--k));height:calc(26px*var(--k));border-radius:3px;background:rgba(255,255,255,.2)}
+.bat-ico i.on{background:#3BE05A;box-shadow:0 0 8px #3BE05A}
+.pill .cy{font-weight:500;font-size:.78em;opacity:.9;margin-left:calc(4px*var(--k))}
+.lj-price{width:86%;background:var(--neon);color:var(--ink);border-radius:calc(26px*var(--k));padding:calc(8px*var(--k)) calc(30px*var(--k)) calc(12px*var(--k));font-family:'Bricolage Grotesque';font-weight:800;font-size:calc(100px*var(--k));letter-spacing:-.03em;line-height:1.05;box-shadow:0 0 50px var(--neonG),0 14px 30px rgba(0,0,0,.45);border:calc(3px*var(--k)) solid rgba(255,255,255,.55)}
+.lj-price em{font-style:normal;font-size:.5em;margin-right:.12em;vertical-align:.45em;letter-spacing:0}
+.lj-price small{display:block;font-family:Inter;font-size:calc(26px*var(--k));font-weight:700;letter-spacing:.02em;margin-top:-.2em;opacity:.8}
+.btn{display:inline-flex;align-items:center;gap:calc(16px*var(--k));padding:calc(14px*var(--k)) calc(52px*var(--k));border-radius:99px;background:linear-gradient(180deg,#34E873,#10A548);color:#fff;font-weight:800;font-size:calc(46px*var(--k));border:calc(3px*var(--k)) solid rgba(255,255,255,.55);box-shadow:0 0 36px rgba(52,232,115,.55),0 10px 24px rgba(0,0,0,.4)}
+.btn svg{height:calc(42px*var(--k));width:auto}
+.lj-handle{display:flex;align-items:center;gap:10px;font-size:calc(26px*var(--k));font-weight:600;color:rgba(255,255,255,.9);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.lj-handle img{height:calc(40px*var(--k))}
+
 /* guias */
 .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.16);border:1px dashed rgba(0,160,255,.8);display:none;z-index:9;font:600 18px Inter;color:#7cc4ff;padding:8px}
 body.guides .guide{display:block}
 </style>
 </head>
-<body data-layout="produto">
+<body data-layout="loja">
 
 <aside class="panel">
   <h1><img id="logoMini" alt="">Compre na Bless</h1>
@@ -198,7 +244,7 @@ body.guides .guide{display:block}
 
   <details open><summary>Arte</summary><div>
     <span class="lbl" style="margin-top:0">Tipo de arte</span>
-    <div class="seg" id="layout"><button data-v="produto" class="on">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
+    <div class="seg" id="layout"><button data-v="loja" class="on">Vitrine</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
     <span class="lbl">Formato</span>
     <div class="seg" id="fmt"><button data-v="feed" class="on">Feed 4:5</button><button data-v="story">Story</button><button data-v="reels">Capa Reels</button></div>
     <span class="lbl">Condição</span>
@@ -218,17 +264,18 @@ body.guides .guide{display:block}
   </div></details>
 
   <details open><summary>Textos</summary><div>
-    <div class="f" data-for="produto destaque">
+    <div class="f" data-for="produto destaque loja">
       <div class="row"><div><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 14"></div><div><label>Linha 2 (neon)</label><input type="text" id="m2" value="Pro Max"></div></div>
-      <div class="row"><div><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div><div><label>Cor do aparelho</label><input type="text" id="corn" value="Roxo-profundo"></div></div>
+      <div class="row"><div><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div><div><label>Cor (várias: separe por vírgula)</label><input type="text" id="corn" value="Azul"></div></div>
     </div>
-    <div class="f" data-for="produto">
-      <label>Frase de abertura</label><input type="text" id="eyebrow" value="Chegou na Bless">
-      <div class="row"><div><label>Bateria (%)</label><input type="text" id="bat" value="100"></div><div><label>Preço à vista (Pix)</label><input type="text" id="preco" value="7.499"></div></div>
-      <label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799">
-      <label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple · Nota fiscal">
-      <label>Rodapé (direita)</label><input type="text" id="perks" value="Aceitamos seu usado na troca">
+    <div class="f" data-for="produto"><label>Frase de abertura</label><input type="text" id="eyebrow" value="Chegou na Bless"></div>
+    <div class="f" data-for="produto loja">
+      <div class="row"><div><label>Bateria (%)</label><input type="text" id="bat" value="100"></div><div><label>Preço (vazio = sem preço)</label><input type="text" id="preco" value="7.499"></div></div>
     </div>
+    <div class="f" data-for="loja"><div class="row"><div><label>Ciclos de carga</label><input type="text" id="ciclos" value="265"></div><div><label>Botão de status</label><input type="text" id="status" value="Disponível"></div></div></div>
+    <div class="f" data-for="produto"><label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799"></div>
+    <div class="f" data-for="produto loja"><label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
+    <div class="f" data-for="produto"><label>Rodapé (direita)</label><input type="text" id="perks" value="Aceitamos seu usado na troca"></div>
     <div class="f" data-for="destaque">
       <div class="row"><div><label>Número grande</label><input type="text" id="sv" value="92%"></div><div><label>Rótulo</label><input type="text" id="sl" value="Saúde da bateria"></div></div>
       <label>Título (serifa)</label><input type="text" id="sh" value="Quase nova.">
@@ -256,6 +303,7 @@ body.guides .guide{display:block}
     <div class="photo" id="photoBox"></div>
     <div class="shade"></div>
 
+    <section class="L loja"><div class="lj-top" id="ljTop"></div><div class="sp"></div><div class="lj-bot" id="ljBot"></div></section>
     <section class="L produto">
       <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
       <div class="tagrow"><span class="tagTxt"></span></div>
@@ -294,7 +342,7 @@ body.guides .guide{display:block}
 
 <script>
 const A = window.BLESS_ASSETS, $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
-const state = {layout:'produto', fmt:'feed', cond:'novo', cor:'neon-rosa', modo:'auto', foto:null, fotoCut:false};
+const state = {layout:'loja', fmt:'feed', cond:'novo', cor:'neon-rosa', modo:'auto', foto:null, fotoCut:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- cores ---------- */
@@ -317,7 +365,7 @@ function lionIn(color){
   x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return tintCache[color] = c.toDataURL('image/png');
 }
-const COLORMAP = [['preto','#1c1c1e'],['meia-noite','#1f2433'],['branco','#f5f5f0'],['estelar','#f0e8dc'],['prata','#d8d9db'],['silver','#d8d9db'],['grafite','#4a4a4f'],['cinza','#6c6c70'],['gray','#6c6c70'],['azul','#3f6fb5'],['sierra','#9bb8d8'],['rosa','#f3b8c8'],['pink','#f3b8c8'],['roxo','#6b4a9c'],['lavanda','#c9b7e6'],['dourado','#e8cfa0'],['gold','#e8cfa0'],['verde','#4f7a62'],['vermelho','#c8202f'],['product','#c8202f'],['amarelo','#f2d95c'],['laranja','#f08a3a'],['titânio','#b9a88f'],['titanio','#b9a88f'],['deserto','#c4a07a'],['natural','#b8b2a7'],['coral','#f08a7a']];
+const COLORMAP = [['vinho','#7a1f2e'],['bordô','#7a1f2e'],['black','#1c1c1e'],['white','#f5f5f0'],['blue','#3f6fb5'],['red','#c8202f'],['preto','#1c1c1e'],['meia-noite','#1f2433'],['branco','#f5f5f0'],['estelar','#f0e8dc'],['prata','#d8d9db'],['silver','#d8d9db'],['grafite','#4a4a4f'],['cinza','#6c6c70'],['gray','#6c6c70'],['azul','#3f6fb5'],['sierra','#9bb8d8'],['rosa','#f3b8c8'],['pink','#f3b8c8'],['roxo','#6b4a9c'],['lavanda','#c9b7e6'],['dourado','#e8cfa0'],['gold','#e8cfa0'],['verde','#4f7a62'],['vermelho','#c8202f'],['product','#c8202f'],['amarelo','#f2d95c'],['laranja','#f08a3a'],['titânio','#b9a88f'],['titanio','#b9a88f'],['deserto','#c4a07a'],['natural','#b8b2a7'],['coral','#f08a7a']];
 function dotColor(n){ n = (n || '').toLowerCase(); for (const [k, v] of COLORMAP) if (n.includes(k)) return v; return '#888'; }
 
 /* ---------- ideias de post ---------- */
@@ -369,6 +417,15 @@ const IDEAS = [
  {t:'Pix ou parcelado', s:'Destaque · story', layout:'destaque', fmt:'story', cond:'novo',
   set:{sv:'10x', sl:'No cartão ou no Pix', sh:'Cabe no seu bolso.', st:'Pix à vista ou parcelado. Fale com a gente e veja a melhor condição.', cta:'Chame no direct ↑'},
   cap:'Pix à vista ou parcelado. Chame no direct e veja a melhor condição.\n\n#iphone #compreinabless'},
+ {t:'Vitrine: novo lacrado disponível', s:'Vitrine · story · foto da loja', top:true, layout:'loja', fmt:'story', cond:'novo',
+  set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Blue', gar:'1 ano de garantia Apple', preco:'', status:'Disponível'},
+  cap:'iPhone 17 Pro Max 256GB, novo e lacrado, com 1 ano de garantia Apple.\n\nDisponível agora. Chama no direct para reservar o seu.\n\n#iphone17 #iphonenovo #lacrado #compreinabless'},
+ {t:'Vitrine: novo em duas cores', s:'Vitrine · feed · foto da loja', top:true, layout:'loja', fmt:'feed', cond:'novo',
+  set:{m1:'iPhone 17', m2:'', gb:'256 GB', corn:'White, Black', gar:'1 ano de garantia Apple', preco:'', status:'Disponível'},
+  cap:'iPhone 17 256GB novo-lacrado nas cores White e Black.\n\nDisponível. Chama no direct.\n\n#iphone17 #iphonenovo #compreinabless'},
+ {t:'Vitrine: seminovo com bateria e ciclos', s:'Vitrine · story · foto do aparelho', top:true, layout:'loja', fmt:'story', cond:'semi',
+  set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Azul', bat:'94', ciclos:'265', gar:'Garantia até fevereiro', preco:'7.097', status:'Disponível'},
+  cap:'iPhone 17 Pro Max 256GB seminovo, bateria 94% com apenas 265 ciclos, garantia até fevereiro.\n\nR$ 7.097. Disponível. Chama no direct.\n\n#iphoneseminovo #iphone17promax #compreinabless'},
 ];
 
 /* ---------- renderização ---------- */
@@ -376,10 +433,47 @@ const val = id => $(id).value;
 const segs = p => Array.from({length:10}, (_, i) => `<i class="${i < Math.round(p / 10) ? 'on' : ''}"></i>`).join('');
 const numUnit = s => { const m = String(s).trim().match(/^(\d+[.,]?\d*)\s*(.*)$/); return m ? [m[1], m[2]] : [s, '']; };
 
+
+const APPLE = 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701';
+const ICO = {
+  apple:'<svg class="apple" viewBox="0 0 24 24" fill="currentColor"><path d="' + APPLE + '"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#fff" stroke="none"/><path d="m7 12.4 3.4 3.4L17 9" stroke="#10A548"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.5 8.5 4.5v10L12 21.5 3.5 17V7z"/><path d="m3.7 7 8.3 4.5L20.3 7M12 11.5v10"/></svg>'
+};
+function renderLoja(){
+  const semi = state.cond === 'semi', m1 = val('m1'), m2 = val('m2');
+  const cores = val('corn').split(/[,|\/]/).map(x => x.trim()).filter(Boolean);
+  const [gn, gu] = numUnit(val('gb')); const gbTxt = `${gn}${(gu || 'GB').toUpperCase()}`;
+  const unidade = /t/i.test(gu) ? 'TERAS' : 'GIGAS';
+  const btn = val('status') ? `<div class="btn">${esc(val('status'))}${ICO.check}</div>` : '';
+  const handle = `<div class="lj-handle"><img class="lion" src="${lionIn(CORES[state.cor].neon)}" alt="">@compreinabless</div>`;
+  const gar = val('gar') ? `<div class="pill">${ICO.shield}${esc(val('gar'))}</div>` : '';
+  const price = val('preco') ? `<div class="lj-price"><em>R$</em>${esc(val('preco'))}${val('parc') && state.fmt !== 'feed' ? `<small>ou ${esc(val('parc'))}</small>` : ''}</div>` : '';
+  if (!semi){
+    $('ljTop').innerHTML =
+      `<div class="lj-title"><span class="l1">${ICO.apple}<span>${esc(m1)}</span></span>${m2 ? `<span class="l2">${esc(m2)}</span>` : ''}</div>` +
+      `<div class="pill neon">${esc(gbTxt)}${cores.length === 1 ? ' – <b>' + esc(cores[0].toUpperCase()) + '</b>' : ''}</div>` +
+      `<div class="pill fill">${ICO.box}NOVO-LACRADO</div>` +
+      (cores.length > 1 ? `<div class="prow">${cores.map(c => `<div class="pill sm"><i class="cdot" style="background:${dotColor(c)}"></i>${esc(c.toUpperCase())}</div>`).join('')}</div>` : '');
+    $('ljBot').innerHTML = gar + price + btn + handle;
+  } else {
+    const bp = Math.max(0, Math.min(100, parseInt(val('bat')) || 0)), on = Math.round(bp / 25);
+    $('ljTop').innerHTML = '';
+    $('ljBot').innerHTML =
+      `<div class="lj-title one"><span class="l1">${ICO.apple}<span>${esc(m1)}${m2 ? ' <em>' + esc(m2) + '</em>' : ''}</span></span></div>` +
+      (cores.length ? `<div class="lj-sub">${esc(cores.join(' · '))}</div>` : '') +
+      `<div class="pill neon wide">${esc(gn)} ${unidade}</div>` + gar.replace('class="pill"', 'class="pill wide"') +
+      `<div class="pill wide"><span class="bat-ico">${[0,1,2,3].map(i => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span>${bp}%${val('ciclos') ? `<span class="cy">(${esc(val('ciclos'))} ciclos)</span>` : ''}</div>` +
+      price + btn + handle;
+  }
+  $$('#ljTop .lj-title, #ljBot .lj-title').forEach(t => { t.style.fontSize = ''; let sc = 1; while (t.scrollWidth > 944 && sc > .4){ sc -= .04; t.querySelectorAll('.l1,.l2').forEach(e => e.style.zoom = sc); } });
+}
+
 function render(){
   const art = $('art'), semi = state.cond === 'semi', C = CORES[state.cor];
-  const mode = !state.foto ? 'cut' : state.modo === 'auto' ? (state.fotoCut ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
-  art.className = `art ${state.fmt} l-${state.layout} ${mode}`;
+  const mode = !state.foto ? 'cut' : state.modo === 'auto' ? ((state.fotoCut && state.layout !== 'loja') ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
+  art.className = `art ${state.fmt} l-${state.layout} ${mode}${semi ? ' semi' : ''}`;
   document.body.dataset.layout = state.layout;
   art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');
   art.style.setProperty('--shade', val('shade') / 100);
@@ -429,6 +523,7 @@ function render(){
     const [h, ...p] = l.split('|'); return `<div class="it"><div class="no">${i + 1}</div><div><h4>${esc(h)}</h4>${p.length ? `<p>${esc(p.join('|'))}</p>` : ''}</div></div>`;
   }).join('');
 
+  renderLoja();
   fitModel(); guides(); fitStage();
 }
 
@@ -485,9 +580,10 @@ baseLion.onload = () => render();
 
 /* ---------- ideias ---------- */
 let ideaActive = false;
-$('ideas').innerHTML = IDEAS.map((d, i) => `<button class="idea" data-i="${i}"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></button>`).join('');
+$('ideas').innerHTML = IDEAS.map((d, i) => [d, i]).sort((a, b) => (b[0].top ? 1 : 0) - (a[0].top ? 1 : 0)).map(([d, i]) => `<button class="idea" data-i="${i}"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></button>`).join('');
 function applyIdea(i){
   const d = IDEAS[i]; ideaActive = true;
+  Object.entries({preco:'7.499', parc:'10x de R$ 799', status:'Disponível', ciclos:'265', corn:'Roxo-profundo'}).forEach(([k, v]) => $(k).value = v);
   setSeg('layout', d.layout); setSeg('fmt', d.fmt); setSeg('cond', d.cond);
   Object.entries(d.set).forEach(([k, v]) => $(k).value = v);
   if (d.cond === 'semi' && !d.set.bat) $('bat').value = '92'; if (d.cond === 'novo' && !d.set.bat) $('bat').value = '100';
@@ -514,7 +610,7 @@ const q = new URLSearchParams(location.search);
 $('logoMini').src = A.leao_rose; $('items').value = IDEAS[1].set.items;
 if (q.has('idea')) applyIdea(+q.get('idea'));
 ['layout', 'fmt', 'cond', 'modo'].forEach(k => { if (q.has(k)) setSeg(k, q.get(k)); });
-['m1','m2','eyebrow','gb','corn','bat','preco','parc','gar','perks','sv','sl','sh','st','dt','ds','items','cta','tag','zoom','px','py','shade'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
+['m1','m2','eyebrow','gb','corn','bat','ciclos','status','preco','parc','gar','perks','sv','sl','sh','st','dt','ds','items','cta','tag','zoom','px','py','shade'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
 if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao');
 syncCores(); document.fonts.ready.then(render); render();
 </script>

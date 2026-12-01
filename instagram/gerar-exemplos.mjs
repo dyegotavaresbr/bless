@@ -8,6 +8,9 @@ import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const F = n => path.join(dir, 'assets/fotos', n + '.jpg');
 const exemplos = [
+  { nome:'vitrine-story-novo',      foto:F('loja-caixas'),   q:{ idea:14, leao:'neon-azul', m2:'Pro Max', corn:'Azul, Vinho', shade:'85' } },
+  { nome:'vitrine-feed-novo-cores', foto:F('loja-caixas'),   q:{ idea:15, leao:'neon-rosa', m1:'iPhone 17', corn:'Azul, Vinho' } },
+  { nome:'vitrine-story-semi',      foto:F('ip15pro-cinza'), q:{ idea:16, leao:'neon-ciano', m1:'iPhone 15', m2:'Pro', corn:'Preto' } },
   { nome:'produto-feed-novo',      foto:F('ip15pro-cinza'),  q:{ idea:9, leao:'neon-rosa',  m1:'iPhone 15', m2:'Pro', gb:'256 GB', corn:'Titânio Preto', preco:'7.999', parc:'10x de R$ 849' } },
   { nome:'produto-feed-semi',      foto:F('ip14pro-roxo-b'), q:{ idea:10, leao:'neon-roxo', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', bat:'92', preco:'4.299', parc:'10x de R$ 459' } },
   { nome:'destaque-bateria',       foto:F('ip14pro-roxo-a'),  q:{ idea:0, leao:'neon-ciano', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', shade:'65' } },
