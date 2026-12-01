@@ -33,7 +33,7 @@ input[type=file]{font-size:12px;color:#B9B3E6;width:100%}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid #0E0B22;cursor:pointer}
 .sw button.on{outline:2px solid #fff}
 .f{display:none}
-body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
+body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=espaco] .f[data-for~=espaco],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
 .hint{font-size:11.5px;color:#8C86B8;line-height:1.45;margin-top:6px}
 .dl{width:100%;font:inherit;font-weight:700;font-size:15px;padding:14px;border:0;border-radius:12px;background:#FF2FA8;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 0 24px rgba(255,47,168,.45)}
 .ideas{display:grid;gap:7px}
@@ -222,6 +222,68 @@ body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=produto] .f[data-fo
 .lj-handle{display:flex;align-items:center;gap:10px;font-size:calc(26px*var(--k));font-weight:600;color:rgba(255,255,255,.9);text-shadow:0 2px 12px rgba(0,0,0,.7)}
 .lj-handle img{height:calc(40px*var(--k))}
 
+
+/* ---- espacial ---- */
+.art.l-espaco{--cy:530px;--D:640px}
+.art.story.l-espaco{--cy:735px;--D:720px}
+.art.reels.l-espaco{--cy:765px;--D:720px}
+.art.l-espaco .giant,.art.l-espaco .shade{display:none}
+.art.l-espaco .espaco{display:flex}
+.art.l-espaco .bgfx{opacity:1;background:
+   radial-gradient(42% 28% at 18% 22%,color-mix(in srgb,var(--neon) 42%,transparent),transparent 72%),
+   radial-gradient(48% 32% at 88% 36%,rgba(86,70,255,.42),transparent 72%),
+   radial-gradient(36% 22% at 62% 6%,rgba(25,227,255,.16),transparent 72%),
+   radial-gradient(60% 40% at 50% 100%,color-mix(in srgb,var(--neon) 18%,transparent),transparent 70%),
+   #04030F}
+.art.l-espaco .bgfx .wm{display:none}
+.space{position:absolute;inset:0;z-index:1;display:none;pointer-events:none}
+.art.l-espaco .space{display:block}
+.space .stars-b{position:absolute;inset:0;opacity:.9;background:
+   radial-gradient(2.4px 2.4px at 70px 90px,#fff 55%,transparent 100%),
+   radial-gradient(1.6px 1.6px at 260px 210px,#cfe8ff 55%,transparent 100%),
+   radial-gradient(2px 2px at 400px 60px,#fff 55%,transparent 100%),
+   radial-gradient(1.3px 1.3px at 520px 300px,#ffd9f0 55%,transparent 100%),
+   radial-gradient(1.2px 1.2px at 150px 380px,#fff 55%,transparent 100%);
+   background-size:600px 460px}
+.space .spark{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);
+   background:radial-gradient(circle,#fff 0 2px,transparent 3px),linear-gradient(90deg,transparent 0 44%,rgba(255,255,255,.9) 50%,transparent 56%) center/100% 2px no-repeat,linear-gradient(0deg,transparent 0 44%,rgba(255,255,255,.9) 50%,transparent 56%) center/2px 100% no-repeat;filter:drop-shadow(0 0 6px #fff)}
+.space .planet{position:absolute;left:50%;width:2200px;height:2200px;border-radius:50%;transform:translateX(-50%);top:calc(var(--cy) + var(--D) * .62);
+   background:radial-gradient(circle at 50% 0%,#221a52 0%,#0d0a26 22%,#06051a 45%,#04030F 70%);
+   box-shadow:0 -8px 70px color-mix(in srgb,var(--neon) 55%,transparent),inset 0 22px 50px -18px var(--neon),inset 0 2px 0 rgba(255,255,255,.45)}
+.space .ring{position:absolute;left:50%;top:var(--cy);border-radius:50%;transform:translate(-50%,-50%) rotate(-14deg)}
+.space .ring.a{width:calc(var(--D) * 1.62);height:calc(var(--D) * .46);border:2px solid color-mix(in srgb,var(--neon) 65%,transparent);box-shadow:0 0 18px var(--neonG)}
+.space .ring.b{width:calc(var(--D) * 1.28);height:calc(var(--D) * 1.28);border:1.5px dashed rgba(255,255,255,.22);transform:translate(-50%,-50%)}
+.space .ring.c{width:calc(var(--D) * 1.9);height:calc(var(--D) * .7);border:1px solid rgba(140,170,255,.25);transform:translate(-50%,-50%) rotate(10deg)}
+.space .moon{position:absolute;left:calc(50% + var(--D) * .74);top:calc(var(--cy) - var(--D) * .2);width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--neon) 60%);box-shadow:0 0 22px var(--neon),0 0 50px var(--neonG)}
+.space .moon.m2{left:calc(50% - var(--D) * .8);top:calc(var(--cy) + var(--D) * .16);width:16px;height:16px;background:radial-gradient(circle at 35% 35%,#fff,#7da2ff 60%);box-shadow:0 0 18px #7da2ff}
+.art.l-espaco.portal .photo{left:50%;top:calc(var(--cy) - var(--D) / 2);width:var(--D);height:var(--D);transform:translateX(-50%);border-radius:50%;overflow:hidden;border:5px solid var(--neon);
+   box-shadow:0 0 0 14px rgba(255,255,255,.05),0 0 60px var(--neon),0 0 160px var(--neonG),0 40px 80px rgba(0,0,0,.6)}
+.art.l-espaco.portal .photo img{object-fit:cover}
+.art.l-espaco.portal .photo:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 58%,rgba(4,3,15,.55) 100%),linear-gradient(160deg,rgba(255,255,255,.16),transparent 40%);pointer-events:none}
+.art.l-espaco.portal .ph{width:80%;height:80%;border-radius:50%}
+.art.l-espaco.cut .photo{left:0;right:0;top:calc(var(--cy) - var(--D) / 2 - 60px);height:calc(var(--D) + 120px)}
+.espaco{align-items:center;text-align:center}
+.espaco .hd{width:100%}
+.esp-gap{height:calc(var(--cy) + var(--D) / 2 - var(--ptop) - 62px + 34px);flex:none}
+.esp-title{font-family:'Bricolage Grotesque';font-weight:700;font-size:calc(84px * var(--k) / .82);letter-spacing:-.035em;line-height:1;white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.esp-title em{font-style:normal;color:var(--neon);text-shadow:0 0 36px var(--neonG)}
+.esp-title svg{height:.82em;width:auto;vertical-align:-.04em;margin-right:.14em}
+.esp-chips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:calc(22px * var(--k) / .82);max-width:960px}
+.esp-chip{display:inline-flex;align-items:center;gap:10px;font-size:calc(25px * var(--k) / .82);font-weight:600;padding:10px 20px;border-radius:99px;background:rgba(14,11,40,.72);border:1.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.92);white-space:nowrap}
+.esp-chip.hl{border-color:var(--neon);box-shadow:0 0 18px var(--neonG)}
+.esp-chip .cdot{width:22px;height:22px;border-width:2px}
+.esp-chip svg{height:24px;width:auto}
+.esp-chip .bat-ico{transform:scale(.62);margin:0 -10px 0 -14px}
+.esp-row{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:calc(22px * var(--k) / .82)}
+.esp-price{font-family:'Bricolage Grotesque';font-weight:800;font-size:calc(58px * var(--k) / .82);letter-spacing:-.03em;line-height:1;padding:12px 30px 14px;border-radius:22px;background:rgba(14,11,40,.8);border:2px solid var(--neon);box-shadow:0 0 30px var(--neonG);color:#fff}
+.esp-price em{font-style:normal;font-size:.5em;color:var(--neon);margin-right:.15em;vertical-align:.5em}
+.esp-price small{display:block;font-family:Inter;font-size:.36em;font-weight:600;letter-spacing:.01em;color:rgba(255,255,255,.75);margin-top:4px}
+.esp-status{display:inline-flex;align-items:center;gap:12px;font-size:calc(28px * var(--k) / .82);font-weight:700;padding:14px 26px;border-radius:99px;background:rgba(14,11,40,.8);border:2px solid #34E873;color:#fff;box-shadow:0 0 22px rgba(52,232,115,.45)}
+.esp-status i{width:14px;height:14px;border-radius:50%;background:#34E873;box-shadow:0 0 12px #34E873}
+.esp-foot{display:flex;align-items:center;justify-content:center;gap:14px;font-size:calc(30px * var(--k) / .82);font-weight:700}
+.esp-foot svg{height:1.05em;width:auto}
+.esp-foot span{font-weight:500;color:rgba(255,255,255,.7);font-size:.82em}
+
 /* guias */
 .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.16);border:1px dashed rgba(0,160,255,.8);display:none;z-index:9;font:600 18px Inter;color:#7cc4ff;padding:8px}
 body.guides .guide{display:block}
@@ -244,7 +306,7 @@ body.guides .guide{display:block}
 
   <details open><summary>Arte</summary><div>
     <span class="lbl" style="margin-top:0">Tipo de arte</span>
-    <div class="seg" id="layout"><button data-v="loja" class="on">Vitrine</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
+    <div class="seg" id="layout"><button data-v="loja" class="on">Vitrine</button><button data-v="espaco">Espacial</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
     <span class="lbl">Formato</span>
     <div class="seg" id="fmt"><button data-v="feed" class="on">Feed 4:5</button><button data-v="story">Story</button><button data-v="reels">Capa Reels</button></div>
     <span class="lbl">Condição</span>
@@ -264,17 +326,17 @@ body.guides .guide{display:block}
   </div></details>
 
   <details open><summary>Textos</summary><div>
-    <div class="f" data-for="produto destaque loja">
+    <div class="f" data-for="produto destaque loja espaco">
       <div class="row"><div><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 14"></div><div><label>Linha 2 (neon)</label><input type="text" id="m2" value="Pro Max"></div></div>
       <div class="row"><div><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div><div><label>Cor (várias: separe por vírgula)</label><input type="text" id="corn" value="Azul"></div></div>
     </div>
     <div class="f" data-for="produto"><label>Frase de abertura</label><input type="text" id="eyebrow" value="Chegou na Bless"></div>
-    <div class="f" data-for="produto loja">
+    <div class="f" data-for="produto loja espaco">
       <div class="row"><div><label>Bateria (%)</label><input type="text" id="bat" value="100"></div><div><label>Preço (vazio = sem preço)</label><input type="text" id="preco" value="7.499"></div></div>
     </div>
-    <div class="f" data-for="loja"><div class="row"><div><label>Ciclos de carga</label><input type="text" id="ciclos" value="265"></div><div><label>Botão de status</label><input type="text" id="status" value="Disponível"></div></div></div>
-    <div class="f" data-for="produto"><label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799"></div>
-    <div class="f" data-for="produto loja"><label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
+    <div class="f" data-for="loja espaco"><div class="row"><div><label>Ciclos de carga</label><input type="text" id="ciclos" value="265"></div><div><label>Botão de status</label><input type="text" id="status" value="Disponível"></div></div></div>
+    <div class="f" data-for="produto espaco"><label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799"></div>
+    <div class="f" data-for="produto loja espaco"><label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
     <div class="f" data-for="produto"><label>Rodapé (direita)</label><input type="text" id="perks" value="Aceitamos seu usado na troca"></div>
     <div class="f" data-for="destaque">
       <div class="row"><div><label>Número grande</label><input type="text" id="sv" value="92%"></div><div><label>Rótulo</label><input type="text" id="sl" value="Saúde da bateria"></div></div>
@@ -300,9 +362,21 @@ body.guides .guide{display:block}
   <div class="art feed l-produto cut" id="art">
     <div class="bgfx"><i></i><img class="wm" id="wm" alt=""></div>
     <div class="giant" id="giant"></div>
+    <div class="space"><div class="stars-b"></div><div class="planet"></div><div class="ring c"></div><div class="ring b"></div><div class="ring a"></div><div class="moon"></div><div class="moon m2"></div>
+      <i class="spark" style="left:12%;top:16%"></i><i class="spark" style="left:86%;top:12%;transform:translate(-50%,-50%) scale(.7)"></i><i class="spark" style="left:91%;top:58%;transform:translate(-50%,-50%) scale(.55)"></i><i class="spark" style="left:7%;top:52%;transform:translate(-50%,-50%) scale(.6)"></i></div>
     <div class="photo" id="photoBox"></div>
     <div class="shade"></div>
 
+    <section class="L espaco">
+      <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
+      <div class="tagrow"><span class="tagTxt"></span></div>
+      <div class="esp-gap"></div>
+      <div class="esp-title" id="espTitle"></div>
+      <div class="esp-chips" id="espChips"></div>
+      <div class="esp-row" id="espRow"></div>
+      <div class="sp"></div>
+      <div class="esp-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless<span>· chame no direct</span></div>
+    </section>
     <section class="L loja"><div class="lj-top" id="ljTop"></div><div class="sp"></div><div class="lj-bot" id="ljBot"></div></section>
     <section class="L produto">
       <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
@@ -426,6 +500,12 @@ const IDEAS = [
  {t:'Vitrine: seminovo com bateria e ciclos', s:'Vitrine · story · foto do aparelho', top:true, layout:'loja', fmt:'story', cond:'semi',
   set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Azul', bat:'94', ciclos:'265', gar:'Garantia até fevereiro', preco:'7.097', status:'Disponível'},
   cap:'iPhone 17 Pro Max 256GB seminovo, bateria 94% com apenas 265 ciclos, garantia até fevereiro.\n\nR$ 7.097. Disponível. Chama no direct.\n\n#iphoneseminovo #iphone17promax #compreinabless'},
+ {t:'Espacial: lançamento novo lacrado', s:'Espacial · feed', top:true, layout:'espaco', fmt:'feed', cond:'novo',
+  set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Azul', gar:'1 ano de garantia Apple', preco:'', status:'Disponível'},
+  cap:'Fora deste mundo: iPhone 17 Pro Max 256GB, novo e lacrado, 1 ano de garantia Apple.\n\nDisponível. Chama no direct.\n\n#iphone17 #lacrado #compreinabless'},
+ {t:'Espacial: seminovo com bateria', s:'Espacial · story', top:true, layout:'espaco', fmt:'story', cond:'semi',
+  set:{m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', bat:'92', ciclos:'310', gar:'Garantia Bless', preco:'4.299', parc:'10x de R$ 459', status:'Disponível'},
+  cap:'iPhone 14 Pro 128GB seminovo: bateria 92%, revisado e com garantia Bless.\n\nR$ 4.299 no Pix ou 10x. Chama no direct.\n\n#iphoneseminovo #compreinabless'},
 ];
 
 /* ---------- renderização ---------- */
@@ -470,10 +550,30 @@ function renderLoja(){
   $$('#ljTop .lj-title, #ljBot .lj-title').forEach(t => { t.style.fontSize = ''; let sc = 1; while (t.scrollWidth > 944 && sc > .4){ sc -= .04; t.querySelectorAll('.l1,.l2').forEach(e => e.style.zoom = sc); } });
 }
 
+
+function renderEspaco(){
+  const semi = state.cond === 'semi', m1 = val('m1'), m2 = val('m2');
+  const cores = val('corn').split(/[,|\/]/).map(x => x.trim()).filter(Boolean);
+  const [gn, gu] = numUnit(val('gb'));
+  const bp = Math.max(0, Math.min(100, parseInt(val('bat')) || 0)), on = Math.round(bp / 25);
+  $('espTitle').innerHTML = `${ICO.apple}${esc(m1)}${m2 ? ' <em>' + esc(m2) + '</em>' : ''}`;
+  let c = `<span class="esp-chip hl">${esc(gn)} ${esc((gu || 'GB').toUpperCase())}</span>`;
+  c += cores.map(x => `<span class="esp-chip"><i class="cdot" style="background:${dotColor(x)}"></i>${esc(x)}</span>`).join('');
+  c += semi
+    ? `<span class="esp-chip"><span class="bat-ico">${[0,1,2,3].map(i => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span>${bp}%${val('ciclos') ? ' · ' + esc(val('ciclos')) + ' ciclos' : ''}</span>`
+    : `<span class="esp-chip">${ICO.box}Lacrado</span>`;
+  if (val('gar')) c += `<span class="esp-chip">${ICO.shield}${esc(val('gar'))}</span>`;
+  $('espChips').innerHTML = c;
+  $('espRow').innerHTML = (val('preco') ? `<div class="esp-price"><em>R$</em>${esc(val('preco'))}${val('parc') ? `<small>ou ${esc(val('parc'))}</small>` : ''}</div>` : '') +
+    (val('status') ? `<div class="esp-status"><i></i>${esc(val('status'))}</div>` : '');
+  const t = $('espTitle'); t.style.zoom = 1; let z = 1; while (t.scrollWidth > 944 && z > .5){ z -= .04; t.style.zoom = z; }
+}
+
 function render(){
   const art = $('art'), semi = state.cond === 'semi', C = CORES[state.cor];
   const mode = !state.foto ? 'cut' : state.modo === 'auto' ? ((state.fotoCut && state.layout !== 'loja') ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
-  art.className = `art ${state.fmt} l-${state.layout} ${mode}${semi ? ' semi' : ''}`;
+  const mode2 = state.layout === 'espaco' && (mode === 'full' || !state.foto) ? 'portal' : mode;
+  art.className = `art ${state.fmt} l-${state.layout} ${mode2}${semi ? ' semi' : ''}`;
   document.body.dataset.layout = state.layout;
   art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');
   art.style.setProperty('--shade', val('shade') / 100);
@@ -523,7 +623,7 @@ function render(){
     const [h, ...p] = l.split('|'); return `<div class="it"><div class="no">${i + 1}</div><div><h4>${esc(h)}</h4>${p.length ? `<p>${esc(p.join('|'))}</p>` : ''}</div></div>`;
   }).join('');
 
-  renderLoja();
+  renderLoja(); renderEspaco();
   fitModel(); guides(); fitStage();
 }
 

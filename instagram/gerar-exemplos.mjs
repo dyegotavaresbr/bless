@@ -8,6 +8,10 @@ import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const F = n => path.join(dir, 'assets/fotos', n + '.jpg');
 const exemplos = [
+  { nome:'espacial-feed-novo',     foto:F('ip15pro-cinza'),  q:{ idea:17, leao:'neon-roxo', m1:'iPhone 15', m2:'Pro', corn:'Titânio Preto', py:'-6' } },
+  { nome:'espacial-story-semi',    foto:F('ip14pro-roxo-b'), q:{ idea:18, leao:'neon-rosa' } },
+  { nome:'espacial-feed-caixas',   foto:F('loja-caixas'),    q:{ idea:17, leao:'neon-azul', m2:'Pro Max', corn:'Azul, Vinho', zoom:'120', py:'4' } },
+  { nome:'espacial-reels-azul',    foto:F('ip15pro-azul'),   q:{ idea:17, fmt:'reels', tag:'Lançamento', leao:'neon-ciano', m1:'iPhone 15', m2:'Pro', corn:'Titânio Azul' } },
   { nome:'vitrine-story-novo',      foto:F('loja-caixas'),   q:{ idea:14, leao:'neon-azul', m2:'Pro Max', corn:'Azul, Vinho', shade:'85' } },
   { nome:'vitrine-feed-novo-cores', foto:F('loja-caixas'),   q:{ idea:15, leao:'neon-rosa', m1:'iPhone 17', corn:'Azul, Vinho' } },
   { nome:'vitrine-story-semi',      foto:F('ip15pro-cinza'), q:{ idea:16, leao:'neon-ciano', m1:'iPhone 15', m2:'Pro', corn:'Preto' } },
@@ -23,7 +27,8 @@ const exemplos = [
 ];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport:{ width:1700, height:1000 } });
-for (const e of exemplos) {
+const filtro = process.argv[2];
+for (const e of exemplos.filter(x => !filtro || x.nome.includes(filtro))) {
   await page.goto('file://' + path.join(dir, 'index.html') + '?' + new URLSearchParams(e.q));
   await page.evaluate(() => document.fonts.ready);
   await page.setInputFiles('#foto', e.foto);
