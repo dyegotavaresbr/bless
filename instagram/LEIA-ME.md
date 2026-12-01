@@ -2,7 +2,19 @@
 
 Abra `index.html` no navegador (funciona offline). Escolha uma **ideia de post** ou monte do zero, envie a **foto real** do aparelho e clique em **Baixar PNG** (1080 px).
 
-## Cinco tipos de arte
+## Linha Premium (padrão)
+Visual de loja de tecnologia de alto padrão: preto fosco, feixes de luz roxa nos cantos, leão e BLESS em prata metálica (fonte Oswald), tipografia limpa.
+
+| Tipo | Para quê |
+|---|---|
+| **Premium · Produto** | Modelo no topo (logo Apple + "iPhone 17" em negrito + "Pro Max" fino), pílula "256GB · Azul", linha pequena com condição/bateria/ciclos/garantia, foto grande que se dissolve no fundo, preço e "Disponível" opcionais, marca e @ no rodapé |
+| **Premium · Benefícios** | Lista com ícones finos e linha roxa: originais, garantia, 12x, entrega (editável; ícones: escudo, selo, cartao, caminhao, bateria, caixa, troca, chat, local, relogio) |
+| **Premium · Marca** | Leão e BLESS metálicos grandes, MULTIMARCAS e frase |
+| **Premium · Ambiente** | Foto da loja com tratamento escuro, título e @ |
+
+Fotos de produto com **fundo escuro** dão o melhor resultado. Cor padrão: Roxo premium.
+
+## Outros estilos
 | Tipo | Para quê | Destaques |
 |---|---|---|
 | **Vitrine** (padrão) | Disponibilidade, no estilo dos posts da loja | Foto cheia (aparelho na mão, caixas), nome do modelo no topo, pílulas de GB e cor, selo NOVO-LACRADO, botão Disponível. No seminovo: painel de baixo com GIGAS, garantia, bateria com ciclos e preço |

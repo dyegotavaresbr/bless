@@ -8,6 +8,13 @@ import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const F = n => path.join(dir, 'assets/fotos', n + '.jpg');
 const exemplos = [
+  { nome:'premium-produto-feed',        foto:F('pro-fundo-preto'),      q:{ idea:19, m1:'iPhone 16', m2:'Pro', corn:'Titânio Branco' } },
+  { nome:'premium-produto-caixa',       foto:F('ip15pro-caixa'),        q:{ idea:19, m1:'iPhone 15', m2:'Pro', corn:'Titânio Natural' } },
+  { nome:'premium-produto-story-semi',  foto:F('frente-parede-escura'), q:{ idea:20 } },
+  { nome:'premium-beneficios-feed',     foto:null,                      q:{ idea:21 } },
+  { nome:'premium-marca-feed',          foto:null,                      q:{ idea:22 } },
+  { nome:'premium-ambiente-feed',       foto:F('ambiente-loja'),        q:{ idea:23 } },
+  { nome:'premium-beneficios-story',    foto:null,                      q:{ idea:21, fmt:'story', bh:'Por que comprar na *Bless*' } },
   { nome:'espacial-feed-novo',     foto:F('ip15pro-cinza'),  q:{ idea:17, leao:'neon-roxo', m1:'iPhone 15', m2:'Pro', corn:'Titânio Preto', py:'-6' } },
   { nome:'espacial-story-semi',    foto:F('ip14pro-roxo-b'), q:{ idea:18, leao:'neon-rosa' } },
   { nome:'espacial-feed-caixas',   foto:F('loja-caixas'),    q:{ idea:17, leao:'neon-azul', m2:'Pro Max', corn:'Azul, Vinho', zoom:'120', py:'4' } },
@@ -31,8 +38,7 @@ const filtro = process.argv[2];
 for (const e of exemplos.filter(x => !filtro || x.nome.includes(filtro))) {
   await page.goto('file://' + path.join(dir, 'index.html') + '?' + new URLSearchParams(e.q));
   await page.evaluate(() => document.fonts.ready);
-  await page.setInputFiles('#foto', e.foto);
-  await page.waitForSelector('#photoBox img');
+  if (e.foto) { await page.setInputFiles('#foto', e.foto); await page.waitForSelector('#photoBox img'); }
   await page.waitForTimeout(500);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dl')]);
   await dl.saveAs(path.join(dir, 'exemplos', e.nome + '.png'));
