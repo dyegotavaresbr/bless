@@ -16,7 +16,8 @@ Formatos: **Feed 4:5** (1080×1350), **Story** e **Capa de Reels** (1080×1920).
 - **Foto inteira** (loja, cliente, caixa, unboxing): ocupa a arte toda, com degradê para o texto ficar legível.
 - O tipo é detectado sozinho; use Zoom, Horizontal e Vertical para enquadrar.
 - Dica para recortar o fundo: Adobe Express, remove.bg ou o recurso "Remover fundo" do próprio iPhone (segurar o dedo sobre o aparelho na foto).
-- As imagens em `assets/teste/` e os PNGs em `exemplos/` usam fotos de teste, não são de iPhones. Troque pelas suas.
+- Os exemplos em `exemplos/` usam fotos gratuitas do Unsplash (`assets/fotos/`, créditos em `CREDITOS.md`). Para os posts oficiais, use fotos dos aparelhos que a loja vai vender.
+- Bancos gratuitos para novas fotos: Unsplash e Pexels (uso comercial liberado). Cuidado com fotos de outras lojas ou perfis: não têm licença.
 
 ## Ideias de post (painel "Ideias de post")
 Cada ideia já preenche o layout, o formato e os textos, e mostra **legenda pronta** e, quando faz sentido, **roteiro de Reels**. Veja também `ideias-de-posts.md`.

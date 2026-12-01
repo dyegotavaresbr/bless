@@ -1,22 +1,22 @@
 // Gera PNGs de exemplo usando o próprio editor (botão "Baixar PNG").
 // Uso: node gerar-exemplos.mjs   (precisa do Playwright)
-// As fotos em assets/teste/ são só de teste. Troque por fotos reais dos aparelhos.
+// As fotos em assets/fotos/ são do Unsplash (ver CREDITOS.md). Troque pelas fotos reais da loja.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { fileURLToPath } from 'url';
 import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const RECORTE = path.join(dir, 'assets/teste/recorte-teste.png');
-const FOTO = path.join(dir, 'assets/teste/foto-teste.jpg');
+const F = n => path.join(dir, 'assets/fotos', n + '.jpg');
 const exemplos = [
-  { nome:'produto-feed-novo',      foto:RECORTE, q:{ idea:9, leao:'neon-rosa', m1:'iPhone 14', m2:'Pro Max', gb:'256 GB', corn:'Roxo-profundo', preco:'7.499', parc:'10x de R$ 799' } },
-  { nome:'produto-feed-semi-foto', foto:FOTO,    q:{ idea:10, leao:'neon-roxo', m1:'iPhone 13', m2:'', gb:'128 GB', corn:'Rosa', bat:'92', preco:'2.799', parc:'10x de R$ 299' } },
-  { nome:'destaque-bateria',       foto:RECORTE, q:{ idea:0, leao:'neon-ciano', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo' } },
-  { nome:'dica-gb',                foto:RECORTE, q:{ idea:1, leao:'neon-azul' } },
-  { nome:'dica-checklist',         foto:FOTO,    q:{ idea:3, leao:'neon-verde' } },
-  { nome:'produto-story-novo',     foto:RECORTE, q:{ idea:9, fmt:'story', leao:'neon-laranja', m1:'iPhone 16', m2:'Pro Max', gb:'256 GB', corn:'Titânio Deserto', preco:'8.499', parc:'10x de R$ 899' } },
-  { nome:'destaque-reels-mito',    foto:FOTO,    q:{ idea:11, leao:'neon-rosa', m1:'iPhone 15', m2:'', gb:'128 GB', corn:'Azul' } },
-  { nome:'dica-story-bateria',     foto:RECORTE, q:{ idea:4, leao:'neon-ciano' } },
+  { nome:'produto-feed-novo',      foto:F('ip15pro-cinza'),  q:{ idea:9, leao:'neon-rosa',  m1:'iPhone 15', m2:'Pro', gb:'256 GB', corn:'Titânio Preto', preco:'7.999', parc:'10x de R$ 849' } },
+  { nome:'produto-feed-semi',      foto:F('ip14pro-roxo-b'), q:{ idea:10, leao:'neon-roxo', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', bat:'92', preco:'4.299', parc:'10x de R$ 459' } },
+  { nome:'destaque-bateria',       foto:F('ip14pro-roxo-a'),  q:{ idea:0, leao:'neon-ciano', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', shade:'65' } },
+  { nome:'dica-gb',                foto:F('ip15pro-azul'),   q:{ idea:1, leao:'neon-azul', shade:'62' } },
+  { nome:'dica-checklist',         foto:F('ip15pro-caixa'),  q:{ idea:3, leao:'neon-verde', shade:'62' } },
+  { nome:'produto-story-novo',     foto:F('ip15pro-azul'),   q:{ idea:9, fmt:'story', leao:'neon-laranja', m1:'iPhone 15', m2:'Pro', gb:'256 GB', corn:'Titânio Azul', preco:'7.999', parc:'10x de R$ 849' } },
+  { nome:'destaque-reels-mito',    foto:F('tres-iphones'),   q:{ idea:11, leao:'neon-rosa', m1:'iPhone 15', m2:'Pro', gb:'128 GB', corn:'Azul', shade:'60' } },
+  { nome:'dica-story-bateria',     foto:F('ip15pro-cinza'),  q:{ idea:4, leao:'neon-ciano', shade:'60' } },
+  { nome:'produto-reels-unboxing', foto:F('ip15pro-caixa'),  q:{ idea:8, leao:'neon-verde', m1:'iPhone 15', m2:'Pro', gb:'256 GB', corn:'Titânio Preto' } },
 ];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport:{ width:1700, height:1000 } });
