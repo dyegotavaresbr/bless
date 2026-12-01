@@ -1,28 +1,33 @@
-// Gera PNGs de exemplo usando o próprio editor (via botão "Baixar PNG").
-// Uso: node gerar-exemplos.mjs   (precisa do Playwright instalado)
+// Gera PNGs de exemplo usando o próprio editor (botão "Baixar PNG").
+// Uso: node gerar-exemplos.mjs   (precisa do Playwright)
+// As fotos em assets/teste/ são só de teste. Troque por fotos reais dos aparelhos.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { fileURLToPath } from 'url';
 import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
+const RECORTE = path.join(dir, 'assets/teste/recorte-teste.png');
+const FOTO = path.join(dir, 'assets/teste/foto-teste.jpg');
 const exemplos = [
-  { style:'vitrine',   fmt:'feed',  cond:'novo', leao:'neon-rosa', m1:'iPhone 14', m2:'Pro Max', gb:'256GB', cor:'Preto | Dourado | Roxo', preco:'7.499', parc:'10x' },
-  { style:'vitrine',   fmt:'feed',  cond:'semi', leao:'neon-roxo', m1:'iPhone 13', m2:'', gb:'128GB', cor:'Rosa', bat:'89', preco:'2.799', parc:'10x' },
-  { style:'vitrine',   fmt:'story', cond:'novo', leao:'neon-ciano', m1:'iPhone 16', m2:'Pro Max', gb:'256GB', cor:'Titânio Deserto', preco:'8.499', parc:'10x' },
-  { style:'vitrine',   fmt:'reels', cond:'novo', leao:'neon-azul', m1:'iPhone 16', m2:'Pro Max', tag:'Unboxing', preco:'' },
-  { style:'editorial', fmt:'feed',  cond:'novo', leao:'neon-rosa' },
-  { style:'editorial', fmt:'feed',  cond:'semi', leao:'rose', m1:'iPhone 14', m2:'Pro', cor:'Roxo-profundo', gb:'128 GB', bat:'89', preco:'4.299', parc:'12x de R$ 399' },
-  { style:'editorial', fmt:'story', cond:'semi', leao:'neon-roxo', m1:'iPhone 13', m2:'', cor:'Meia-noite', gb:'128 GB', bat:'86', preco:'2.799', parc:'12x de R$ 259' },
-  { style:'editorial', fmt:'reels', cond:'semi', leao:'neon-ciano', m1:'iPhone 15', m2:'seminovo vale a pena?', eyebrow:'Responde a Bless', tag:'Dica', preco:'', parc:'' },
+  { nome:'produto-feed-novo',      foto:RECORTE, q:{ idea:9, leao:'neon-rosa', m1:'iPhone 14', m2:'Pro Max', gb:'256 GB', corn:'Roxo-profundo', preco:'7.499', parc:'10x de R$ 799' } },
+  { nome:'produto-feed-semi-foto', foto:FOTO,    q:{ idea:10, leao:'neon-roxo', m1:'iPhone 13', m2:'', gb:'128 GB', corn:'Rosa', bat:'92', preco:'2.799', parc:'10x de R$ 299' } },
+  { nome:'destaque-bateria',       foto:RECORTE, q:{ idea:0, leao:'neon-ciano', m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo' } },
+  { nome:'dica-gb',                foto:RECORTE, q:{ idea:1, leao:'neon-azul' } },
+  { nome:'dica-checklist',         foto:FOTO,    q:{ idea:3, leao:'neon-verde' } },
+  { nome:'produto-story-novo',     foto:RECORTE, q:{ idea:9, fmt:'story', leao:'neon-laranja', m1:'iPhone 16', m2:'Pro Max', gb:'256 GB', corn:'Titânio Deserto', preco:'8.499', parc:'10x de R$ 899' } },
+  { nome:'destaque-reels-mito',    foto:FOTO,    q:{ idea:11, leao:'neon-rosa', m1:'iPhone 15', m2:'', gb:'128 GB', corn:'Azul' } },
+  { nome:'dica-story-bateria',     foto:RECORTE, q:{ idea:4, leao:'neon-ciano' } },
 ];
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport:{ width:1600, height:1000 } });
+const page = await browser.newPage({ viewport:{ width:1700, height:1000 } });
 for (const e of exemplos) {
-  await page.goto('file://' + path.join(dir, 'index.html') + '?' + new URLSearchParams(e));
+  await page.goto('file://' + path.join(dir, 'index.html') + '?' + new URLSearchParams(e.q));
   await page.evaluate(() => document.fonts.ready);
+  await page.setInputFiles('#foto', e.foto);
+  await page.waitForSelector('#photoBox img');
+  await page.waitForTimeout(500);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dl')]);
-  const nome = `${e.style}-${e.fmt}-${e.cond}-${e.leao}${e.m1 ? '-' + e.m1.toLowerCase().replace(/\s+/g,'') : ''}.png`;
-  await dl.saveAs(path.join(dir, 'exemplos', nome));
-  console.log('ok', nome);
+  await dl.saveAs(path.join(dir, 'exemplos', e.nome + '.png'));
+  console.log('ok', e.nome);
 }
 await browser.close();

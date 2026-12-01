@@ -1,35 +1,30 @@
-# Compre na Bless · Modelos de artes para Instagram
+# Compre na Bless · Estúdio de artes para Instagram
 
-Abra `index.html` no navegador (funciona offline, com dois cliques). Preencha o formulário e clique em **Baixar PNG**.
+Abra `index.html` no navegador (funciona offline). Escolha uma **ideia de post** ou monte do zero, envie a **foto real** do aparelho e clique em **Baixar PNG** (1080 px).
 
-## Formatos
-| Formato | Tamanho | Uso |
+## Três tipos de arte
+| Tipo | Para quê | Destaques |
 |---|---|---|
-| Feed 4:5 | 1080 × 1350 | post de produto |
-| Story | 1080 × 1920 | oferta com chamada ("Responda EU QUERO") |
-| Capa de Reels | 1080 × 1920 | unboxing, dicas, comparativos |
+| **Produto** | Anúncio do aparelho | Modelo gigante, cartões de **GB** e **bateria** (barra de 10 segmentos), cor, preço no Pix, parcelado e garantia |
+| **Destaque** | Um número que conta a história | "92%" de bateria, "256 GB", "10x", "Troca" em tamanho máximo, com título e texto |
+| **Dica** | Educativo / carrossel | Título, subtítulo e lista numerada de 3 a 5 itens |
 
-No Story e na capa de Reels, o botão **Guias de zona segura** mostra as faixas que o Instagram cobre.
+Formatos: **Feed 4:5** (1080×1350), **Story** e **Capa de Reels** (1080×1920). As guias de zona segura mostram o que o Instagram cobre.
 
-## Cor do leão e destaques
-Escolha no editor: **neon rosa, neon roxo, neon azul, neon ciano, neon verde**, branco, rosé ou dourado.
-As cores neon dão brilho ao leão, ao nome BLESS, ao selo, à etiqueta de preço e aos rastros de luz.
+## Fotos reais
+- **PNG sem fundo** (recorte): o aparelho flutua sobre o fundo neon, com brilho e número gigante atrás.
+- **Foto inteira** (loja, cliente, caixa, unboxing): ocupa a arte toda, com degradê para o texto ficar legível.
+- O tipo é detectado sozinho; use Zoom, Horizontal e Vertical para enquadrar.
+- Dica para recortar o fundo: Adobe Express, remove.bg ou o recurso "Remover fundo" do próprio iPhone (segurar o dedo sobre o aparelho na foto).
+- As imagens em `assets/teste/` e os PNGs em `exemplos/` usam fotos de teste, não são de iPhones. Troque pelas suas.
 
-## Estilos
-- **Vitrine** (padrão): segue a grade atual do perfil. Fundo escuro com estrelas e brilho, modelo no topo, specs com "|", foto grande, selo redondo "100% NOVO LACRADO" (ou "SEMINOVO · bateria %"), etiqueta de preço inclinada "no Pix / ou 10x" e assinatura BLESS Multimarcas + @compreinabless. Novo usa azul-violeta; seminovo, vinho.
-- **Editorial**: layout mais limpo, descrito abaixo.
+## Ideias de post (painel "Ideias de post")
+Cada ideia já preenche o layout, o formato e os textos, e mostra **legenda pronta** e, quando faz sentido, **roteiro de Reels**. Veja também `ideias-de-posts.md`.
 
-## Duas linhas visuais (estilo Editorial)
-- **Novo · Lacrado**: fundo vinho escuro, leão dourado, selo dourado. Passa a ideia de produto premium.
-- **Seminovo · Revisado**: fundo rosa claro, leão rosé, barra de saúde da bateria e garantia Bless.
+## Cores
+Leão e destaques em neon rosa, roxo, azul, ciano, verde, laranja, ou branco e dourado.
 
 ## Identidade
-- Cores: vinho `#1A080E` / `#3A0F1C`, rosé da marca `#CB6B79`, rosa claro `#E8A3B0`, blush `#F7E6E9`, dourado `#D6B28C`.
-- Fontes: Bricolage Grotesque (modelo e preço), Instrument Serif itálico (frase de abertura), Inter (texto).
-- O leão (`assets/leao-*.png`, fundo transparente) aparece como selo da marca e, grande e quase transparente, ao fundo.
+Fontes: Bricolage Grotesque (títulos e números), Instrument Serif itálico (frases), Inter (texto). O leão da marca é tingido pela cor escolhida.
 
-## Fotos
-Use foto do aparelho em PNG sem fundo. Sem foto, a arte mostra um aparelho ilustrativo com o leão.
-
-## Exemplos
-`exemplos/` contém PNGs gerados com `node gerar-exemplos.mjs` (precisa do Playwright).
+`index-v1.html` é a versão anterior (estilos Vitrine e Editorial).

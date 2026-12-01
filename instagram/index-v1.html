@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compre na Bless · Gerador de artes</title>
+<script src="assets/embed.js"></script>
+<script src="assets/html-to-image.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#F4ECEE;color:#3A0F1C;display:flex;min-height:100vh}
+
+  /* ---------- painel ---------- */
+  .panel{width:380px;flex:none;background:#fff;border-right:1px solid #ecdde1;padding:24px 22px 40px;overflow:auto;height:100vh;position:sticky;top:0}
+  .panel h1{font-family:'Bricolage Grotesque';font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .panel h1 img{width:30px}
+  .panel p.sub{font-size:13px;color:#8a5a64;margin-bottom:20px}
+  .group{margin-bottom:18px}
+  .group>label,.lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9b6b75;margin-bottom:6px}
+  input[type=text],textarea,select{width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid #e6d3d8;border-radius:10px;background:#fdf8f9;color:#3A0F1C}
+  textarea{min-height:64px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;font:inherit;font-size:13px;font-weight:500;padding:9px 6px;border-radius:10px;border:1px solid #e6d3d8;background:#fdf8f9;color:#3A0F1C;cursor:pointer}
+  .seg button.on{background:#3A0F1C;color:#fff;border-color:#3A0F1C}
+  .only-semi{display:none}
+  body.semi .only-semi{display:block}
+  .sw{display:flex;gap:8px;flex-wrap:wrap}
+  .sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #e6d3d8;cursor:pointer}
+  .sw button.on{box-shadow:0 0 0 2px #3A0F1C}
+  .dl{width:100%;font:inherit;font-weight:600;font-size:15px;padding:14px;border:0;border-radius:12px;background:#CB6B79;color:#fff;cursor:pointer;margin-top:6px}
+  .dl:hover{background:#b85a68}
+  .hint{font-size:12px;color:#9b6b75;margin-top:6px;line-height:1.4}
+
+  /* ---------- palco ---------- */
+  .stage{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:32px;overflow:auto}
+  .scaler{transform-origin:top left}
+  .safe-toggle{position:fixed;right:20px;bottom:20px;font-size:12px;background:#fff;padding:8px 12px;border-radius:99px;border:1px solid #e6d3d8;cursor:pointer}
+
+  /* =====================================================
+     ARTE  (tudo abaixo é exportado)
+     ===================================================== */
+  .art{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Inter,sans-serif;
+       --bg:#1A080E;--bg2:#3A0F1C;--fg:#FBEFF0;--muted:rgba(251,239,240,.62);--accent:#E8A3B0;--gold:#D6B28C;--line:rgba(251,239,240,.16);--chip:rgba(251,239,240,.07);
+       background:radial-gradient(120% 70% at 50% 46%,var(--bg2) 0%,var(--bg) 62%);color:var(--fg)}
+  .art.semi{--bg:#F7E6E9;--bg2:#FFF8F9;--fg:#3A0F1C;--muted:#8a5a64;--accent:#CB6B79;--gold:#B0805A;--line:rgba(58,15,28,.14);--chip:rgba(203,107,121,.09)}
+  .art.story,.art.reels{height:1920px}
+
+  /* leão marca d'água */
+  .art .wm{position:absolute;width:1180px;right:-430px;top:250px;opacity:.07;pointer-events:none}
+  .art.semi .wm{opacity:.09}
+  .art.story .wm,.art.reels .wm{top:520px;width:1350px;right:-520px}
+  /* textura: linhas finas */
+  .art .rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 58px,var(--line) 59px 60px);opacity:.25;-webkit-mask-image:radial-gradient(closest-side at 50% 52%,#000 30%,transparent 78%);mask-image:radial-gradient(closest-side at 50% 52%,#000 30%,transparent 78%)}
+
+  .art .inner{position:absolute;inset:0;padding:72px 76px 64px;display:flex;flex-direction:column}
+  .art.story .inner{padding:230px 80px 330px}   /* zonas seguras do story */
+  .art.reels .inner{padding:250px 80px 300px}
+
+  /* topo */
+  .art .top{display:flex;align-items:center;justify-content:space-between}
+  .art .brand{display:flex;align-items:center;gap:16px}
+  .art .brand img{width:52px}
+  .art .brand b{font-family:'Bricolage Grotesque';font-weight:700;font-size:25px;letter-spacing:.22em}
+  .art .brand small{display:block;font-size:15px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+  .art .badge{font-size:20px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:13px 24px;border-radius:99px;border:1.5px solid var(--gold);color:var(--gold);display:flex;align-items:center;gap:10px}
+  .art .badge i{width:10px;height:10px;border-radius:50%;background:var(--gold);display:block}
+
+  /* título */
+  .art .head{margin-top:52px}
+  .art .eyebrow{font-family:'Instrument Serif';font-style:italic;font-size:52px;line-height:1;color:var(--accent)}
+  .art .model{font-family:'Bricolage Grotesque';font-weight:700;font-size:118px;line-height:.92;letter-spacing:-.035em;margin-top:12px;white-space:nowrap}
+  .art .model .l2{display:block;color:var(--accent)}
+
+  /* foto */
+  .art .photo{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:10px 0}
+  .art .photo:before{content:"";position:absolute;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--accent) 0%,transparent 66%);opacity:.32;filter:blur(10px)}
+  .art .photo img.prod{position:relative;max-height:100%;max-width:92%;object-fit:contain;filter:drop-shadow(0 40px 50px rgba(0,0,0,.35))}
+  .art.semi .photo img.prod{filter:drop-shadow(0 34px 40px rgba(58,15,28,.22))}
+  /* aparelho genérico (placeholder) */
+  .art .mock{position:relative;height:88%;aspect-ratio:9/19;border-radius:15% / 7.2%;background:linear-gradient(150deg,#5a3540,#20090f 55%,#3b1a23);padding:2.2%;box-shadow:0 40px 70px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.12)}
+  .art.semi .mock{box-shadow:0 34px 60px rgba(58,15,28,.25),inset 0 0 0 2px rgba(255,255,255,.3)}
+  .art .mock .scr{width:100%;height:100%;border-radius:13% / 6.2%;background:radial-gradient(90% 60% at 50% 40%,#CB6B79,#4A1424 70%,#1A080E);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6%}
+  .art .mock .scr img{width:46%;opacity:.95}
+  .art .mock .scr span{font-size:18px;letter-spacing:.18em;text-align:center;white-space:nowrap;color:rgba(255,255,255,.75);font-weight:500}
+
+  /* especificações */
+  .art .chips{display:flex;flex-wrap:wrap;gap:12px}
+  .art .chip{font-size:24px;font-weight:500;padding:13px 22px;border-radius:14px;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .art .chip svg{width:26px;height:26px;flex:none}
+  .art .battery{display:inline-flex;align-items:center;gap:12px}
+  .art .battery .bar{width:64px;height:26px;border:2px solid currentColor;border-radius:7px;padding:2px;position:relative}
+  .art .battery .bar:after{content:"";position:absolute;right:-7px;top:7px;width:4px;height:8px;background:currentColor;border-radius:0 2px 2px 0}
+  .art .battery .bar i{display:block;height:100%;border-radius:3px;background:#3FA86B}
+
+  /* preço */
+  .art .bottom{border-top:1px solid var(--line);margin-top:30px;padding-top:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+  .art .price small{display:block;font-size:22px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
+  .art .price b{font-family:'Bricolage Grotesque';font-size:84px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .art .price b em{font-style:normal;font-size:40px;font-weight:600;margin-right:8px;color:var(--accent);vertical-align:.7em}
+  .art .price .inst{font-size:26px;margin-top:8px}
+  .art .price .inst strong{color:var(--accent)}
+  .art .side{text-align:right;font-size:21px;color:var(--muted);line-height:1.5}
+  .art .side .handle{font-family:'Bricolage Grotesque';font-weight:600;font-size:28px;color:var(--fg);letter-spacing:.01em}
+  .art .side .perks{white-space:pre-line}
+
+  /* CTA (story) */
+  .art .cta{display:none;margin-top:44px;align-self:center;font-size:30px;font-weight:600;padding:24px 44px;border-radius:99px;background:var(--accent);color:#1A080E;letter-spacing:.02em;align-items:center;gap:14px}
+  .art.semi .cta{color:#fff}
+  .art.story .cta{display:flex}
+
+  /* ajustes story */
+  .art.story .head{margin-top:56px}
+  .art.story .photo{margin:24px 0}
+  .art.story .model{font-size:132px}
+  .art.story .eyebrow{font-size:58px}
+  .art.story .chips{margin-top:10px}
+  .art.story .bottom{flex-direction:column;align-items:stretch;gap:24px}
+  .art.story .side{text-align:left;display:flex;justify-content:space-between;align-items:center}
+
+  /* capa de reels */
+  .art.reels .head{text-align:center;margin-top:60px}
+  .art.reels .model{font-size:150px;white-space:normal}
+  .art.reels .eyebrow{font-size:64px}
+  .art.reels .chips,.art.reels .bottom .side{display:none}
+  .art.reels .bottom{justify-content:center;border:0;margin-top:20px;padding-top:0}
+  .art.reels .price{text-align:center}
+  .art.reels .top{justify-content:center;flex-direction:column;gap:26px}
+  .art .reelstag{display:none}
+  .art.reels .reelstag{display:block;text-align:center;font-size:30px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:16px}
+
+
+  /* =====================================================
+     ESTILO VITRINE (segue a grade atual do @compreinabless)
+     ===================================================== */
+  .art .vit{display:none;position:absolute;inset:0}
+  .art.vitrine .vit{display:block}
+  .art.vitrine .inner,.art.vitrine .wm,.art.vitrine .rings{display:none}
+  .art.vitrine{--v1:#2A1B6E;--v0:#07061A;--glowA:#4E5BFF;--glowB:var(--neon);--tag:var(--deep);--stk:var(--deep);
+       background:radial-gradient(90% 60% at 50% 38%,var(--v1) 0%,#120C3A 45%,var(--v0) 100%);color:#fff}
+  .art.vitrine.semi{--v1:#4A1030;--v0:#0E0308;--glowA:#8E2F47}
+  .vit .stars{position:absolute;inset:0;opacity:.75;
+     background:
+       radial-gradient(1.6px 1.6px at 40px 60px,#fff 60%,transparent 100%),
+       radial-gradient(1.2px 1.2px at 210px 170px,#fff 60%,transparent 100%),
+       radial-gradient(2px 2px at 330px 40px,rgba(255,255,255,.9) 60%,transparent 100%),
+       radial-gradient(1.2px 1.2px at 120px 290px,rgba(255,255,255,.8) 60%,transparent 100%),
+       radial-gradient(1.4px 1.4px at 380px 250px,#fff 60%,transparent 100%);
+     background-size:420px 340px}
+  .vit .stars2{position:absolute;inset:0;opacity:.45;transform:rotate(18deg) scale(1.4);
+     background:radial-gradient(1.3px 1.3px at 90px 130px,#fff 60%,transparent 100%),radial-gradient(1px 1px at 260px 30px,#fff 60%,transparent 100%);
+     background-size:310px 270px}
+  .vit .streak{position:absolute;height:2px;width:260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));transform:rotate(-28deg);opacity:.5}
+  .vit .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+  .vit .glow.a{width:620px;height:620px;background:var(--glowA);left:-260px;bottom:120px}
+  .vit .glow.b{width:560px;height:560px;background:var(--glowB);right:-240px;top:120px;opacity:.42}
+  .vit .vwm{position:absolute;width:980px;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.05}
+
+  .vit .col{position:absolute;inset:0;padding:70px 70px 50px;display:flex;flex-direction:column;align-items:center}
+  .art.story .vit .col{padding:240px 70px 330px}
+  .art.reels .vit .col{padding:250px 70px 270px}
+
+  .vit .vtag{display:none;font-size:28px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#fff;background:var(--tag);padding:12px 26px 12px 32px;border-radius:99px;margin-bottom:26px}
+  .art.reels .vit .vtag{display:block}
+  .vit .vtitle{font-family:'Bricolage Grotesque';font-weight:500;font-size:96px;letter-spacing:-.03em;line-height:1;text-align:center;white-space:nowrap}
+  .art.reels .vit .vtitle{white-space:normal;font-weight:700;font-size:128px;line-height:.95}
+  .vit .vtitle .l2{color:var(--neon);text-shadow:0 0 28px var(--neon)}
+  .vit .vspecs{margin-top:20px;font-size:34px;font-weight:600;letter-spacing:.01em;text-align:center;color:rgba(255,255,255,.95)}
+  .vit .vspecs i{font-style:normal;opacity:.55;margin:0 12px;font-weight:400}
+  .art.reels .vit .vspecs{display:none}
+
+  .vit .vphoto{flex:1;width:100%;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:24px 0 12px}
+  .vit .vphoto img.prod{max-height:100%;max-width:86%;object-fit:contain;filter:drop-shadow(0 50px 60px rgba(0,0,0,.55))}
+  .vit .vphoto .mock{height:92%}
+  .neon-on .art .mock .scr{background:radial-gradient(90% 60% at 50% 40%,var(--deep),#120a20 70%,#07061A)}
+
+  .vit .sticker{position:absolute;right:150px;top:16%;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--stk);
+     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(14deg);
+     box-shadow:0 14px 30px rgba(0,0,0,.35);border:4px dashed rgba(0,0,0,.08);line-height:1}
+  .vit .sticker b{font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .vit .sticker span{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+  .vit .sticker small{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-top:4px}
+
+  .vit .label{position:absolute;left:150px;top:46%;transform:rotate(-8deg);font-size:21px;font-weight:600;color:#fff;
+     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:10px 18px;border-radius:12px;max-width:230px;text-align:center;line-height:1.2;
+     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+  .vit .ptag{position:absolute;right:110px;bottom:9%;transform:rotate(-7deg);background:#fff;color:var(--tag);border-radius:14px;
+     padding:14px 24px 12px 26px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .vit .ptag b{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:92px;line-height:.9;letter-spacing:-.01em}
+  .vit .ptag b em{font-style:italic;font-size:44px;margin-right:4px;vertical-align:.55em}
+  .vit .ptag small{font-size:19px;font-weight:700;line-height:1.15;color:#3A0F1C}
+  .vit .ptag small span{display:block;font-weight:500;color:#6b4a52}
+  .art.reels .vit .ptag{right:50%;transform:translateX(50%) rotate(-5deg)}
+
+  .vit .vlogo{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .vit .mark{display:flex;align-items:center;gap:18px}
+  .vit .mark img{height:96px}
+  .neon-on .lion-glow{filter:drop-shadow(0 0 2px var(--neonG)) drop-shadow(0 0 16px var(--neonG))}
+  .neon-on .art .mock{background:linear-gradient(150deg,#3b3654,#0c0a18 55%,#2a2540)}
+  .neon-on .vit .word b{text-shadow:0 0 10px var(--neon),0 0 30px var(--neon)}
+  .neon-on .vit .word small{border-color:var(--neon);box-shadow:0 0 12px var(--neon)}
+  .neon-on .vit .sticker{box-shadow:0 0 0 4px var(--neon),0 0 34px var(--neon)}
+  .neon-on .vit .ptag{box-shadow:0 0 0 3px var(--neon),0 0 40px var(--neon),0 18px 40px rgba(0,0,0,.4)}
+  .neon-on .vit .streak{background:linear-gradient(90deg,transparent,var(--neon));opacity:.8}
+  .neon-on .art .badge{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px var(--neon)}
+  .neon-on .art .badge i{background:var(--neon)}
+  .vit .word{display:flex;flex-direction:column;align-items:center}
+  .vit .word b{font-family:'Bricolage Grotesque';font-weight:300;font-size:66px;letter-spacing:.06em;line-height:1;transform:scaleY(1.35);transform-origin:center;display:block;margin:10px 0 12px}
+  .vit .word small{font-size:13px;letter-spacing:.42em;text-transform:uppercase;opacity:.85;border-top:1px solid rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.5);padding:3px 0 3px 6px}
+  .vit .handle{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500;opacity:.95}
+  .vit .handle svg{width:24px;height:24px}
+  .vit .vcta{display:none;margin-top:30px;font-size:30px;font-weight:600;padding:22px 42px;border-radius:99px;background:#fff;color:var(--tag)}
+  .art.story .vit .vcta{display:block}
+  .art.story .vit .vlogo{margin-top:10px}
+
+  /* guias de zona segura (não exportadas) */
+  .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.14);border:1px dashed rgba(0,140,255,.6);display:none;z-index:9;font:600 18px Inter;color:#0a6fc2;padding:8px}
+  body.guides .guide{display:block}
+</style>
+</head>
+<body>
+
+<aside class="panel">
+  <h1><img id="logoMini" alt="">Compre na Bless</h1>
+  <p class="sub">Gerador de artes · iPhones novos e seminovos</p>
+
+  <div class="group"><span class="lbl">Estilo</span>
+    <div class="seg" id="style">
+      <button data-v="vitrine" class="on">Vitrine (como o perfil)</button>
+      <button data-v="editorial">Editorial</button>
+    </div></div>
+
+  <div class="group"><span class="lbl">Cor do leão e destaques</span>
+    <div class="sw" id="cores"></div></div>
+
+  <div class="group"><span class="lbl">Formato</span>
+    <div class="seg" id="fmt">
+      <button data-v="feed" class="on">Feed 4:5</button>
+      <button data-v="story">Story</button>
+      <button data-v="reels">Capa Reels</button>
+    </div></div>
+
+  <div class="group"><span class="lbl">Condição</span>
+    <div class="seg" id="cond">
+      <button data-v="novo" class="on">Novo · Lacrado</button>
+      <button data-v="semi">Seminovo</button>
+    </div></div>
+
+  <div class="group"><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 16"></div>
+  <div class="group"><label>Modelo (linha 2, destaque)</label><input type="text" id="m2" value="Pro Max"></div>
+  <div class="group"><label>Frase de abertura</label><input type="text" id="eyebrow" value="Novo, lacrado e seu."></div>
+
+  <div class="row">
+    <div class="group"><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div>
+    <div class="group"><label>Cor</label><input type="text" id="cor" value="Titânio Deserto"></div>
+  </div>
+  <div class="group only-semi"><label>Saúde da bateria (%)</label><input type="text" id="bat" value="92"></div>
+  <div class="group"><label>Garantia</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
+
+  <div class="row">
+    <div class="group"><label>Preço à vista</label><input type="text" id="preco" value="8.499"></div>
+    <div class="group"><label>Parcelado</label><input type="text" id="parc" value="12x de R$ 799"></div>
+  </div>
+  <div class="group"><label>Diferenciais (um por linha)</label><textarea id="perks">Nota fiscal
+Aceitamos seu usado na troca</textarea></div>
+  <div class="group"><label>Chamada (story)</label><input type="text" id="cta" value="Responda “EU QUERO” ↑"></div>
+  <div class="group"><label>Selo da capa de Reels</label><input type="text" id="tag" value="Unboxing"></div>
+
+  <div class="group"><label>Foto do aparelho</label>
+    <input type="file" id="foto" accept="image/*">
+    <p class="hint">Use PNG com fundo transparente para o melhor resultado. Sem foto, aparece um aparelho ilustrativo.</p></div>
+
+  <button class="dl" id="dl">Baixar PNG (1080 px)</button>
+  <p class="hint">Story/Reels: ative as guias (canto inferior direito) para ver onde o Instagram cobre a arte.</p>
+</aside>
+
+<main class="stage"><div class="scaler" id="scaler">
+  <div class="art" id="art">
+    <div class="rings"></div>
+    <img class="wm" id="wm" alt="">
+    <div class="inner">
+      <div class="top">
+        <div class="brand"><img id="brandLion" alt=""><div><b>COMPRE NA BLESS</b><small>@compreinabless</small></div></div>
+        <div class="badge"><i></i><span id="badgeTxt">Novo · Lacrado</span></div>
+      </div>
+      <div class="reelstag" id="tagOut"></div>
+      <div class="head">
+        <div class="eyebrow" id="eyebrowOut"></div>
+        <div class="model" id="modelOut"></div>
+      </div>
+      <div class="photo" id="photo"></div>
+      <div class="chips" id="chips"></div>
+      <div class="bottom">
+        <div class="price"><small>à vista</small><b><em>R$</em><span id="precoOut"></span></b><div class="inst" id="parcOut"></div></div>
+        <div class="side"><div class="perks" id="perksOut"></div><div class="handle">@compreinabless</div></div>
+      </div>
+      <div class="cta" id="ctaOut"></div>
+    </div>
+
+    <div class="vit">
+      <div class="stars"></div><div class="stars2"></div>
+      <div class="glow a"></div><div class="glow b"></div>
+      <div class="streak" style="left:-40px;top:300px"></div><div class="streak" style="right:40px;top:180px;width:180px"></div><div class="streak" style="left:120px;bottom:240px;width:140px"></div>
+      <img class="vwm" id="vwm" alt="">
+      <div class="col">
+        <div class="vtag" id="vtag"></div>
+        <div class="vtitle" id="vtitle"></div>
+        <div class="vspecs" id="vspecs"></div>
+        <div class="vphoto" id="vphoto">
+          <div class="label" id="vlabel"></div>
+          <div class="sticker" id="vsticker"></div>
+          <div class="ptag" id="vptag"></div>
+        </div>
+        <div class="vlogo">
+          <div class="mark"><img id="vlion" alt=""><div class="word"><b>BLESS</b><small>Multimarcas</small></div></div>
+          <div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>compreinabless</div>
+        </div>
+        <div class="vcta" id="vcta"></div>
+      </div>
+    </div>
+    <div class="guide" id="g1"></div><div class="guide" id="g2"></div>
+  </div>
+</div></main>
+<button class="safe-toggle" id="guides">Guias de zona segura</button>
+
+<script>
+const A = window.BLESS_ASSETS, $ = id => document.getElementById(id);
+const state = {style:'vitrine', fmt:'feed', cond:'novo', cor:'neon-rosa', foto:null};
+const ICON = {
+  gb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
+  cor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
+  gar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// valores pré-definidos ao trocar a condição
+const PRESET = {
+  novo:{eyebrow:'Novo, lacrado e seu.', gar:'1 ano de garantia Apple', perks:'Nota fiscal\nAceitamos seu usado na troca'},
+  semi:{eyebrow:'Seminovo com padrão Bless.', gar:'Garantia Bless de 90 dias', perks:'Revisado em 30 pontos\nAceitamos seu usado na troca'}
+};
+
+
+// cores do leão: neon = cor do brilho; deep = versão escura para texto sobre branco
+const CORES = {
+  'neon-rosa':  {nome:'Neon rosa',  neon:'#FF2FA8', deep:'#C5127A', neonOn:true},
+  'neon-roxo':  {nome:'Neon roxo',  neon:'#B04BFF', deep:'#7B1FD6', neonOn:true},
+  'neon-azul':  {nome:'Neon azul',  neon:'#3D7BFF', deep:'#1F4FD6', neonOn:true},
+  'neon-ciano': {nome:'Neon ciano', neon:'#19E3FF', deep:'#0A86A8', neonOn:true},
+  'neon-verde': {nome:'Neon verde', neon:'#39FF88', deep:'#0E9A4C', neonOn:true},
+  'branco':     {nome:'Branco',     neon:'#FFFFFF', deep:'#3A0F1C', neonOn:false},
+  'rose':       {nome:'Rosé',       neon:'#E8A3B0', deep:'#CB6B79', neonOn:false},
+  'dourado':    {nome:'Dourado',    neon:'#E6C08F', deep:'#A8774A', neonOn:false},
+};
+const tintCache = {};
+const baseLion = new Image(); baseLion.src = A.leao_white;
+function lionIn(color){
+  if (tintCache[color]) return tintCache[color];
+  if (!baseLion.complete) return A.leao_white;
+  const c = document.createElement('canvas'); c.width = baseLion.naturalWidth; c.height = baseLion.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(baseLion, 0, 0);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return tintCache[color] = c.toDataURL('image/png');
+}
+
+function render(){
+  const art = $('art'), semi = state.cond === 'semi';
+  art.className = 'art ' + state.fmt + (semi ? ' semi' : '') + (state.style === 'vitrine' ? ' vitrine' : '');
+  document.body.classList.toggle('semi', semi);
+  const lion = semi ? A.leao_rose : A.leao_white;
+  const C = CORES[state.cor];
+  art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');
+  document.body.classList.toggle('neon-on', C.neonOn);
+  const lionC = lionIn(semi && state.style !== 'vitrine' ? C.deep : C.neon);
+  $('wm').src = lionC;
+  $('brandLion').src = lionC; $('brandLion').classList.add('lion-glow');
+  if (C.neonOn || state.cor !== 'rose'){ art.style.setProperty('--accent', semi ? C.deep : C.neon); art.style.setProperty('--gold', semi ? C.deep : C.neon); }
+  else { art.style.removeProperty('--accent'); art.style.removeProperty('--gold'); }
+  $('badgeTxt').textContent = semi ? 'Seminovo · Revisado' : 'Novo · Lacrado';
+  $('eyebrowOut').textContent = $('eyebrow').value;
+  $('modelOut').innerHTML = esc($('m1').value) + (state.fmt === 'reels' ? ' ' : '') + '<span class="l2">' + esc($('m2').value) + '</span>';
+  $('tagOut').textContent = $('tag').value;
+  $('precoOut').textContent = $('preco').value;
+  document.querySelector('.art .price').style.display = $('preco').value ? '' : 'none';
+  $('parcOut').innerHTML = $('parc').value ? 'ou <strong>' + esc($('parc').value) + '</strong> sem juros' : '';
+  $('perksOut').textContent = $('perks').value;
+  $('ctaOut').textContent = $('cta').value;
+
+  let chips = '';
+  if ($('gb').value)  chips += `<span class="chip">${ICON.gb}${esc($('gb').value)}</span>`;
+  if ($('cor').value) chips += `<span class="chip">${ICON.cor}${esc($('cor').value)}</span>`;
+  if (semi && $('bat').value){
+    const p = Math.max(0, Math.min(100, parseInt($('bat').value) || 0));
+    chips += `<span class="chip battery"><span class="bar"><i style="width:${p}%"></i></span>Bateria ${p}%</span>`;
+  }
+  if ($('gar').value) chips += `<span class="chip">${ICON.gar}${esc($('gar').value)}</span>`;
+  $('chips').innerHTML = chips;
+
+  $('photo').innerHTML = state.foto
+    ? `<img class="prod" src="${state.foto}" alt="">`
+    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`;
+
+
+  // ---- vitrine ----
+  const m1 = $('m1').value, m2 = $('m2').value;
+  $('vwm').src = lionC;
+  $('vlion').src = lionC; $('vlion').classList.add('lion-glow');
+  $('vtag').textContent = $('tag').value;
+  $('vtitle').innerHTML = esc(m1) + (m2 ? ' ' + (state.fmt === 'reels' ? '<span class="l2">' + esc(m2) + '</span>' : esc(m2)) : '');
+  const specs = [$('gb').value, $('cor').value].filter(Boolean).map(esc);
+  $('vspecs').innerHTML = specs.join('<i>•</i>');
+  const bat = parseInt($('bat').value);
+  $('vsticker').innerHTML = semi
+    ? `<small>Seminovo</small><b>${isNaN(bat) ? 'Top' : bat + '%'}</b><span>${isNaN(bat) ? 'revisado' : 'bateria'}</span>`
+    : `<b>100%</b><span>Novo</span><small>Lacrado</small>`;
+  $('vlabel').textContent = $('gar').value;
+  $('vlabel').style.display = $('gar').value && state.fmt !== 'reels' ? '' : 'none';
+  $('vptag').style.display = $('preco').value ? '' : 'none';
+  $('vptag').innerHTML = `<b><em>R$</em>${esc($('preco').value)}</b><small>no Pix${$('parc').value ? '<span>ou ' + esc($('parc').value) + '</span>' : ''}</small>`;
+  $('vcta').textContent = $('cta').value;
+  const vp = $('vphoto');
+  vp.querySelectorAll('.prod,.mock').forEach(n => n.remove());
+  vp.insertAdjacentHTML('afterbegin', state.foto
+    ? `<img class="prod" src="${state.foto}" alt="">`
+    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`);
+
+  fitModel(); fitVit(); guides(); fitStage();
+}
+
+// reduz o nome do modelo até caber na largura
+function fitModel(){
+  const el = $('modelOut'); el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  const max = el.parentElement.clientWidth;
+  if (state.fmt === 'reels') return;
+  while (el.scrollWidth > max && size > 60){ size -= 4; el.style.fontSize = size + 'px'; }
+}
+
+function fitVit(){
+  if (state.style !== 'vitrine' || state.fmt === 'reels') return;
+  const el = $('vtitle'); el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > 940 && size > 50){ size -= 3; el.style.fontSize = size + 'px'; }
+}
+
+function guides(){
+  const g1 = $('g1'), g2 = $('g2');
+  if (state.fmt === 'feed'){ g1.style.cssText = 'display:none'; g2.style.cssText = 'display:none'; return; }
+  g1.style.cssText = ''; g2.style.cssText = '';
+  if (state.fmt === 'story'){
+    g1.style.top = 0; g1.style.height = '220px'; g1.textContent = 'Zona coberta: barra de perfil';
+    g2.style.bottom = 0; g2.style.height = '320px'; g2.textContent = 'Zona coberta: resposta / stickers';
+  } else {
+    g1.style.top = 0; g1.style.height = '240px'; g1.textContent = 'Fora do recorte do perfil (grade 3:4)';
+    g2.style.bottom = 0; g2.style.height = '240px'; g2.textContent = 'Fora do recorte do perfil (grade 3:4)';
+  }
+}
+
+function fitStage(){
+  const art = $('art'), stage = document.querySelector('.stage');
+  const h = art.offsetHeight, w = 1080;
+  const s = Math.min((stage.clientWidth - 64) / w, (window.innerHeight - 64) / h, 1);
+  const sc = $('scaler'); sc.style.transform = `scale(${s})`;
+  sc.style.width = w * s + 'px'; sc.style.height = h * s + 'px';
+}
+
+function seg(id, key, cb){
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
+    state[key] = b.dataset.v; cb && cb(); render();
+  });
+}
+seg('fmt', 'fmt');
+seg('style', 'style');
+$('cores').innerHTML = Object.entries(CORES).map(([k, c]) => `<button data-v="${k}" title="${c.nome}" style="background:${c.neon};${c.neonOn ? 'box-shadow:0 0 10px ' + c.neon : ''}"></button>`).join('');
+$('cores').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.cor = b.dataset.v; syncCores(); render(); });
+function syncCores(){ [...$('cores').children].forEach(b => b.classList.toggle('on', b.dataset.v === state.cor)); }
+baseLion.onload = () => render();
+seg('cond', 'cond', () => { const p = PRESET[state.cond]; $('eyebrow').value = p.eyebrow; $('gar').value = p.gar; $('perks').value = p.perks; });
+
+document.querySelectorAll('.panel input[type=text], .panel textarea').forEach(i => i.addEventListener('input', render));
+$('foto').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { state.foto = r.result; render(); }; r.readAsDataURL(f);
+});
+$('guides').onclick = () => document.body.classList.toggle('guides');
+window.addEventListener('resize', fitStage);
+
+$('dl').onclick = async () => {
+  const art = $('art'); const wasGuides = document.body.classList.contains('guides');
+  document.body.classList.remove('guides');
+  const url = await htmlToImage.toPng(art, {pixelRatio:1, width:1080, height:art.offsetHeight, cacheBust:false,
+    filter: n => !(n.classList && n.classList.contains('guide'))});
+  if (wasGuides) document.body.classList.add('guides');
+  const a = document.createElement('a');
+  const nome = ($('m1').value + ' ' + $('m2').value).trim().toLowerCase().replace(/\s+/g, '-');
+  a.download = `bless-${nome}-${state.cond}-${state.fmt}.png`; a.href = url; a.click();
+};
+
+// estado inicial pela URL (usado pelo script de exemplos): ?fmt=story&cond=semi&m1=...
+const q = new URLSearchParams(location.search);
+['m1','m2','eyebrow','gb','cor','bat','gar','preco','parc','perks','cta','tag'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
+if (q.get('cond') === 'semi' && !q.has('eyebrow')){ const p = PRESET.semi; $('eyebrow').value = p.eyebrow; if(!q.has('gar')) $('gar').value = p.gar; if(!q.has('perks')) $('perks').value = p.perks; }
+if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao'); syncCores();
+['style','fmt','cond'].forEach(k => { if (q.has(k)){ state[k] = q.get(k); [...$(k).children].forEach(b => b.classList.toggle('on', b.dataset.v === state[k])); } });
+$('logoMini').src = A.leao_rose;
+document.fonts.ready.then(render); render();
+</script>
+</body>
+</html>

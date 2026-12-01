@@ -3,509 +3,520 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compre na Bless · Gerador de artes</title>
+<title>Compre na Bless · Estúdio de artes</title>
 <script src="assets/embed.js"></script>
 <script src="assets/html-to-image.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,system-ui,sans-serif;background:#F4ECEE;color:#3A0F1C;display:flex;min-height:100vh}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#15122B;color:#EDEAFF;display:flex;min-height:100vh}
 
-  /* ---------- painel ---------- */
-  .panel{width:380px;flex:none;background:#fff;border-right:1px solid #ecdde1;padding:24px 22px 40px;overflow:auto;height:100vh;position:sticky;top:0}
-  .panel h1{font-family:'Bricolage Grotesque';font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:4px}
-  .panel h1 img{width:30px}
-  .panel p.sub{font-size:13px;color:#8a5a64;margin-bottom:20px}
-  .group{margin-bottom:18px}
-  .group>label,.lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9b6b75;margin-bottom:6px}
-  input[type=text],textarea,select{width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid #e6d3d8;border-radius:10px;background:#fdf8f9;color:#3A0F1C}
-  textarea{min-height:64px;resize:vertical}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .seg{display:flex;gap:6px;flex-wrap:wrap}
-  .seg button{flex:1;font:inherit;font-size:13px;font-weight:500;padding:9px 6px;border-radius:10px;border:1px solid #e6d3d8;background:#fdf8f9;color:#3A0F1C;cursor:pointer}
-  .seg button.on{background:#3A0F1C;color:#fff;border-color:#3A0F1C}
-  .only-semi{display:none}
-  body.semi .only-semi{display:block}
-  .sw{display:flex;gap:8px;flex-wrap:wrap}
-  .sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #e6d3d8;cursor:pointer}
-  .sw button.on{box-shadow:0 0 0 2px #3A0F1C}
-  .dl{width:100%;font:inherit;font-weight:600;font-size:15px;padding:14px;border:0;border-radius:12px;background:#CB6B79;color:#fff;cursor:pointer;margin-top:6px}
-  .dl:hover{background:#b85a68}
-  .hint{font-size:12px;color:#9b6b75;margin-top:6px;line-height:1.4}
+/* ================= PAINEL ================= */
+.panel{width:420px;flex:none;background:#0E0B22;border-right:1px solid #2A2550;padding:22px 20px 60px;overflow:auto;height:100vh;position:sticky;top:0}
+.panel h1{font-family:'Bricolage Grotesque';font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.panel h1 img{width:28px}
+.panel .sub{font-size:12px;color:#8C86B8;margin-bottom:16px}
+details{border-top:1px solid #2A2550;padding:12px 0}
+summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#B9B3E6;list-style:none;display:flex;justify-content:space-between}
+summary:after{content:"+";color:#8C86B8}
+details[open] summary:after{content:"–"}
+details>div{margin-top:12px}
+label,.lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8C86B8;margin:10px 0 5px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #2F2A5C;border-radius:9px;background:#18143A;color:#fff}
+textarea{min-height:70px;resize:vertical}
+input[type=range]{width:100%;accent-color:#FF2FA8}
+input[type=file]{font-size:12px;color:#B9B3E6;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:inherit;font-size:12.5px;font-weight:600;padding:9px 6px;border-radius:9px;border:1px solid #2F2A5C;background:#18143A;color:#C9C4F0;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#FF2FA8;border-color:#FF2FA8;color:#fff}
+.sw{display:flex;gap:9px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid #0E0B22;cursor:pointer}
+.sw button.on{outline:2px solid #fff}
+.f{display:none}
+body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
+.hint{font-size:11.5px;color:#8C86B8;line-height:1.45;margin-top:6px}
+.dl{width:100%;font:inherit;font-weight:700;font-size:15px;padding:14px;border:0;border-radius:12px;background:#FF2FA8;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 0 24px rgba(255,47,168,.45)}
+.ideas{display:grid;gap:7px}
+.idea{text-align:left;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #2F2A5C;background:#18143A;color:#fff;cursor:pointer}
+.idea:hover,.idea.on{border-color:#FF2FA8}
+.idea b{display:block;font-size:13px}
+.idea small{font-size:11px;color:#8C86B8}
+.cap{background:#18143A;border:1px solid #2F2A5C;border-radius:10px;padding:10px;margin-top:10px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:#DCD8FF;max-height:260px;overflow:auto}
+.copy{font:inherit;font-size:12px;font-weight:600;margin-top:8px;padding:7px 12px;border-radius:8px;border:1px solid #FF2FA8;background:transparent;color:#FF8FD0;cursor:pointer}
 
-  /* ---------- palco ---------- */
-  .stage{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:32px;overflow:auto}
-  .scaler{transform-origin:top left}
-  .safe-toggle{position:fixed;right:20px;bottom:20px;font-size:12px;background:#fff;padding:8px 12px;border-radius:99px;border:1px solid #e6d3d8;cursor:pointer}
+/* ================= PALCO ================= */
+.stage{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px;overflow:auto}
+.scaler{transform-origin:top left}
+.safe-toggle{position:fixed;right:20px;bottom:20px;font-size:12px;background:#0E0B22;color:#fff;padding:8px 12px;border-radius:99px;border:1px solid #2F2A5C;cursor:pointer}
 
-  /* =====================================================
-     ARTE  (tudo abaixo é exportado)
-     ===================================================== */
-  .art{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Inter,sans-serif;
-       --bg:#1A080E;--bg2:#3A0F1C;--fg:#FBEFF0;--muted:rgba(251,239,240,.62);--accent:#E8A3B0;--gold:#D6B28C;--line:rgba(251,239,240,.16);--chip:rgba(251,239,240,.07);
-       background:radial-gradient(120% 70% at 50% 46%,var(--bg2) 0%,var(--bg) 62%);color:var(--fg)}
-  .art.semi{--bg:#F7E6E9;--bg2:#FFF8F9;--fg:#3A0F1C;--muted:#8a5a64;--accent:#CB6B79;--gold:#B0805A;--line:rgba(58,15,28,.14);--chip:rgba(203,107,121,.09)}
-  .art.story,.art.reels{height:1920px}
+/* ================= ARTE ================= */
+.art{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Inter,sans-serif;color:#fff;background:#07061A;
+  --neon:#FF2FA8;--deep:#C5127A;--neonG:#FF2FA873;--ink:#0A0820;--px:68px;--ptop:64px;--pbot:56px}
+.art.story{height:1920px;--ptop:235px;--pbot:330px}
+.art.reels{height:1920px;--ptop:250px;--pbot:280px}
 
-  /* leão marca d'água */
-  .art .wm{position:absolute;width:1180px;right:-430px;top:250px;opacity:.07;pointer-events:none}
-  .art.semi .wm{opacity:.09}
-  .art.story .wm,.art.reels .wm{top:520px;width:1350px;right:-520px}
-  /* textura: linhas finas */
-  .art .rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 58px,var(--line) 59px 60px);opacity:.25;-webkit-mask-image:radial-gradient(closest-side at 50% 52%,#000 30%,transparent 78%);mask-image:radial-gradient(closest-side at 50% 52%,#000 30%,transparent 78%)}
+.bgfx{position:absolute;inset:0;z-index:0;
+  background:
+   radial-gradient(70% 42% at 88% 6%,color-mix(in srgb,var(--neon) 40%,transparent),transparent 72%),
+   radial-gradient(60% 38% at 0% 72%,rgba(78,91,255,.42),transparent 72%),
+   radial-gradient(130% 80% at 50% 0%,#1B1347 0%,#07061A 68%)}
+.bgfx i{position:absolute;inset:0;opacity:.7;
+   background:
+    radial-gradient(1.6px 1.6px at 40px 60px,#fff 60%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 210px 170px,#fff 60%,transparent 100%),
+    radial-gradient(2px 2px at 330px 40px,rgba(255,255,255,.9) 60%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 120px 290px,rgba(255,255,255,.8) 60%,transparent 100%);
+   background-size:420px 340px}
+.bgfx .wm{position:absolute;width:1100px;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.05}
+.art.full .bgfx{opacity:0}
 
-  .art .inner{position:absolute;inset:0;padding:72px 76px 64px;display:flex;flex-direction:column}
-  .art.story .inner{padding:230px 80px 330px}   /* zonas seguras do story */
-  .art.reels .inner{padding:250px 80px 300px}
+.giant{position:absolute;z-index:1;left:50%;top:44%;transform:translate(-50%,-50%);font-family:'Bricolage Grotesque';font-weight:800;font-size:640px;line-height:1;letter-spacing:-.06em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--neon) 70%,transparent);opacity:.55;pointer-events:none}
+.art.full .giant,.art.l-dica .giant,.art.l-destaque .giant{display:none}
+.art.story .giant,.art.reels .giant{top:42%;font-size:760px}
 
-  /* topo */
-  .art .top{display:flex;align-items:center;justify-content:space-between}
-  .art .brand{display:flex;align-items:center;gap:16px}
-  .art .brand img{width:52px}
-  .art .brand b{font-family:'Bricolage Grotesque';font-weight:700;font-size:25px;letter-spacing:.22em}
-  .art .brand small{display:block;font-size:15px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
-  .art .badge{font-size:20px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:13px 24px;border-radius:99px;border:1.5px solid var(--gold);color:var(--gold);display:flex;align-items:center;gap:10px}
-  .art .badge i{width:10px;height:10px;border-radius:50%;background:var(--gold);display:block}
+/* foto */
+.photo{position:absolute;z-index:2}
+.photo img{display:block;width:100%;height:100%;transform-origin:center}
+.art.full .photo{inset:0}
+.art.full .photo img{object-fit:cover}
+.art.cut .photo{left:0;right:0}
+.art.cut .photo img{object-fit:contain;filter:drop-shadow(0 40px 50px rgba(0,0,0,.55)) drop-shadow(0 0 70px var(--neonG))}
+.art.l-produto.cut .photo{top:400px;bottom:560px}
+.art.story.l-produto.cut .photo{top:690px;bottom:720px}
+.art.reels.l-produto.cut .photo{top:660px;bottom:560px}
+.art.l-destaque.cut .photo{left:52%;right:-14%;top:auto;bottom:120px;height:40%}
+.art.l-destaque.cut .dt{max-width:520px}
+.art.story.l-destaque.cut .photo,.art.reels.l-destaque.cut .photo{height:34%;bottom:330px}
+.art.l-dica.cut .photo{top:34%;bottom:90px;left:48%;right:-22%}
+.art.story.l-dica.cut .photo,.art.reels.l-dica.cut .photo{top:38%;bottom:300px}
+.art.l-dica.cut .it{max-width:690px}
+.ph{position:absolute;inset:0;margin:auto;width:56%;height:70%;max-height:520px;border:3px dashed rgba(255,255,255,.3);border-radius:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:600;color:rgba(255,255,255,.6);padding:30px;line-height:1.3}
+.shade{position:absolute;inset:0;z-index:3;display:none;opacity:var(--shade,.8);
+  background:
+   linear-gradient(180deg,rgba(7,6,26,.92) 0,rgba(7,6,26,.25) 30%,rgba(7,6,26,.2) 48%,rgba(7,6,26,.95) 84%),
+   linear-gradient(120deg,color-mix(in srgb,var(--neon) 22%,transparent),transparent 55%)}
+.art.full .shade{display:block}
+.art.full.l-destaque .shade,.art.full.l-dica .shade{background:linear-gradient(180deg,rgba(7,6,26,.95),rgba(7,6,26,.8) 60%,rgba(7,6,26,.95)),linear-gradient(120deg,color-mix(in srgb,var(--neon) 25%,transparent),transparent 60%)}
 
-  /* título */
-  .art .head{margin-top:52px}
-  .art .eyebrow{font-family:'Instrument Serif';font-style:italic;font-size:52px;line-height:1;color:var(--accent)}
-  .art .model{font-family:'Bricolage Grotesque';font-weight:700;font-size:118px;line-height:.92;letter-spacing:-.035em;margin-top:12px;white-space:nowrap}
-  .art .model .l2{display:block;color:var(--accent)}
+/* conteúdo */
+.L{position:absolute;inset:0;z-index:4;padding:var(--ptop) var(--px) var(--pbot);display:none;flex-direction:column}
+.art.l-produto .produto,.art.l-destaque .destaque,.art.l-dica .dica{display:flex}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{height:62px}
+.brand b{display:block;font-family:'Bricolage Grotesque';font-weight:300;font-size:50px;letter-spacing:.07em;line-height:.95}
+.brand small{display:block;font-size:11px;letter-spacing:.5em;opacity:.8;margin-top:3px}
+.seal{font-size:19px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:12px 22px;border-radius:99px;border:2px solid var(--neon);background:color-mix(in srgb,var(--neon) 14%,rgba(7,6,26,.6));box-shadow:0 0 26px var(--neonG);display:flex;gap:10px;align-items:center}
+.seal i{width:10px;height:10px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.tagrow{display:none;justify-content:center;margin-top:30px}
+.art.reels .tagrow{display:flex}
+.tagrow span{font-size:30px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;background:var(--neon);color:var(--ink);padding:12px 30px 12px 36px;border-radius:99px;box-shadow:0 0 40px var(--neonG)}
+.sp{flex:1;min-height:10px}
 
-  /* foto */
-  .art .photo{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:10px 0}
-  .art .photo:before{content:"";position:absolute;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--accent) 0%,transparent 66%);opacity:.32;filter:blur(10px)}
-  .art .photo img.prod{position:relative;max-height:100%;max-width:92%;object-fit:contain;filter:drop-shadow(0 40px 50px rgba(0,0,0,.35))}
-  .art.semi .photo img.prod{filter:drop-shadow(0 34px 40px rgba(58,15,28,.22))}
-  /* aparelho genérico (placeholder) */
-  .art .mock{position:relative;height:88%;aspect-ratio:9/19;border-radius:15% / 7.2%;background:linear-gradient(150deg,#5a3540,#20090f 55%,#3b1a23);padding:2.2%;box-shadow:0 40px 70px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.12)}
-  .art.semi .mock{box-shadow:0 34px 60px rgba(58,15,28,.25),inset 0 0 0 2px rgba(255,255,255,.3)}
-  .art .mock .scr{width:100%;height:100%;border-radius:13% / 6.2%;background:radial-gradient(90% 60% at 50% 40%,#CB6B79,#4A1424 70%,#1A080E);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6%}
-  .art .mock .scr img{width:46%;opacity:.95}
-  .art .mock .scr span{font-size:18px;letter-spacing:.18em;text-align:center;white-space:nowrap;color:rgba(255,255,255,.75);font-weight:500}
+/* ---- produto ---- */
+.ttl{margin-top:34px}
+.eyebrow{font-family:'Instrument Serif';font-style:italic;font-size:52px;line-height:1;color:var(--neon);text-shadow:0 0 30px var(--neonG)}
+.model{font-family:'Bricolage Grotesque';font-weight:800;letter-spacing:-.04em;line-height:.9;margin-top:10px}
+.model span{display:block;white-space:nowrap;font-size:138px;text-shadow:0 6px 36px rgba(0,0,0,.65)}
+.model .m2{color:var(--neon);text-shadow:0 0 44px var(--neonG),0 6px 30px rgba(0,0,0,.7)}
+.art.reels .ttl{text-align:center}
+.stats{display:grid;grid-template-columns:1.02fr 1.32fr 1fr;gap:14px}
+.card{background:rgba(10,8,32,.78);border:1.5px solid rgba(255,255,255,.14);border-top:4px solid var(--neon);border-radius:26px;padding:20px 22px 22px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.card .k{font-size:14.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-bottom:8px}
+.card .v{font-family:'Bricolage Grotesque';font-weight:800;line-height:.9;display:flex;align-items:baseline;gap:6px}
+.card .n{font-size:104px;letter-spacing:-.04em}
+.card .u{font-size:38px;font-weight:700;color:var(--neon)}
+.card.bat .n{color:var(--neon);text-shadow:0 0 34px var(--neonG)}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px}
+.segs i{height:16px;border-radius:4px;background:rgba(255,255,255,.14)}
+.segs i.on{background:var(--neon);box-shadow:0 0 10px var(--neonG)}
+.card.cor{display:flex;flex-direction:column}
+.dot{width:58px;height:58px;border-radius:50%;margin:2px 0 12px;border:3px solid rgba(255,255,255,.55);box-shadow:inset 0 -8px 14px rgba(0,0,0,.3),0 0 22px var(--neonG)}
+.cn{font-size:27px;font-weight:700;line-height:1.1}
+.pricebar{margin-top:14px;background:var(--neon);color:var(--ink);border-radius:30px;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 0 50px var(--neonG),0 20px 40px rgba(0,0,0,.35)}
+.pricebar .pk{font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.pricebar .pv{font-family:'Bricolage Grotesque';font-weight:800;font-size:98px;letter-spacing:-.04em;line-height:.92}
+.pricebar .pv em{font-style:normal;font-size:42px;margin-right:8px;vertical-align:.7em;letter-spacing:0}
+.pricebar .pr{text-align:right}
+.pricebar .p1{font-size:31px;font-weight:800;line-height:1.1}
+.pricebar .p2{font-size:20px;font-weight:600;margin-top:8px;opacity:.8;line-height:1.3}
+.foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:500;color:rgba(255,255,255,.78)}
+.foot b{font-weight:700;color:#fff;display:flex;align-items:center;gap:9px}
+.foot svg{width:22px;height:22px}
+.cta{display:none;margin:22px auto 0;font-size:30px;font-weight:800;padding:22px 44px;border-radius:99px;border:3px solid var(--neon);color:#fff;background:color-mix(in srgb,var(--neon) 20%,rgba(7,6,26,.7));box-shadow:0 0 36px var(--neonG)}
+.art.story .cta{display:block}
+.art.reels .pricebar,.art.reels .foot{display:none}
 
-  /* especificações */
-  .art .chips{display:flex;flex-wrap:wrap;gap:12px}
-  .art .chip{font-size:24px;font-weight:500;padding:13px 22px;border-radius:14px;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;gap:10px}
-  .art .chip svg{width:26px;height:26px;flex:none}
-  .art .battery{display:inline-flex;align-items:center;gap:12px}
-  .art .battery .bar{width:64px;height:26px;border:2px solid currentColor;border-radius:7px;padding:2px;position:relative}
-  .art .battery .bar:after{content:"";position:absolute;right:-7px;top:7px;width:4px;height:8px;background:currentColor;border-radius:0 2px 2px 0}
-  .art .battery .bar i{display:block;height:100%;border-radius:3px;background:#3FA86B}
+/* ---- destaque ---- */
+.dstat{margin-top:40px}
+.dstat .sl{font-size:26px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.dstat .sv{font-family:'Bricolage Grotesque';font-weight:800;font-size:380px;line-height:.86;letter-spacing:-.06em;color:var(--neon);text-shadow:0 0 70px var(--neonG);white-space:nowrap;margin-top:8px}
+.art.story .dstat .sv,.art.reels .dstat .sv{font-size:420px}
+.dstat .segs{margin-top:20px;max-width:700px}
+.dstat .segs i{height:34px;border-radius:8px}
+.dh{font-family:'Instrument Serif';font-style:italic;font-size:92px;line-height:.98;margin-top:34px;max-width:900px}
+.dt{font-size:30px;line-height:1.4;color:rgba(255,255,255,.82);margin-top:18px;max-width:640px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}
+.chip{font-size:24px;font-weight:600;padding:12px 22px;border-radius:99px;background:rgba(10,8,32,.8);border:1.5px solid var(--neon);box-shadow:0 0 20px var(--neonG)}
+.art.reels .dstat,.art.reels .dh,.art.reels .dt{text-align:center}
+.art.reels .dstat .segs,.art.reels .dt{margin-left:auto;margin-right:auto}
 
-  /* preço */
-  .art .bottom{border-top:1px solid var(--line);margin-top:30px;padding-top:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
-  .art .price small{display:block;font-size:22px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
-  .art .price b{font-family:'Bricolage Grotesque';font-size:84px;font-weight:700;letter-spacing:-.03em;line-height:1}
-  .art .price b em{font-style:normal;font-size:40px;font-weight:600;margin-right:8px;color:var(--accent);vertical-align:.7em}
-  .art .price .inst{font-size:26px;margin-top:8px}
-  .art .price .inst strong{color:var(--accent)}
-  .art .side{text-align:right;font-size:21px;color:var(--muted);line-height:1.5}
-  .art .side .handle{font-family:'Bricolage Grotesque';font-weight:600;font-size:28px;color:var(--fg);letter-spacing:.01em}
-  .art .side .perks{white-space:pre-line}
+/* ---- dica ---- */
+.dtitle{font-family:'Bricolage Grotesque';font-weight:800;font-size:100px;line-height:.95;letter-spacing:-.04em;margin-top:36px;max-width:960px}
+.dtitle em{font-style:normal;color:var(--neon);text-shadow:0 0 44px var(--neonG)}
+.dsub{font-family:'Instrument Serif';font-style:italic;font-size:46px;color:var(--neon);margin-top:14px;line-height:1.05}
+.list{margin-top:36px;display:flex;flex-direction:column;gap:22px}
+.it{display:grid;grid-template-columns:78px 1fr;gap:22px;align-items:center;background:rgba(10,8,32,.84);border:1.5px solid rgba(255,255,255,.12);border-left:5px solid var(--neon);border-radius:24px;padding:18px 24px 18px 20px;max-width:880px}
+.it .no{width:66px;height:66px;border-radius:50%;border:3px solid var(--neon);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;color:var(--neon);box-shadow:0 0 24px var(--neonG)}
+.it h4{font-size:35px;font-weight:700;line-height:1.1}
+.it p{font-size:25px;line-height:1.3;color:rgba(255,255,255,.78);margin-top:5px}
+.art.story .list,.art.reels .list{gap:26px}
+.art.story .it h4,.art.reels .it h4{font-size:40px}
+.art.story .it p,.art.reels .it p{font-size:28px}
+.art.reels .dtitle,.art.reels .dsub{text-align:center}
 
-  /* CTA (story) */
-  .art .cta{display:none;margin-top:44px;align-self:center;font-size:30px;font-weight:600;padding:24px 44px;border-radius:99px;background:var(--accent);color:#1A080E;letter-spacing:.02em;align-items:center;gap:14px}
-  .art.semi .cta{color:#fff}
-  .art.story .cta{display:flex}
-
-  /* ajustes story */
-  .art.story .head{margin-top:56px}
-  .art.story .photo{margin:24px 0}
-  .art.story .model{font-size:132px}
-  .art.story .eyebrow{font-size:58px}
-  .art.story .chips{margin-top:10px}
-  .art.story .bottom{flex-direction:column;align-items:stretch;gap:24px}
-  .art.story .side{text-align:left;display:flex;justify-content:space-between;align-items:center}
-
-  /* capa de reels */
-  .art.reels .head{text-align:center;margin-top:60px}
-  .art.reels .model{font-size:150px;white-space:normal}
-  .art.reels .eyebrow{font-size:64px}
-  .art.reels .chips,.art.reels .bottom .side{display:none}
-  .art.reels .bottom{justify-content:center;border:0;margin-top:20px;padding-top:0}
-  .art.reels .price{text-align:center}
-  .art.reels .top{justify-content:center;flex-direction:column;gap:26px}
-  .art .reelstag{display:none}
-  .art.reels .reelstag{display:block;text-align:center;font-size:30px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:16px}
-
-
-  /* =====================================================
-     ESTILO VITRINE (segue a grade atual do @compreinabless)
-     ===================================================== */
-  .art .vit{display:none;position:absolute;inset:0}
-  .art.vitrine .vit{display:block}
-  .art.vitrine .inner,.art.vitrine .wm,.art.vitrine .rings{display:none}
-  .art.vitrine{--v1:#2A1B6E;--v0:#07061A;--glowA:#4E5BFF;--glowB:var(--neon);--tag:var(--deep);--stk:var(--deep);
-       background:radial-gradient(90% 60% at 50% 38%,var(--v1) 0%,#120C3A 45%,var(--v0) 100%);color:#fff}
-  .art.vitrine.semi{--v1:#4A1030;--v0:#0E0308;--glowA:#8E2F47}
-  .vit .stars{position:absolute;inset:0;opacity:.75;
-     background:
-       radial-gradient(1.6px 1.6px at 40px 60px,#fff 60%,transparent 100%),
-       radial-gradient(1.2px 1.2px at 210px 170px,#fff 60%,transparent 100%),
-       radial-gradient(2px 2px at 330px 40px,rgba(255,255,255,.9) 60%,transparent 100%),
-       radial-gradient(1.2px 1.2px at 120px 290px,rgba(255,255,255,.8) 60%,transparent 100%),
-       radial-gradient(1.4px 1.4px at 380px 250px,#fff 60%,transparent 100%);
-     background-size:420px 340px}
-  .vit .stars2{position:absolute;inset:0;opacity:.45;transform:rotate(18deg) scale(1.4);
-     background:radial-gradient(1.3px 1.3px at 90px 130px,#fff 60%,transparent 100%),radial-gradient(1px 1px at 260px 30px,#fff 60%,transparent 100%);
-     background-size:310px 270px}
-  .vit .streak{position:absolute;height:2px;width:260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));transform:rotate(-28deg);opacity:.5}
-  .vit .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
-  .vit .glow.a{width:620px;height:620px;background:var(--glowA);left:-260px;bottom:120px}
-  .vit .glow.b{width:560px;height:560px;background:var(--glowB);right:-240px;top:120px;opacity:.42}
-  .vit .vwm{position:absolute;width:980px;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.05}
-
-  .vit .col{position:absolute;inset:0;padding:70px 70px 50px;display:flex;flex-direction:column;align-items:center}
-  .art.story .vit .col{padding:240px 70px 330px}
-  .art.reels .vit .col{padding:250px 70px 270px}
-
-  .vit .vtag{display:none;font-size:28px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#fff;background:var(--tag);padding:12px 26px 12px 32px;border-radius:99px;margin-bottom:26px}
-  .art.reels .vit .vtag{display:block}
-  .vit .vtitle{font-family:'Bricolage Grotesque';font-weight:500;font-size:96px;letter-spacing:-.03em;line-height:1;text-align:center;white-space:nowrap}
-  .art.reels .vit .vtitle{white-space:normal;font-weight:700;font-size:128px;line-height:.95}
-  .vit .vtitle .l2{color:var(--neon);text-shadow:0 0 28px var(--neon)}
-  .vit .vspecs{margin-top:20px;font-size:34px;font-weight:600;letter-spacing:.01em;text-align:center;color:rgba(255,255,255,.95)}
-  .vit .vspecs i{font-style:normal;opacity:.55;margin:0 12px;font-weight:400}
-  .art.reels .vit .vspecs{display:none}
-
-  .vit .vphoto{flex:1;width:100%;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:24px 0 12px}
-  .vit .vphoto img.prod{max-height:100%;max-width:86%;object-fit:contain;filter:drop-shadow(0 50px 60px rgba(0,0,0,.55))}
-  .vit .vphoto .mock{height:92%}
-  .neon-on .art .mock .scr{background:radial-gradient(90% 60% at 50% 40%,var(--deep),#120a20 70%,#07061A)}
-
-  .vit .sticker{position:absolute;right:150px;top:16%;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--stk);
-     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(14deg);
-     box-shadow:0 14px 30px rgba(0,0,0,.35);border:4px dashed rgba(0,0,0,.08);line-height:1}
-  .vit .sticker b{font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;letter-spacing:-.02em}
-  .vit .sticker span{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
-  .vit .sticker small{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-top:4px}
-
-  .vit .label{position:absolute;left:150px;top:46%;transform:rotate(-8deg);font-size:21px;font-weight:600;color:#fff;
-     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:10px 18px;border-radius:12px;max-width:230px;text-align:center;line-height:1.2;
-     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-
-  .vit .ptag{position:absolute;right:110px;bottom:9%;transform:rotate(-7deg);background:#fff;color:var(--tag);border-radius:14px;
-     padding:14px 24px 12px 26px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
-  .vit .ptag b{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:92px;line-height:.9;letter-spacing:-.01em}
-  .vit .ptag b em{font-style:italic;font-size:44px;margin-right:4px;vertical-align:.55em}
-  .vit .ptag small{font-size:19px;font-weight:700;line-height:1.15;color:#3A0F1C}
-  .vit .ptag small span{display:block;font-weight:500;color:#6b4a52}
-  .art.reels .vit .ptag{right:50%;transform:translateX(50%) rotate(-5deg)}
-
-  .vit .vlogo{display:flex;flex-direction:column;align-items:center;gap:12px}
-  .vit .mark{display:flex;align-items:center;gap:18px}
-  .vit .mark img{height:96px}
-  .neon-on .lion-glow{filter:drop-shadow(0 0 2px var(--neonG)) drop-shadow(0 0 16px var(--neonG))}
-  .neon-on .art .mock{background:linear-gradient(150deg,#3b3654,#0c0a18 55%,#2a2540)}
-  .neon-on .vit .word b{text-shadow:0 0 10px var(--neon),0 0 30px var(--neon)}
-  .neon-on .vit .word small{border-color:var(--neon);box-shadow:0 0 12px var(--neon)}
-  .neon-on .vit .sticker{box-shadow:0 0 0 4px var(--neon),0 0 34px var(--neon)}
-  .neon-on .vit .ptag{box-shadow:0 0 0 3px var(--neon),0 0 40px var(--neon),0 18px 40px rgba(0,0,0,.4)}
-  .neon-on .vit .streak{background:linear-gradient(90deg,transparent,var(--neon));opacity:.8}
-  .neon-on .art .badge{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px var(--neon)}
-  .neon-on .art .badge i{background:var(--neon)}
-  .vit .word{display:flex;flex-direction:column;align-items:center}
-  .vit .word b{font-family:'Bricolage Grotesque';font-weight:300;font-size:66px;letter-spacing:.06em;line-height:1;transform:scaleY(1.35);transform-origin:center;display:block;margin:10px 0 12px}
-  .vit .word small{font-size:13px;letter-spacing:.42em;text-transform:uppercase;opacity:.85;border-top:1px solid rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.5);padding:3px 0 3px 6px}
-  .vit .handle{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500;opacity:.95}
-  .vit .handle svg{width:24px;height:24px}
-  .vit .vcta{display:none;margin-top:30px;font-size:30px;font-weight:600;padding:22px 42px;border-radius:99px;background:#fff;color:var(--tag)}
-  .art.story .vit .vcta{display:block}
-  .art.story .vit .vlogo{margin-top:10px}
-
-  /* guias de zona segura (não exportadas) */
-  .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.14);border:1px dashed rgba(0,140,255,.6);display:none;z-index:9;font:600 18px Inter;color:#0a6fc2;padding:8px}
-  body.guides .guide{display:block}
+/* guias */
+.guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.16);border:1px dashed rgba(0,160,255,.8);display:none;z-index:9;font:600 18px Inter;color:#7cc4ff;padding:8px}
+body.guides .guide{display:block}
 </style>
 </head>
-<body>
+<body data-layout="produto">
 
 <aside class="panel">
   <h1><img id="logoMini" alt="">Compre na Bless</h1>
-  <p class="sub">Gerador de artes · iPhones novos e seminovos</p>
+  <p class="sub">Estúdio de artes · iPhones novos e seminovos</p>
 
-  <div class="group"><span class="lbl">Estilo</span>
-    <div class="seg" id="style">
-      <button data-v="vitrine" class="on">Vitrine (como o perfil)</button>
-      <button data-v="editorial">Editorial</button>
-    </div></div>
+  <details open><summary>Ideias de post</summary><div>
+    <div class="ideas" id="ideas"></div>
+    <div id="capBox" style="display:none">
+      <label>Legenda sugerida</label><div class="cap" id="cap"></div>
+      <button class="copy" id="copyCap">Copiar legenda</button>
+      <div id="rotBox" style="display:none"><label>Roteiro do Reels</label><div class="cap" id="rot"></div><button class="copy" id="copyRot">Copiar roteiro</button></div>
+    </div>
+  </div></details>
 
-  <div class="group"><span class="lbl">Cor do leão e destaques</span>
-    <div class="sw" id="cores"></div></div>
+  <details open><summary>Arte</summary><div>
+    <span class="lbl" style="margin-top:0">Tipo de arte</span>
+    <div class="seg" id="layout"><button data-v="produto" class="on">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
+    <span class="lbl">Formato</span>
+    <div class="seg" id="fmt"><button data-v="feed" class="on">Feed 4:5</button><button data-v="story">Story</button><button data-v="reels">Capa Reels</button></div>
+    <span class="lbl">Condição</span>
+    <div class="seg" id="cond"><button data-v="novo" class="on">Novo · Lacrado</button><button data-v="semi">Seminovo</button></div>
+    <span class="lbl">Cor do leão e dos destaques</span>
+    <div class="sw" id="cores"></div>
+  </div></details>
 
-  <div class="group"><span class="lbl">Formato</span>
-    <div class="seg" id="fmt">
-      <button data-v="feed" class="on">Feed 4:5</button>
-      <button data-v="story">Story</button>
-      <button data-v="reels">Capa Reels</button>
-    </div></div>
-
-  <div class="group"><span class="lbl">Condição</span>
-    <div class="seg" id="cond">
-      <button data-v="novo" class="on">Novo · Lacrado</button>
-      <button data-v="semi">Seminovo</button>
-    </div></div>
-
-  <div class="group"><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 16"></div>
-  <div class="group"><label>Modelo (linha 2, destaque)</label><input type="text" id="m2" value="Pro Max"></div>
-  <div class="group"><label>Frase de abertura</label><input type="text" id="eyebrow" value="Novo, lacrado e seu."></div>
-
-  <div class="row">
-    <div class="group"><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div>
-    <div class="group"><label>Cor</label><input type="text" id="cor" value="Titânio Deserto"></div>
-  </div>
-  <div class="group only-semi"><label>Saúde da bateria (%)</label><input type="text" id="bat" value="92"></div>
-  <div class="group"><label>Garantia</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
-
-  <div class="row">
-    <div class="group"><label>Preço à vista</label><input type="text" id="preco" value="8.499"></div>
-    <div class="group"><label>Parcelado</label><input type="text" id="parc" value="12x de R$ 799"></div>
-  </div>
-  <div class="group"><label>Diferenciais (um por linha)</label><textarea id="perks">Nota fiscal
-Aceitamos seu usado na troca</textarea></div>
-  <div class="group"><label>Chamada (story)</label><input type="text" id="cta" value="Responda “EU QUERO” ↑"></div>
-  <div class="group"><label>Selo da capa de Reels</label><input type="text" id="tag" value="Unboxing"></div>
-
-  <div class="group"><label>Foto do aparelho</label>
+  <details open><summary>Foto real do aparelho</summary><div>
     <input type="file" id="foto" accept="image/*">
-    <p class="hint">Use PNG com fundo transparente para o melhor resultado. Sem foto, aparece um aparelho ilustrativo.</p></div>
+    <p class="hint">Aceita dois tipos: <b>PNG sem fundo</b> (o aparelho "flutua" sobre o fundo neon) ou <b>foto inteira</b> da loja, na mão do cliente, na caixa etc. (ocupa a arte toda). O tipo é detectado sozinho.</p>
+    <span class="lbl">Tipo da foto</span>
+    <div class="seg" id="modo"><button data-v="auto" class="on">Auto</button><button data-v="recorte">Recorte</button><button data-v="inteira">Foto inteira</button></div>
+    <label>Zoom</label><input type="range" id="zoom" min="50" max="220" value="100">
+    <div class="row"><div><label>Horizontal</label><input type="range" id="px" min="-50" max="50" value="0"></div><div><label>Vertical</label><input type="range" id="py" min="-50" max="50" value="0"></div></div>
+    <label>Escurecer foto inteira</label><input type="range" id="shade" min="0" max="100" value="80">
+  </div></details>
+
+  <details open><summary>Textos</summary><div>
+    <div class="f" data-for="produto destaque">
+      <div class="row"><div><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 14"></div><div><label>Linha 2 (neon)</label><input type="text" id="m2" value="Pro Max"></div></div>
+      <div class="row"><div><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div><div><label>Cor do aparelho</label><input type="text" id="corn" value="Roxo-profundo"></div></div>
+    </div>
+    <div class="f" data-for="produto">
+      <label>Frase de abertura</label><input type="text" id="eyebrow" value="Chegou na Bless">
+      <div class="row"><div><label>Bateria (%)</label><input type="text" id="bat" value="100"></div><div><label>Preço à vista (Pix)</label><input type="text" id="preco" value="7.499"></div></div>
+      <label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799">
+      <label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple · Nota fiscal">
+      <label>Rodapé (direita)</label><input type="text" id="perks" value="Aceitamos seu usado na troca">
+    </div>
+    <div class="f" data-for="destaque">
+      <div class="row"><div><label>Número grande</label><input type="text" id="sv" value="92%"></div><div><label>Rótulo</label><input type="text" id="sl" value="Saúde da bateria"></div></div>
+      <label>Título (serifa)</label><input type="text" id="sh" value="Quase nova.">
+      <label>Texto de apoio</label><textarea id="st">92% significa bateria forte para o dia todo. Todo seminovo Bless mostra a % antes de você comprar.</textarea>
+    </div>
+    <div class="f" data-for="dica">
+      <label>Título (use *destaque*)</label><input type="text" id="dt" value="Quantos *GB* você precisa?">
+      <label>Subtítulo</label><input type="text" id="ds" value="Escolha sem pagar pelo que não vai usar">
+      <label>Itens (um por linha: Título|descrição)</label><textarea id="items" style="min-height:140px"></textarea>
+    </div>
+    <div class="f" data-for="all">
+      <label>Chamada do story</label><input type="text" id="cta" value="Responda “EU QUERO” ↑">
+      <label>Selo da capa de Reels</label><input type="text" id="tag" value="Unboxing">
+    </div>
+  </div></details>
 
   <button class="dl" id="dl">Baixar PNG (1080 px)</button>
-  <p class="hint">Story/Reels: ative as guias (canto inferior direito) para ver onde o Instagram cobre a arte.</p>
+  <p class="hint">Story e Reels: ligue as guias (canto inferior direito) para ver o que o Instagram cobre.</p>
 </aside>
 
 <main class="stage"><div class="scaler" id="scaler">
-  <div class="art" id="art">
-    <div class="rings"></div>
-    <img class="wm" id="wm" alt="">
-    <div class="inner">
-      <div class="top">
-        <div class="brand"><img id="brandLion" alt=""><div><b>COMPRE NA BLESS</b><small>@compreinabless</small></div></div>
-        <div class="badge"><i></i><span id="badgeTxt">Novo · Lacrado</span></div>
-      </div>
-      <div class="reelstag" id="tagOut"></div>
-      <div class="head">
-        <div class="eyebrow" id="eyebrowOut"></div>
-        <div class="model" id="modelOut"></div>
-      </div>
-      <div class="photo" id="photo"></div>
-      <div class="chips" id="chips"></div>
-      <div class="bottom">
-        <div class="price"><small>à vista</small><b><em>R$</em><span id="precoOut"></span></b><div class="inst" id="parcOut"></div></div>
-        <div class="side"><div class="perks" id="perksOut"></div><div class="handle">@compreinabless</div></div>
-      </div>
-      <div class="cta" id="ctaOut"></div>
-    </div>
+  <div class="art feed l-produto cut" id="art">
+    <div class="bgfx"><i></i><img class="wm" id="wm" alt=""></div>
+    <div class="giant" id="giant"></div>
+    <div class="photo" id="photoBox"></div>
+    <div class="shade"></div>
 
-    <div class="vit">
-      <div class="stars"></div><div class="stars2"></div>
-      <div class="glow a"></div><div class="glow b"></div>
-      <div class="streak" style="left:-40px;top:300px"></div><div class="streak" style="right:40px;top:180px;width:180px"></div><div class="streak" style="left:120px;bottom:240px;width:140px"></div>
-      <img class="vwm" id="vwm" alt="">
-      <div class="col">
-        <div class="vtag" id="vtag"></div>
-        <div class="vtitle" id="vtitle"></div>
-        <div class="vspecs" id="vspecs"></div>
-        <div class="vphoto" id="vphoto">
-          <div class="label" id="vlabel"></div>
-          <div class="sticker" id="vsticker"></div>
-          <div class="ptag" id="vptag"></div>
-        </div>
-        <div class="vlogo">
-          <div class="mark"><img id="vlion" alt=""><div class="word"><b>BLESS</b><small>Multimarcas</small></div></div>
-          <div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>compreinabless</div>
-        </div>
-        <div class="vcta" id="vcta"></div>
-      </div>
-    </div>
+    <section class="L produto">
+      <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
+      <div class="tagrow"><span class="tagTxt"></span></div>
+      <div class="ttl"><div class="eyebrow" id="eyebrowOut"></div><div class="model" id="model"></div></div>
+      <div class="sp"></div>
+      <div class="stats" id="stats"></div>
+      <div class="pricebar" id="pricebar"></div>
+      <div class="foot"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</b><span id="perksOut"></span></div>
+      <div class="cta ctaTxt"></div>
+    </section>
+
+    <section class="L destaque">
+      <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
+      <div class="tagrow"><span class="tagTxt"></span></div>
+      <div class="dstat"><div class="sl" id="slOut"></div><div class="sv" id="svOut"></div><div class="segs" id="dsegs"></div><div class="dh" id="shOut"></div><div class="dt" id="stOut"></div></div>
+      <div class="sp"></div>
+      <div class="chips" id="dchips"></div>
+      <div class="foot"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</b><span class="perks2"></span></div>
+      <div class="cta ctaTxt"></div>
+    </section>
+
+    <section class="L dica">
+      <div class="hd"><div class="brand"><img class="lion lg" alt=""><div><b>BLESS</b><small>MULTIMARCAS</small></div></div><div class="seal"><i></i><span class="sealTxt"></span></div></div>
+      <div class="tagrow"><span class="tagTxt"></span></div>
+      <div class="dtitle" id="dtOut"></div><div class="dsub" id="dsOut"></div>
+      <div class="list" id="listOut"></div>
+      <div class="sp"></div>
+      <div class="foot"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</b><span>Salve para consultar depois</span></div>
+      <div class="cta ctaTxt"></div>
+    </section>
+
     <div class="guide" id="g1"></div><div class="guide" id="g2"></div>
   </div>
 </div></main>
 <button class="safe-toggle" id="guides">Guias de zona segura</button>
 
 <script>
-const A = window.BLESS_ASSETS, $ = id => document.getElementById(id);
-const state = {style:'vitrine', fmt:'feed', cond:'novo', cor:'neon-rosa', foto:null};
-const ICON = {
-  gb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
-  cor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
-  gar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>'
-};
+const A = window.BLESS_ASSETS, $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
+const state = {layout:'produto', fmt:'feed', cond:'novo', cor:'neon-rosa', modo:'auto', foto:null, fotoCut:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// valores pré-definidos ao trocar a condição
-const PRESET = {
-  novo:{eyebrow:'Novo, lacrado e seu.', gar:'1 ano de garantia Apple', perks:'Nota fiscal\nAceitamos seu usado na troca'},
-  semi:{eyebrow:'Seminovo com padrão Bless.', gar:'Garantia Bless de 90 dias', perks:'Revisado em 30 pontos\nAceitamos seu usado na troca'}
-};
-
-
-// cores do leão: neon = cor do brilho; deep = versão escura para texto sobre branco
+/* ---------- cores ---------- */
 const CORES = {
-  'neon-rosa':  {nome:'Neon rosa',  neon:'#FF2FA8', deep:'#C5127A', neonOn:true},
-  'neon-roxo':  {nome:'Neon roxo',  neon:'#B04BFF', deep:'#7B1FD6', neonOn:true},
-  'neon-azul':  {nome:'Neon azul',  neon:'#3D7BFF', deep:'#1F4FD6', neonOn:true},
-  'neon-ciano': {nome:'Neon ciano', neon:'#19E3FF', deep:'#0A86A8', neonOn:true},
-  'neon-verde': {nome:'Neon verde', neon:'#39FF88', deep:'#0E9A4C', neonOn:true},
-  'branco':     {nome:'Branco',     neon:'#FFFFFF', deep:'#3A0F1C', neonOn:false},
-  'rose':       {nome:'Rosé',       neon:'#E8A3B0', deep:'#CB6B79', neonOn:false},
-  'dourado':    {nome:'Dourado',    neon:'#E6C08F', deep:'#A8774A', neonOn:false},
+  'neon-rosa':  {nome:'Neon rosa',  neon:'#FF2FA8', deep:'#C5127A'},
+  'neon-roxo':  {nome:'Neon roxo',  neon:'#B04BFF', deep:'#7B1FD6'},
+  'neon-azul':  {nome:'Neon azul',  neon:'#3D8BFF', deep:'#1F4FD6'},
+  'neon-ciano': {nome:'Neon ciano', neon:'#19E3FF', deep:'#0A86A8'},
+  'neon-verde': {nome:'Neon verde', neon:'#39FF88', deep:'#0E9A4C'},
+  'neon-laranja':{nome:'Neon laranja', neon:'#FF8A2B', deep:'#C2560A'},
+  'branco':     {nome:'Branco',     neon:'#FFFFFF', deep:'#3A0F1C'},
+  'dourado':    {nome:'Dourado',    neon:'#E6C08F', deep:'#A8774A'},
 };
-const tintCache = {};
-const baseLion = new Image(); baseLion.src = A.leao_white;
+const tintCache = {}, baseLion = new Image(); baseLion.src = A.leao_white;
 function lionIn(color){
   if (tintCache[color]) return tintCache[color];
-  if (!baseLion.complete) return A.leao_white;
+  if (!baseLion.complete || !baseLion.naturalWidth) return A.leao_white;
   const c = document.createElement('canvas'); c.width = baseLion.naturalWidth; c.height = baseLion.naturalHeight;
   const x = c.getContext('2d'); x.drawImage(baseLion, 0, 0);
   x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return tintCache[color] = c.toDataURL('image/png');
 }
+const COLORMAP = [['preto','#1c1c1e'],['meia-noite','#1f2433'],['branco','#f5f5f0'],['estelar','#f0e8dc'],['prata','#d8d9db'],['silver','#d8d9db'],['grafite','#4a4a4f'],['cinza','#6c6c70'],['gray','#6c6c70'],['azul','#3f6fb5'],['sierra','#9bb8d8'],['rosa','#f3b8c8'],['pink','#f3b8c8'],['roxo','#6b4a9c'],['lavanda','#c9b7e6'],['dourado','#e8cfa0'],['gold','#e8cfa0'],['verde','#4f7a62'],['vermelho','#c8202f'],['product','#c8202f'],['amarelo','#f2d95c'],['laranja','#f08a3a'],['titânio','#b9a88f'],['titanio','#b9a88f'],['deserto','#c4a07a'],['natural','#b8b2a7'],['coral','#f08a7a']];
+function dotColor(n){ n = (n || '').toLowerCase(); for (const [k, v] of COLORMAP) if (n.includes(k)) return v; return '#888'; }
+
+/* ---------- ideias de post ---------- */
+const IDEAS = [
+ {t:'Bateria 92%: o que isso significa?', s:'Destaque · feed · seminovo', layout:'destaque', fmt:'feed', cond:'semi',
+  set:{sv:'92%', sl:'Saúde da bateria', sh:'Quase nova.', st:'92% significa bateria forte para o dia todo. Todo seminovo Bless mostra a % antes de você comprar.'},
+  cap:'Bateria 92%: ainda aguenta o dia inteiro.\n\nTodo seminovo da Bless chega com a saúde da bateria medida e informada, para você comprar sabendo exatamente o que está levando.\n\nQuer ver a % do modelo que você quer? Chama no direct.\n\n#iphoneseminovo #bless #compreinabless',
+  rot:'Gancho (0-3s): "Bateria de 92%. Isso é bom ou ruim?"\nCorte 1: mostre a tela Ajustes › Bateria › Saúde da Bateria do aparelho.\nCorte 2: "Acima de 80% a Apple considera saudável. Abaixo disso, ela indica trocar a bateria."\nCorte 3: "Na Bless, você vê o print antes de comprar."\nFecho: "Quer ver o seu? Chama no direct."'},
+ {t:'Quantos GB você precisa?', s:'Dica · carrossel', layout:'dica', fmt:'feed', cond:'novo',
+  set:{dt:'Quantos *GB* você precisa?', ds:'Escolha sem pagar pelo que não vai usar', items:'128 GB|Redes sociais, fotos do dia a dia e apps. Uso básico.\n256 GB|Muitas fotos e vídeos, jogos e trabalho. O mais escolhido.\n512 GB ou 1 TB|Vídeo em 4K, criadores de conteúdo e quem não quer apagar nada.'},
+  cap:'128, 256 ou 512 GB? A resposta depende do seu uso, não do preço.\n\nSalve este post e compare. Dúvida entre dois modelos? Chama no direct que a gente te ajuda.\n\n#iphone #armazenamento #bless #compreinabless'},
+ {t:'Novo ou seminovo? O que muda', s:'Dica · carrossel', layout:'dica', fmt:'feed', cond:'semi',
+  set:{dt:'Novo ou *seminovo*?', ds:'Veja qual faz mais sentido para você', items:'Novo lacrado|Caixa fechada, bateria 100% e garantia Apple.\nSeminovo Bless|Revisado, com a saúde da bateria informada e garantia da loja.\nQuando vale o seminovo|Quando você quer um modelo Pro ou mais GB pagando menos.'},
+  cap:'Não existe resposta certa, existe a que cabe no seu bolso e no seu uso.\n\nNa Bless você encontra os dois, com procedência e garantia.\n\n#iphonenovo #iphoneseminovo #compreinabless'},
+ {t:'Checklist Bless: o que conferimos', s:'Dica · confiança', layout:'dica', fmt:'feed', cond:'semi',
+  set:{dt:'O que conferimos em todo *seminovo*', ds:'Checklist Bless', items:'Tela e Face ID|Testados um a um\nBateria|Saúde medida e informada\nCâmeras, áudio e microfone|Frente, trás e alto-falante\niCloud e IMEI|Aparelho liberado, sem bloqueio\nLimpeza e película|Entregue pronto para usar'},
+  cap:'Seminovo bom é seminovo conferido.\n\nSalve este checklist e use em qualquer compra de iPhone usado, na Bless ou fora dela.\n\n#iphoneseminovo #checklist #compreinabless',
+  rot:'Gancho: "5 coisas que a gente confere antes de vender um iPhone seminovo."\nUma cena por item (tela, bateria, câmeras, iCloud, limpeza), 2 segundos cada.\nFecho: "Seminovo Bless sai conferido. Chama no direct."'},
+ {t:'Como ver a saúde da bateria', s:'Dica · story', layout:'dica', fmt:'story', cond:'semi',
+  set:{dt:'Veja a *bateria* em 10 segundos', ds:'Antes de comprar qualquer iPhone usado', items:'Abra Ajustes|No ícone da engrenagem\nToque em Bateria|Role até Saúde da Bateria\nVeja a Capacidade Máxima|Abaixo de 80%, a Apple indica trocar a bateria\nPeça o print|Sempre, antes de pagar'},
+  cap:'Esse teste leva 10 segundos e evita dor de cabeça. Peça o print da saúde da bateria antes de comprar.\n\n#iphone #bateria #dica #compreinabless'},
+ {t:'5 sinais de alerta ao comprar usado', s:'Dica · Reels', layout:'dica', fmt:'reels', cond:'semi',
+  set:{dt:'5 sinais de *alerta*', ds:'Ao comprar iPhone usado', tag:'Cuidado', items:'Sem nota ou origem|Desconfie de quem não mostra\nBateria não informada|Peça o print da saúde\nAparelho bloqueado|Confira iCloud e IMEI\nPeça trocada|Cor da tela diferente, Face ID falhando\nPreço bom demais|Muito abaixo do mercado? Investigue'},
+  cap:'Comprou usado e deu problema? Quase sempre um desses 5 sinais estava lá.\n\nCompra segura é na Bless: nota, garantia e aparelho conferido.\n\n#golpe #iphoneusado #compreinabless',
+  rot:'Gancho: "Antes de comprar iPhone usado, olhe isso."\nUm sinal por corte, com texto grande na tela.\nFecho: "Na Bless você tem nota, garantia e conferência. Link na bio."'},
+ {t:'Qual iPhone para cada perfil?', s:'Dica · carrossel', layout:'dica', fmt:'feed', cond:'novo',
+  set:{dt:'Qual iPhone é o *seu*?', ds:'Três perfis, três escolhas', items:'Foto e vídeo|Linha Pro e Pro Max: câmeras e zoom melhores\nCusto-benefício|iPhone 13 e 14: ótimos e mais acessíveis\nUso básico|Modelos anteriores seminovos pagam menos'},
+  cap:'Descubra o seu perfil e chame no direct com o modelo que você quer.\n\n#iphone #compreinabless'},
+ {t:'5 hábitos que preservam a bateria', s:'Dica · carrossel', layout:'dica', fmt:'feed', cond:'novo',
+  set:{dt:'Cuide da *bateria*', ds:'5 hábitos simples', items:'Fuja do calor|Não deixe no sol nem no carro\nCarregamento Otimizado|Ajustes › Bateria › Saúde da Bateria\nCarregador de qualidade|Cabo e fonte certificados\nEvite 0% e 100% o tempo todo|Quando possível\nMantenha o iOS atualizado|Melhor gestão de energia'},
+  cap:'Bateria saudável deixa o iPhone mais valioso na hora de vender também.\n\n#bateria #iphone #dica #compreinabless'},
+ {t:'Unboxing: chegou na Bless', s:'Produto · capa de Reels', layout:'produto', fmt:'reels', cond:'novo',
+  set:{eyebrow:'Chegou na Bless', tag:'Unboxing', bat:'100'},
+  cap:'Chegou, abriu, lacrado de verdade. Quem vai levar?\n\nReserve o seu pelo direct.\n\n#unboxing #iphone #compreinabless',
+  rot:'Gancho: "Olha o que acabou de chegar."\nCorte 1: caixa fechada, lacre à mostra (close).\nCorte 2: abrindo, aparelho saindo da caixa.\nCorte 3: tela ligando, mostre os GB e a cor.\nFecho: "Quer o seu? Reserve no direct."'},
+ {t:'Produto novo lacrado (post padrão)', s:'Produto · feed', layout:'produto', fmt:'feed', cond:'novo',
+  set:{eyebrow:'Novo, lacrado e seu.', bat:'100', gar:'1 ano de garantia Apple · Nota fiscal'},
+  cap:'Novo, lacrado e com nota fiscal.\n\nPix à vista ou parcelado. Chama no direct.\n\n#iphonenovo #compreinabless'},
+ {t:'Produto seminovo com bateria', s:'Produto · feed', layout:'produto', fmt:'feed', cond:'semi',
+  set:{eyebrow:'Seminovo com padrão Bless', bat:'92', gar:'Garantia Bless · Revisado em 30 pontos'},
+  cap:'Seminovo conferido, com a saúde da bateria na sua frente.\n\nPix à vista ou parcelado. Chama no direct.\n\n#iphoneseminovo #compreinabless'},
+ {t:'Mito ou verdade: seminovo dura menos?', s:'Destaque · capa de Reels', layout:'destaque', fmt:'reels', cond:'semi',
+  set:{sv:'Mito?', sl:'Seminovo dura menos?', sh:'Depende da bateria.', st:'Um iPhone revisado, com bateria saudável, rende por anos. O segredo é conferir antes de comprar.', tag:'Mito ou verdade'},
+  cap:'Seminovo dura menos? Depende de como ele foi conferido.\n\nO que importa: bateria, procedência e garantia.\n\n#mitoouverdade #iphoneseminovo #compreinabless',
+  rot:'Gancho: "Seminovo dura menos? Mito ou verdade?"\nCorte 1: "Depende. Olhe a bateria."\nCorte 2: mostre a tela de Saúde da Bateria.\nCorte 3: "Procedência e garantia fecham a conta."\nFecho: "Link na bio."'},
+ {t:'Aceitamos seu usado na troca', s:'Destaque · story', layout:'destaque', fmt:'story', cond:'semi',
+  set:{sv:'Troca', sl:'Seu usado vale desconto', sh:'Dê seu iPhone na troca.', st:'Avaliação na hora. Mande o modelo, os GB e a saúde da bateria no direct.', cta:'Chame no direct ↑'},
+  cap:'Quanto vale o seu iPhone? Mande o modelo, os GB e a % da bateria e a gente avalia.\n\n#trocadeiphone #compreinabless'},
+ {t:'Pix ou parcelado', s:'Destaque · story', layout:'destaque', fmt:'story', cond:'novo',
+  set:{sv:'10x', sl:'No cartão ou no Pix', sh:'Cabe no seu bolso.', st:'Pix à vista ou parcelado. Fale com a gente e veja a melhor condição.', cta:'Chame no direct ↑'},
+  cap:'Pix à vista ou parcelado. Chame no direct e veja a melhor condição.\n\n#iphone #compreinabless'},
+];
+
+/* ---------- renderização ---------- */
+const val = id => $(id).value;
+const segs = p => Array.from({length:10}, (_, i) => `<i class="${i < Math.round(p / 10) ? 'on' : ''}"></i>`).join('');
+const numUnit = s => { const m = String(s).trim().match(/^(\d+[.,]?\d*)\s*(.*)$/); return m ? [m[1], m[2]] : [s, '']; };
 
 function render(){
-  const art = $('art'), semi = state.cond === 'semi';
-  art.className = 'art ' + state.fmt + (semi ? ' semi' : '') + (state.style === 'vitrine' ? ' vitrine' : '');
-  document.body.classList.toggle('semi', semi);
-  const lion = semi ? A.leao_rose : A.leao_white;
-  const C = CORES[state.cor];
+  const art = $('art'), semi = state.cond === 'semi', C = CORES[state.cor];
+  const mode = !state.foto ? 'cut' : state.modo === 'auto' ? (state.fotoCut ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
+  art.className = `art ${state.fmt} l-${state.layout} ${mode}`;
+  document.body.dataset.layout = state.layout;
   art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');
-  document.body.classList.toggle('neon-on', C.neonOn);
-  const lionC = lionIn(semi && state.style !== 'vitrine' ? C.deep : C.neon);
-  $('wm').src = lionC;
-  $('brandLion').src = lionC; $('brandLion').classList.add('lion-glow');
-  if (C.neonOn || state.cor !== 'rose'){ art.style.setProperty('--accent', semi ? C.deep : C.neon); art.style.setProperty('--gold', semi ? C.deep : C.neon); }
-  else { art.style.removeProperty('--accent'); art.style.removeProperty('--gold'); }
-  $('badgeTxt').textContent = semi ? 'Seminovo · Revisado' : 'Novo · Lacrado';
-  $('eyebrowOut').textContent = $('eyebrow').value;
-  $('modelOut').innerHTML = esc($('m1').value) + (state.fmt === 'reels' ? ' ' : '') + '<span class="l2">' + esc($('m2').value) + '</span>';
-  $('tagOut').textContent = $('tag').value;
-  $('precoOut').textContent = $('preco').value;
-  document.querySelector('.art .price').style.display = $('preco').value ? '' : 'none';
-  $('parcOut').innerHTML = $('parc').value ? 'ou <strong>' + esc($('parc').value) + '</strong> sem juros' : '';
-  $('perksOut').textContent = $('perks').value;
-  $('ctaOut').textContent = $('cta').value;
+  art.style.setProperty('--shade', val('shade') / 100);
+  const lion = lionIn(C.neon);
+  $('wm').src = lion; $$('.lion').forEach(i => { i.src = lion; i.style.filter = `drop-shadow(0 0 14px ${C.neon}99)`; });
 
-  let chips = '';
-  if ($('gb').value)  chips += `<span class="chip">${ICON.gb}${esc($('gb').value)}</span>`;
-  if ($('cor').value) chips += `<span class="chip">${ICON.cor}${esc($('cor').value)}</span>`;
-  if (semi && $('bat').value){
-    const p = Math.max(0, Math.min(100, parseInt($('bat').value) || 0));
-    chips += `<span class="chip battery"><span class="bar"><i style="width:${p}%"></i></span>Bateria ${p}%</span>`;
-  }
-  if ($('gar').value) chips += `<span class="chip">${ICON.gar}${esc($('gar').value)}</span>`;
-  $('chips').innerHTML = chips;
+  // foto
+  const z = val('zoom') / 100, tr = `translate(${val('px')}%, ${val('py')}%) scale(${z})`;
+  $('photoBox').innerHTML = state.foto
+    ? `<img src="${state.foto}" alt="" style="transform:${tr}">`
+    : `<div class="ph noexport">Envie a foto real do aparelho<br>(PNG sem fundo ou foto inteira)</div>`;
 
-  $('photo').innerHTML = state.foto
-    ? `<img class="prod" src="${state.foto}" alt="">`
-    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`;
+  // comuns
+  $$('.sealTxt').forEach(e => e.textContent = semi ? 'Seminovo · Revisado' : 'Novo · Lacrado');
+  $$('.tagTxt').forEach(e => e.textContent = val('tag'));
+  $$('.ctaTxt').forEach(e => e.textContent = val('cta'));
 
+  // produto
+  const m1 = val('m1'), m2 = val('m2');
+  $('eyebrowOut').textContent = val('eyebrow');
+  $('model').innerHTML = `<span class="m1">${esc(m1)}</span>` + (m2 ? `<span class="m2">${esc(m2)}</span>` : '');
+  const g = (m1.match(/\d+/) || [m1.split(' ').pop()])[0];
+  $('giant').textContent = g;
+  const [gn, gu] = numUnit(val('gb'));
+  const bp = Math.max(0, Math.min(100, parseInt(val('bat')) || 0));
+  $('stats').innerHTML =
+    `<div class="card"><div class="k">Armazenamento</div><div class="v"><span class="n">${esc(gn)}</span><span class="u">${esc(gu || 'GB')}</span></div></div>` +
+    `<div class="card bat"><div class="k">${semi ? 'Saúde da bateria' : 'Bateria'}</div><div class="v"><span class="n">${bp}</span><span class="u">%</span></div><div class="segs">${segs(bp)}</div></div>` +
+    `<div class="card cor"><div class="k">Cor</div><div class="dot" style="background:${dotColor(val('corn'))}"></div><div class="cn">${esc(val('corn'))}</div></div>`;
+  $('pricebar').style.display = val('preco') ? '' : 'none';
+  $('pricebar').innerHTML = `<div><div class="pk">À vista no Pix</div><div class="pv"><em>R$</em>${esc(val('preco'))}</div></div>` +
+    `<div class="pr"><div class="p1">${val('parc') ? 'ou ' + esc(val('parc')) : ''}</div><div class="p2">${esc(val('gar'))}</div></div>`;
+  $('perksOut').textContent = val('perks');
 
-  // ---- vitrine ----
-  const m1 = $('m1').value, m2 = $('m2').value;
-  $('vwm').src = lionC;
-  $('vlion').src = lionC; $('vlion').classList.add('lion-glow');
-  $('vtag').textContent = $('tag').value;
-  $('vtitle').innerHTML = esc(m1) + (m2 ? ' ' + (state.fmt === 'reels' ? '<span class="l2">' + esc(m2) + '</span>' : esc(m2)) : '');
-  const specs = [$('gb').value, $('cor').value].filter(Boolean).map(esc);
-  $('vspecs').innerHTML = specs.join('<i>•</i>');
-  const bat = parseInt($('bat').value);
-  $('vsticker').innerHTML = semi
-    ? `<small>Seminovo</small><b>${isNaN(bat) ? 'Top' : bat + '%'}</b><span>${isNaN(bat) ? 'revisado' : 'bateria'}</span>`
-    : `<b>100%</b><span>Novo</span><small>Lacrado</small>`;
-  $('vlabel').textContent = $('gar').value;
-  $('vlabel').style.display = $('gar').value && state.fmt !== 'reels' ? '' : 'none';
-  $('vptag').style.display = $('preco').value ? '' : 'none';
-  $('vptag').innerHTML = `<b><em>R$</em>${esc($('preco').value)}</b><small>no Pix${$('parc').value ? '<span>ou ' + esc($('parc').value) + '</span>' : ''}</small>`;
-  $('vcta').textContent = $('cta').value;
-  const vp = $('vphoto');
-  vp.querySelectorAll('.prod,.mock').forEach(n => n.remove());
-  vp.insertAdjacentHTML('afterbegin', state.foto
-    ? `<img class="prod" src="${state.foto}" alt="">`
-    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`);
+  // destaque
+  $('slOut').textContent = val('sl'); $('svOut').textContent = val('sv');
+  const pct = /%\s*$/.test(val('sv')) ? parseInt(val('sv')) : null;
+  $('dsegs').style.display = pct != null ? '' : 'none'; $('dsegs').innerHTML = pct != null ? segs(pct) : '';
+  $('shOut').textContent = val('sh'); $('stOut').textContent = val('st');
+  $('dchips').innerHTML = [m1 + (m2 ? ' ' + m2 : ''), val('gb'), val('corn')].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  $$('.perks2').forEach(e => e.textContent = val('perks'));
 
-  fitModel(); fitVit(); guides(); fitStage();
+  // dica
+  $('dtOut').innerHTML = esc(val('dt')).replace(/\*(.+?)\*/g, '<em>$1</em>');
+  $('dsOut').textContent = val('ds');
+  $('listOut').innerHTML = val('items').split('\n').filter(l => l.trim()).map((l, i) => {
+    const [h, ...p] = l.split('|'); return `<div class="it"><div class="no">${i + 1}</div><div><h4>${esc(h)}</h4>${p.length ? `<p>${esc(p.join('|'))}</p>` : ''}</div></div>`;
+  }).join('');
+
+  fitModel(); guides(); fitStage();
 }
 
-// reduz o nome do modelo até caber na largura
 function fitModel(){
-  const el = $('modelOut'); el.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(el).fontSize);
-  const max = el.parentElement.clientWidth;
-  if (state.fmt === 'reels') return;
-  while (el.scrollWidth > max && size > 60){ size -= 4; el.style.fontSize = size + 'px'; }
-}
-
-function fitVit(){
-  if (state.style !== 'vitrine' || state.fmt === 'reels') return;
-  const el = $('vtitle'); el.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(el).fontSize);
-  while (el.scrollWidth > 940 && size > 50){ size -= 3; el.style.fontSize = size + 'px'; }
+  $$('#model span').forEach(el => { el.style.fontSize = ''; let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > 944 && s > 50){ s -= 4; el.style.fontSize = s + 'px'; } });
+  const t = $('dtOut'); t.style.fontSize = ''; let s = parseFloat(getComputedStyle(t).fontSize);
+  while (t.scrollHeight > 3.1 * s && s > 56){ s -= 4; t.style.fontSize = s + 'px'; }
+  const sv = $('svOut'); sv.style.fontSize = ''; let f = parseFloat(getComputedStyle(sv).fontSize);
+  while (sv.scrollWidth > 944 && f > 120){ f -= 10; sv.style.fontSize = f + 'px'; }
 }
 
 function guides(){
   const g1 = $('g1'), g2 = $('g2');
-  if (state.fmt === 'feed'){ g1.style.cssText = 'display:none'; g2.style.cssText = 'display:none'; return; }
-  g1.style.cssText = ''; g2.style.cssText = '';
-  if (state.fmt === 'story'){
-    g1.style.top = 0; g1.style.height = '220px'; g1.textContent = 'Zona coberta: barra de perfil';
-    g2.style.bottom = 0; g2.style.height = '320px'; g2.textContent = 'Zona coberta: resposta / stickers';
-  } else {
-    g1.style.top = 0; g1.style.height = '240px'; g1.textContent = 'Fora do recorte do perfil (grade 3:4)';
-    g2.style.bottom = 0; g2.style.height = '240px'; g2.textContent = 'Fora do recorte do perfil (grade 3:4)';
-  }
+  if (state.fmt === 'feed'){ g1.style.display = g2.style.display = 'none'; return; }
+  g1.style.display = g2.style.display = '';
+  const s = state.fmt === 'story';
+  g1.style.top = 0; g1.style.height = (s ? 220 : 240) + 'px'; g1.textContent = s ? 'Coberto: barra de perfil do story' : 'Fora do recorte do perfil';
+  g2.style.bottom = 0; g2.style.top = 'auto'; g2.style.height = (s ? 320 : 240) + 'px'; g2.textContent = s ? 'Coberto: resposta e stickers' : 'Fora do recorte do perfil';
 }
 
 function fitStage(){
   const art = $('art'), stage = document.querySelector('.stage');
-  const h = art.offsetHeight, w = 1080;
-  const s = Math.min((stage.clientWidth - 64) / w, (window.innerHeight - 64) / h, 1);
-  const sc = $('scaler'); sc.style.transform = `scale(${s})`;
-  sc.style.width = w * s + 'px'; sc.style.height = h * s + 'px';
+  const h = art.offsetHeight, w = 1080, sc = $('scaler');
+  const s = Math.min((stage.clientWidth - 56) / w, (window.innerHeight - 56) / h, 1);
+  sc.style.transform = `scale(${s})`; sc.style.width = w * s + 'px'; sc.style.height = h * s + 'px';
 }
 
-function seg(id, key, cb){
-  $(id).addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
-    state[key] = b.dataset.v; cb && cb(); render();
-  });
-}
-seg('fmt', 'fmt');
-seg('style', 'style');
-$('cores').innerHTML = Object.entries(CORES).map(([k, c]) => `<button data-v="${k}" title="${c.nome}" style="background:${c.neon};${c.neonOn ? 'box-shadow:0 0 10px ' + c.neon : ''}"></button>`).join('');
-$('cores').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.cor = b.dataset.v; syncCores(); render(); });
+/* ---------- controles ---------- */
+function setSeg(id, v){ state[id] = v; [...$(id).children].forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+['layout', 'fmt', 'cond', 'modo'].forEach(id => $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; setSeg(id, b.dataset.v);
+  if (id === 'cond' && !ideaActive) { $('bat').value = b.dataset.v === 'semi' ? '92' : '100'; }
+  render();
+}));
+$('cores').innerHTML = Object.entries(CORES).map(([k, c]) => `<button data-v="${k}" title="${c.nome}" style="background:${c.neon};box-shadow:0 0 12px ${c.neon}"></button>`).join('');
 function syncCores(){ [...$('cores').children].forEach(b => b.classList.toggle('on', b.dataset.v === state.cor)); }
-baseLion.onload = () => render();
-seg('cond', 'cond', () => { const p = PRESET[state.cond]; $('eyebrow').value = p.eyebrow; $('gar').value = p.gar; $('perks').value = p.perks; });
+$('cores').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.cor = b.dataset.v; syncCores(); render(); });
+$$('.panel input[type=text], .panel textarea, .panel input[type=range]').forEach(i => i.addEventListener('input', render));
 
-document.querySelectorAll('.panel input[type=text], .panel textarea').forEach(i => i.addEventListener('input', render));
+function detectCut(url){
+  const im = new Image(); im.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 64, 64);
+    const d = x.getImageData(0, 0, 64, 64).data; let t = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 40) t++;
+    state.fotoCut = t / 4096 > 0.1; render();
+  }; im.src = url;
+}
 $('foto').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = () => { state.foto = r.result; render(); }; r.readAsDataURL(f);
+  const r = new FileReader(); r.onload = () => { state.foto = r.result; $('zoom').value = 100; $('px').value = 0; $('py').value = 0; detectCut(r.result); render(); }; r.readAsDataURL(f);
 });
 $('guides').onclick = () => document.body.classList.toggle('guides');
 window.addEventListener('resize', fitStage);
+baseLion.onload = () => render();
 
+/* ---------- ideias ---------- */
+let ideaActive = false;
+$('ideas').innerHTML = IDEAS.map((d, i) => `<button class="idea" data-i="${i}"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></button>`).join('');
+function applyIdea(i){
+  const d = IDEAS[i]; ideaActive = true;
+  setSeg('layout', d.layout); setSeg('fmt', d.fmt); setSeg('cond', d.cond);
+  Object.entries(d.set).forEach(([k, v]) => $(k).value = v);
+  if (d.cond === 'semi' && !d.set.bat) $('bat').value = '92'; if (d.cond === 'novo' && !d.set.bat) $('bat').value = '100';
+  $$('.idea').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  $('capBox').style.display = ''; $('cap').textContent = d.cap;
+  $('rotBox').style.display = d.rot ? '' : 'none'; $('rot').textContent = d.rot || '';
+  ideaActive = false; render();
+}
+$('ideas').addEventListener('click', e => { const b = e.target.closest('.idea'); if (b) applyIdea(+b.dataset.i); });
+$('copyCap').onclick = () => navigator.clipboard.writeText($('cap').textContent);
+$('copyRot').onclick = () => navigator.clipboard.writeText($('rot').textContent);
+
+/* ---------- exportar ---------- */
 $('dl').onclick = async () => {
-  const art = $('art'); const wasGuides = document.body.classList.contains('guides');
-  document.body.classList.remove('guides');
-  const url = await htmlToImage.toPng(art, {pixelRatio:1, width:1080, height:art.offsetHeight, cacheBust:false,
-    filter: n => !(n.classList && n.classList.contains('guide'))});
-  if (wasGuides) document.body.classList.add('guides');
-  const a = document.createElement('a');
-  const nome = ($('m1').value + ' ' + $('m2').value).trim().toLowerCase().replace(/\s+/g, '-');
-  a.download = `bless-${nome}-${state.cond}-${state.fmt}.png`; a.href = url; a.click();
+  const art = $('art'), had = document.body.classList.contains('guides'); document.body.classList.remove('guides');
+  const url = await htmlToImage.toPng(art, {pixelRatio:1, width:1080, height:art.offsetHeight, cacheBust:false, filter: n => !(n.classList && (n.classList.contains('guide') || n.classList.contains('noexport')))});
+  if (had) document.body.classList.add('guides');
+  const a = document.createElement('a'), nome = ((val('m1') + ' ' + val('m2')).trim() || state.layout).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  a.download = `bless-${state.layout}-${nome}-${state.cond}-${state.fmt}.png`; a.href = url; a.click();
 };
 
-// estado inicial pela URL (usado pelo script de exemplos): ?fmt=story&cond=semi&m1=...
+/* ---------- início (aceita parâmetros na URL, usado pelo gerador de exemplos) ---------- */
 const q = new URLSearchParams(location.search);
-['m1','m2','eyebrow','gb','cor','bat','gar','preco','parc','perks','cta','tag'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
-if (q.get('cond') === 'semi' && !q.has('eyebrow')){ const p = PRESET.semi; $('eyebrow').value = p.eyebrow; if(!q.has('gar')) $('gar').value = p.gar; if(!q.has('perks')) $('perks').value = p.perks; }
-if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao'); syncCores();
-['style','fmt','cond'].forEach(k => { if (q.has(k)){ state[k] = q.get(k); [...$(k).children].forEach(b => b.classList.toggle('on', b.dataset.v === state[k])); } });
-$('logoMini').src = A.leao_rose;
-document.fonts.ready.then(render); render();
+$('logoMini').src = A.leao_rose; $('items').value = IDEAS[1].set.items;
+if (q.has('idea')) applyIdea(+q.get('idea'));
+['layout', 'fmt', 'cond', 'modo'].forEach(k => { if (q.has(k)) setSeg(k, q.get(k)); });
+['m1','m2','eyebrow','gb','corn','bat','preco','parc','gar','perks','sv','sl','sh','st','dt','ds','items','cta','tag','zoom','px','py','shade'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
+if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao');
+syncCores(); document.fonts.ready.then(render); render();
 </script>
 </body>
 </html>
