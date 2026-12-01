@@ -11,6 +11,10 @@ Abra `index.html` no navegador (funciona offline, com dois cliques). Preencha o 
 
 No Story e na capa de Reels, o botão **Guias de zona segura** mostra as faixas que o Instagram cobre.
 
+## Cor do leão e destaques
+Escolha no editor: **neon rosa, neon roxo, neon azul, neon ciano, neon verde**, branco, rosé ou dourado.
+As cores neon dão brilho ao leão, ao nome BLESS, ao selo, à etiqueta de preço e aos rastros de luz.
+
 ## Estilos
 - **Vitrine** (padrão): segue a grade atual do perfil. Fundo escuro com estrelas e brilho, modelo no topo, specs com "|", foto grande, selo redondo "100% NOVO LACRADO" (ou "SEMINOVO · bateria %"), etiqueta de preço inclinada "no Pix / ou 10x" e assinatura BLESS Multimarcas + @compreinabless. Novo usa azul-violeta; seminovo, vinho.
 - **Editorial**: layout mais limpo, descrito abaixo.

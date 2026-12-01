@@ -25,6 +25,9 @@
   .seg button.on{background:#3A0F1C;color:#fff;border-color:#3A0F1C}
   .only-semi{display:none}
   body.semi .only-semi{display:block}
+  .sw{display:flex;gap:8px;flex-wrap:wrap}
+  .sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #e6d3d8;cursor:pointer}
+  .sw button.on{box-shadow:0 0 0 2px #3A0F1C}
   .dl{width:100%;font:inherit;font-weight:600;font-size:15px;padding:14px;border:0;border-radius:12px;background:#CB6B79;color:#fff;cursor:pointer;margin-top:6px}
   .dl:hover{background:#b85a68}
   .hint{font-size:12px;color:#9b6b75;margin-top:6px;line-height:1.4}
@@ -133,9 +136,9 @@
   .art .vit{display:none;position:absolute;inset:0}
   .art.vitrine .vit{display:block}
   .art.vitrine .inner,.art.vitrine .wm,.art.vitrine .rings{display:none}
-  .art.vitrine{--v1:#2A1B6E;--v0:#07061A;--glowA:#4E5BFF;--glowB:#CB6B79;--tag:#CB6B79;--stk:#CB6B79;
+  .art.vitrine{--v1:#2A1B6E;--v0:#07061A;--glowA:#4E5BFF;--glowB:var(--neon);--tag:var(--deep);--stk:var(--deep);
        background:radial-gradient(90% 60% at 50% 38%,var(--v1) 0%,#120C3A 45%,var(--v0) 100%);color:#fff}
-  .art.vitrine.semi{--v1:#5A1A30;--v0:#0E0308;--glowA:#CB6B79;--glowB:#D6B28C;--tag:#8E2F47;--stk:#8E2F47}
+  .art.vitrine.semi{--v1:#4A1030;--v0:#0E0308;--glowA:#8E2F47}
   .vit .stars{position:absolute;inset:0;opacity:.75;
      background:
        radial-gradient(1.6px 1.6px at 40px 60px,#fff 60%,transparent 100%),
@@ -150,7 +153,7 @@
   .vit .streak{position:absolute;height:2px;width:260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));transform:rotate(-28deg);opacity:.5}
   .vit .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
   .vit .glow.a{width:620px;height:620px;background:var(--glowA);left:-260px;bottom:120px}
-  .vit .glow.b{width:560px;height:560px;background:var(--glowB);right:-240px;top:120px;opacity:.38}
+  .vit .glow.b{width:560px;height:560px;background:var(--glowB);right:-240px;top:120px;opacity:.42}
   .vit .vwm{position:absolute;width:980px;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.05}
 
   .vit .col{position:absolute;inset:0;padding:70px 70px 50px;display:flex;flex-direction:column;align-items:center}
@@ -161,8 +164,7 @@
   .art.reels .vit .vtag{display:block}
   .vit .vtitle{font-family:'Bricolage Grotesque';font-weight:500;font-size:96px;letter-spacing:-.03em;line-height:1;text-align:center;white-space:nowrap}
   .art.reels .vit .vtitle{white-space:normal;font-weight:700;font-size:128px;line-height:.95}
-  .vit .vtitle .l2{color:#F3B3C0}
-  .art.vitrine.semi .vit .vtitle .l2{color:#F0C9A8}
+  .vit .vtitle .l2{color:var(--neon);text-shadow:0 0 28px var(--neon)}
   .vit .vspecs{margin-top:20px;font-size:34px;font-weight:600;letter-spacing:.01em;text-align:center;color:rgba(255,255,255,.95)}
   .vit .vspecs i{font-style:normal;opacity:.55;margin:0 12px;font-weight:400}
   .art.reels .vit .vspecs{display:none}
@@ -170,6 +172,7 @@
   .vit .vphoto{flex:1;width:100%;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:24px 0 12px}
   .vit .vphoto img.prod{max-height:100%;max-width:86%;object-fit:contain;filter:drop-shadow(0 50px 60px rgba(0,0,0,.55))}
   .vit .vphoto .mock{height:92%}
+  .neon-on .art .mock .scr{background:radial-gradient(90% 60% at 50% 40%,var(--deep),#120a20 70%,#07061A)}
 
   .vit .sticker{position:absolute;right:150px;top:16%;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--stk);
      display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(14deg);
@@ -193,6 +196,15 @@
   .vit .vlogo{display:flex;flex-direction:column;align-items:center;gap:12px}
   .vit .mark{display:flex;align-items:center;gap:18px}
   .vit .mark img{height:96px}
+  .neon-on .lion-glow{filter:drop-shadow(0 0 2px var(--neonG)) drop-shadow(0 0 16px var(--neonG))}
+  .neon-on .art .mock{background:linear-gradient(150deg,#3b3654,#0c0a18 55%,#2a2540)}
+  .neon-on .vit .word b{text-shadow:0 0 10px var(--neon),0 0 30px var(--neon)}
+  .neon-on .vit .word small{border-color:var(--neon);box-shadow:0 0 12px var(--neon)}
+  .neon-on .vit .sticker{box-shadow:0 0 0 4px var(--neon),0 0 34px var(--neon)}
+  .neon-on .vit .ptag{box-shadow:0 0 0 3px var(--neon),0 0 40px var(--neon),0 18px 40px rgba(0,0,0,.4)}
+  .neon-on .vit .streak{background:linear-gradient(90deg,transparent,var(--neon));opacity:.8}
+  .neon-on .art .badge{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px var(--neon)}
+  .neon-on .art .badge i{background:var(--neon)}
   .vit .word{display:flex;flex-direction:column;align-items:center}
   .vit .word b{font-family:'Bricolage Grotesque';font-weight:300;font-size:66px;letter-spacing:.06em;line-height:1;transform:scaleY(1.35);transform-origin:center;display:block;margin:10px 0 12px}
   .vit .word small{font-size:13px;letter-spacing:.42em;text-transform:uppercase;opacity:.85;border-top:1px solid rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.5);padding:3px 0 3px 6px}
@@ -218,6 +230,9 @@
       <button data-v="vitrine" class="on">Vitrine (como o perfil)</button>
       <button data-v="editorial">Editorial</button>
     </div></div>
+
+  <div class="group"><span class="lbl">Cor do leão e destaques</span>
+    <div class="sw" id="cores"></div></div>
 
   <div class="group"><span class="lbl">Formato</span>
     <div class="seg" id="fmt">
@@ -311,7 +326,7 @@ Aceitamos seu usado na troca</textarea></div>
 
 <script>
 const A = window.BLESS_ASSETS, $ = id => document.getElementById(id);
-const state = {style:'vitrine', fmt:'feed', cond:'novo', foto:null};
+const state = {style:'vitrine', fmt:'feed', cond:'novo', cor:'neon-rosa', foto:null};
 const ICON = {
   gb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
   cor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
@@ -325,13 +340,42 @@ const PRESET = {
   semi:{eyebrow:'Seminovo com padrão Bless.', gar:'Garantia Bless de 90 dias', perks:'Revisado em 30 pontos\nAceitamos seu usado na troca'}
 };
 
+
+// cores do leão: neon = cor do brilho; deep = versão escura para texto sobre branco
+const CORES = {
+  'neon-rosa':  {nome:'Neon rosa',  neon:'#FF2FA8', deep:'#C5127A', neonOn:true},
+  'neon-roxo':  {nome:'Neon roxo',  neon:'#B04BFF', deep:'#7B1FD6', neonOn:true},
+  'neon-azul':  {nome:'Neon azul',  neon:'#3D7BFF', deep:'#1F4FD6', neonOn:true},
+  'neon-ciano': {nome:'Neon ciano', neon:'#19E3FF', deep:'#0A86A8', neonOn:true},
+  'neon-verde': {nome:'Neon verde', neon:'#39FF88', deep:'#0E9A4C', neonOn:true},
+  'branco':     {nome:'Branco',     neon:'#FFFFFF', deep:'#3A0F1C', neonOn:false},
+  'rose':       {nome:'Rosé',       neon:'#E8A3B0', deep:'#CB6B79', neonOn:false},
+  'dourado':    {nome:'Dourado',    neon:'#E6C08F', deep:'#A8774A', neonOn:false},
+};
+const tintCache = {};
+const baseLion = new Image(); baseLion.src = A.leao_white;
+function lionIn(color){
+  if (tintCache[color]) return tintCache[color];
+  if (!baseLion.complete) return A.leao_white;
+  const c = document.createElement('canvas'); c.width = baseLion.naturalWidth; c.height = baseLion.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(baseLion, 0, 0);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return tintCache[color] = c.toDataURL('image/png');
+}
+
 function render(){
   const art = $('art'), semi = state.cond === 'semi';
   art.className = 'art ' + state.fmt + (semi ? ' semi' : '') + (state.style === 'vitrine' ? ' vitrine' : '');
   document.body.classList.toggle('semi', semi);
   const lion = semi ? A.leao_rose : A.leao_white;
-  $('wm').src = semi ? A.leao_rose : A.leao_rose;
-  $('brandLion').src = semi ? A.leao_rose : A.leao_gold;
+  const C = CORES[state.cor];
+  art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');
+  document.body.classList.toggle('neon-on', C.neonOn);
+  const lionC = lionIn(semi && state.style !== 'vitrine' ? C.deep : C.neon);
+  $('wm').src = lionC;
+  $('brandLion').src = lionC; $('brandLion').classList.add('lion-glow');
+  if (C.neonOn || state.cor !== 'rose'){ art.style.setProperty('--accent', semi ? C.deep : C.neon); art.style.setProperty('--gold', semi ? C.deep : C.neon); }
+  else { art.style.removeProperty('--accent'); art.style.removeProperty('--gold'); }
   $('badgeTxt').textContent = semi ? 'Seminovo · Revisado' : 'Novo · Lacrado';
   $('eyebrowOut').textContent = $('eyebrow').value;
   $('modelOut').innerHTML = esc($('m1').value) + (state.fmt === 'reels' ? ' ' : '') + '<span class="l2">' + esc($('m2').value) + '</span>';
@@ -354,13 +398,13 @@ function render(){
 
   $('photo').innerHTML = state.foto
     ? `<img class="prod" src="${state.foto}" alt="">`
-    : `<div class="mock"><div class="scr"><img src="${A.leao_white}" alt=""><span>SUA FOTO AQUI</span></div></div>`;
+    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`;
 
 
   // ---- vitrine ----
   const m1 = $('m1').value, m2 = $('m2').value;
-  $('vwm').src = A.leao_white;
-  $('vlion').src = A.leao_white;
+  $('vwm').src = lionC;
+  $('vlion').src = lionC; $('vlion').classList.add('lion-glow');
   $('vtag').textContent = $('tag').value;
   $('vtitle').innerHTML = esc(m1) + (m2 ? ' ' + (state.fmt === 'reels' ? '<span class="l2">' + esc(m2) + '</span>' : esc(m2)) : '');
   const specs = [$('gb').value, $('cor').value].filter(Boolean).map(esc);
@@ -378,7 +422,7 @@ function render(){
   vp.querySelectorAll('.prod,.mock').forEach(n => n.remove());
   vp.insertAdjacentHTML('afterbegin', state.foto
     ? `<img class="prod" src="${state.foto}" alt="">`
-    : `<div class="mock"><div class="scr"><img src="${A.leao_white}" alt=""><span>SUA FOTO AQUI</span></div></div>`);
+    : `<div class="mock"><div class="scr"><img class="lion-glow" src="${lionC}" alt=""><span>SUA FOTO AQUI</span></div></div>`);
 
   fitModel(); fitVit(); guides(); fitStage();
 }
@@ -429,6 +473,10 @@ function seg(id, key, cb){
 }
 seg('fmt', 'fmt');
 seg('style', 'style');
+$('cores').innerHTML = Object.entries(CORES).map(([k, c]) => `<button data-v="${k}" title="${c.nome}" style="background:${c.neon};${c.neonOn ? 'box-shadow:0 0 10px ' + c.neon : ''}"></button>`).join('');
+$('cores').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.cor = b.dataset.v; syncCores(); render(); });
+function syncCores(){ [...$('cores').children].forEach(b => b.classList.toggle('on', b.dataset.v === state.cor)); }
+baseLion.onload = () => render();
 seg('cond', 'cond', () => { const p = PRESET[state.cond]; $('eyebrow').value = p.eyebrow; $('gar').value = p.gar; $('perks').value = p.perks; });
 
 document.querySelectorAll('.panel input[type=text], .panel textarea').forEach(i => i.addEventListener('input', render));
@@ -454,6 +502,7 @@ $('dl').onclick = async () => {
 const q = new URLSearchParams(location.search);
 ['m1','m2','eyebrow','gb','cor','bat','gar','preco','parc','perks','cta','tag'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
 if (q.get('cond') === 'semi' && !q.has('eyebrow')){ const p = PRESET.semi; $('eyebrow').value = p.eyebrow; if(!q.has('gar')) $('gar').value = p.gar; if(!q.has('perks')) $('perks').value = p.perks; }
+if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao'); syncCores();
 ['style','fmt','cond'].forEach(k => { if (q.has(k)){ state[k] = q.get(k); [...$(k).children].forEach(b => b.classList.toggle('on', b.dataset.v === state[k])); } });
 $('logoMini').src = A.leao_rose;
 document.fonts.ready.then(render); render();
