@@ -13,5 +13,7 @@ Fotos gratuitas sob a [Licença Unsplash](https://unsplash.com/license) (uso com
 | pro-fundo-preto.jpg | Ritupon Baishya | https://unsplash.com/photos/XJvYDxRaIjU |
 | frente-parede-escura.jpg | 0x3d | https://unsplash.com/photos/kjJ9zZy4s-c |
 | ambiente-loja.jpg | Sam | https://unsplash.com/photos/iER4g4JaNcw |
+| macbooks-loja.jpg | Jason Leung | https://unsplash.com/photos/CKDlmnCaJto |
+| macbooks-mesa.jpg | Jason Leung | https://unsplash.com/photos/yf9hEzG8EKI |
 
 `loja-caixas.jpg` é foto enviada pela própria loja.

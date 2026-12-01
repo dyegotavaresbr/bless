@@ -10,7 +10,13 @@ Visual de loja de tecnologia de alto padrão: preto fosco, feixes de luz roxa no
 | **Premium · Produto** | Modelo no topo (logo Apple + "iPhone 17" em negrito + "Pro Max" fino), pílula "256GB · Azul", linha pequena com condição/bateria/ciclos/garantia, foto grande que se dissolve no fundo, preço e "Disponível" opcionais, marca e @ no rodapé |
 | **Premium · Benefícios** | Lista com ícones finos e linha roxa: originais, garantia, 12x, entrega (editável; ícones: escudo, selo, cartao, caminhao, bateria, caixa, troca, chat, local, relogio) |
 | **Premium · Marca** | Leão e BLESS metálicos grandes, MULTIMARCAS e frase |
-| **Premium · Ambiente** | Foto da loja com tratamento escuro, título e @ |
+| **Premium · Ambiente** | Foto da loja com tratamento escuro, título e @ (serve também para curiosidade/TBT) |
+| **Premium · Cliente** | Foto do cliente em moldura, nome, produto e frase (peça autorização antes de publicar) |
+| **Premium · Lista** | Seminovos de pronta entrega: modelo, GB, bateria e preço, até 7 linhas |
+| **Premium · Data** | Datas comemorativas (Natal, Dia das Mães etc.) com leão e título metálicos |
+
+### Simulação do perfil
+`node simulacao/gerar-simulacao.mjs` gera `simulacao/perfil.png` (grade do perfil com 12 posts) e `simulacao/stories.png` (3 stories), usando o próprio editor.
 
 Fotos de produto com **fundo escuro** dão o melhor resultado. Cor padrão: Roxo premium.
 
