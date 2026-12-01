@@ -126,6 +126,82 @@
   .art .reelstag{display:none}
   .art.reels .reelstag{display:block;text-align:center;font-size:30px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:16px}
 
+
+  /* =====================================================
+     ESTILO VITRINE (segue a grade atual do @compreinabless)
+     ===================================================== */
+  .art .vit{display:none;position:absolute;inset:0}
+  .art.vitrine .vit{display:block}
+  .art.vitrine .inner,.art.vitrine .wm,.art.vitrine .rings{display:none}
+  .art.vitrine{--v1:#2A1B6E;--v0:#07061A;--glowA:#4E5BFF;--glowB:#CB6B79;--tag:#CB6B79;--stk:#CB6B79;
+       background:radial-gradient(90% 60% at 50% 38%,var(--v1) 0%,#120C3A 45%,var(--v0) 100%);color:#fff}
+  .art.vitrine.semi{--v1:#5A1A30;--v0:#0E0308;--glowA:#CB6B79;--glowB:#D6B28C;--tag:#8E2F47;--stk:#8E2F47}
+  .vit .stars{position:absolute;inset:0;opacity:.75;
+     background:
+       radial-gradient(1.6px 1.6px at 40px 60px,#fff 60%,transparent 100%),
+       radial-gradient(1.2px 1.2px at 210px 170px,#fff 60%,transparent 100%),
+       radial-gradient(2px 2px at 330px 40px,rgba(255,255,255,.9) 60%,transparent 100%),
+       radial-gradient(1.2px 1.2px at 120px 290px,rgba(255,255,255,.8) 60%,transparent 100%),
+       radial-gradient(1.4px 1.4px at 380px 250px,#fff 60%,transparent 100%);
+     background-size:420px 340px}
+  .vit .stars2{position:absolute;inset:0;opacity:.45;transform:rotate(18deg) scale(1.4);
+     background:radial-gradient(1.3px 1.3px at 90px 130px,#fff 60%,transparent 100%),radial-gradient(1px 1px at 260px 30px,#fff 60%,transparent 100%);
+     background-size:310px 270px}
+  .vit .streak{position:absolute;height:2px;width:260px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));transform:rotate(-28deg);opacity:.5}
+  .vit .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+  .vit .glow.a{width:620px;height:620px;background:var(--glowA);left:-260px;bottom:120px}
+  .vit .glow.b{width:560px;height:560px;background:var(--glowB);right:-240px;top:120px;opacity:.38}
+  .vit .vwm{position:absolute;width:980px;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.05}
+
+  .vit .col{position:absolute;inset:0;padding:70px 70px 50px;display:flex;flex-direction:column;align-items:center}
+  .art.story .vit .col{padding:240px 70px 330px}
+  .art.reels .vit .col{padding:250px 70px 270px}
+
+  .vit .vtag{display:none;font-size:28px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#fff;background:var(--tag);padding:12px 26px 12px 32px;border-radius:99px;margin-bottom:26px}
+  .art.reels .vit .vtag{display:block}
+  .vit .vtitle{font-family:'Bricolage Grotesque';font-weight:500;font-size:96px;letter-spacing:-.03em;line-height:1;text-align:center;white-space:nowrap}
+  .art.reels .vit .vtitle{white-space:normal;font-weight:700;font-size:128px;line-height:.95}
+  .vit .vtitle .l2{color:#F3B3C0}
+  .art.vitrine.semi .vit .vtitle .l2{color:#F0C9A8}
+  .vit .vspecs{margin-top:20px;font-size:34px;font-weight:600;letter-spacing:.01em;text-align:center;color:rgba(255,255,255,.95)}
+  .vit .vspecs i{font-style:normal;opacity:.55;margin:0 12px;font-weight:400}
+  .art.reels .vit .vspecs{display:none}
+
+  .vit .vphoto{flex:1;width:100%;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;margin:24px 0 12px}
+  .vit .vphoto img.prod{max-height:100%;max-width:86%;object-fit:contain;filter:drop-shadow(0 50px 60px rgba(0,0,0,.55))}
+  .vit .vphoto .mock{height:92%}
+
+  .vit .sticker{position:absolute;right:150px;top:16%;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--stk);
+     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(14deg);
+     box-shadow:0 14px 30px rgba(0,0,0,.35);border:4px dashed rgba(0,0,0,.08);line-height:1}
+  .vit .sticker b{font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .vit .sticker span{font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+  .vit .sticker small{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-top:4px}
+
+  .vit .label{position:absolute;left:150px;top:46%;transform:rotate(-8deg);font-size:21px;font-weight:600;color:#fff;
+     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:10px 18px;border-radius:12px;max-width:230px;text-align:center;line-height:1.2;
+     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+  .vit .ptag{position:absolute;right:110px;bottom:9%;transform:rotate(-7deg);background:#fff;color:var(--tag);border-radius:14px;
+     padding:14px 24px 12px 26px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .vit .ptag b{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:92px;line-height:.9;letter-spacing:-.01em}
+  .vit .ptag b em{font-style:italic;font-size:44px;margin-right:4px;vertical-align:.55em}
+  .vit .ptag small{font-size:19px;font-weight:700;line-height:1.15;color:#3A0F1C}
+  .vit .ptag small span{display:block;font-weight:500;color:#6b4a52}
+  .art.reels .vit .ptag{right:50%;transform:translateX(50%) rotate(-5deg)}
+
+  .vit .vlogo{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .vit .mark{display:flex;align-items:center;gap:18px}
+  .vit .mark img{height:96px}
+  .vit .word{display:flex;flex-direction:column;align-items:center}
+  .vit .word b{font-family:'Bricolage Grotesque';font-weight:300;font-size:66px;letter-spacing:.06em;line-height:1;transform:scaleY(1.35);transform-origin:center;display:block;margin:10px 0 12px}
+  .vit .word small{font-size:13px;letter-spacing:.42em;text-transform:uppercase;opacity:.85;border-top:1px solid rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.5);padding:3px 0 3px 6px}
+  .vit .handle{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500;opacity:.95}
+  .vit .handle svg{width:24px;height:24px}
+  .vit .vcta{display:none;margin-top:30px;font-size:30px;font-weight:600;padding:22px 42px;border-radius:99px;background:#fff;color:var(--tag)}
+  .art.story .vit .vcta{display:block}
+  .art.story .vit .vlogo{margin-top:10px}
+
   /* guias de zona segura (não exportadas) */
   .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.14);border:1px dashed rgba(0,140,255,.6);display:none;z-index:9;font:600 18px Inter;color:#0a6fc2;padding:8px}
   body.guides .guide{display:block}
@@ -136,6 +212,12 @@
 <aside class="panel">
   <h1><img id="logoMini" alt="">Compre na Bless</h1>
   <p class="sub">Gerador de artes · iPhones novos e seminovos</p>
+
+  <div class="group"><span class="lbl">Estilo</span>
+    <div class="seg" id="style">
+      <button data-v="vitrine" class="on">Vitrine (como o perfil)</button>
+      <button data-v="editorial">Editorial</button>
+    </div></div>
 
   <div class="group"><span class="lbl">Formato</span>
     <div class="seg" id="fmt">
@@ -200,6 +282,28 @@ Aceitamos seu usado na troca</textarea></div>
       </div>
       <div class="cta" id="ctaOut"></div>
     </div>
+
+    <div class="vit">
+      <div class="stars"></div><div class="stars2"></div>
+      <div class="glow a"></div><div class="glow b"></div>
+      <div class="streak" style="left:-40px;top:300px"></div><div class="streak" style="right:40px;top:180px;width:180px"></div><div class="streak" style="left:120px;bottom:240px;width:140px"></div>
+      <img class="vwm" id="vwm" alt="">
+      <div class="col">
+        <div class="vtag" id="vtag"></div>
+        <div class="vtitle" id="vtitle"></div>
+        <div class="vspecs" id="vspecs"></div>
+        <div class="vphoto" id="vphoto">
+          <div class="label" id="vlabel"></div>
+          <div class="sticker" id="vsticker"></div>
+          <div class="ptag" id="vptag"></div>
+        </div>
+        <div class="vlogo">
+          <div class="mark"><img id="vlion" alt=""><div class="word"><b>BLESS</b><small>Multimarcas</small></div></div>
+          <div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>compreinabless</div>
+        </div>
+        <div class="vcta" id="vcta"></div>
+      </div>
+    </div>
     <div class="guide" id="g1"></div><div class="guide" id="g2"></div>
   </div>
 </div></main>
@@ -207,7 +311,7 @@ Aceitamos seu usado na troca</textarea></div>
 
 <script>
 const A = window.BLESS_ASSETS, $ = id => document.getElementById(id);
-const state = {fmt:'feed', cond:'novo', foto:null};
+const state = {style:'vitrine', fmt:'feed', cond:'novo', foto:null};
 const ICON = {
   gb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
   cor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
@@ -223,7 +327,7 @@ const PRESET = {
 
 function render(){
   const art = $('art'), semi = state.cond === 'semi';
-  art.className = 'art ' + state.fmt + (semi ? ' semi' : '');
+  art.className = 'art ' + state.fmt + (semi ? ' semi' : '') + (state.style === 'vitrine' ? ' vitrine' : '');
   document.body.classList.toggle('semi', semi);
   const lion = semi ? A.leao_rose : A.leao_white;
   $('wm').src = semi ? A.leao_rose : A.leao_rose;
@@ -252,7 +356,31 @@ function render(){
     ? `<img class="prod" src="${state.foto}" alt="">`
     : `<div class="mock"><div class="scr"><img src="${A.leao_white}" alt=""><span>SUA FOTO AQUI</span></div></div>`;
 
-  fitModel(); guides(); fitStage();
+
+  // ---- vitrine ----
+  const m1 = $('m1').value, m2 = $('m2').value;
+  $('vwm').src = A.leao_white;
+  $('vlion').src = A.leao_white;
+  $('vtag').textContent = $('tag').value;
+  $('vtitle').innerHTML = esc(m1) + (m2 ? ' ' + (state.fmt === 'reels' ? '<span class="l2">' + esc(m2) + '</span>' : esc(m2)) : '');
+  const specs = [$('gb').value, $('cor').value].filter(Boolean).map(esc);
+  $('vspecs').innerHTML = specs.join('<i>•</i>');
+  const bat = parseInt($('bat').value);
+  $('vsticker').innerHTML = semi
+    ? `<small>Seminovo</small><b>${isNaN(bat) ? 'Top' : bat + '%'}</b><span>${isNaN(bat) ? 'revisado' : 'bateria'}</span>`
+    : `<b>100%</b><span>Novo</span><small>Lacrado</small>`;
+  $('vlabel').textContent = $('gar').value;
+  $('vlabel').style.display = $('gar').value && state.fmt !== 'reels' ? '' : 'none';
+  $('vptag').style.display = $('preco').value ? '' : 'none';
+  $('vptag').innerHTML = `<b><em>R$</em>${esc($('preco').value)}</b><small>no Pix${$('parc').value ? '<span>ou ' + esc($('parc').value) + '</span>' : ''}</small>`;
+  $('vcta').textContent = $('cta').value;
+  const vp = $('vphoto');
+  vp.querySelectorAll('.prod,.mock').forEach(n => n.remove());
+  vp.insertAdjacentHTML('afterbegin', state.foto
+    ? `<img class="prod" src="${state.foto}" alt="">`
+    : `<div class="mock"><div class="scr"><img src="${A.leao_white}" alt=""><span>SUA FOTO AQUI</span></div></div>`);
+
+  fitModel(); fitVit(); guides(); fitStage();
 }
 
 // reduz o nome do modelo até caber na largura
@@ -262,6 +390,13 @@ function fitModel(){
   const max = el.parentElement.clientWidth;
   if (state.fmt === 'reels') return;
   while (el.scrollWidth > max && size > 60){ size -= 4; el.style.fontSize = size + 'px'; }
+}
+
+function fitVit(){
+  if (state.style !== 'vitrine' || state.fmt === 'reels') return;
+  const el = $('vtitle'); el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > 940 && size > 50){ size -= 3; el.style.fontSize = size + 'px'; }
 }
 
 function guides(){
@@ -293,6 +428,7 @@ function seg(id, key, cb){
   });
 }
 seg('fmt', 'fmt');
+seg('style', 'style');
 seg('cond', 'cond', () => { const p = PRESET[state.cond]; $('eyebrow').value = p.eyebrow; $('gar').value = p.gar; $('perks').value = p.perks; });
 
 document.querySelectorAll('.panel input[type=text], .panel textarea').forEach(i => i.addEventListener('input', render));
@@ -318,7 +454,7 @@ $('dl').onclick = async () => {
 const q = new URLSearchParams(location.search);
 ['m1','m2','eyebrow','gb','cor','bat','gar','preco','parc','perks','cta','tag'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
 if (q.get('cond') === 'semi' && !q.has('eyebrow')){ const p = PRESET.semi; $('eyebrow').value = p.eyebrow; if(!q.has('gar')) $('gar').value = p.gar; if(!q.has('perks')) $('perks').value = p.perks; }
-['fmt','cond'].forEach(k => { if (q.has(k)){ state[k] = q.get(k); [...$(k).children].forEach(b => b.classList.toggle('on', b.dataset.v === state[k])); } });
+['style','fmt','cond'].forEach(k => { if (q.has(k)){ state[k] = q.get(k); [...$(k).children].forEach(b => b.classList.toggle('on', b.dataset.v === state[k])); } });
 $('logoMini').src = A.leao_rose;
 document.fonts.ready.then(render); render();
 </script>

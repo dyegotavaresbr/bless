@@ -11,7 +11,11 @@ Abra `index.html` no navegador (funciona offline, com dois cliques). Preencha o 
 
 No Story e na capa de Reels, o botão **Guias de zona segura** mostra as faixas que o Instagram cobre.
 
-## Duas linhas visuais
+## Estilos
+- **Vitrine** (padrão): segue a grade atual do perfil. Fundo escuro com estrelas e brilho, modelo no topo, specs com "|", foto grande, selo redondo "100% NOVO LACRADO" (ou "SEMINOVO · bateria %"), etiqueta de preço inclinada "no Pix / ou 10x" e assinatura BLESS Multimarcas + @compreinabless. Novo usa azul-violeta; seminovo, vinho.
+- **Editorial**: layout mais limpo, descrito abaixo.
+
+## Duas linhas visuais (estilo Editorial)
 - **Novo · Lacrado**: fundo vinho escuro, leão dourado, selo dourado. Passa a ideia de produto premium.
 - **Seminovo · Revisado**: fundo rosa claro, leão rosé, barra de saúde da bateria e garantia Bless.
 
