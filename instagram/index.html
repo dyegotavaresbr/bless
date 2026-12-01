@@ -34,7 +34,7 @@ input[type=file]{font-size:12px;color:#B9B3E6;width:100%}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid #0E0B22;cursor:pointer}
 .sw button.on{outline:2px solid #fff}
 .f{display:none}
-body[data-layout~=pprod] .f[data-for~=pprod],body[data-layout~=pbenef] .f[data-for~=pbenef],body[data-layout~=pmarca] .f[data-for~=pmarca],body[data-layout~=pamb] .f[data-for~=pamb],body[data-layout~=pcli] .f[data-for~=pcli],body[data-layout~=plista] .f[data-for~=plista],body[data-layout~=pdata] .f[data-for~=pdata],body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=espaco] .f[data-for~=espaco],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
+body[data-layout~=pvit] .f[data-for~=pvit],body[data-layout~=pprod] .f[data-for~=pprod],body[data-layout~=pbenef] .f[data-for~=pbenef],body[data-layout~=pmarca] .f[data-for~=pmarca],body[data-layout~=pamb] .f[data-for~=pamb],body[data-layout~=pcli] .f[data-for~=pcli],body[data-layout~=plista] .f[data-for~=plista],body[data-layout~=pdata] .f[data-for~=pdata],body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=espaco] .f[data-for~=espaco],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
 .hint{font-size:11.5px;color:#8C86B8;line-height:1.45;margin-top:6px}
 .dl{width:100%;font:inherit;font-weight:700;font-size:15px;padding:14px;border:0;border-radius:12px;background:#FF2FA8;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 0 24px rgba(255,47,168,.45)}
 .ideas{display:grid;gap:7px}
@@ -402,12 +402,54 @@ body[data-layout~=pprod] .f[data-for~=pprod],body[data-layout~=pbenef] .f[data-f
 .dt-sign{margin-top:calc(54px*var(--k)/.82)}
 .pdata .pm-handle{justify-content:center}
 
+
+/* ---- premium · vitrine (foto cheia + pílulas de vidro) ---- */
+.art.l-pvit .pvit{display:flex}
+.art.l-pvit.full .photo{inset:0}
+.art.l-pvit .photo img{filter:saturate(.92) contrast(1.05) brightness(.92)}
+.art.l-pvit .shade{display:block;opacity:var(--shade,.85);background:
+  linear-gradient(180deg,rgba(8,7,11,.88) 0,rgba(8,7,11,.45) 22%,rgba(8,7,11,0) 40%,rgba(8,7,11,0) 62%,rgba(8,7,11,.75) 82%,rgba(8,7,11,.95) 100%),
+  radial-gradient(120% 70% at 50% 50%,transparent 55%,rgba(8,7,11,.6) 100%)}
+.art.l-pvit .pmbg{z-index:3;background:none}
+.art.l-pvit .pmbg:after{display:none}
+.art.l-pvit.cut .photo{top:30%;bottom:24%;left:0;right:0}
+.pvit{align-items:center;text-align:center}
+.pv-top,.pv-bot{display:flex;flex-direction:column;align-items:center;gap:calc(16px*var(--k)/.82);width:100%}
+.pv-title{display:flex;align-items:center;justify-content:center;gap:calc(20px*var(--k)/.82);font-family:Inter;font-weight:600;font-size:calc(118px*var(--k)/.82);letter-spacing:-.03em;line-height:1;white-space:nowrap;color:#fff}
+.pv-title svg{height:.92em;width:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
+.pv-title .w{background:linear-gradient(180deg,#fff 0%,#E4E2EA 45%,#A9A7B3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px rgba(0,0,0,.6))}
+.pv-title .num{display:inline-flex;align-items:center;padding:.02em .2em .06em;border-radius:.2em;border:calc(4px*var(--k)/.82) solid #CFCDD8;background:rgba(10,9,16,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 30px color-mix(in srgb,var(--neon) 35%,transparent),0 8px 24px rgba(0,0,0,.5)}
+.pv-title .num span{background:linear-gradient(180deg,#fff,#C9C7D2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pv-m2{font-family:Inter;font-weight:400;font-size:calc(70px*var(--k)/.82);color:#DCD9E6;line-height:1;margin-top:calc(-4px*var(--k)/.82);text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.gp{display:inline-flex;align-items:center;justify-content:center;gap:calc(14px*var(--k)/.82);padding:calc(10px*var(--k)/.82) calc(42px*var(--k)/.82);border-radius:99px;font-family:Inter;font-weight:700;font-size:calc(50px*var(--k)/.82);letter-spacing:.01em;color:#fff;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(40,38,52,.85),rgba(12,11,18,.9));border:calc(3px*var(--k)/.82) solid #BDBBC7;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.55)}
+.gp.cond{font-size:calc(58px*var(--k)/.82);font-weight:800;text-transform:uppercase;letter-spacing:.005em;padding:calc(12px*var(--k)/.82) calc(54px*var(--k)/.82);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 90%,#fff 10%),var(--deep));border-color:color-mix(in srgb,var(--neon) 40%,#fff 60%);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -10px 18px rgba(0,0,0,.25),0 0 40px var(--neonG),0 12px 28px rgba(0,0,0,.5);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.gp.sm{font-size:calc(42px*var(--k)/.82);padding:calc(8px*var(--k)/.82) calc(30px*var(--k)/.82) calc(8px*var(--k)/.82) calc(12px*var(--k)/.82);text-transform:uppercase}
+.gp .cd{width:calc(60px*var(--k)/.82);height:calc(60px*var(--k)/.82);border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:inset 0 -8px 12px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.4)}
+.pv-row{display:flex;gap:calc(16px*var(--k)/.82);justify-content:center;flex-wrap:wrap;width:100%;align-items:center}
+.gp.gar{font-size:calc(34px*var(--k)/.82);font-weight:600;text-align:left;line-height:1.15;padding:calc(14px*var(--k)/.82) calc(40px*var(--k)/.82) calc(14px*var(--k)/.82) calc(30px*var(--k)/.82);border-radius:calc(26px*var(--k)/.82);text-transform:uppercase}
+.gp.gar svg{height:calc(74px*var(--k)/.82);width:auto;color:#E6E4EC;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.gp.bat .bat-ico{transform:scale(1.15);margin:0 calc(10px*var(--k)/.82) 0 calc(6px*var(--k)/.82)}
+.gp.bat em{font-style:normal;font-weight:500;font-size:.72em;opacity:.85}
+.gp.price{font-size:calc(66px*var(--k)/.82);font-weight:800;letter-spacing:-.02em;padding:calc(8px*var(--k)/.82) calc(50px*var(--k)/.82)}
+.gp.price small{font-size:.4em;font-weight:600;letter-spacing:0;opacity:.8;margin-left:4px}
+.pv-cta{display:inline-flex;align-items:center;gap:calc(22px*var(--k)/.82);padding:calc(14px*var(--k)/.82) calc(64px*var(--k)/.82);border-radius:99px;font-family:Inter;font-weight:800;font-size:calc(68px*var(--k)/.82);letter-spacing:.01em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(180deg,rgba(30,40,34,.92),rgba(8,14,10,.95));border:calc(3px*var(--k)/.82) solid #4BEA86;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 34px rgba(60,230,120,.55),0 0 80px rgba(60,230,120,.25),0 12px 28px rgba(0,0,0,.55)}
+.pv-cta svg{height:calc(66px*var(--k)/.82);width:auto}
+.pvit .pm-foot{margin-top:calc(26px*var(--k)/.82)}
+.pv-row.tight{flex-wrap:nowrap;gap:calc(12px*var(--k)/.82)}
+.pv-row .gp.bat{font-size:calc(34px*var(--k)/.82);padding-left:calc(24px*var(--k)/.82);padding-right:calc(28px*var(--k)/.82)}
+.pv-row .gp.bat .bat-ico{transform:scale(.95);margin-right:calc(4px*var(--k)/.82)}
+.pv-row .gp.gar{font-size:calc(23px*var(--k)/.82);padding:calc(12px*var(--k)/.82) calc(26px*var(--k)/.82) calc(12px*var(--k)/.82) calc(20px*var(--k)/.82)}
+.pv-row .gp.gar svg{height:calc(54px*var(--k)/.82)}
+
 /* guias */
 .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.16);border:1px dashed rgba(0,160,255,.8);display:none;z-index:9;font:600 18px Inter;color:#7cc4ff;padding:8px}
 body.guides .guide{display:block}
 </style>
 </head>
-<body data-layout="pprod">
+<body data-layout="pvit">
 
 <aside class="panel">
   <h1><img id="logoMini" alt="">Compre na Bless</h1>
@@ -424,7 +466,7 @@ body.guides .guide{display:block}
 
   <details open><summary>Arte</summary><div>
     <span class="lbl" style="margin-top:0">Tipo de arte</span>
-    <div class="seg" id="layout"><button data-v="pprod" class="on">Premium · Produto</button><button data-v="pbenef">Premium · Benefícios</button><button data-v="pmarca">Premium · Marca</button><button data-v="pamb">Premium · Ambiente</button><button data-v="pcli">Premium · Cliente</button><button data-v="plista">Premium · Lista</button><button data-v="pdata">Premium · Data</button><button data-v="loja">Vitrine</button><button data-v="espaco">Espacial</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
+    <div class="seg" id="layout"><button data-v="pvit" class="on">Premium · Vitrine</button><button data-v="pprod">Premium · Produto</button><button data-v="pbenef">Premium · Benefícios</button><button data-v="pmarca">Premium · Marca</button><button data-v="pamb">Premium · Ambiente</button><button data-v="pcli">Premium · Cliente</button><button data-v="plista">Premium · Lista</button><button data-v="pdata">Premium · Data</button><button data-v="loja">Vitrine</button><button data-v="espaco">Espacial</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
     <span class="lbl">Formato</span>
     <div class="seg" id="fmt"><button data-v="feed" class="on">Feed 4:5</button><button data-v="story">Story</button><button data-v="reels">Capa Reels</button></div>
     <span class="lbl">Condição</span>
@@ -444,17 +486,17 @@ body.guides .guide{display:block}
   </div></details>
 
   <details open><summary>Textos</summary><div>
-    <div class="f" data-for="produto destaque loja espaco pprod">
+    <div class="f" data-for="produto destaque loja espaco pprod pvit">
       <div class="row"><div><label>Modelo (linha 1)</label><input type="text" id="m1" value="iPhone 14"></div><div><label>Linha 2 (neon)</label><input type="text" id="m2" value="Pro Max"></div></div>
       <div class="row"><div><label>Armazenamento</label><input type="text" id="gb" value="256 GB"></div><div><label>Cor (várias: separe por vírgula)</label><input type="text" id="corn" value="Azul"></div></div>
     </div>
     <div class="f" data-for="produto"><label>Frase de abertura</label><input type="text" id="eyebrow" value="Chegou na Bless"></div>
-    <div class="f" data-for="produto loja espaco pprod">
+    <div class="f" data-for="produto loja espaco pprod pvit">
       <div class="row"><div><label>Bateria (%)</label><input type="text" id="bat" value="100"></div><div><label>Preço (vazio = sem preço)</label><input type="text" id="preco" value="7.499"></div></div>
     </div>
-    <div class="f" data-for="loja espaco pprod"><div class="row"><div><label>Ciclos de carga</label><input type="text" id="ciclos" value="265"></div><div><label>Botão de status</label><input type="text" id="status" value="Disponível"></div></div></div>
-    <div class="f" data-for="produto espaco pprod"><label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799"></div>
-    <div class="f" data-for="produto loja espaco pprod"><label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
+    <div class="f" data-for="loja espaco pprod pvit"><div class="row"><div><label>Ciclos de carga</label><input type="text" id="ciclos" value="265"></div><div><label>Botão de status</label><input type="text" id="status" value="Disponível"></div></div></div>
+    <div class="f" data-for="produto espaco pprod pvit"><label>Parcelado</label><input type="text" id="parc" value="10x de R$ 799"></div>
+    <div class="f" data-for="produto loja espaco pprod pvit"><label>Garantia / diferenciais</label><input type="text" id="gar" value="1 ano de garantia Apple"></div>
     <div class="f" data-for="produto"><label>Rodapé (direita)</label><input type="text" id="perks" value="Aceitamos seu usado na troca"></div>
     <div class="f" data-for="destaque">
       <div class="row"><div><label>Número grande</label><input type="text" id="sv" value="92%"></div><div><label>Rótulo</label><input type="text" id="sl" value="Saúde da bateria"></div></div>
@@ -519,6 +561,7 @@ iPhone 15 Pro Max|256GB · Bateria 92%|R$ 6.299</textarea>
     <div class="photo" id="photoBox"></div>
     <div class="shade"></div>
 
+    <section class="L pvit"><div class="pv-top" id="pvTop"></div><div class="sp"></div><div class="pv-bot" id="pvBot"></div><div class="pm-foot"><div class="pm-brand"><img class="metal-lion" alt=""><div class="w"><div class="pm-word metal">BLESS</div><div class="pm-multi">MULTIMARCAS</div></div></div><div class="pm-handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</div></div></section>
     <section class="L pprod">
       <div class="tagrow"><span class="tagTxt"></span></div>
       <div class="pm-title" id="pmTitle"></div><div><div class="pm-pill" id="pmPill"></div></div><div class="pm-sub" id="pmSub"></div>
@@ -579,7 +622,7 @@ iPhone 15 Pro Max|256GB · Bateria 92%|R$ 6.299</textarea>
 
 <script>
 const A = window.BLESS_ASSETS, $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
-const state = {layout:'pprod', fmt:'feed', cond:'novo', cor:'roxo-premium', modo:'auto', foto:null, fotoCut:false};
+const state = {layout:'pvit', fmt:'feed', cond:'novo', cor:'roxo-premium', modo:'auto', foto:null, fotoCut:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- cores ---------- */
@@ -700,6 +743,12 @@ const IDEAS = [
  {t:'Premium: MacBook', s:'Premium · Produto · feed', top:2, layout:'pprod', fmt:'feed', cond:'novo',
   set:{m1:'MacBook Air', m2:'M4 13"', gb:'256 GB', corn:'Prata', gar:'1 ano de garantia Apple', preco:'', status:'Disponível'},
   cap:'MacBook Air M4, novo e lacrado, com 1 ano de garantia Apple.\n\nDisponível. Chame no direct.\n\n#macbookair #compreinabless'},
+ {t:'Premium · Vitrine: novo lacrado', s:'Premium · Vitrine · story', top:3, layout:'pvit', fmt:'story', cond:'novo',
+  set:{m1:'iPhone 17', m2:'', gb:'256 GB', corn:'White, Black', gar:'1 ano de garantia Apple', preco:'', status:'Disponível'},
+  cap:'iPhone 17 · 256GB · novo-lacrado, nas cores White e Black.\n1 ano de garantia Apple.\n\nDisponível na Bless. Chame no direct.\n\n#iphone17 #lacrado #blessmultimarcas #compreinabless'},
+ {t:'Premium · Vitrine: seminovo', s:'Premium · Vitrine · story', top:3, layout:'pvit', fmt:'story', cond:'semi',
+  set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Azul', bat:'94', ciclos:'265', gar:'Garantia até fevereiro', preco:'7.097', parc:'', status:'Disponível'},
+  cap:'iPhone 17 Pro Max · 256GB · Azul · bateria 94% (265 ciclos) · garantia até fevereiro.\n\nR$ 7.097. Disponível. Chame no direct.\n\n#iphoneseminovo #blessmultimarcas #compreinabless'},
 ];
 
 /* ---------- renderização ---------- */
@@ -815,17 +864,46 @@ function renderPremium(){
   $('lsT').innerHTML = rich(val('lT')); $('lsS').textContent = val('lS');
   $('lsRows').innerHTML = val('lRows').split('\n').filter(l => l.trim()).slice(0, 7).map(l => { const [m, d, pr] = l.split('|'); return `<div class="ls-row"><div><b>${esc(m || '')}</b>${d ? `<small>${esc(d)}</small>` : ''}</div><div class="pr">${esc(pr || '')}</div></div>`; }).join('');
   $('dtO').textContent = val('dO'); $('dtT').textContent = val('dT'); $('dtM').textContent = val('dM');
+
+  // ---- premium · vitrine
+  {
+    const m1v = val('m1').trim(), mm = m1v.match(/^(.*?)\s*(\d+\w*)$/);
+    const word = mm ? mm[1] : m1v, num = mm ? mm[2] : '';
+    const [gn2, gu2] = numUnit(val('gb'));
+    const cores2 = val('corn').split(/[,|\/]/).map(x => x.trim()).filter(Boolean);
+    const bp2 = parseInt(val('bat'));
+    let top = `<div class="pv-title">${ICO.apple}<span class="w">${esc(word)}</span>${num ? `<span class="num"><span>${esc(num)}</span></span>` : ''}</div>`;
+    if (val('m2')) top += `<div class="pv-m2">${esc(val('m2'))}</div>`;
+    const gbPill = `<div class="gp">${esc(gn2)}${esc((gu2 || 'GB').toUpperCase())}</div>`;
+    const corPills = cores2.map(c => `<div class="gp sm"><i class="cd" style="background:${dotColor(c)}"></i>${esc(c)}</div>`).join('');
+    if (semi){
+      top += `<div class="gp cond">Seminovo</div>` + `<div class="pv-row">${gbPill}${corPills}</div>`;
+    } else {
+      top += gbPill + `<div class="gp cond">Novo-lacrado</div>` + (cores2.length ? `<div class="pv-row">${corPills}</div>` : '');
+    }
+    $('pvTop').innerHTML = top;
+    let bot = '', row = '';
+    if (semi && !isNaN(bp2)) bot += `<div class="gp bat"><span class="bat-ico">${[0,1,2,3].map(i => `<i class="${i < Math.round(bp2 / 25) ? 'on' : ''}"></i>`).join('')}</span>${bp2}%${val('ciclos') ? ` <em>(${esc(val('ciclos'))} ciclos)</em>` : ''}</div>`;
+    if (semi) { row = bot; bot = ''; }
+    if (val('gar')) (semi ? (s2 => row += s2) : (s2 => bot += s2))(`<div class="gp gar">${/apple/i.test(val('gar')) ? ICO.apple : ICO.shield}<span>${esc(val('gar')).replace(/^(\S+\s+\S+\s+\S+)\s+/, '$1<br>')}</span></div>`);
+    if (row) bot += `<div class="pv-row tight">${row}</div>`;
+    if (val('preco')) bot += `<div class="gp price">R$ ${esc(val('preco'))}${val('parc') ? `<small>ou ${esc(val('parc'))}</small>` : ''}</div>`;
+    if (val('status')) bot += `<div class="pv-cta">${esc(val('status'))}<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#fff"/><path d="m6.5 12.4 3.6 3.6 7.4-7.6" fill="none" stroke="#12A84C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+    $('pvBot').innerHTML = bot;
+    const tt = $('pvTop').querySelector('.pv-title'); let zz = 1; tt.style.zoom = 1; while (tt.scrollWidth > 950 && zz > .5){ zz -= .04; tt.style.zoom = zz; }
+  }
   const t = $('pmTitle'); t.style.zoom = 1; let z = 1; while (t.scrollWidth > 950 && z > .5){ z -= .04; t.style.zoom = z; }
 }
 
 function render(){
   const art = $('art'), semi = state.cond === 'semi', C = CORES[state.cor];
   const mode = !state.foto ? 'cut' : state.modo === 'auto' ? ((state.fotoCut && state.layout !== 'loja') ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
-  const PREM = ['pprod','pbenef','pmarca','pamb','pcli','plista','pdata'].includes(state.layout);
+  const PREM = ['pvit','pprod','pbenef','pmarca','pamb','pcli','plista','pdata'].includes(state.layout);
   let mode2 = state.layout === 'espaco' && (mode === 'full' || !state.foto) ? 'portal' : mode;
   if (state.layout === 'pprod') mode2 = !state.foto ? 'cut' : (state.modo === 'recorte' || (state.modo === 'auto' && state.fotoCut)) ? 'cut' : 'fade';
   if (state.layout === 'pamb') mode2 = state.foto ? 'full' : 'cut';
   if (state.layout === 'pcli') mode2 = 'frame';
+  if (state.layout === 'pvit') mode2 = state.foto && !(state.modo === 'recorte' || (state.modo === 'auto' && state.fotoCut)) ? 'full' : 'cut';
   art.className = `art ${state.fmt} l-${state.layout} ${mode2}${semi ? ' semi' : ''}${PREM ? ' premium' : ''}`;
   document.body.dataset.layout = state.layout;
   art.style.setProperty('--neon', C.neon); art.style.setProperty('--deep', C.deep); art.style.setProperty('--neonG', C.neon + '73');

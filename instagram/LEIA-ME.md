@@ -7,6 +7,7 @@ Visual de loja de tecnologia de alto padrão: preto fosco, feixes de luz roxa no
 
 | Tipo | Para quê |
 |---|---|
+| **Premium · Vitrine** (padrão) | Estilo "disponível": foto cheia, "iPhone" com o número em caixa metálica, pílulas de vidro (GB, NOVO-LACRADO/SEMINOVO em roxo, cores com bolinha), bateria com ciclos, garantia, preço e botão DISPONÍVEL |
 | **Premium · Produto** | Modelo no topo (logo Apple + "iPhone 17" em negrito + "Pro Max" fino), pílula "256GB · Azul", linha pequena com condição/bateria/ciclos/garantia, foto grande que se dissolve no fundo, preço e "Disponível" opcionais, marca e @ no rodapé |
 | **Premium · Benefícios** | Lista com ícones finos e linha roxa: originais, garantia, 12x, entrega (editável; ícones: escudo, selo, cartao, caminhao, bateria, caixa, troca, chat, local, relogio) |
 | **Premium · Marca** | Leão e BLESS metálicos grandes, MULTIMARCAS e frase |

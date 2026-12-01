@@ -8,6 +8,9 @@ import path from 'path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const F = n => path.join(dir, 'assets/fotos', n + '.jpg');
 const exemplos = [
+  { nome:'pvitrine-story-novo',  foto:F('loja-caixas'),    q:{ idea:29, m2:'Pro Max', corn:'Azul, Vinho' } },
+  { nome:'pvitrine-story-semi',  foto:F('ip14pro-roxo-b'), q:{ idea:30, m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', bat:'89', ciclos:'412', gar:'Garantia Bless de 3 meses', preco:'4.299' } },
+  { nome:'pvitrine-feed-novo',   foto:F('macbooks-loja'),  q:{ idea:29, fmt:'feed', m1:'MacBook Air', m2:'M4', gb:'256 GB', corn:'Prata, Meia-noite' } },
   { nome:'premium-produto-feed',        foto:F('pro-fundo-preto'),      q:{ idea:19, m1:'iPhone 16', m2:'Pro', corn:'Titânio Branco' } },
   { nome:'premium-produto-caixa',       foto:F('ip15pro-caixa'),        q:{ idea:19, m1:'iPhone 15', m2:'Pro', corn:'Titânio Natural' } },
   { nome:'premium-produto-story-semi',  foto:F('frente-parede-escura'), q:{ idea:20 } },

@@ -22,6 +22,8 @@ const posts = [
   { n:'12-marca',           foto:null,                      q:{ idea:22 } },
 ];
 const stories = [
+  { n:'s0-vitrine-novo', foto:F('loja-caixas'), q:{ idea:29, m2:'Pro Max', corn:'Azul, Vinho' } },
+  { n:'s0-vitrine-semi', foto:F('ip14pro-roxo-b'), q:{ idea:30, m1:'iPhone 14', m2:'Pro', gb:'128 GB', corn:'Roxo-profundo', bat:'89', ciclos:'412', gar:'Garantia Bless de 3 meses', preco:'4.299' } },
   { n:'s1-seminovo', foto:F('frente-parede-escura'), q:{ idea:20 } },
   { n:'s2-lista',    foto:null,                      q:{ idea:25 } },
   { n:'s3-cliente',  foto:F('loja-caixas'),          q:{ idea:24, fmt:'story' } },
@@ -92,7 +94,7 @@ await shot('perfil.png', `<!DOCTYPE html><html><head>${base}<style>
  <div class="grid">${posts.map(p => `<div><img src="${img(p.n)}"></div>`).join('')}</div>
  </body></html>`, 430, 900);
 await shot('stories.png', `<!DOCTYPE html><html><head>${base}<style>
- body{display:flex;gap:28px;padding:28px;background:#111;width:max-content}
+ body{display:flex;flex-wrap:wrap;gap:28px;padding:28px;background:#111;width:1130px}
  .ph{width:340px;height:589px;border-radius:40px;background:#000;padding:10px;box-shadow:0 0 0 2px #333}
  .sc{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden}
  .sc>img{width:100%;height:100%;object-fit:cover}
@@ -107,5 +109,5 @@ await shot('stories.png', `<!DOCTYPE html><html><head>${base}<style>
  .rp i{font-style:normal;font-size:18px}
  </style></head><body>
  ${stories.map((s, i) => `<div class="ph"><div class="sc"><img src="${img(s.n)}"><div class="pg">${stories.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><div class="hd"><b style="background-image:url(${A.leao_white})"></b>compreinabless <span>${i + 1}h</span></div><div class="rp"><div>Enviar mensagem</div><i>♡</i><i>➤</i></div></div></div>`).join('')}
- </body></html>`, 1100, 700);
+ </body></html>`, 1130, 700);
 await browser.close();
