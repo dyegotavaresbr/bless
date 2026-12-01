@@ -16,8 +16,10 @@ Visual de loja de tecnologia de alto padrão: preto fosco, feixes de luz roxa no
 | **Premium · Lista** | Seminovos de pronta entrega: modelo, GB, bateria e preço, até 7 linhas |
 | **Premium · Data** | Datas comemorativas (Natal, Dia das Mães etc.) com leão e título metálicos |
 
+| **Premium · Carrossel** | Conteúdo informativo em vários slides: capa, itens numerados, números em destaque e fechamento com CTA. Uma linha de luz atravessa todos os slides. "Baixar todos os slides" exporta o carrossel inteiro |
+
 ### Simulação do perfil
-`node simulacao/gerar-simulacao.mjs` gera `simulacao/perfil.png` (grade do perfil com 12 posts) e `simulacao/stories.png` (3 stories), usando o próprio editor.
+`node simulacao/gerar-simulacao.mjs` gera `simulacao/perfil.png` (grade do perfil com 12 posts) e `simulacao/stories.png` (stories), usando o próprio editor. `node simulacao/gerar-carrossel.mjs` gera os carrosséis de exemplo (bateria e GB): slides individuais, a tira com todos os slides e a visão do post no feed.
 
 Fotos de produto com **fundo escuro** dão o melhor resultado. Cor padrão: Roxo premium.
 

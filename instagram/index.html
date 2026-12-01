@@ -34,7 +34,7 @@ input[type=file]{font-size:12px;color:#B9B3E6;width:100%}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid #0E0B22;cursor:pointer}
 .sw button.on{outline:2px solid #fff}
 .f{display:none}
-body[data-layout~=pvit] .f[data-for~=pvit],body[data-layout~=pprod] .f[data-for~=pprod],body[data-layout~=pbenef] .f[data-for~=pbenef],body[data-layout~=pmarca] .f[data-for~=pmarca],body[data-layout~=pamb] .f[data-for~=pamb],body[data-layout~=pcli] .f[data-for~=pcli],body[data-layout~=plista] .f[data-for~=plista],body[data-layout~=pdata] .f[data-for~=pdata],body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=espaco] .f[data-for~=espaco],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
+body[data-layout~=pvit] .f[data-for~=pvit],body[data-layout~=pcar] .f[data-for~=pcar],body[data-layout~=pprod] .f[data-for~=pprod],body[data-layout~=pbenef] .f[data-for~=pbenef],body[data-layout~=pmarca] .f[data-for~=pmarca],body[data-layout~=pamb] .f[data-for~=pamb],body[data-layout~=pcli] .f[data-for~=pcli],body[data-layout~=plista] .f[data-for~=plista],body[data-layout~=pdata] .f[data-for~=pdata],body[data-layout~=loja] .f[data-for~=loja],body[data-layout~=espaco] .f[data-for~=espaco],body[data-layout~=produto] .f[data-for~=produto],body[data-layout~=destaque] .f[data-for~=destaque],body[data-layout~=dica] .f[data-for~=dica],.f[data-for~=all]{display:block}
 .hint{font-size:11.5px;color:#8C86B8;line-height:1.45;margin-top:6px}
 .dl{width:100%;font:inherit;font-weight:700;font-size:15px;padding:14px;border:0;border-radius:12px;background:#FF2FA8;color:#fff;cursor:pointer;margin-top:18px;box-shadow:0 0 24px rgba(255,47,168,.45)}
 .ideas{display:grid;gap:7px}
@@ -444,6 +444,50 @@ body[data-layout~=pvit] .f[data-for~=pvit],body[data-layout~=pprod] .f[data-for~
 .pv-row .gp.gar{font-size:calc(23px*var(--k)/.82);padding:calc(12px*var(--k)/.82) calc(26px*var(--k)/.82) calc(12px*var(--k)/.82) calc(20px*var(--k)/.82)}
 .pv-row .gp.gar svg{height:calc(54px*var(--k)/.82)}
 
+
+/* ---- premium · carrossel ---- */
+.art.l-pcar .pcar{display:flex}
+.art.l-pcar .photo{display:none}
+.art.l-pcar.capa.fade .photo{display:block;left:0;right:0;top:52%;bottom:0}
+.art.l-pcar.capa.fade .car-body{justify-content:flex-start;padding-top:calc(90px*var(--k)/.82)}
+.art.l-pcar.capa.fade .photo img{object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);filter:brightness(.85)}
+.car-wave{position:absolute;z-index:1;top:0;height:100%;pointer-events:none}
+.art.l-pcar .pmbg .streak{display:none}
+.pcar{z-index:4}
+.car-hd{display:flex;align-items:center;justify-content:space-between}
+.car-hd .pm-brand img{height:calc(58px*var(--k)/.82)}
+.car-hd .pm-word{font-size:calc(40px*var(--k)/.82)}
+.car-hd .pm-multi{font-size:calc(9.5px*var(--k)/.82)}
+.car-n{font-family:Inter;font-weight:500;font-size:calc(24px*var(--k)/.82);letter-spacing:.2em;color:#BDB9CA}
+.car-n b{color:#fff;font-weight:600}
+.car-body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.car-ov{font-family:Inter;font-weight:500;font-size:calc(24px*var(--k)/.82);letter-spacing:.34em;text-transform:uppercase;color:color-mix(in srgb,var(--neon) 45%,#fff)}
+.car-t{font-family:Inter;font-weight:300;font-size:calc(116px*var(--k)/.82);line-height:1.02;letter-spacing:-.03em;color:#fff;margin-top:calc(20px*var(--k)/.82)}
+.car-t strong{font-weight:600;color:#fff;text-shadow:0 0 40px var(--neonG)}
+.car-t em{font-style:normal;font-weight:600;color:color-mix(in srgb,var(--neon) 55%,#fff)}
+.car-s{font-family:Inter;font-size:calc(36px*var(--k)/.82);color:#C9C5D6;margin-top:calc(26px*var(--k)/.82);line-height:1.4;max-width:860px}
+.car-num{font-family:Oswald;font-weight:300;font-size:calc(230px*var(--k)/.82);line-height:.9;letter-spacing:.02em;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
+.car-it-t{font-family:Inter;font-weight:600;font-size:calc(74px*var(--k)/.82);letter-spacing:-.025em;color:#fff;margin-top:calc(26px*var(--k)/.82);line-height:1.05}
+.car-it-x{font-family:Inter;font-weight:400;font-size:calc(40px*var(--k)/.82);color:#D2CEDC;margin-top:calc(26px*var(--k)/.82);line-height:1.42;max-width:900px}
+.car-it-x strong{color:#fff;font-weight:600}
+.car-ic{position:absolute;right:var(--px);top:calc(var(--ptop) + 150px*var(--k)/.82);width:calc(150px*var(--k)/.82);color:#fff;opacity:.9;filter:drop-shadow(0 0 18px var(--neonG))}
+.car-stat{white-space:nowrap;font-family:Oswald;font-weight:300;font-size:calc(330px*var(--k)/.82);line-height:.9;letter-spacing:-.01em;filter:drop-shadow(0 12px 30px rgba(0,0,0,.7)) drop-shadow(0 0 40px color-mix(in srgb,var(--neon) 30%,transparent))}
+.car-stat-l{font-family:Inter;font-weight:500;font-size:calc(28px*var(--k)/.82);letter-spacing:.3em;text-transform:uppercase;color:color-mix(in srgb,var(--neon) 45%,#fff);margin-top:calc(18px*var(--k)/.82)}
+.car-swipe{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;margin-top:calc(54px*var(--k)/.82);font-family:Inter;font-weight:500;font-size:calc(28px*var(--k)/.82);color:#fff;padding:calc(14px*var(--k)/.82) calc(30px*var(--k)/.82);border-radius:99px;border:1.5px solid color-mix(in srgb,var(--neon) 55%,#fff 20%);background:rgba(16,14,26,.6);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 28%,transparent)}
+.car-final{align-items:center;text-align:center}
+.car-final .pm-lionbig{width:calc(230px*var(--k)/.82);align-self:center}
+.car-final .car-t{text-align:center}
+.car-final .car-s{margin-left:auto;margin-right:auto;text-align:center}
+.car-cta{display:flex;gap:16px;justify-content:center;margin-top:calc(46px*var(--k)/.82)}
+.car-cta span{display:inline-flex;align-items:center;gap:12px;font-family:Inter;font-weight:600;font-size:calc(30px*var(--k)/.82);padding:calc(16px*var(--k)/.82) calc(32px*var(--k)/.82);border-radius:99px;color:#fff;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05)}
+.car-cta span.hl{background:var(--neon);border-color:transparent;box-shadow:0 0 34px var(--neonG)}
+.car-cta svg{height:1.1em;width:auto}
+.car-ft{display:flex;align-items:center;justify-content:space-between}
+.car-ft .pm-handle{font-size:calc(22px*var(--k)/.82);color:#BDB9CA}
+.car-bar{display:flex;gap:8px}
+.car-bar i{width:calc(34px*var(--k)/.82);height:5px;border-radius:5px;background:rgba(255,255,255,.18)}
+.car-bar i.on{background:var(--neon);box-shadow:0 0 10px var(--neon)}
+
 /* guias */
 .guide{position:absolute;left:0;right:0;background:rgba(0,140,255,.16);border:1px dashed rgba(0,160,255,.8);display:none;z-index:9;font:600 18px Inter;color:#7cc4ff;padding:8px}
 body.guides .guide{display:block}
@@ -466,7 +510,7 @@ body.guides .guide{display:block}
 
   <details open><summary>Arte</summary><div>
     <span class="lbl" style="margin-top:0">Tipo de arte</span>
-    <div class="seg" id="layout"><button data-v="pvit" class="on">Premium · Vitrine</button><button data-v="pprod">Premium · Produto</button><button data-v="pbenef">Premium · Benefícios</button><button data-v="pmarca">Premium · Marca</button><button data-v="pamb">Premium · Ambiente</button><button data-v="pcli">Premium · Cliente</button><button data-v="plista">Premium · Lista</button><button data-v="pdata">Premium · Data</button><button data-v="loja">Vitrine</button><button data-v="espaco">Espacial</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
+    <div class="seg" id="layout"><button data-v="pvit" class="on">Premium · Vitrine</button><button data-v="pcar">Premium · Carrossel</button><button data-v="pprod">Premium · Produto</button><button data-v="pbenef">Premium · Benefícios</button><button data-v="pmarca">Premium · Marca</button><button data-v="pamb">Premium · Ambiente</button><button data-v="pcli">Premium · Cliente</button><button data-v="plista">Premium · Lista</button><button data-v="pdata">Premium · Data</button><button data-v="loja">Vitrine</button><button data-v="espaco">Espacial</button><button data-v="produto">Produto</button><button data-v="destaque">Destaque</button><button data-v="dica">Dica</button></div>
     <span class="lbl">Formato</span>
     <div class="seg" id="fmt"><button data-v="feed" class="on">Feed 4:5</button><button data-v="story">Story</button><button data-v="reels">Capa Reels</button></div>
     <span class="lbl">Condição</span>
@@ -541,6 +585,12 @@ iPhone 15 Pro Max|256GB · Bateria 92%|R$ 6.299</textarea>
       <label>Título</label><input type="text" id="dT" value="Natal">
       <label>Mensagem</label><input type="text" id="dM" value="Que a sua noite seja iluminada. Obrigado por estar com a Bless em mais um ano.">
     </div>
+    <div class="f" data-for="pcar">
+      <label>Slide <b id="carIl">1</b> de <b id="carNl">1</b></label><input type="range" id="carI" min="1" max="10" value="1">
+      <label>Slides (um por linha: tipo | campos)</label><textarea id="carS" style="min-height:220px"></textarea>
+      <p class="hint">Tipos: <b>capa</b> | linha pequena | título (*negrito*) | subtítulo · <b>item</b> | número | título | texto (*negrito*) | ícone · <b>stat</b> | número grande | rótulo | texto · <b>final</b> | título | texto. A foto, se enviada, aparece só na capa.</p>
+      <button class="copy" id="dlAll" type="button">Baixar todos os slides</button>
+    </div>
     <div class="f" data-for="all">
       <label>Chamada do story</label><input type="text" id="cta" value="Responda “EU QUERO” ↑">
       <label>Selo da capa de Reels</label><input type="text" id="tag" value="Unboxing">
@@ -561,6 +611,8 @@ iPhone 15 Pro Max|256GB · Bateria 92%|R$ 6.299</textarea>
     <div class="photo" id="photoBox"></div>
     <div class="shade"></div>
 
+    <svg class="car-wave" id="carWave"></svg>
+    <section class="L pcar"><div class="car-hd"><div class="pm-brand"><img class="metal-lion" alt=""><div class="w"><div class="pm-word metal">BLESS</div><div class="pm-multi">MULTIMARCAS</div></div></div><div class="car-n" id="carN"></div></div><div class="car-body" id="carBody"></div><div class="car-ft"><div class="pm-handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</div><div class="car-bar" id="carBar"></div></div></section>
     <section class="L pvit"><div class="pv-top" id="pvTop"></div><div class="sp"></div><div class="pv-bot" id="pvBot"></div><div class="pm-foot"><div class="pm-brand"><img class="metal-lion" alt=""><div class="w"><div class="pm-word metal">BLESS</div><div class="pm-multi">MULTIMARCAS</div></div></div><div class="pm-handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>@compreinabless</div></div></section>
     <section class="L pprod">
       <div class="tagrow"><span class="tagTxt"></span></div>
@@ -749,6 +801,12 @@ const IDEAS = [
  {t:'Premium · Vitrine: seminovo', s:'Premium · Vitrine · story', top:3, layout:'pvit', fmt:'story', cond:'semi',
   set:{m1:'iPhone 17', m2:'Pro Max', gb:'256 GB', corn:'Azul', bat:'94', ciclos:'265', gar:'Garantia até fevereiro', preco:'7.097', parc:'', status:'Disponível'},
   cap:'iPhone 17 Pro Max · 256GB · Azul · bateria 94% (265 ciclos) · garantia até fevereiro.\n\nR$ 7.097. Disponível. Chame no direct.\n\n#iphoneseminovo #blessmultimarcas #compreinabless'},
+ {t:'Premium · Carrossel: saúde da bateria', s:'Premium · Carrossel · 7 slides', top:3, layout:'pcar', fmt:'feed', cond:'novo',
+  set:{carI:'1', carS:'capa | Guia Bless | Saúde da *bateria* do iPhone | O que significa, onde ver e quando se preocupar antes de comprar.\nitem | 01 | O que é | A *Capacidade Máxima* mostra quanto a bateria ainda guarda em relação a quando era nova. | bateria\nitem | 02 | Onde ver | Ajustes › Bateria › *Saúde e Carregamento*. No iPhone 15 ou mais novo, os *ciclos* aparecem em Ajustes › Geral › Sobre. | local\nstat | 80% | O limite de referência | Abaixo de 80%, o iPhone indica que a bateria *precisa de manutenção*. Acima disso, está saudável para o dia a dia.\nstat | 500 · 1.000 | Ciclos até 80% | A Apple projeta as baterias para manter *80% após 500 ciclos* (até o iPhone 14) e *após 1.000 ciclos* (iPhone 15 em diante).\nitem | 03 | Como preservar | Evite *calor*, deixe o *Carregamento Otimizado* ligado e use carregadores de qualidade. | escudo\nfinal | Na Bless, *você vê antes* | Todo seminovo vem com a % da bateria e os ciclos informados.'},
+  cap:'Saúde da bateria do iPhone: o que significa, onde ver e quando se preocupar. Salve para consultar antes de comprar o seu.\n\nNa Bless, todo seminovo vem com a % da bateria e os ciclos informados.\n\n#iphone #bateria #dicas #compreinabless'},
+ {t:'Premium · Carrossel: quantos GB', s:'Premium · Carrossel · 6 slides', top:3, layout:'pcar', fmt:'feed', cond:'novo',
+  set:{carI:'1', carS:'capa | Guia Bless | Quantos *GB* você precisa? | Escolha o armazenamento certo e não pague pelo que não vai usar.\nitem | 01 | 128 GB | Redes sociais, fotos do dia a dia e apps essenciais. Bom para *uso básico*. | caixa\nitem | 02 | 256 GB | Muitas fotos e vídeos, jogos e trabalho. O *mais escolhido* e o melhor custo-benefício. | selo\nitem | 03 | 512 GB ou 1 TB | Vídeo em 4K, criadores de conteúdo e quem *não quer apagar nada*. | relogio\nstat | 4K | Vídeo ocupa muito | Gravar em 4K consome bem mais espaço que em 1080p. Se você filma muito, *suba um nível* de armazenamento.\nfinal | Ainda em dúvida? | Mande no direct como você usa o celular e a gente indica o ideal.'},
+  cap:'128, 256 ou 512 GB? Arraste e descubra qual combina com você. Salve para não esquecer.\n\n#iphone #armazenamento #dicas #compreinabless'},
 ];
 
 /* ---------- renderização ---------- */
@@ -762,6 +820,7 @@ const ICO = {
   apple:'<svg class="apple" viewBox="0 0 24 24" fill="currentColor"><path d="' + APPLE + '"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#fff" stroke="none"/><path d="m7 12.4 3.4 3.4L17 9" stroke="#10A548"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.5A8.5 8.5 0 1 1 20.5 12z"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.5 8.5 4.5v10L12 21.5 3.5 17V7z"/><path d="m3.7 7 8.3 4.5L20.3 7M12 11.5v10"/></svg>'
 };
 function renderLoja(){
@@ -865,6 +924,33 @@ function renderPremium(){
   $('lsRows').innerHTML = val('lRows').split('\n').filter(l => l.trim()).slice(0, 7).map(l => { const [m, d, pr] = l.split('|'); return `<div class="ls-row"><div><b>${esc(m || '')}</b>${d ? `<small>${esc(d)}</small>` : ''}</div><div class="pr">${esc(pr || '')}</div></div>`; }).join('');
   $('dtO').textContent = val('dO'); $('dtT').textContent = val('dT'); $('dtM').textContent = val('dM');
 
+
+  // ---- premium · carrossel
+  {
+    const slides = val('carS').split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split('|').map(x => x.trim()));
+    const N = Math.max(1, slides.length), I = Math.min(N, Math.max(1, +val('carI'))) - 1;
+    $('carI').max = N; $('carIl').textContent = I + 1; $('carNl').textContent = N;
+    const sl = slides[I] || ['capa', '', 'Seu título', ''];
+    const tipo = (sl[0] || '').toLowerCase();
+    $('carN').innerHTML = `<b>${String(I + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')}`;
+    $('carBar').innerHTML = Array.from({length:N}, (_, i) => `<i class="${i === I ? 'on' : ''}"></i>`).join('');
+    let h = '';
+    if (tipo === 'capa') h = `<div class="car-ov">${esc(sl[1] || '')}</div><div class="car-t">${rich(sl[2] || '')}</div>${sl[3] ? `<div class="car-s">${rich(sl[3])}</div>` : ''}<div class="car-swipe">Arraste para o lado <span>→</span></div>`;
+    else if (tipo === 'item') h = `<div class="car-num metal">${esc(sl[1] || '')}</div><div class="car-it-t">${rich(sl[2] || '')}</div><div class="car-it-x">${rich(sl[3] || '')}</div>` + (sl[4] && BICO[sl[4].toLowerCase()] ? `<svg class="car-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${BICO[sl[4].toLowerCase()]}</svg>` : '');
+    else if (tipo === 'stat') h = `<div class="car-stat metal">${esc(sl[1] || '')}</div><div class="car-stat-l">${esc(sl[2] || '')}</div><div class="car-it-x">${rich(sl[3] || '')}</div>`;
+    else h = `<div class="car-final" style="display:flex;flex-direction:column"><img class="pm-lionbig metal-lion" src="${lionMetal()}" alt=""><div class="car-t">${rich(sl[1] || '')}</div><div class="car-s">${rich(sl[2] || '')}</div><div class="car-cta"><span class="hl">${ICO.chat || ''}Chame no direct</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Salve este post</span></div></div>`;
+    $('carBody').innerHTML = h;
+    document.getElementById('art').classList.toggle('capa', tipo === 'capa');
+    // linha contínua que atravessa todos os slides
+    const W = 1080, H = $('art').offsetHeight, y0 = H * .86, amp = H * .05;
+    let d = `M -40 ${y0}`;
+    for (let k = 0; k < N; k++) { const x = k * W; d += ` C ${x + W * .3} ${y0 - amp}, ${x + W * .55} ${y0 + amp}, ${x + W} ${y0 - (k % 2 ? -amp : amp) * .4}`; }
+    const wv = $('carWave'); wv.setAttribute('viewBox', `0 0 ${N * W} ${H}`); wv.style.width = (N * W) + 'px'; wv.style.left = (-I * W) + 'px';
+    const nc = CORES[state.cor].neon;
+    wv.innerHTML = `<path d="${d}" transform="translate(0,26)" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/><path d="${d}" fill="none" stroke="${nc}" stroke-opacity=".35" stroke-width="22" stroke-linecap="round" style="filter:blur(10px)"/><path d="${d}" fill="none" stroke="${nc}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>`;
+    const st = $('carBody').querySelector('.car-stat'); if (st){ st.style.fontSize = ''; let f = parseFloat(getComputedStyle(st).fontSize); while (st.scrollWidth > 944 && f > 120){ f -= 10; st.style.fontSize = f + 'px'; } st.style.whiteSpace = 'nowrap'; }
+    wv.style.display = state.layout === 'pcar' ? '' : 'none';
+  }
   // ---- premium · vitrine
   {
     const m1v = val('m1').trim(), mm = m1v.match(/^(.*?)\s*(\d+\w*)$/);
@@ -898,11 +984,12 @@ function renderPremium(){
 function render(){
   const art = $('art'), semi = state.cond === 'semi', C = CORES[state.cor];
   const mode = !state.foto ? 'cut' : state.modo === 'auto' ? ((state.fotoCut && state.layout !== 'loja') ? 'cut' : 'full') : (state.modo === 'recorte' ? 'cut' : 'full');
-  const PREM = ['pvit','pprod','pbenef','pmarca','pamb','pcli','plista','pdata'].includes(state.layout);
+  const PREM = ['pcar','pvit','pprod','pbenef','pmarca','pamb','pcli','plista','pdata'].includes(state.layout);
   let mode2 = state.layout === 'espaco' && (mode === 'full' || !state.foto) ? 'portal' : mode;
   if (state.layout === 'pprod') mode2 = !state.foto ? 'cut' : (state.modo === 'recorte' || (state.modo === 'auto' && state.fotoCut)) ? 'cut' : 'fade';
   if (state.layout === 'pamb') mode2 = state.foto ? 'full' : 'cut';
   if (state.layout === 'pcli') mode2 = 'frame';
+  if (state.layout === 'pcar') mode2 = state.foto ? 'fade' : 'none';
   if (state.layout === 'pvit') mode2 = state.foto && !(state.modo === 'recorte' || (state.modo === 'auto' && state.fotoCut)) ? 'full' : 'cut';
   art.className = `art ${state.fmt} l-${state.layout} ${mode2}${semi ? ' semi' : ''}${PREM ? ' premium' : ''}`;
   document.body.dataset.layout = state.layout;
@@ -1033,7 +1120,12 @@ $('dl').onclick = async () => {
   const url = await htmlToImage.toPng(art, {pixelRatio:1, width:1080, height:art.offsetHeight, cacheBust:false, filter: n => !(n.classList && (n.classList.contains('guide') || n.classList.contains('noexport')))});
   if (had) document.body.classList.add('guides');
   const a = document.createElement('a'), nome = ((val('m1') + ' ' + val('m2')).trim() || state.layout).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  a.download = `bless-${state.layout}-${nome}-${state.cond}-${state.fmt}.png`; a.href = url; a.click();
+  a.download = state.layout === 'pcar' ? `bless-carrossel-${String(val('carI')).padStart(2, '0')}.png` : `bless-${state.layout}-${nome}-${state.cond}-${state.fmt}.png`; a.href = url; a.click();
+};
+
+$('dlAll').onclick = async () => {
+  const n = +$('carI').max;
+  for (let i = 1; i <= n; i++){ $('carI').value = i; render(); await new Promise(r => setTimeout(r, 250)); $('dl').click(); await new Promise(r => setTimeout(r, 900)); }
 };
 
 /* ---------- início (aceita parâmetros na URL, usado pelo gerador de exemplos) ---------- */
@@ -1041,7 +1133,7 @@ const q = new URLSearchParams(location.search);
 $('logoMini').src = A.leao_rose; $('items').value = IDEAS[1].set.items;
 if (q.has('idea')) applyIdea(+q.get('idea'));
 ['layout', 'fmt', 'cond', 'modo'].forEach(k => { if (q.has(k)) setSeg(k, q.get(k)); });
-['cliN','cliP','cliQ','lT','lS','lRows','dO','dT','dM','bh','benef','tagl','ambo','ambt','ambs','m1','m2','eyebrow','gb','corn','bat','ciclos','status','preco','parc','gar','perks','sv','sl','sh','st','dt','ds','items','cta','tag','zoom','px','py','shade'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
+['carS','carI','cliN','cliP','cliQ','lT','lS','lRows','dO','dT','dM','bh','benef','tagl','ambo','ambt','ambs','m1','m2','eyebrow','gb','corn','bat','ciclos','status','preco','parc','gar','perks','sv','sl','sh','st','dt','ds','items','cta','tag','zoom','px','py','shade'].forEach(k => { if (q.has(k)) $(k).value = q.get(k); });
 if (q.has('leao') && CORES[q.get('leao')]) state.cor = q.get('leao');
 syncCores(); document.fonts.ready.then(render); render();
 </script>
