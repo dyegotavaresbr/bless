@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as ComprarRouteImport } from './routes/comprar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -33,6 +34,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculadoraRoute = CalculadoraRouteImport.update({
+  id: '/calculadora',
+  path: '/calculadora',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComprarRoute = ComprarRouteImport.update({
@@ -107,6 +113,7 @@ const ApiPublicVideosEpisodeIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/calculadora'
     | '/comprar'
     | '/login'
     | '/mcp'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/calculadora'
     | '/comprar'
     | '/login'
     | '/mcp'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/calculadora'
     | '/comprar'
     | '/login'
     | '/mcp'
@@ -213,6 +225,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  CalculadoraRoute: typeof CalculadoraRoute
   ComprarRoute: typeof ComprarRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculadora': {
+      id: '/calculadora'
+      path: '/calculadora'
+      fullPath: '/calculadora'
+      preLoaderRoute: typeof CalculadoraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comprar': {
@@ -341,6 +361,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  CalculadoraRoute: CalculadoraRoute,
   ComprarRoute: ComprarRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,

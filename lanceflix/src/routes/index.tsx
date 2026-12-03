@@ -1,12 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, Film, Gift, Home, LockKeyhole, Search, Tag, User, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Bookmark, Calculator, Film, Gift, Home, LockKeyhole, Search, Tag, User, Volume2, VolumeX } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ContentRow } from "@/components/content-row";
 import { FilmCard } from "@/components/film-card";
 import { FilmDetails, CatalogSearch } from "@/components/catalog-dialogs";
-import { CostCalculator } from "@/components/cost-calculator";
 import { journey, episodes, properties, onAir, mentorship, mentorshipSalesPath, parseSeason, heroTrailer, type CatalogItem } from "@/lib/catalog";
 import { percentWatched, useWatchProgress } from "@/lib/watch-progress";
 import { CatalogAction } from "@/components/catalog-action";
@@ -40,6 +39,7 @@ const navigation = [
   { label: "Oportunidades", mobileLabel: "Ofertas", href: "#ferramentas", icon: Tag },
   { label: "Mentoria", mobileLabel: "Mentoria", href: "#bonus", icon: Gift },
 ];
+const calculatorLink = { label: "Calculadora", mobileLabel: "Calcular", icon: Calculator };
 
 function Index() {
   const navigate = useNavigate();
@@ -93,6 +93,7 @@ function Index() {
           <Button asChild variant="link" className="h-12 shrink-0 p-0 font-display text-2xl text-primary hover:no-underline sm:text-3xl md:text-4xl"><a href="#inicio" aria-label="Explorar Lanceflix" onClick={() => setActive("#inicio")}><LanceflixLogo /></a></Button>
           <nav aria-label="Navegação principal" className="scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none">
             {navigation.map((item) => <Button key={item.href} asChild variant="ghost" className={cn("h-10 shrink-0 rounded-full px-3 text-xs sm:text-sm lg:h-11 lg:px-4", active === item.href ? "bg-foreground/20 font-bold text-foreground" : "text-muted-foreground")}><a href={item.href} onClick={() => setActive(item.href)} aria-current={active === item.href ? "location" : undefined}><span className="lg:hidden">{item.mobileLabel}</span><span className="hidden lg:inline">{item.label}</span></a></Button>)}
+            <Button asChild variant="ghost" className="h-10 shrink-0 rounded-full px-3 text-xs text-muted-foreground sm:text-sm lg:h-11 lg:px-4"><Link to="/calculadora"><span className="lg:hidden">{calculatorLink.mobileLabel}</span><span className="hidden lg:inline">{calculatorLink.label}</span></Link></Button>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-3">
             <Button variant="ghost" size="touch-icon" aria-label="Pesquisar" title="Pesquisar" onClick={() => setSearchOpen(true)} className="rounded-full"><Search /></Button>
@@ -145,7 +146,6 @@ function Index() {
           <ContentRow id="canal" title="Na tela do Lanceflix" subtitle="Novas perspectivas, a qualquer hora">
             {onAir.map((item) => <FilmCard key={item.id} item={item} onSelect={selectItem} />)}
           </ContentRow>
-          <CostCalculator />
 
           <section id="bonus" aria-label="Lanceflix Avançado" className="relative mt-10 overflow-hidden border-y border-border">
             <img src={mentorship.image} alt="Imagem ilustrativa de uma assessora de leilões de blazer, segurando documentos em um escritório" loading="lazy" width={1536} height={864} className="absolute inset-0 h-full w-full object-cover object-right-top" />
@@ -166,7 +166,8 @@ function Index() {
       </footer>
 
       <nav aria-label="Navegação no celular" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-        {[...navigation.slice(0, 3), { href: "#minha-lista", label: "Minha lista", mobileLabel: "Minha lista", icon: Bookmark }].map((item) => { const Icon = item.icon; return <Button key={item.href} asChild variant="ghost" className={cn("h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] [&_svg]:size-5", active === item.href ? "text-foreground" : "text-muted-foreground")}><a href={item.href} onClick={() => setActive(item.href)} aria-current={active === item.href ? "location" : undefined}><Icon className={active === item.href ? "stroke-[2.5]" : ""} />{item.mobileLabel}</a></Button>; })}
+        {[...navigation.slice(0, 2), { href: "#minha-lista", label: "Minha lista", mobileLabel: "Minha lista", icon: Bookmark }].map((item) => { const Icon = item.icon; return <Button key={item.href} asChild variant="ghost" className={cn("h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] [&_svg]:size-5", active === item.href ? "text-foreground" : "text-muted-foreground")}><a href={item.href} onClick={() => setActive(item.href)} aria-current={active === item.href ? "location" : undefined}><Icon className={active === item.href ? "stroke-[2.5]" : ""} />{item.mobileLabel}</a></Button>; })}
+        <Button asChild variant="ghost" className="order-none h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] text-muted-foreground [&_svg]:size-5"><Link to="/calculadora"><Calculator />{calculatorLink.mobileLabel}</Link></Button>
         <Button variant="ghost" aria-label="Seu Lanceflix" onClick={() => student.setAccountOpen(true)} className="h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] text-muted-foreground [&_svg]:size-5"><User />Você</Button>
       </nav>
 

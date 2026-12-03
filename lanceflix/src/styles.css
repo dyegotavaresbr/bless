@@ -235,3 +235,29 @@
   .hover-action { opacity: 0; transition: opacity 180ms ease; }
   .film-card:hover .hover-action, .film-card:focus-within .hover-action, .hover-action:has([aria-pressed="true"]) { opacity: 1; }
 }
+
+/* Calculadora: corpo, visor LCD, teclas e fita impressa */
+:root {
+  --calc-lcd: oklch(0.86 0.07 135);
+  --calc-lcd-ink: oklch(0.25 0.05 145);
+  --calc-lcd-alert: oklch(0.45 0.18 27);
+  --calc-paper: oklch(0.96 0.012 85);
+  --calc-paper-ink: oklch(0.22 0.01 85);
+  --calc-paper-alert: oklch(0.5 0.2 27);
+}
+.calc-body { background: linear-gradient(180deg, color-mix(in oklch, var(--card) 92%, var(--foreground)), var(--card) 30%, color-mix(in oklch, var(--background) 70%, var(--card))); }
+.calc-display { background: var(--calc-lcd); color: var(--calc-lcd-ink); box-shadow: inset 0 3px 10px oklch(0 0 0 / 0.35), 0 0 0 6px color-mix(in oklch, var(--background) 80%, transparent); }
+.calc-digits { letter-spacing: -0.02em; text-shadow: 1px 1px 0 color-mix(in oklch, var(--calc-lcd-ink) 15%, transparent); }
+.calc-key { background: var(--secondary); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 3px 0 oklch(0 0 0 / 0.45); }
+.calc-key:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+.calc-step { background: color-mix(in oklch, var(--background) 60%, var(--secondary)); color: var(--foreground); box-shadow: 0 2px 0 oklch(0 0 0 / 0.45); }
+.calc-step:active { transform: translateY(1px); box-shadow: none; }
+.calc-input::-webkit-outer-spin-button, .calc-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.calc-input { -moz-appearance: textfield; appearance: textfield; }
+.calc-fn { background: color-mix(in oklch, var(--secondary) 80%, var(--foreground)); color: var(--foreground); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 4px 0 oklch(0 0 0 / 0.5); }
+.calc-fn:active { box-shadow: 0 1px 0 oklch(0 0 0 / 0.5); }
+.calc-fn-primary { background: var(--primary); color: var(--primary-foreground); }
+.calc-fn-danger { background: color-mix(in oklch, var(--primary) 30%, var(--secondary)); }
+.calc-paper { background: var(--calc-paper); color: var(--calc-paper-ink);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; }

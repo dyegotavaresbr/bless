@@ -1,152 +1,156 @@
-import { Calculator, ChevronDown, Info, Play, RotateCcw, Target, TrendingDown, TrendingUp } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Minus, Plus } from "lucide-react";
 import { useId, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { pilot } from "@/lib/catalog";
 import { calculateInvestment, defaultInvestment, formatBRL, formatPercent, type InvestmentInput } from "@/lib/investment";
 import { cn } from "@/lib/utils";
 
-type FieldProps = { label: string; hint?: string; value: number; onChange: (value: number) => void; suffix?: "R$" | "%" | "meses"; step?: number };
+type Unit = "R$" | "%" | "meses";
+type KeyDef = { key: keyof InvestmentInput; label: string; unit: Unit; step: number; hint?: string };
 
-function Field({ label, hint, value, onChange, suffix = "R$", step }: FieldProps) {
-  const id = useId();
-  return <label htmlFor={id} className="block text-xs font-medium text-muted-foreground">
-    <span className="flex items-center justify-between gap-2">{label}{hint && <span className="text-[11px] font-normal text-muted-foreground/80">{hint}</span>}</span>
-    <span className="mt-1.5 flex h-11 items-center rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-      {suffix === "R$" && <span className="pl-3 text-sm text-muted-foreground">R$</span>}
-      <input id={id} type="number" inputMode="decimal" min={0} step={step ?? (suffix === "R$" ? 1000 : suffix === "%" ? 0.5 : 1)} value={Number.isFinite(value) ? value : ""}
-        onChange={(event) => onChange(event.target.value === "" ? 0 : Number(event.target.value))}
-        className="h-full w-full min-w-0 bg-transparent px-3 text-base text-foreground outline-none" />
-      {suffix !== "R$" && <span className="pr-3 text-sm text-muted-foreground">{suffix}</span>}
-    </span>
-  </label>;
-}
+const GROUPS: { title: string; keys: KeyDef[] }[] = [
+  { title: "Compra", keys: [
+    { key: "bid", label: "Lance", unit: "R$", step: 5000 },
+    { key: "marketValue", label: "Valor de mercado", unit: "R$", step: 5000, hint: "venda esperada" },
+  ] },
+  { title: "Despesas da compra", keys: [
+    { key: "auctioneerRate", label: "Leiloeiro", unit: "%", step: 0.5 },
+    { key: "itbiRate", label: "ITBI", unit: "%", step: 0.5 },
+    { key: "registryRate", label: "Registro e honorários", unit: "%", step: 0.5 },
+    { key: "reserve", label: "Posse e reforma", unit: "R$", step: 1000 },
+    { key: "debts", label: "Dívidas assumidas", unit: "R$", step: 1000, hint: "IPTU/condomínio" },
+  ] },
+  { title: "Até vender", keys: [
+    { key: "months", label: "Prazo", unit: "meses", step: 1 },
+    { key: "monthlyCost", label: "Custo mensal", unit: "R$", step: 100 },
+  ] },
+  { title: "Venda e meta", keys: [
+    { key: "brokerRate", label: "Corretagem", unit: "%", step: 0.5 },
+    { key: "taxRate", label: "Imposto s/ ganho", unit: "%", step: 0.5 },
+    { key: "targetReturn", label: "Meta de retorno", unit: "%", step: 1, hint: "líquido" },
+  ] },
+];
 
-const SEGMENTS = [
-  { key: "bid", label: "Lance", className: "bg-foreground/85" },
-  { key: "acquisition", label: "Despesas da compra", className: "bg-live" },
-  { key: "holding", label: "Manutenção", className: "bg-chart-1" },
-  { key: "sale", label: "Corretagem", className: "bg-chart-4" },
-  { key: "tax", label: "Imposto", className: "bg-muted-foreground" },
-  { key: "profit", label: "Lucro líquido", className: "bg-success" },
+const MODES = [
+  { id: "profit", label: "Lucro" },
+  { id: "roi", label: "Retorno" },
+  { id: "max", label: "Lance máx." },
 ] as const;
+type Mode = (typeof MODES)[number]["id"];
 
 export function CostCalculator() {
   const [input, setInput] = useState<InvestmentInput>(defaultInvestment);
-  const [advanced, setAdvanced] = useState(false);
+  const [mode, setMode] = useState<Mode>("profit");
   const result = useMemo(() => calculateInvestment(input), [input]);
-  const set = (key: keyof InvestmentInput) => (value: number) => setInput((current) => ({ ...current, [key]: value }));
+  const set = (key: keyof InvestmentInput, value: number) => setInput((current) => ({ ...current, [key]: Math.max(0, Number.isFinite(value) ? value : 0) }));
   const positive = result.netProfit >= 0;
   const withinLimit = input.bid <= result.maxBid;
   const sliderMax = Math.max(input.marketValue, input.bid, 1);
 
-  const pieces: Record<(typeof SEGMENTS)[number]["key"], number> = {
-    bid: Math.max(0, input.bid),
-    acquisition: result.acquisitionCosts,
-    holding: result.holdingCosts,
-    sale: result.saleCosts,
-    tax: result.tax,
-    profit: Math.max(0, result.netProfit),
-  };
-  const scale = Math.max(input.marketValue, Object.values(pieces).reduce((sum, value) => sum + value, 0), 1);
+  const display = mode === "profit" ? formatBRL(result.netProfit) : mode === "roi" ? formatPercent(result.roi) : formatBRL(result.maxBid);
+  const displayCaption = mode === "profit" ? "Lucro líquido estimado" : mode === "roi" ? `Retorno total · ${formatPercent(result.monthlyRoi, 2)} ao mês` : `Maior lance para ${input.targetReturn}% líquido`;
 
-  return (
-    <section id="calculadora" aria-label="Simular o investimento" className="my-6 scroll-mt-24 border-y border-border bg-card/40 px-5 py-8 md:my-10 md:px-12 md:py-12 lg:px-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-primary"><Calculator className="size-4" />POR TRÁS DOS VALORES</p>
-          <h2 className="max-w-2xl text-2xl font-bold leading-snug md:text-4xl">Além do lance: quanto sobra no final?</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">Some as despesas da compra, o tempo até vender, a corretagem e o imposto — e descubra o lance máximo para o retorno que você quer.</p>
-        </div>
-        {pilot && <Button asChild variant="cinema" size="touch" className="shrink-0"><Link to="/assistir/$episodeId" params={{ episodeId: pilot.id }}><Play className="fill-current" />T4:E2 · {pilot.title}</Link></Button>}
+  return <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
+    {/* Corpo da calculadora */}
+    <section aria-label="Calculadora" className="calc-body rounded-[28px] border border-border p-4 shadow-cinema md:p-6">
+      <div className="mb-3 flex items-center justify-between px-1">
+        <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-muted-foreground">LANCEFLIX · CALC-LEILÃO</p>
+        <span aria-hidden="true" className="flex gap-0.5 rounded-sm border border-border p-0.5">{[0, 1, 2, 3].map((cell) => <span key={cell} className="h-3 w-4 rounded-[2px] bg-background/80" />)}</span>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-        <form onSubmit={(event) => event.preventDefault()} aria-label="Premissas da simulação" className="space-y-5">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Lance" value={input.bid} onChange={set("bid")} />
-            <Field label="Valor de mercado" hint="venda esperada" value={input.marketValue} onChange={set("marketValue")} />
-          </div>
-          <div>
-            <input type="range" aria-label="Ajustar o lance" min={0} max={sliderMax} step={1000} value={Math.min(input.bid, sliderMax)} onChange={(event) => set("bid")(Number(event.target.value))} className="w-full accent-[var(--primary)]" />
-            <p className="mt-1 flex justify-between text-xs text-muted-foreground"><span>Desconto sobre o mercado: <strong className="text-foreground">{formatPercent(result.discount, 0)}</strong></span><span>Limite p/ meta: <strong className="text-foreground">{formatBRL(result.maxBid)}</strong></span></p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Meses até vender" value={input.months} onChange={set("months")} suffix="meses" />
-            <Field label="Meta de retorno" hint="líquido" value={input.targetReturn} onChange={set("targetReturn")} suffix="%" step={1} />
-          </div>
-
-          <Collapsible open={advanced} onOpenChange={setAdvanced} className="rounded-lg border border-border bg-background/40">
-            <CollapsibleTrigger asChild>
-              <Button type="button" variant="ghost" className="h-12 w-full justify-between rounded-lg px-4 text-sm font-semibold">Ajustar despesas e impostos<ChevronDown className={cn("transition-transform", advanced && "rotate-180")} /></Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="grid grid-cols-2 gap-3 px-4 pb-4">
-              <Field label="Comissão do leiloeiro" value={input.auctioneerRate} onChange={set("auctioneerRate")} suffix="%" />
-              <Field label="ITBI" hint="varia por cidade" value={input.itbiRate} onChange={set("itbiRate")} suffix="%" />
-              <Field label="Registro e honorários" value={input.registryRate} onChange={set("registryRate")} suffix="%" />
-              <Field label="Posse e reforma" value={input.reserve} onChange={set("reserve")} />
-              <Field label="Dívidas assumidas" hint="IPTU/condomínio" value={input.debts} onChange={set("debts")} />
-              <Field label="Custo mensal" hint="até vender" value={input.monthlyCost} onChange={set("monthlyCost")} step={100} />
-              <Field label="Corretagem na venda" value={input.brokerRate} onChange={set("brokerRate")} suffix="%" />
-              <Field label="Imposto s/ ganho" value={input.taxRate} onChange={set("taxRate")} suffix="%" />
-              <Button type="button" variant="link" className="col-span-2 h-auto justify-start p-0 text-xs text-muted-foreground" onClick={() => setInput(defaultInvestment)}><RotateCcw className="size-3.5" />Restaurar valores de exemplo</Button>
-            </CollapsibleContent>
-          </Collapsible>
-        </form>
-
-        <div aria-live="polite" className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Kpi label="Lucro líquido" value={formatBRL(result.netProfit)} tone={positive ? "good" : "bad"} icon={positive ? TrendingUp : TrendingDown} />
-            <Kpi label="Retorno total" value={formatPercent(result.roi)} tone={result.roi >= input.targetReturn / 100 ? "good" : positive ? "neutral" : "bad"} />
-            <Kpi label="Retorno ao mês" value={formatPercent(result.monthlyRoi, 2)} />
-            <Kpi label="Lance máximo" value={formatBRL(result.maxBid)} hint={`p/ ${input.targetReturn}% líquido`} icon={Target} tone={withinLimit ? "good" : "bad"} />
-          </div>
-
-          <div>
-            <div className="flex h-5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Composição do valor de mercado">
-              {SEGMENTS.map((segment) => pieces[segment.key] > 0 && <span key={segment.key} title={`${segment.label}: ${formatBRL(pieces[segment.key])}`} className={cn("h-full transition-[width] duration-500", segment.className)} style={{ width: `${(pieces[segment.key] / scale) * 100}%` }} />)}
-            </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              {SEGMENTS.map((segment) => <li key={segment.key} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-sm", segment.className)} />{segment.label}</li>)}
-            </ul>
-          </div>
-
-          <dl className="divide-y divide-border rounded-lg border border-border bg-background/40 text-sm">
-            <Row label="Lance" value={formatBRL(input.bid)} />
-            {result.lines.map((line) => <Row key={line.key} label={line.label} value={`+ ${formatBRL(line.value)}`} muted />)}
-            <Row label="Investimento total" value={formatBRL(result.investment)} strong />
-            <Row label="Venda pelo valor de mercado" value={formatBRL(input.marketValue)} />
-            <Row label={`Corretagem (${input.brokerRate}%)`} value={`− ${formatBRL(result.saleCosts)}`} muted />
-            <Row label={`Imposto sobre o ganho (${input.taxRate}%)`} value={`− ${formatBRL(result.tax)}`} muted />
-            <Row label="Lucro líquido estimado" value={formatBRL(result.netProfit)} strong tone={positive ? "good" : "bad"} />
-            <Row label="Venda mínima para empatar" value={Number.isFinite(result.breakEvenSale) ? formatBRL(result.breakEvenSale) : "—"} muted />
-          </dl>
-
-          <p className={cn("flex gap-2 rounded-lg p-3 text-sm", withinLimit ? "bg-success/10 text-foreground" : "bg-primary/10 text-foreground")}>
-            <Info className="mt-0.5 size-4 shrink-0" />
-            {withinLimit
-              ? `Seu lance está ${formatBRL(result.maxBid - input.bid)} abaixo do limite para ${input.targetReturn}% de retorno líquido.`
-              : `Acima do limite: para ${input.targetReturn}% de retorno líquido, o lance deveria parar em ${formatBRL(result.maxBid)}.`}
-          </p>
-          <p className="text-xs text-muted-foreground">Simulação ilustrativa. Alíquotas, débitos e prazos variam por cidade, cartório e edital — confirme cada valor nos documentos antes de ofertar.</p>
+      <div aria-live="polite" className="calc-display rounded-2xl p-4 md:p-5">
+        <div role="tablist" aria-label="O que mostrar no visor" className="flex gap-1">
+          {MODES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} onClick={() => setMode(item.id)}
+            className={cn("rounded-md px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors", mode === item.id ? "bg-[var(--calc-lcd-ink)] text-[var(--calc-lcd)]" : "text-[var(--calc-lcd-ink)]/70 hover:text-[var(--calc-lcd-ink)]")}>{item.label}</button>)}
         </div>
+        <p className="mt-3 text-right font-mono text-[11px] uppercase tracking-wider opacity-75">{displayCaption}</p>
+        <p className={cn("calc-digits mt-1 break-all text-right font-mono text-4xl font-bold leading-none tabular-nums sm:text-5xl md:text-6xl", mode !== "max" && !positive && "text-[var(--calc-lcd-alert)]")}>{display}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--calc-lcd-ink)]/25 pt-3 font-mono text-[11px] uppercase tracking-wider">
+          <span>Desconto {formatPercent(result.discount, 0)} · Invest. {formatBRL(result.investment)}</span>
+          <span className={cn("rounded px-1.5 py-0.5 font-bold", withinLimit ? "bg-[var(--calc-lcd-ink)] text-[var(--calc-lcd)]" : "bg-[var(--calc-lcd-alert)] text-[var(--calc-lcd)]")}>{withinLimit ? "Dentro da meta" : "Acima do limite"}</span>
+        </div>
+      </div>
+
+      <label className="mt-4 block px-1">
+        <span className="flex justify-between text-xs text-muted-foreground"><span>Ajuste rápido do lance</span><span className="font-mono text-foreground">{formatBRL(input.bid)}</span></span>
+        <input type="range" min={0} max={sliderMax} step={1000} value={Math.min(input.bid, sliderMax)} onChange={(event) => set("bid", Number(event.target.value))} className="mt-2 w-full accent-[var(--primary)]" />
+      </label>
+
+      <div className="mt-5 space-y-5">
+        {GROUPS.map((group) => <fieldset key={group.title}>
+          <legend className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{group.title}</legend>
+          <div className={cn("grid gap-2.5", group.keys.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
+            {group.keys.map((def) => <CalcKey key={def.key} def={def} value={input[def.key]} onChange={(value) => set(def.key, value)} />)}
+          </div>
+        </fieldset>)}
+      </div>
+
+      <div className="mt-6 grid grid-cols-4 gap-2.5">
+        <FnKey label="C" sub="exemplo" tone="danger" onClick={() => setInput(defaultInvestment)} />
+        <FnKey label="−5%" sub="no lance" onClick={() => set("bid", Math.round(input.bid * 0.95 / 1000) * 1000)} />
+        <FnKey label="+5%" sub="no lance" onClick={() => set("bid", Math.round(input.bid * 1.05 / 1000) * 1000)} />
+        <FnKey label="=" sub="lance máx." tone="primary" onClick={() => { set("bid", result.maxBid); setMode("profit"); }} />
       </div>
     </section>
-  );
-}
 
-function Kpi({ label, value, hint, tone = "neutral", icon: Icon }: { label: string; value: string; hint?: string; tone?: "good" | "bad" | "neutral"; icon?: typeof Target }) {
-  return <div className="rounded-lg border border-border bg-background/50 p-3">
-    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{Icon && <Icon className="size-3.5" />}{label}</p>
-    <p className={cn("mt-1 text-lg font-bold tabular-nums md:text-xl", tone === "good" && "text-success", tone === "bad" && "text-primary")}>{value}</p>
-    {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+    {/* Fita impressa com o detalhamento */}
+    <section aria-label="Detalhamento da conta" className="lg:pt-6">
+      <div className="calc-paper mx-auto max-w-md px-5 pb-10 pt-6 font-mono text-[13px] shadow-cinema">
+        <p className="text-center text-xs font-bold tracking-[0.3em]">FITA DA SIMULAÇÃO</p>
+        <p className="mt-1 text-center text-[11px] opacity-60">valores estimados · R$</p>
+        <dl className="mt-5 space-y-1.5">
+          <TapeRow label="Lance" value={formatBRL(input.bid)} />
+          {result.lines.filter((line) => line.value > 0).map((line) => <TapeRow key={line.key} label={`+ ${line.label}`} value={formatBRL(line.value)} muted />)}
+          <TapeRule />
+          <TapeRow label="= Investimento" value={formatBRL(result.investment)} strong />
+          <TapeSpace />
+          <TapeRow label="Venda (mercado)" value={formatBRL(input.marketValue)} />
+          <TapeRow label={`− Corretagem ${input.brokerRate}%`} value={formatBRL(result.saleCosts)} muted />
+          <TapeRow label={`− Imposto ${input.taxRate}%`} value={formatBRL(result.tax)} muted />
+          <TapeRow label="− Investimento" value={formatBRL(result.investment)} muted />
+          <TapeRule double />
+          <TapeRow label="= Lucro líquido" value={formatBRL(result.netProfit)} strong alert={!positive} />
+          <TapeRow label="Retorno total" value={formatPercent(result.roi)} />
+          <TapeRow label="Retorno ao mês" value={formatPercent(result.monthlyRoi, 2)} />
+          <TapeSpace />
+          <TapeRow label="Venda p/ empatar" value={Number.isFinite(result.breakEvenSale) ? formatBRL(result.breakEvenSale) : "—"} muted />
+          <TapeRow label={`Lance máx. (${input.targetReturn}%)`} value={formatBRL(result.maxBid)} strong />
+        </dl>
+        <p className="mt-6 text-center text-[11px] leading-relaxed opacity-60">*** Simulação ilustrativa. Alíquotas, débitos e prazos variam por cidade, cartório e edital. Confirme cada valor antes de ofertar. ***</p>
+      </div>
+    </section>
   </div>;
 }
 
-function Row({ label, value, strong, muted, tone }: { label: string; value: string; strong?: boolean; muted?: boolean; tone?: "good" | "bad" }) {
-  return <div className={cn("flex items-center justify-between gap-4 px-4 py-2.5", strong && "bg-foreground/5")}>
-    <dt className={cn(muted ? "text-muted-foreground" : "text-foreground", strong && "font-semibold")}>{label}</dt>
-    <dd className={cn("tabular-nums", strong ? "font-bold" : "font-medium", tone === "good" && "text-success", tone === "bad" && "text-primary")}>{value}</dd>
+function CalcKey({ def, value, onChange }: { def: KeyDef; value: number; onChange: (value: number) => void }) {
+  const id = useId();
+  const decimals = def.unit === "%" ? 1 : 0;
+  return <div className="calc-key rounded-xl p-2.5">
+    <label htmlFor={id} className="flex items-baseline justify-between gap-1 text-[11px] font-semibold leading-tight text-muted-foreground">
+      <span className="truncate">{def.label}</span>{def.hint && <span className="hidden shrink-0 text-[10px] font-normal opacity-80 xl:inline">{def.hint}</span>}
+    </label>
+    <div className="mt-1.5 flex items-center gap-1">
+      <button type="button" aria-label={`Diminuir ${def.label}`} onClick={() => onChange(Number((value - def.step).toFixed(decimals)))} className="calc-step grid size-8 shrink-0 place-items-center rounded-lg"><Minus className="size-3.5" /></button>
+      <span className="flex min-w-0 flex-1 items-baseline justify-end gap-1 font-mono">
+        {def.unit === "R$" && <span className="text-[11px] text-muted-foreground">R$</span>}
+        <input id={id} type="number" inputMode="decimal" min={0} step={def.step} value={Number.isFinite(value) ? value : ""}
+          onChange={(event) => onChange(event.target.value === "" ? 0 : Number(event.target.value))}
+          className="calc-input w-full min-w-0 bg-transparent text-right text-base font-bold tabular-nums text-foreground outline-none md:text-lg" />
+        {def.unit !== "R$" && <span className="text-[11px] text-muted-foreground">{def.unit === "%" ? "%" : "m"}</span>}
+      </span>
+      <button type="button" aria-label={`Aumentar ${def.label}`} onClick={() => onChange(Number((value + def.step).toFixed(decimals)))} className="calc-step grid size-8 shrink-0 place-items-center rounded-lg"><Plus className="size-3.5" /></button>
+    </div>
   </div>;
 }
+
+function FnKey({ label, sub, tone, onClick }: { label: string; sub: string; tone?: "primary" | "danger"; onClick: () => void }) {
+  return <button type="button" onClick={onClick} className={cn("calc-fn flex h-16 flex-col items-center justify-center rounded-xl font-mono transition-transform active:translate-y-0.5", tone === "primary" && "calc-fn-primary", tone === "danger" && "calc-fn-danger")}>
+    <span className="text-xl font-bold leading-none">{label}</span><span className="mt-1 text-[10px] uppercase tracking-wider opacity-80">{sub}</span>
+  </button>;
+}
+
+function TapeRow({ label, value, strong, muted, alert }: { label: string; value: string; strong?: boolean; muted?: boolean; alert?: boolean }) {
+  return <div className={cn("flex items-baseline justify-between gap-3", strong && "font-bold", muted && "opacity-70")}>
+    <dt className="min-w-0 truncate">{label}</dt><dd className={cn("shrink-0 tabular-nums", alert && "text-[var(--calc-paper-alert)]")}>{value}</dd>
+  </div>;
+}
+const TapeRule = ({ double }: { double?: boolean }) => <div aria-hidden="true" className={cn("my-2 border-t border-dashed border-current opacity-50", double && "border-double border-t-4")} />;
+const TapeSpace = () => <div aria-hidden="true" className="h-3" />;
