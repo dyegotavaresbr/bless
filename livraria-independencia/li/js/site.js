@@ -136,9 +136,10 @@
         '<a class="post__media" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Ver vídeo de ' + esc(p.title) + ' no Facebook">' +
           '<div class="post__ph"><span class="post__brand">' + esc(p.brand) + '</span><span class="post__big">' + esc(p.title) + '</span></div>' +
           '<img src="/li/img/fb/' + p.slug + '.jpg" alt="" loading="' + (i < 2 ? "eager" : "lazy") + '" onerror="this.remove()">' +
+          '<span class="post__chip">' + esc(p.brand) + '</span><span class="post__note">Foto ilustrativa</span>' +
           '<span class="post__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' +
         '</a>' +
-        '<div class="post__body"><p class="post__tag">' + esc(p.brand) + '</p><h3 class="post__title">' + esc(p.title) + '</h3><p class="post__text">' + esc(p.text) + '</p>' +
+        '<div class="post__body"><h3 class="post__title">' + esc(p.title) + '</h3><p class="post__text">' + esc(p.text) + '</p>' +
         '<button class="want" type="button" data-want="' + esc(p.title) + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20Z"/></svg><span>Quero</span></button></div>' +
       '</article>';
     }).join("");
