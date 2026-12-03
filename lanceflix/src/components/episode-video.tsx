@@ -9,7 +9,7 @@ import { isFreeEpisode } from "@/lib/access-plan";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { releaseEpisodePlayback, renewEpisodePlayback, startEpisodePlayback } from "@/lib/playback.functions";
 import { formatPlanPrice } from "@/lib/catalog-management";
-import { getWatchEntry, saveWatchProgress } from "@/lib/watch-progress";
+import { saveWatchProgress, useWatchProgress } from "@/lib/watch-progress";
 
 const NEXT_COUNTDOWN = 10;
 
@@ -33,7 +33,7 @@ export function EpisodeVideo({ episode, next }: { episode: SeriesEpisode; next?:
   const simulated = simulatedVideos[episode.id];
   const available = !!simulated || student.availableVideos.data?.includes(episode.id) === true;
   const locked = !free && !student.hasAccess;
-  const resumeAt = getWatchEntry(episode.id)?.time;
+  const resumeAt = useWatchProgress()[episode.id]?.time;
 
   useEffect(() => {
     if (!free && !student.hasAccess) { setSource(null); activeSource.current = null; }
@@ -88,7 +88,7 @@ export function EpisodeVideo({ episode, next }: { episode: SeriesEpisode; next?:
   if (source && !failed && !locked) {
     const showSkip = !!simulated && source === simulated.src && time > 0.5 && time < simulated.introEnd;
     return <div className="group/player relative bg-black">
-      <video ref={video} key={source} src={source} poster={simulated?.poster ?? episode.image} autoPlay controls controlsList="nodownload noremoteplayback" disablePictureInPicture playsInline preload="metadata" aria-label={episode.title}
+      <video ref={video} key={source} src={source} poster={simulated?.poster ?? episode.image} autoPlay controls={!ended} controlsList="nodownload noremoteplayback" disablePictureInPicture playsInline preload="metadata" aria-label={episode.title}
         onLoadedMetadata={(event) => { if (resumeAt && resumeAt < event.currentTarget.duration * 0.95) event.currentTarget.currentTime = resumeAt; }}
         onTimeUpdate={(event) => { const el = event.currentTarget; setTime(el.currentTime); if (Math.round(el.currentTime) % 3 === 0) saveWatchProgress(episode.id, el.currentTime, el.duration); }}
         onPause={(event) => saveWatchProgress(episode.id, event.currentTarget.currentTime, event.currentTarget.duration)}
