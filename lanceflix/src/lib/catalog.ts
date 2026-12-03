@@ -152,6 +152,14 @@ export const mentorship: CatalogItem = {
   href: "https://wa.me/5511953213950?text=" + encodeURIComponent("Oi! Estou acompanhando a série Bastidores do Leilão no Lanceflix e gostaria de conhecer a mentoria Lanceflix Avançado. Quais são os próximos passos?"),
 };
 
+/** Vídeos simulados servidos como arquivos estáticos (demonstração), por episódio. */
+export const simulatedVideos: Record<string, { src: string; poster: string; introEnd: number; duration: number }> = {
+  caminho: { src: "/videos/bastidores-t1e1.mp4", poster: "/videos/bastidores-t1e1.jpg", introEnd: 5, duration: 68 },
+};
+/** Trailer sem textos para o destaque da página inicial. */
+export const heroTrailer = { src: "/videos/bastidores-trailer.mp4", poster: "/videos/bastidores-t1e1.jpg" };
+export const mentorshipSalesPath = "/mentoria" as const;
+
 export const pilot = episodes.find((item) => item.id === "piloto");
 export const catalog: CatalogItem[] = [...journey, ...episodes, ...properties, ...onAir, mentorship];
 

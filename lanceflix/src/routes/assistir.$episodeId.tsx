@@ -39,11 +39,12 @@ function WatchEpisode() {
   const index = season.episodes.findIndex(item => item.id === episode.id);
   const previous = season.episodes[index - 1];
   const next = season.episodes[index + 1];
+  const following = content.episodes[content.episodes.findIndex(item => item.id === episode.id) + 1];
   return <div className="min-h-screen bg-background text-foreground">
     <SeriesHeader />
     <main className="mx-auto max-w-7xl pb-12">
       <div className="px-5 py-3 md:px-12"><Button asChild variant="ghost" className="h-auto min-h-12 justify-start whitespace-normal px-0 text-left text-muted-foreground"><Link to="/serie/bastidores-do-leilao" search={{ temporada: season.seasonNumber }}><ChevronLeft />{seriesTitle} · Temporada {season.seasonNumber}</Link></Button></div>
-      <EpisodeVideo key={episode.id} episode={episode} />
+      <EpisodeVideo key={episode.id} episode={episode} next={following} />
       <section className="px-5 py-6 md:px-12">
         <p className="text-xs font-semibold text-muted-foreground">{season.title} · Episódio {episode.chapterNumber}</p>
         <h1 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">{episode.title}</h1>

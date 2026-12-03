@@ -12,5 +12,6 @@ export function CatalogAction({ item, compact = false, label, className }: { ite
   const ariaLabel = `${label ?? item.action}: ${item.title}`;
   if (item.category === "Episódio") return <Button asChild {...shared}><Link to="/assistir/$episodeId" params={{ episodeId: item.id }} aria-label={ariaLabel}>{content}</Link></Button>;
   if (item.category === "Temporada") return <Button asChild {...shared}><Link to="/serie/bastidores-do-leilao" search={{ temporada: item.seasonNumber ?? 1 }} aria-label={ariaLabel}>{content}</Link></Button>;
+  if (item.category === "Mentoria") return <Button asChild {...shared}><Link to="/mentoria" aria-label={ariaLabel}>{content}</Link></Button>;
   return <Button asChild {...shared}><a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{content}</a></Button>;
 }

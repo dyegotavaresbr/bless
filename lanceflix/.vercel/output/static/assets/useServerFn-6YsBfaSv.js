@@ -1,0 +1,1 @@
+import{B as e,R as t,l as n}from"./lanceflix-logo-yrCJYg7T.js";import{W as r}from"./student-provider-CBDDyPnT.js";var i=e(t(),1);function a(e){let t=n();return i.useCallback(async(...n)=>{try{let t=await e(...n);if(r(t))throw t;return t}catch(e){if(r(e))return e.options._fromLocation=t.stores.location.get(),t.navigate(t.resolveRedirect(e).options);throw e}},[t,e])}export{a as t};

@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Bookmark, Film, Gift, Home, Info, LockKeyhole, Search, Tag, User } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Bookmark, Film, Gift, Home, Info, LockKeyhole, Search, Tag, User, Volume2, VolumeX } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ContentRow } from "@/components/content-row";
 import { FilmCard } from "@/components/film-card";
 import { FilmDetails, CatalogSearch } from "@/components/catalog-dialogs";
 import { CostCalculator } from "@/components/cost-calculator";
-import { journey, episodes, properties, onAir, mentorship, parseSeason, type CatalogItem } from "@/lib/catalog";
+import { journey, episodes, properties, onAir, mentorship, mentorshipSalesPath, parseSeason, heroTrailer, type CatalogItem } from "@/lib/catalog";
+import { percentWatched, useWatchProgress } from "@/lib/watch-progress";
 import { CatalogAction } from "@/components/catalog-action";
 import { cn } from "@/lib/utils";
 import { LanceflixLogo } from "@/components/lanceflix-logo";
@@ -49,6 +50,13 @@ function Index() {
   const [active, setActive] = useState("#inicio");
   const [headerSolid, setHeaderSolid] = useState(false);
   const first = episodes[0];
+  const progress = useWatchProgress();
+  const [trailerOn, setTrailerOn] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const continueWatching = episodes
+    .filter((item) => progress[item.id])
+    .sort((a, b) => (progress[b.id]?.updatedAt ?? 0) - (progress[a.id]?.updatedAt ?? 0))
+    .map((item) => ({ ...item, progress: percentWatched(progress[item.id]) ?? 1 }));
   const selectItem = (item: CatalogItem) => {
     if (item.category === "Temporada") { void navigate({ to: "/serie/bastidores-do-leilao", search: { temporada: parseSeason(item.seasonNumber) } }); return; }
     if (item.category === "Episódio") { void navigate({ to: "/assistir/$episodeId", params: { episodeId: item.id } }); return; }
@@ -80,7 +88,7 @@ function Index() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-300", headerSolid ? "border-b border-border bg-background/95 backdrop-blur-lg" : "bg-background/35")}>
+      <header className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-300", headerSolid ? "bg-background/95 shadow-cinema backdrop-blur-lg" : "bg-gradient-to-b from-black/80 to-transparent")}>
         <div className="flex h-18 items-center gap-2 px-5 sm:gap-4 md:h-20 md:px-12 lg:gap-10 lg:px-16">
           <Button asChild variant="link" className="h-12 shrink-0 p-0 font-display text-2xl text-primary hover:no-underline sm:text-3xl md:text-4xl"><a href="#inicio" aria-label="Explorar Lanceflix" onClick={() => setActive("#inicio")}><LanceflixLogo /></a></Button>
           <nav aria-label="Navegação principal" className="scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none">
@@ -96,31 +104,37 @@ function Index() {
 
       <main>
         <section id="inicio" aria-label="Bastidores do Leilão" className="featured-film relative overflow-hidden">
-          <img src={hero} alt="Martelo e chaves de um imóvel com a cidade de São Paulo ao fundo" width={1600} height={912} fetchPriority="high" className="hero-art absolute inset-0 h-full w-full object-cover" />
+          <img src={hero} alt="Martelo e chaves de um imóvel com a cidade de São Paulo ao fundo" width={1600} height={912} fetchPriority="high" className={cn("hero-art absolute inset-0 h-full w-full object-cover transition-opacity duration-1000", trailerOn && "opacity-0")} />
+          <HeroTrailer onPlaying={setTrailerOn} muted={muted} />
           <div className="hero-side absolute inset-0" />
           <div className="hero-bottom absolute inset-0" />
-          <div className="hero-content relative flex flex-col justify-end px-5 md:px-9 lg:px-10">
+          <div className="hero-content relative flex flex-col justify-end px-5 md:px-12 lg:px-16">
             <div className="max-w-xl text-left md:max-w-2xl">
-              <p className="flex items-center gap-2 text-xs font-semibold"><span className="font-display text-3xl text-primary">L</span><span>UMA SÉRIE LANCEFLIX</span></p>
-              <h1 className="hero-title mt-2 text-5xl leading-none sm:text-6xl lg:text-7xl">Bastidores<br />do Leilão</h1>
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:text-sm"><span className="font-semibold text-success">Seu próximo passo está aqui</span><span>Propriedades</span><span>Estratégia</span></p>
-              <p className="mt-4 text-sm font-semibold md:text-base">Temporada 1 · Primeiros passos na assessoria</p>
-              <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground md:text-base">O que está por trás de uma oferta abaixo do mercado?</p>
-              <div className="mt-5 grid grid-cols-2 gap-2 sm:flex md:mt-6 md:gap-3">
-                {first && <CatalogAction item={first} label="Episódio gratuito" className="px-3 text-sm sm:px-7 sm:text-base" />}
-                <Button asChild variant="cinema" size="touch" className="px-4 sm:px-6"><Link to="/serie/bastidores-do-leilao"><Info />Temporadas</Link></Button>
+              <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em]"><span className="font-display text-3xl tracking-normal text-primary">L</span><span>SÉRIE</span></p>
+              <h1 className={cn("hero-title mt-2 origin-bottom-left text-5xl leading-none transition-transform duration-1000 sm:text-6xl lg:text-8xl", trailerOn && "md:scale-90")}>Bastidores<br />do Leilão</h1>
+              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:text-sm"><span className="font-semibold text-success">Novo episódio gratuito</span><span>{journey.length} temporadas</span><span>Propriedades</span><span>Estratégia</span></p>
+              <p className={cn("mt-3 max-w-md text-sm leading-relaxed text-foreground/90 transition-opacity duration-700 md:text-lg", trailerOn && "md:opacity-0")}>O que está por trás de uma oferta abaixo do mercado? Da origem do desconto à entrega das chaves, em {episodes.length} episódios.</p>
+              <div className="mt-5 flex flex-wrap gap-2 md:mt-6 md:gap-3">
+                {first && <CatalogAction item={first} label={progress[first.id] ? "Continuar" : "Assistir"} className="px-6 text-base sm:px-8 md:h-12 md:text-lg" />}
+                <Button asChild variant="cinema" size="touch" className="px-5 sm:px-6 md:h-12 md:text-lg"><Link to="/serie/bastidores-do-leilao"><Info />Mais informações</Link></Button>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{journey.length} temporadas · {episodes.length} episódios · Primeiro episódio gratuito</p>
-              {!student.hasAccess && <Button asChild variant="link" className="mt-1 h-auto whitespace-normal px-0 py-3 text-sm text-foreground"><Link to="/comprar"><LockKeyhole className="size-4" />Série completa · {formatPlanPrice(student.planPrice)} · Acesso permanente</Link></Button>}
+              {!student.hasAccess && <Button asChild variant="link" className="mt-2 h-auto whitespace-normal px-0 py-3 text-sm text-foreground"><Link to="/comprar"><LockKeyhole className="size-4" />Série completa · {formatPlanPrice(student.planPrice)} · Acesso permanente</Link></Button>}
             </div>
+          </div>
+          <div className="absolute bottom-[22%] right-0 hidden items-center gap-3 md:flex">
+            {trailerOn && <Button variant="round" size="touch-icon" aria-label={muted ? "Ativar som do trailer" : "Desativar som do trailer"} onClick={() => setMuted((value) => !value)} className="size-11 border border-foreground/60 bg-transparent">{muted ? <VolumeX /> : <Volume2 />}</Button>}
+            <span aria-label="Classificação indicativa: livre" className="border-l-[3px] border-foreground/80 bg-background/40 py-1.5 pl-3 pr-12 text-sm font-semibold">L</span>
           </div>
         </section>
 
-        <div className="relative mt-3">
+        <div className="relative z-10 -mt-10 md:-mt-24">
+          {continueWatching.length > 0 && <ContentRow id="continuar" title={`Continuar assistindo${student.profile.data?.display_name ? ` como ${student.profile.data.display_name}` : ""}`}>
+            {continueWatching.map((item) => <FilmCard key={item.id} item={item} onSelect={selectItem} />)}
+          </ContentRow>}
           <ContentRow id="jornada" title="Temporadas de Bastidores do Leilão" subtitle="A série completa · Do primeiro contato à entrega das chaves">
             {journey.map((item) => <FilmCard key={item.id} item={item} onSelect={selectItem} />)}
           </ContentRow>
-          <ContentRow id="ferramentas" title="Oportunidades para explorar" subtitle="10 caminhos de pesquisa · Explore o catálogo Larimobi">
+          <ContentRow id="ferramentas" title="Top 10 oportunidades para explorar hoje" subtitle="Caminhos de pesquisa no catálogo Larimobi">
             {properties.slice(0, 10).map((item, index) => <FilmCard key={item.id} item={item} rank={index + 1} onSelect={selectItem} />)}
           </ContentRow>
           <MyList onSelect={selectItem} />
@@ -137,7 +151,7 @@ function Index() {
               <p className="text-xs font-bold text-live">VÁ ALÉM · ACOMPANHAMENTO PRÓXIMO</p>
               <h2 className="mt-3 font-display text-5xl md:text-7xl">Lanceflix<br />Avançado</h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-foreground/90 md:text-base">{mentorship.description}</p>
-              <Button asChild variant="play" size="touch" className="mt-6"><a href={mentorship.href} target="_blank" rel="noopener noreferrer">Conhecer a mentoria<ArrowUpRight /></a></Button>
+              <Button asChild variant="play" size="touch" className="mt-6"><Link to={mentorshipSalesPath}>Conhecer a mentoria<ArrowRight /></Link></Button>
             </div>
           </section>
         </div>
@@ -157,4 +171,29 @@ function Index() {
       <CatalogSearch open={searchOpen} onClose={() => setSearchOpen(false)} onSelect={selectItem} />
     </div>
   );
+}
+
+/** Trailer silencioso no destaque, iniciado após alguns segundos (desligado em telas pequenas, economia de dados e movimento reduzido). */
+function HeroTrailer({ onPlaying, muted }: { onPlaying: (playing: boolean) => void; muted: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const trailer = heroTrailer;
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!trailer || connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) return;
+    const timer = window.setTimeout(() => setEnabled(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [trailer]);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => { if (entry && !entry.isIntersecting) { element.pause(); onPlaying(false); } else if (entry?.isIntersecting && element.currentTime > 0 && !element.ended) void element.play().catch(() => {}); }, { threshold: 0.3 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [enabled, onPlaying]);
+  if (!enabled || !trailer) return null;
+  return <video ref={ref} src={trailer.src} muted={muted} autoPlay playsInline preload="auto" aria-hidden="true" tabIndex={-1}
+    onPlaying={() => onPlaying(true)}
+    onEnded={() => onPlaying(false)}
+    className="hero-art absolute inset-0 h-full w-full object-cover" />;
 }

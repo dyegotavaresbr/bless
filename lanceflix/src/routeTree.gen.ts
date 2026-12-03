@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ComprarRouteImport } from './routes/comprar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MentoriaRouteImport } from './routes/mentoria'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -47,6 +48,11 @@ const LoginRoute = LoginRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentoriaRoute = MentoriaRouteImport.update({
+  id: '/mentoria',
+  path: '/mentoria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/comprar'
     | '/login'
     | '/mcp'
+    | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/comprar'
     | '/login'
     | '/mcp'
+    | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/comprar'
     | '/login'
     | '/mcp'
+    | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
     | '/.well-known/oauth-protected-resource'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   ComprarRoute: typeof ComprarRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
+  MentoriaRoute: typeof MentoriaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentoria': {
+      id: '/mentoria'
+      path: '/mentoria'
+      fullPath: '/mentoria'
+      preLoaderRoute: typeof MentoriaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComprarRoute: ComprarRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
+  MentoriaRoute: MentoriaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
