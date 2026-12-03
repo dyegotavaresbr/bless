@@ -41,7 +41,7 @@ use the editor.
 - Define the student React context in a separate browser-safe module with type-only provider dependencies so hot updates cannot replace the context used by mounted consumers.
 - Store favorite catalog IDs only and resolve episode metadata from the shared catalog; private avatar files use owner folders and signed URLs.
 - Apply display-order numerals through the shared film card's optional rank prop only in the opportunities row; numbering is presentation, not a popularity claim or catalog identity.
-- Render the approved transparent logo asset through the reusable LanceflixLogo component so header and footer retain identical lettering and the lower arc.
+- Render the approved logo (vector trace of the transparent asset, lanceflix-logo.svg) through the reusable LanceflixLogo component so header and footer retain identical lettering and the lower arc.
 - Model series seasons and their chapter episodes in the browser-safe catalog; keep existing saved IDs attached to individual episodes so restructuring never invalidates student favorites.
 - Use typed internal series/watch links through CatalogAction and private episode_media mappings for videos; protected byte-range streams revalidate purchase and playback leases instead of exposing media URLs.
 - Keep purchase recommendations in a POST server function using the AI Gateway SDK with validated goals and catalog IDs; resolve links and covers from the shared catalog so model output cannot invent destinations or listings.

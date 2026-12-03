@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import logo from "@/assets/lanceflix-logo.png";
+import logo from "@/assets/lanceflix-logo.svg";
 
 export function LanceflixLogo({ className }: { className?: string }) {
   return (
