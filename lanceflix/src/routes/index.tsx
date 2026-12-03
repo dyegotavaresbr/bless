@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Bookmark, Film, Gift, Home, Info, LockKeyhole, Search, Tag, User, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Bookmark, Film, Gift, Home, LockKeyhole, Search, Tag, User, Volume2, VolumeX } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Button } from "@/components/ui/button";
 import { ContentRow } from "@/components/content-row";
@@ -88,7 +88,7 @@ function Index() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-300", headerSolid ? "bg-background/95 shadow-cinema backdrop-blur-lg" : "bg-gradient-to-b from-black/80 to-transparent")}>
+      <header className={cn("fixed inset-x-0 top-0 z-50 transition-colors duration-300", headerSolid ? "bg-background/95 shadow-cinema backdrop-blur-lg" : "bg-background")}>
         <div className="flex h-18 items-center gap-2 px-5 sm:gap-4 md:h-20 md:px-12 lg:gap-10 lg:px-16">
           <Button asChild variant="link" className="h-12 shrink-0 p-0 font-display text-2xl text-primary hover:no-underline sm:text-3xl md:text-4xl"><a href="#inicio" aria-label="Explorar Lanceflix" onClick={() => setActive("#inicio")}><LanceflixLogo /></a></Button>
           <nav aria-label="Navegação principal" className="scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none">
@@ -103,31 +103,35 @@ function Index() {
       </header>
 
       <main>
-        <section id="inicio" aria-label="Bastidores do Leilão" className="featured-film relative overflow-hidden">
-          <img src={hero} alt="Martelo e chaves de um imóvel com a cidade de São Paulo ao fundo" width={1600} height={912} fetchPriority="high" className={cn("hero-art absolute inset-0 h-full w-full object-cover transition-opacity duration-1000", trailerOn && "opacity-0")} />
+        <section id="inicio" aria-label="Bastidores do Leilão" className="featured-film relative isolate overflow-hidden">
+          <img src={hero} alt="Martelo e chaves de um imóvel com a cidade de São Paulo ao fundo" width={1600} height={912} fetchPriority="high" className={cn("hero-art hero-motion absolute inset-0 h-full w-full object-cover transition-opacity duration-1000", trailerOn && "opacity-0")} />
           <HeroTrailer onPlaying={setTrailerOn} muted={muted} />
           <div className="hero-side absolute inset-0" />
           <div className="hero-bottom absolute inset-0" />
-          <div className="hero-content relative flex flex-col justify-end px-5 md:px-12 lg:px-16">
+          {trailerOn && <Button variant="round" size="touch-icon" aria-label={muted ? "Ativar som do trailer" : "Desativar som do trailer"} onClick={() => setMuted((value) => !value)} className="absolute right-4 top-4 z-10 size-10 border border-foreground/30 bg-background/40 backdrop-blur md:right-6 md:top-6">{muted ? <VolumeX /> : <Volume2 />}</Button>}
+          <div className="hero-content relative flex flex-col justify-end px-5 md:px-10 lg:px-14">
             <div className="max-w-xl text-left md:max-w-2xl">
               <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em]"><span className="font-display text-3xl tracking-normal text-primary">L</span><span>SÉRIE</span></p>
-              <h1 className={cn("hero-title mt-2 origin-bottom-left text-5xl leading-none transition-transform duration-1000 sm:text-6xl lg:text-8xl", trailerOn && "md:scale-90")}>Bastidores<br />do Leilão</h1>
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground md:text-sm"><span className="font-semibold text-success">Novo episódio gratuito</span><span>{journey.length} temporadas</span><span>Propriedades</span><span>Estratégia</span></p>
-              <p className={cn("mt-3 max-w-md text-sm leading-relaxed text-foreground/90 transition-opacity duration-700 md:text-lg", trailerOn && "md:opacity-0")}>O que está por trás de uma oferta abaixo do mercado? Da origem do desconto à entrega das chaves, em {episodes.length} episódios.</p>
+              <h1 className={cn("hero-title mt-1 origin-bottom-left text-5xl leading-none drop-shadow-lg transition-transform duration-1000 sm:text-6xl lg:text-7xl xl:text-8xl", trailerOn && "md:scale-90")}>Bastidores<br />do Leilão</h1>
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-foreground/90 md:text-sm">
+                <span>Série</span><span aria-hidden="true" className="text-muted-foreground">•</span>
+                <span>Leilão de imóveis</span><span aria-hidden="true" className="text-muted-foreground">•</span>
+                <span>{journey.length} temporadas</span><span aria-hidden="true" className="text-muted-foreground">•</span>
+                <span>{episodes.length} episódios</span>
+                <span aria-label="Classificação indicativa: livre" className="ml-1 grid size-5 place-items-center rounded-sm bg-success text-[11px] font-bold text-background">L</span>
+              </p>
+              <p className={cn("mt-3 max-w-md text-sm leading-relaxed text-foreground/90 transition-[opacity,max-height] duration-700 md:text-base", trailerOn && "md:max-h-0 md:opacity-0")}>O que está por trás de uma oferta abaixo do mercado? Da origem do desconto à entrega das chaves.</p>
               <div className="mt-5 flex flex-wrap gap-2 md:mt-6 md:gap-3">
                 {first && <CatalogAction item={first} label={progress[first.id] ? "Continuar" : "Assistir"} className="px-6 text-base sm:px-8 md:h-12 md:text-lg" />}
-                <Button asChild variant="cinema" size="touch" className="px-5 sm:px-6 md:h-12 md:text-lg"><Link to="/serie/bastidores-do-leilao"><Info />Mais informações</Link></Button>
+                <Button asChild variant="cinema" size="touch" className="px-5 sm:px-6 md:h-12 md:text-lg"><Link to="/serie/bastidores-do-leilao">Mais informações</Link></Button>
               </div>
-              {!student.hasAccess && <Button asChild variant="link" className="mt-2 h-auto whitespace-normal px-0 py-3 text-sm text-foreground"><Link to="/comprar"><LockKeyhole className="size-4" />Série completa · {formatPlanPrice(student.planPrice)} · Acesso permanente</Link></Button>}
+              {!student.hasAccess && <Button asChild variant="link" className="mt-1 h-auto whitespace-normal px-0 py-2 text-xs text-foreground/80 md:text-sm"><Link to="/comprar"><LockKeyhole className="size-4" />Série completa · {formatPlanPrice(student.planPrice)} · Acesso permanente</Link></Button>}
             </div>
           </div>
-          <div className="absolute bottom-[22%] right-0 hidden items-center gap-3 md:flex">
-            {trailerOn && <Button variant="round" size="touch-icon" aria-label={muted ? "Ativar som do trailer" : "Desativar som do trailer"} onClick={() => setMuted((value) => !value)} className="size-11 border border-foreground/60 bg-transparent">{muted ? <VolumeX /> : <Volume2 />}</Button>}
-            <span aria-label="Classificação indicativa: livre" className="border-l-[3px] border-foreground/80 bg-background/40 py-1.5 pl-3 pr-12 text-sm font-semibold">L</span>
-          </div>
+          <p className="absolute bottom-4 right-4 hidden items-center gap-2 rounded-md bg-background/70 px-3 py-2 text-xs font-semibold backdrop-blur md:flex md:bottom-6 md:right-6"><span className="size-2 rounded-full bg-success" />Primeiro episódio gratuito</p>
         </section>
 
-        <div className="relative z-10 -mt-10 md:-mt-24">
+        <div className="relative z-10 mt-6 md:mt-8">
           {continueWatching.length > 0 && <ContentRow id="continuar" title={`Continuar assistindo${student.profile.data?.display_name ? ` como ${student.profile.data.display_name}` : ""}`}>
             {continueWatching.map((item) => <FilmCard key={item.id} item={item} onSelect={selectItem} />)}
           </ContentRow>}
@@ -180,8 +184,8 @@ function HeroTrailer({ onPlaying, muted }: { onPlaying: (playing: boolean) => vo
   const trailer = heroTrailer;
   useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!trailer || connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches) return;
-    const timer = window.setTimeout(() => setEnabled(true), 2500);
+    if (!trailer || connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setEnabled(true), 1200);
     return () => window.clearTimeout(timer);
   }, [trailer]);
   useEffect(() => {
@@ -194,6 +198,6 @@ function HeroTrailer({ onPlaying, muted }: { onPlaying: (playing: boolean) => vo
   if (!enabled || !trailer) return null;
   return <video ref={ref} src={trailer.src} muted={muted} autoPlay playsInline preload="auto" aria-hidden="true" tabIndex={-1}
     onPlaying={() => onPlaying(true)}
-    onEnded={() => onPlaying(false)}
+    loop
     className="hero-art absolute inset-0 h-full w-full object-cover" />;
 }
