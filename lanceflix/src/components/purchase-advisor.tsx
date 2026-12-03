@@ -26,7 +26,7 @@ function LiaAvatar({ className }: { className?: string }) {
   </span>;
 }
 
-export function PurchaseAdvisor() {
+export function PurchaseAdvisor({ aboveMobileNav = false }: { aboveMobileNav?: boolean }) {
   const { content } = useStudent();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"chat" | "contact">("chat");
@@ -84,7 +84,7 @@ export function PurchaseAdvisor() {
   const chips = !entries.some((entry) => entry.role === "user") ? liaStarters : last?.role === "assistant" ? last.reply?.suggestions ?? [] : [];
 
   return <>
-    <div className="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
+    <div className={cn("fixed right-4 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-6", aboveMobileNav ? "bottom-20" : "bottom-4")}>
       {teaser && !open && <div role="status" className="relative max-w-64 rounded-2xl rounded-br-sm border border-border bg-popover p-3 pr-9 text-sm shadow-cinema animate-in fade-in slide-in-from-bottom-2">
         <p><strong>Lia</strong> · Posso te ajudar a descobrir quanto custa um imóvel além do lance?</p>
         <button type="button" aria-label="Fechar aviso da Lia" onClick={dismissTeaser} className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-muted-foreground hover:bg-secondary"><X className="size-3.5" /></button>

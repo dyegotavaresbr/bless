@@ -172,7 +172,7 @@ function Index() {
       </nav>
 
       <FilmDetails item={selected} onClose={() => setSelected(null)} />
-      <PurchaseAdvisor />
+      <PurchaseAdvisor aboveMobileNav />
       <CatalogSearch open={searchOpen} onClose={() => setSearchOpen(false)} onSelect={selectItem} />
     </div>
   );

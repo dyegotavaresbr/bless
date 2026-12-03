@@ -48,9 +48,9 @@ export function CostCalculator() {
   const display = mode === "profit" ? formatBRL(result.netProfit) : mode === "roi" ? formatPercent(result.roi) : formatBRL(result.maxBid);
   const displayCaption = mode === "profit" ? "Lucro líquido estimado" : mode === "roi" ? `Retorno total · ${formatPercent(result.monthlyRoi, 2)} ao mês` : `Maior lance para ${input.targetReturn}% líquido`;
 
-  return <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
+  return <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
     {/* Corpo da calculadora */}
-    <section aria-label="Calculadora" className="calc-body rounded-[28px] border border-border p-4 shadow-cinema md:p-6">
+    <section aria-label="Calculadora" className="calc-body min-w-0 rounded-[28px] border border-border p-4 shadow-cinema md:p-6">
       <div className="mb-3 flex items-center justify-between px-1">
         <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-muted-foreground">LANCEFLIX · CALC-LEILÃO</p>
         <span aria-hidden="true" className="flex gap-0.5 rounded-sm border border-border p-0.5">{[0, 1, 2, 3].map((cell) => <span key={cell} className="h-3 w-4 rounded-[2px] bg-background/80" />)}</span>
@@ -122,7 +122,9 @@ export function CostCalculator() {
 
 function CalcKey({ def, value, onChange }: { def: KeyDef; value: number; onChange: (value: number) => void }) {
   const id = useId();
+  const [editing, setEditing] = useState(false);
   const decimals = def.unit === "%" ? 1 : 0;
+  const shown = Number.isFinite(value) ? (editing ? String(value) : value.toLocaleString("pt-BR", { maximumFractionDigits: 2 })) : "";
   return <div className="calc-key rounded-xl p-2.5">
     <label htmlFor={id} className="flex items-baseline justify-between gap-1 text-[11px] font-semibold leading-tight text-muted-foreground">
       <span className="truncate">{def.label}</span>{def.hint && <span className="hidden shrink-0 text-[10px] font-normal opacity-80 xl:inline">{def.hint}</span>}
@@ -131,8 +133,8 @@ function CalcKey({ def, value, onChange }: { def: KeyDef; value: number; onChang
       <button type="button" aria-label={`Diminuir ${def.label}`} onClick={() => onChange(Number((value - def.step).toFixed(decimals)))} className="calc-step grid size-8 shrink-0 place-items-center rounded-lg"><Minus className="size-3.5" /></button>
       <span className="flex min-w-0 flex-1 items-baseline justify-end gap-1 font-mono">
         {def.unit === "R$" && <span className="text-[11px] text-muted-foreground">R$</span>}
-        <input id={id} type="number" inputMode="decimal" min={0} step={def.step} value={Number.isFinite(value) ? value : ""}
-          onChange={(event) => onChange(event.target.value === "" ? 0 : Number(event.target.value))}
+        <input id={id} type="text" inputMode="decimal" value={shown} onFocus={(event) => { setEditing(true); requestAnimationFrame(() => event.target.select()); }} onBlur={() => setEditing(false)}
+          onChange={(event) => { const raw = def.unit === "%" ? event.target.value.replace(/[^\d,.]/g, "").replace(",", ".") : event.target.value.replace(/\D/g, ""); onChange(raw === "" ? 0 : Number(raw)); }}
           className="calc-input w-full min-w-0 bg-transparent text-right text-base font-bold tabular-nums text-foreground outline-none md:text-lg" />
         {def.unit !== "R$" && <span className="text-[11px] text-muted-foreground">{def.unit === "%" ? "%" : "m"}</span>}
       </span>
