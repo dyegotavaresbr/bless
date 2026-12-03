@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useStudent } from "./student-provider";
 import { LanceflixLogo } from "./lanceflix-logo";
+import { ProfileAvatar, useAvatarChoice } from "./profile-avatar";
+import { avatarDataUri, avatarVariants } from "@/lib/avatars";
+import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Settings } from "lucide-react";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
@@ -75,9 +78,10 @@ export function StudentAccount() {
     <DialogTitle className="text-2xl font-bold">{student.user ? "Seu Lanceflix" : mode === "signup" ? "Crie sua conta" : mode === "reset" ? "Recupere sua senha" : "Entre no Lanceflix"}</DialogTitle>
     <DialogDescription>{student.user ? "Seu perfil" : "Sua seleção de episódios, sempre com você."}</DialogDescription>
     {student.user && <div className="flex items-center gap-4">
-      {student.profile.data?.avatarUrl ? <img src={student.profile.data.avatarUrl} alt="Sua foto" className="size-16 rounded-md object-cover" /> : <span className="grid size-16 place-items-center rounded-md bg-primary text-primary-foreground"><Camera /></span>}
-      <label className="cursor-pointer text-sm font-semibold">Alterar foto<input disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Alterar foto" className="sr-only" onChange={(e) => void upload(e.target.files?.[0])} /></label>
+      <ProfileAvatar className="size-16" alt="Seu avatar" />
+      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><Camera className="size-4" />{student.profile.data?.avatarUrl ? "Alterar foto" : "Enviar foto"}<input disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Alterar foto" className="sr-only" onChange={(e) => void upload(e.target.files?.[0])} /></label>
     </div>}
+    {student.user && !student.profile.data?.avatarUrl && <AvatarPicker userId={student.user.id} />}
     <form onSubmit={submit} className="space-y-4">
       {(student.user || mode === "signup") && <label className="block text-sm">Nome<input required maxLength={80} aria-label="Nome" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-md border border-input bg-background px-3" autoComplete="name" /></label>}
       {!student.user && <label className="block text-sm">Email<input required type="email" aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 h-12 w-full rounded-md border border-input bg-background px-3" autoComplete="email" /></label>}
@@ -92,4 +96,16 @@ export function StudentAccount() {
       <div className="flex flex-wrap justify-between gap-2"><Button variant="link" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setMessage(""); }}>{mode === "signup" ? "Já tenho conta" : "Criar conta"}</Button><Button variant="link" onClick={() => { setMode(mode === "reset" ? "login" : "reset"); setMessage(""); }}>{mode === "reset" ? "Voltar para entrar" : "Esqueci minha senha"}</Button></div>
     </>}
   </DialogContent></Dialog>;
+}
+function AvatarPicker({ userId }: { userId: string }) {
+  const { index, choose } = useAvatarChoice(userId);
+  return <fieldset>
+    <legend className="mb-2 text-sm font-semibold">Escolha seu personagem</legend>
+    <div className="grid grid-cols-4 gap-2">
+      {avatarVariants.map((variant, option) => <button key={variant.name} type="button" onClick={() => choose(option)} aria-pressed={index === option} aria-label={`Personagem ${variant.name}`} title={variant.name}
+        className={cn("overflow-hidden rounded-md ring-offset-2 ring-offset-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", index === option && "ring-2 ring-foreground")}>
+        <img src={avatarDataUri(option)} alt="" className="aspect-square w-full" />
+      </button>)}
+    </div>
+  </fieldset>;
 }

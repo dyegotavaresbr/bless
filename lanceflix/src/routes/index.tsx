@@ -14,6 +14,7 @@ import { LanceflixLogo } from "@/components/lanceflix-logo";
 import { MyList } from "@/components/my-list";
 import { useStudent } from "@/components/student-provider";
 import { PurchaseAdvisor } from "@/components/purchase-advisor";
+import { ProfileAvatar } from "@/components/profile-avatar";
 import { formatPlanPrice } from "@/lib/catalog-management";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
@@ -98,7 +99,7 @@ function Index() {
           <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-3">
             <Button variant="ghost" size="touch-icon" aria-label="Pesquisar" title="Pesquisar" onClick={() => setSearchOpen(true)} className="rounded-full"><Search /></Button>
             <Button asChild variant="ghost" size="touch-icon" title="Minha lista" className="hidden sm:inline-flex"><a href="#minha-lista" aria-label="Minha lista"><Bookmark /></a></Button>
-            <Button variant="ghost" size="touch-icon" aria-label={student.user ? "Seu Lanceflix" : "Entrar no Lanceflix"} title={student.user ? "Seu Lanceflix" : "Entrar"} onClick={() => student.setAccountOpen(true)} className="rounded-full">{student.profile.data?.avatarUrl ? <img src={student.profile.data.avatarUrl} alt="" className="size-9 rounded-md object-cover" /> : <span className="grid size-9 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground">{student.user ? (student.profile.data?.display_name || "Você").slice(0, 2).toUpperCase() : <User className="size-5" />}</span>}</Button>
+            <Button variant="ghost" size="touch-icon" aria-label={student.user ? "Seu Lanceflix" : "Entrar no Lanceflix"} title={student.user ? "Seu Lanceflix" : "Entrar"} onClick={() => student.setAccountOpen(true)} className="rounded-full">{student.user ? <ProfileAvatar className="size-9" /> : <span className="grid size-9 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground"><User className="size-5" /></span>}</Button>
           </div>
         </div>
       </header>
@@ -168,7 +169,7 @@ function Index() {
       <nav aria-label="Navegação no celular" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
         {[...navigation.slice(0, 2), { href: "#minha-lista", label: "Minha lista", mobileLabel: "Minha lista", icon: Bookmark }].map((item) => { const Icon = item.icon; return <Button key={item.href} asChild variant="ghost" className={cn("h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] [&_svg]:size-5", active === item.href ? "text-foreground" : "text-muted-foreground")}><a href={item.href} onClick={() => setActive(item.href)} aria-current={active === item.href ? "location" : undefined}><Icon className={active === item.href ? "stroke-[2.5]" : ""} />{item.mobileLabel}</a></Button>; })}
         <Button asChild variant="ghost" className="order-none h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] text-muted-foreground [&_svg]:size-5"><Link to="/calculadora"><Calculator />{calculatorLink.mobileLabel}</Link></Button>
-        <Button variant="ghost" aria-label="Seu Lanceflix" onClick={() => student.setAccountOpen(true)} className="h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] text-muted-foreground [&_svg]:size-5"><User />Você</Button>
+        <Button variant="ghost" aria-label="Seu Lanceflix" onClick={() => student.setAccountOpen(true)} className="h-16 flex-col gap-1 rounded-none px-1 py-2 text-[10px] text-muted-foreground [&_svg]:size-5">{student.user ? <ProfileAvatar className="size-5 rounded-sm" /> : <User />}Você</Button>
       </nav>
 
       <FilmDetails item={selected} onClose={() => setSelected(null)} />

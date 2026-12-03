@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Calculator, LoaderCircle, RotateCcw, SendHorizontal, Sparkles, UserRound, X } from "lucide-react";
+import { ArrowLeft, Calculator, LoaderCircle, RotateCcw, SendHorizontal, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -9,6 +9,7 @@ import { CatalogAction } from "@/components/catalog-action";
 import { chatWithLia } from "@/lib/lia-chat.functions";
 import { liaGreeting, liaStarters, type LiaMessage, type LiaReply } from "@/lib/lia-chat";
 import { cn } from "@/lib/utils";
+import liaAvatar from "@/assets/lia-avatar.svg";
 import { LiaContactForm } from "./lia-contact-form";
 import { useStudent } from "./student-provider";
 
@@ -21,9 +22,7 @@ const STORAGE_KEY = "lanceflix:lia-chat";
 const TEASER_KEY = "lanceflix:lia-teaser";
 
 function LiaAvatar({ className }: { className?: string }) {
-  return <span className={cn("relative grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/55 text-primary-foreground shadow-cinema", className)}>
-    <Sparkles className="size-1/2" />
-  </span>;
+  return <img src={liaAvatar} alt="" className={cn("shrink-0 rounded-full object-cover shadow-cinema ring-1 ring-foreground/10", className)} />;
 }
 
 export function PurchaseAdvisor({ aboveMobileNav = false }: { aboveMobileNav?: boolean }) {
