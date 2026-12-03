@@ -9,7 +9,7 @@ import { CatalogAction } from "@/components/catalog-action";
 import { chatWithLia } from "@/lib/lia-chat.functions";
 import { liaGreeting, liaStarters, type LiaMessage, type LiaReply } from "@/lib/lia-chat";
 import { cn } from "@/lib/utils";
-import liaAvatar from "@/assets/lia-avatar.svg";
+import { liaAvatarDataUri as liaAvatar } from "@/lib/avatars";
 import { LiaContactForm } from "./lia-contact-form";
 import { useStudent } from "./student-provider";
 
