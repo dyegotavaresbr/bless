@@ -1,0 +1,18 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '', avatar_path text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own profile" ON public.profiles FOR SELECT TO authenticated USING (id = auth.uid());
+CREATE POLICY "Update own profile" ON public.profiles FOR UPDATE TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
+CREATE FUNCTION public.create_student_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles (id, display_name) VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', '')); RETURN NEW; END; $$;
+CREATE TRIGGER create_student_profile AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_student_profile();
+CREATE TABLE public.episode_favorites (user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, episode_id text NOT NULL CHECK (episode_id IN ('caminho','encontrar','analisar','calcular','arrematar','clientes','piloto')), created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, episode_id));
+GRANT SELECT, INSERT, DELETE ON public.episode_favorites TO authenticated;
+GRANT ALL ON public.episode_favorites TO service_role;
+ALTER TABLE public.episode_favorites ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own favorites" ON public.episode_favorites FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Save own favorites" ON public.episode_favorites FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Remove own favorites" ON public.episode_favorites FOR DELETE TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Read own avatar" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'student-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Upload own avatar" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'student-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Replace own avatar" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'student-avatars' AND (storage.foldername(name))[1] = auth.uid()::text) WITH CHECK (bucket_id = 'student-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);

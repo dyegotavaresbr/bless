@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.is_designated_admin_email(_email text, _confirmed_at timestamptz) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path = public AS $$ SELECT _confirmed_at IS NOT NULL AND COALESCE(lower(_email) IN ('administrativo@rolemberg.ind.br', 'dyegotavares@live.com'), false) $$;
+REVOKE ALL ON FUNCTION public.is_designated_admin_email(text, timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_designated_admin_email(text, timestamptz) TO service_role;
+CREATE OR REPLACE FUNCTION public.assign_designated_admin() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF public.is_designated_admin_email(NEW.email, NEW.email_confirmed_at) THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT DO NOTHING; END IF; RETURN NEW; END $$;

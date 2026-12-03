@@ -1,0 +1,1 @@
+CREATE POLICY "Trusted server manages episode videos" ON storage.objects FOR ALL TO service_role USING (bucket_id = 'episode-videos') WITH CHECK (bucket_id = 'episode-videos');
