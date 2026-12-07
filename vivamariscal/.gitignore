@@ -1,2 +1,4 @@
 __pycache__/
 *.zip
+# fonte comercial: não versionar em repositório público
+assets/fonts/

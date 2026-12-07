@@ -53,7 +53,7 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 def head(title, desc, prefix, busca=False):
     meta = ('<meta name="claude:search" content="Site de divulgação de casas de temporada em Bombinhas, SC, com vídeos de fundo, '
             'cards de casas com fotos, páginas internas com galeria e reserva direta pelo WhatsApp ou pelo Airbnb. '
-            'Visual azul-mar com tipografia Gilda Display e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
+            'Visual azul-mar com tipografia The Seasons e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -68,6 +68,7 @@ def head(title, desc, prefix, busca=False):
 <link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png">
 <meta property="og:image" content="{prefix}assets/img/og.png">
+<link rel="preload" href="{prefix}assets/fonts/the-seasons-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">

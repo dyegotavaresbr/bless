@@ -1,8 +1,11 @@
 /* VOICE: elegante e litorâneo, como uma revista de viagem
    IDEA: um portfólio de casas à beira-mar; cada casa é uma capa
    PICTURE: vídeos e fotos reais das casas em destaque, sempre grandes
-   COLOUR and TYPE: abismo/marinho do logo, água como acento; Gilda Display (títulos, contraste alto como a referência "Ilha Arvoredo") + Urbanist (texto, geométrica como o wordmark)
+   COLOUR and TYPE: abismo/marinho do logo, água como acento; The Seasons (títulos, fonte da marca) + Urbanist (texto, geométrica como o wordmark)
    LAYOUT: herói em vídeo, bento de cards, fita de fotos, faixa escura de avaliações */
+@font-face { font-family: "The Seasons"; src: url("../fonts/the-seasons-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "The Seasons"; src: url("../fonts/the-seasons-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "The Seasons"; src: url("../fonts/the-seasons-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 :root {
   --abismo: #071E33;
   --marinho: #22307A;
@@ -13,7 +16,7 @@
   --tinta: #0E2236;
   --tinta-2: #4B6273;
   --airbnb: #FF385C;
-  --serif: "Gilda Display", "Gloock", Georgia, serif;
+  --serif: "The Seasons", "Gilda Display", Georgia, serif;
   --sans: "Urbanist", system-ui, sans-serif;
   --larg: 1280px;
   --ease: cubic-bezier(.22, .8, .2, 1);
@@ -402,7 +405,7 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .menu-in { position: relative; height: 100%; width: min(100% - 2.5rem, var(--larg)); margin: 0 auto; padding: 7.5rem 0 2.5rem; display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr auto; gap: 2rem 4rem; overflow-y: auto; }
 .menu-mar ul { list-style: none; margin: 0; padding: 0; }
 .menu-secoes ul { display: grid; gap: .2rem; }
-.menu-secoes a { position: relative; display: inline-block; font: 400 clamp(2.6rem, 6vw, 5.2rem)/1.08 var(--serif); letter-spacing: -.015em; color: #fff; text-decoration: none; padding-bottom: .12em; transition: color .4s, transform .6s var(--ease); }
+.menu-secoes a { position: relative; display: inline-block; font: 400 clamp(2.6rem, min(6vw, 9dvh), 5.2rem)/1.08 var(--serif); letter-spacing: -.015em; color: #fff; text-decoration: none; padding-bottom: .12em; transition: color .4s, transform .6s var(--ease); }
 .menu-secoes a:hover, .menu-secoes a:focus-visible { color: var(--agua); transform: translateX(.25em); }
 /* sublinhado de onda que corre */
 .menu-secoes a::after, .menu-casas a .mc-nome::after {
@@ -460,9 +463,17 @@ body.menu-aberto { overflow: hidden; }
 .ao-topo.subindo .ao-topo-agua { transition: height .9s cubic-bezier(.7, 0, .2, 1); }
 
 @media (max-width: 760px) {
-  .menu-in { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding-top: 6rem; }
-  .menu-secoes a { font-size: 2.5rem; }
+  .menu-in { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: start; padding: clamp(4.4rem, 11dvh, 6rem) 0 clamp(1rem, 3dvh, 1.6rem); gap: clamp(1rem, 3.2dvh, 2rem); }
+  .menu-secoes a { font-size: clamp(1.7rem, 5.6dvh, 2.5rem); line-height: 1.12; padding-bottom: .05em; }
+  .menu-casas { align-self: start; }
+  .menu-titulo { margin-bottom: .4rem; font-size: .85rem; }
+  .menu-casas ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.2rem; }
+  .menu-casas li + li { border-top: 0; }
+  .menu-casas li { border-bottom: 1px solid rgba(255,255,255,.12); }
+  .menu-casas a { padding: clamp(.45rem, 1.5dvh, .8rem) 0; }
+  .mc-nome { font-size: clamp(1rem, 2.6dvh, 1.2rem); padding-bottom: 2px; }
   .mc-info { display: none; }
+  .menu-rodape { gap: .3rem 1.2rem; padding-top: clamp(.7rem, 2dvh, 1.2rem); font-size: .9rem; align-self: end; }
   .btn-menu-txt { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
