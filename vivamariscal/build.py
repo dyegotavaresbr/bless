@@ -50,7 +50,12 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 </svg>"""
 
 
-def head(title, desc, prefix, busca=False):
+SITE = "https://vivamariscal.vercel.app"
+
+
+def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Viva Mariscal, casas de temporada em Bombinhas, SC"):
+    url = f"{SITE}/{path}"
+    img = f"{SITE}/assets/img/{og}?v={VER}"
     meta = ('<meta name="claude:search" content="Site de divulgação de casas de temporada em Bombinhas, SC, com vídeos de fundo, '
             'cards de casas com fotos, páginas internas com galeria e reserva direta pelo WhatsApp ou pelo Airbnb. '
             'Visual azul-mar com tipografia The Seasons e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
@@ -63,11 +68,26 @@ def head(title, desc, prefix, busca=False):
 {meta}
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#071E33">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Viva Mariscal">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
+<link rel="icon" href="{prefix}favicon.ico" sizes="48x48">
 <link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png">
-<meta property="og:image" content="{prefix}assets/img/og.png">
+<link rel="manifest" href="{prefix}site.webmanifest">
 <link rel="preload" href="{prefix}assets/fonts/the-seasons-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -439,7 +459,7 @@ def pagina_casa(c):
     pref = ', preferido dos hóspedes.' if c["preferido"] else "."
     outras = "\n".join(card(o, p, "card-mini") for o in CASAS if o["slug"] != c["slug"])
 
-    html = f"""{head(f"{c['nome']} · Viva Mariscal, Bombinhas", c['resumo'], p)}
+    html = f"""{head(f"{c['nome']} · Viva Mariscal, Bombinhas", c['resumo'], p, path=f"casas/{c['slug']}", og=f"og-{c['slug']}.jpg", alt=f"{c['nome']}, Viva Mariscal em Bombinhas")}
 <body class="pg-casa">
 {header(p, False)}
 <main id="conteudo">
