@@ -1,4 +1,6 @@
 """Gera o site estático da Viva Mariscal: python3 build.py"""
+import time as _t
+VER = _t.strftime("%Y%m%d%H%M")
 import glob
 import json
 import os
@@ -69,7 +71,7 @@ def head(title, desc, prefix, busca=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}assets/css/style.css">
+<link rel="stylesheet" href="{prefix}assets/css/style.css?v={VER}">
 </head>"""
 
 
@@ -254,7 +256,7 @@ def script(prefix):
               "rating": c["rating"], "reviews": c["reviews"], "praia": c["praia"], "mar": c["mar"],
               "foto": prefix + capa(c)} for c in CASAS]
     return f"""<script>window.VM = {json.dumps({"casas": dados, "whats": WHATSAPP}, ensure_ascii=False)};</script>
-<script src="{prefix}assets/js/main.js" defer></script>"""
+<script src="{prefix}assets/js/main.js?v={VER}" defer></script>"""
 
 
 def card(c, prefix, cls=""):
