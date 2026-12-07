@@ -51,7 +51,7 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 def head(title, desc, prefix, busca=False):
     meta = ('<meta name="claude:search" content="Site de divulgação de casas de temporada em Bombinhas, SC, com vídeos de fundo, '
             'cards de casas com fotos, páginas internas com galeria e reserva direta pelo WhatsApp ou pelo Airbnb. '
-            'Visual azul-mar com tipografia Gloock e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
+            'Visual azul-mar com tipografia Gilda Display e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -68,7 +68,7 @@ def head(title, desc, prefix, busca=False):
 <meta property="og:image" content="{prefix}assets/img/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{prefix}assets/css/style.css">
 </head>"""
 
@@ -330,13 +330,12 @@ def home():
   </div>
   <div class="heroi-veu"></div>
   <div class="heroi-txt" data-paralaxe>
-    <h1 class="titulo-linhas escada">
-      <span class="linha"><span style="--d:1.05s">Seu descanso</span></span>
-      <span class="linha"><span style="--d:1.2s">começa em</span></span>
-      <span class="linha"><span style="--d:1.35s">Bombinhas</span></span>
+    <h1 class="titulo-linhas titulo-home">
+      <span class="linha"><span style="--d:1.05s">Temporada em Bombinhas,</span></span>
+      <span class="linha"><span style="--d:1.2s">com a casa inteira para você</span></span>
     </h1>
-    <p class="heroi-sobre" data-entra style="--d:1.7s">Seis casas com piscina, perto do mar, em Santa Catarina.</p>
-    <div class="acoes" data-entra style="--d:1.85s">
+    <p class="heroi-sobre" data-entra style="--d:1.55s">Seis casas com piscina, a poucos passos do mar de Canto Grande, Bombas e Mariscal. Espaço para a família inteira, atendimento de quem hospeda há 14 anos.</p>
+    <div class="acoes" data-entra style="--d:1.7s">
       <a class="btn btn-agua" href="#casas">Ver as casas</a>
       <button class="btn btn-vidro" type="button" data-reservar>Reservar direto</button>
     </div>
@@ -349,7 +348,6 @@ def home():
 <section class="intro" id="intro">
   {deco("estrela", "d-intro-estrela", .18, 40)}
   {deco("concha", "d-intro-concha", -.1, -20)}
-  <p class="intro-txt">Seis casas com piscina, a poucos passos do mar de Canto Grande, Bombas e Mariscal. Espaço para a família inteira, atendimento de quem hospeda há catorze anos.</p>
   <dl class="numeros-home">
     <div><dd data-conta="14000" data-prefixo="+">+14.000</dd><dt>hóspedes recebidos</dt></div>
     <div><dd data-conta="14">14</dd><dt>anos hospedando</dt></div>

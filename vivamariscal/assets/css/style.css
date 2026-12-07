@@ -1,7 +1,7 @@
 /* VOICE: elegante e litorâneo, como uma revista de viagem
    IDEA: um portfólio de casas à beira-mar; cada casa é uma capa
    PICTURE: vídeos e fotos reais das casas em destaque, sempre grandes
-   COLOUR and TYPE: abismo/marinho do logo, água como acento; Gloock (títulos, letreiro de cais) + Urbanist (texto, geométrica como o wordmark)
+   COLOUR and TYPE: abismo/marinho do logo, água como acento; Gilda Display (títulos, contraste alto como a referência "Ilha Arvoredo") + Urbanist (texto, geométrica como o wordmark)
    LAYOUT: herói em vídeo, bento de cards, fita de fotos, faixa escura de avaliações */
 :root {
   --abismo: #071E33;
@@ -13,7 +13,7 @@
   --tinta: #0E2236;
   --tinta-2: #4B6273;
   --airbnb: #FF385C;
-  --serif: "Gloock", Georgia, serif;
+  --serif: "Gilda Display", "Gloock", Georgia, serif;
   --sans: "Urbanist", system-ui, sans-serif;
   --larg: 1280px;
   --ease: cubic-bezier(.22, .8, .2, 1);
@@ -24,7 +24,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body { margin: 0; font: 400 1.0625rem/1.68 var(--sans); letter-spacing: .005em; font-kerning: normal; font-feature-settings: "kern", "liga"; color: var(--tinta); background: var(--espuma); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img, video { display: block; max-width: 100%; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.04; margin: 0; letter-spacing: -0.012em; text-wrap: balance; color: var(--abismo); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -0.005em; text-wrap: balance; color: var(--abismo); }
 h2 { font-size: clamp(2.2rem, 4.8vw, 4.1rem); }
 h3 { font-size: 1.6rem; }
 em { }
@@ -66,7 +66,7 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .acoes { display: flex; flex-wrap: wrap; gap: .8rem; }
 
 /* ---------- topo */
-.topo { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 2rem; padding: 1.1rem clamp(1rem, 4vw, 3rem); transition: background .4s, padding .4s, backdrop-filter .4s, transform .6s var(--ease); }
+.topo { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 2rem; padding: 1.1rem max(1.25rem, calc((100% - var(--larg)) / 2)); transition: background .4s, padding .4s, backdrop-filter .4s, transform .6s var(--ease); }
 .topo.escondido { transform: translateY(-105%); }
 .topo.solido { background: rgba(7,30,51,.78); backdrop-filter: blur(14px) saturate(1.3); padding-block: .7rem; }
 .marca { display: flex; align-items: center; gap: .7rem; color: #fff; text-decoration: none; font: 500 1.05rem var(--sans); letter-spacing: .02em; }
@@ -85,15 +85,15 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 @keyframes surge { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
 .heroi-veu { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,30,51,.6) 0%, rgba(7,30,51,0) 30%), linear-gradient(15deg, rgba(7,30,51,.92) 8%, rgba(34,48,122,.35) 50%, rgba(7,30,51,0) 78%); }
 .heroi-txt { width: min(100% - 2.5rem, var(--larg)); margin: 0 auto; padding-bottom: clamp(140px, 20vh, 210px); will-change: transform; }
-.heroi-sobre { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: rgba(255,255,255,.88); max-width: 42ch; margin: 0 0 2rem; }
+.heroi-sobre { font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: rgba(255,255,255,.9); max-width: 52ch; margin: 0 0 2rem; }
 .heroi-sobre .i-star { color: #FFD36B; vertical-align: -.12em; margin-right: .15em; }
 .heroi-home .heroi-midia { animation: mare-sobe 1.6s cubic-bezier(.7, 0, .2, 1) .15s both; }
 .heroi-home .fundo { animation: none; transform: scale(1.06); transition: transform 6s var(--ease); }
 .heroi-home.pronto .fundo { transform: none; }
 @keyframes mare-sobe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-.heroi h1 { color: #fff; font-size: clamp(3rem, 8.4vw, 8rem); line-height: .94; letter-spacing: -0.025em; margin-bottom: 1.8rem; }
-.escada .linha:nth-child(2) { padding-left: .9em; }
-.escada .linha:nth-child(3) { padding-left: 1.8em; }
+.heroi h1 { color: #fff; font-size: clamp(3rem, 8.4vw, 8rem); line-height: .94; letter-spacing: -0.01em; margin-bottom: 1.8rem; }
+.titulo-home { font-size: clamp(2.8rem, 6.6vw, 7rem) !important; line-height: 1 !important; letter-spacing: -0.01em; max-width: none; }
+
 .titulo-casa { font-size: clamp(3.2rem, 8.6vw, 7.6rem) !important; line-height: .95; width: fit-content; padding-right: .08em; animation: entra 1s var(--ease) .15s both; }
 .heroi-casa h1 { font-size: clamp(3.4rem, 9vw, 8.4rem); }
 .titulo-linhas .linha { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
@@ -120,9 +120,9 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .card[data-revela].visivel, .gal-item[data-revela].visivel { clip-path: inset(0 0 0 0 round var(--r)); }
 
 /* ---------- intro */
-.intro { width: min(100% - 2.5rem, var(--larg)); margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) 0 clamp(2rem, 5vw, 4rem); display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; }
+.intro { width: min(100% - 2.5rem, var(--larg)); margin: 0 auto; padding: clamp(3rem, 6vw, 5rem) 0 clamp(1rem, 3vw, 2rem); display: grid; grid-template-columns: 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; }
 .intro-txt { font: 400 clamp(1.5rem, 2.5vw, 2.15rem)/1.3 var(--serif); color: var(--abismo); margin: 0; }
-.numeros-home { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; margin: 0; }
+.numeros-home { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; margin: 0; }
 .numeros-home div { border-top: 1px solid rgba(34,48,122,.25); padding-top: 1rem; }
 .numeros-home dd { margin: 0; font: 300 clamp(2.4rem, 4.2vw, 3.6rem)/1 var(--sans); letter-spacing: -.03em; color: var(--marinho); font-variant-numeric: tabular-nums lining-nums; }
 .numeros-home dt { font-size: .92rem; color: var(--tinta-2); margin-top: .4rem; }
@@ -365,8 +365,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .noites:not(:empty) { animation: entra .5s var(--ease) both; }
 ::view-transition-group(foto-lb) { animation-duration: .6s; }
 @media (max-width: 640px) {
-  .escada .linha:nth-child(2) { padding-left: .45em; }
-  .escada .linha:nth-child(3) { padding-left: .9em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gaveta .form-reserva > *, .gaveta .alternar, .gaveta .modo-nota { opacity: 1; transform: none; }
@@ -490,11 +488,11 @@ body { background-color: var(--espuma); background-image: url("data:image/svg+xm
 .deco svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.3; overflow: visible; }
 .deco-estrela svg circle { fill: currentColor; stroke: none; }
 .d-intro-estrela { width: 130px; height: 130px; right: -40px; top: 10px; }
-.d-intro-concha { width: 110px; height: 110px; left: -70px; bottom: 0; opacity: .45; }
+.d-intro-concha { width: 90px; height: 90px; right: 18%; bottom: -10px; left: auto; opacity: .35; }
 .d-casas-caramujo { width: 150px; height: 150px; left: -95px; top: 40%; opacity: .4; }
 .d-casas-estrela { width: 90px; height: 90px; right: -60px; top: 18%; }
 .d-fita-gaivotas { width: 180px; height: 80px; right: 8%; top: 0; color: var(--marinho); opacity: .35; }
-.d-casa-concha { width: 120px; height: 120px; left: -90px; top: 40px; }
+.d-casa-concha { width: 120px; height: 120px; left: -150px; top: 320px; opacity: .55; }
 .d-gal-estrela { width: 110px; height: 110px; right: -50px; top: 0; }
 .d-outras-caramujo { width: 140px; height: 140px; left: -80px; top: 10%; opacity: .4; }
 @media (max-width: 760px) { .deco { opacity: .25; transform: scale(.7); } .d-fita-gaivotas { display: none; } }
@@ -653,3 +651,5 @@ html { overflow-x: clip; }
 .gaveta-marca { display: block; width: 180px; height: auto; margin-bottom: .9rem; }
 @media (max-width: 760px) { .rodape-in, .mapa-site { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .mapa-site details::details-content { transition: none; } }
+
+@media (max-width: 760px) { .numeros-home { grid-template-columns: 1fr 1fr; } }
