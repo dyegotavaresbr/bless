@@ -110,7 +110,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .rolar { position: absolute; left: 50%; bottom: clamp(70px, 10vw, 120px); width: 1px; height: 64px; background: rgba(255,255,255,.25); overflow: hidden; }
 .rolar span { position: absolute; inset: 0; background: #fff; animation: desce 2.2s var(--ease) infinite; }
 @keyframes desce { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
-.pausa { position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: clamp(110px, 15vh, 160px); z-index: 2; background: rgba(7,30,51,.45); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .55em 1.1em; font: 400 .85rem var(--sans); cursor: pointer; backdrop-filter: blur(6px); }
 
 .ondas { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(50px, 8vw, 110px); overflow: hidden; z-index: 1; }
 .ondas .o { transform-box: fill-box; animation: mare 24s linear infinite; }
@@ -664,3 +663,7 @@ html { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .mapa-site details::details-content { transition: none; } }
 
 @media (max-width: 760px) { .numeros-home { grid-template-columns: 1fr 1fr; } }
+
+/* vídeos de fundo sem nenhum controle nativo (iOS/Android) */
+video[data-video] { pointer-events: none; }
+video[data-video]::-webkit-media-controls, video[data-video]::-webkit-media-controls-start-playback-button, video[data-video]::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }

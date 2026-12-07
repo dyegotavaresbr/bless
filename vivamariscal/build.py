@@ -299,7 +299,7 @@ def card(c, prefix, cls=""):
 
 def video(c, prefix, cls="fundo"):
     v = c["video"]
-    return f"""<video class="{cls}" autoplay muted loop playsinline preload="auto" poster="{prefix}{poster(c)}" data-video>
+    return f"""<video class="{cls}" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="{prefix}{poster(c)}" data-video>
   <source src="{prefix}assets/video/{v}-mobile.mp4" type="video/mp4" media="(max-width: 760px)">
   <source src="{prefix}assets/video/{v}.mp4" type="video/mp4">
 </video>"""
@@ -347,7 +347,7 @@ def home():
 <main id="conteudo">
 <section class="heroi heroi-home" id="inicio" data-tom="escuro">
   <div class="heroi-midia">
-    <video class="fundo" autoplay muted loop playsinline preload="auto" poster="assets/img/cristal-pool.jpg" data-video>
+    <video class="fundo" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="assets/img/cristal-pool.jpg" data-video>
       <source src="assets/video/hero.mp4" type="video/mp4">
     </video>
   </div>
@@ -476,7 +476,6 @@ def pagina_casa(c):
     </div>
   </div>
   <span class="bando" aria-hidden="true">{gaivotas(3)}</span>
-  <button class="pausa" type="button" data-pausa aria-pressed="false">Pausar vídeo</button>
   {WAVES}
 </section>
 

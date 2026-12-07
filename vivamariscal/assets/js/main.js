@@ -29,19 +29,15 @@
   /* troca de estado com View Transition quando o navegador suporta */
   const transicao = (fn) => (!reduz && document.startViewTransition ? document.startViewTransition(fn) : (fn(), null));
 
-  /* vídeos: respeita movimento reduzido; botão de pausa */
+  /* vídeos de fundo: sempre em autoplay, mudos e em loop, sem controles */
   $$("[data-video]").forEach((v) => {
-    if (reduz) { v.removeAttribute("autoplay"); v.pause(); }
-    else v.play().catch(() => {});
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    const tocar = () => v.play().catch(() => {});
+    tocar();
+    v.addEventListener("pause", () => { if (!document.hidden) tocar(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tocar(); });
+    ["touchstart", "click", "scroll"].forEach((ev) => window.addEventListener(ev, tocar, { once: true, passive: true }));
   });
-  const pausa = $("[data-pausa]");
-  if (pausa) {
-    const v = $("[data-video]");
-    pausa.addEventListener("click", () => {
-      if (v.paused) { v.play(); pausa.textContent = "Pausar vídeo"; pausa.setAttribute("aria-pressed", "false"); }
-      else { v.pause(); pausa.textContent = "Tocar vídeo"; pausa.setAttribute("aria-pressed", "true"); }
-    });
-  }
 
   /* filtro por praia */
   $$("[data-filtro]").forEach((b) =>
