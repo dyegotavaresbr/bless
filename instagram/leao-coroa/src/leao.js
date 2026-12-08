@@ -77,8 +77,8 @@ scene.background = canvasTexture(64, 512, (g, w, h) => {
 // Luzes (dão o brilho de borda além do env)
 scene.add(new THREE.HemisphereLight(0x9c85ff, 0x0a0816, 0.6));
 const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 8, 6); scene.add(key);
-const rimV = new THREE.PointLight(C.violeta, 60, 14); rimV.position.set(-3.5, 3, -2.5); scene.add(rimV);
-const rimL = new THREE.PointLight(C.lima, 25, 10); rimL.position.set(3.5, 1.2, -2); scene.add(rimL);
+const rimV = new THREE.PointLight(C.violeta, 35, 12); rimV.position.set(-3.5, 3, -2.5); scene.add(rimV);
+const rimL = new THREE.PointLight(C.lima, 7, 8); rimL.position.set(3.5, 1.2, -2); scene.add(rimL);
 const crownLight = new THREE.PointLight(0xffb52e, 0, 6); scene.add(crownLight);
 
 /* ---------------- Chão espelhado + HUD tecnológico ---------------- */
@@ -134,15 +134,15 @@ const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMa
     g.beginPath(); g.arc(w / 2, h / 2, w * 0.37, 0, Math.PI * 2); g.stroke();
   }),
 }));
-halo.position.set(0, 2.4, -2.2); scene.add(halo);
+halo.position.set(0, 2.1, -2.2); scene.add(halo);
 
 /* ---------------- O leão (arte frontal com relevo 3D real) ---------------- */
 // A arte do leão vira uma malha subdividida deslocada por um mapa de profundidade:
 // ao balançar, focinho, coroa e juba têm parallax de verdade.
 const lionRig = new THREE.Group(); scene.add(lionRig);
 const lion = new THREE.Group(); lionRig.add(lion);
-const LH = 3.55, LW = LH * 1024 / 1280;
-const LION_Y = 2.12;
+const LH = 3.65, LW = LH * 1024 / 1280;
+const LION_Y = 1.72; // patas no chão
 const lionU = {
   map: { value: null }, depthMap: { value: null }, uRelief: { value: 0 }, uSweep: { value: -1 },
   uFlash: { value: 0 }, uEye: { value: 0 }, uAlpha: { value: 0 },
@@ -164,10 +164,10 @@ const lionMat = new THREE.ShaderMaterial({
       float l = max(c.r, max(c.g, c.b));
       // faixa de brilho diagonal correndo pelo metal
       float band = exp(-pow((vUv.x * 0.8 + (1.0 - vUv.y) * 0.6 - uSweep) * 6.0, 2.0));
-      vec3 col = c.rgb * (0.8 + uFlash * 0.22) + band * pow(l, 2.2) * vec3(1.0, 0.93, 0.78) * 1.1;
+      vec3 col = c.rgb * (0.8 + uFlash * 0.12) + band * pow(l, 2.4) * vec3(1.0, 0.93, 0.78) * 0.55;
       // olhos de ametista acendendo
-      float eye = spot(vUv, vec2(0.396, 0.633), 2600.0) + spot(vUv, vec2(0.606, 0.633), 2600.0);
-      col += eye * uEye * vec3(0.55, 0.25, 1.0) * 1.6;
+      float eye = spot(vUv, vec2(0.4365, 0.7695), 6000.0) + spot(vUv, vec2(0.5635, 0.7695), 6000.0);
+      col += eye * uEye * vec3(0.55, 0.25, 1.0) * 0.9;
       gl_FragColor = vec4(col, c.a * uAlpha);
       #include <colorspace_fragment>
     }`,
@@ -178,7 +178,7 @@ lion.position.y = LION_Y;
 
 // posição (px da arte 1024x1280) → coordenadas locais do leão
 const px = (x, y, z = 0.25) => new THREE.Vector3((x / 1024 - 0.5) * LW, (0.5 - y / 1280) * LH, z);
-const CROWN = px(512, 160, 0.3);
+const CROWN = px(512, 110, 0.3);
 
 // Brilhos (estrelas) nas joias da coroa
 const starTex = canvasTexture(128, 128, (g, w) => {
@@ -189,20 +189,24 @@ const starTex = canvasTexture(128, 128, (g, w) => {
   g.beginPath(); g.moveTo(c, 0); g.lineTo(c + 4, c); g.lineTo(c, w); g.lineTo(c - 4, c); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(0, c); g.lineTo(c, c - 4); g.lineTo(w, c); g.lineTo(c, c + 4); g.closePath(); g.fill();
 });
-const sparkles = [[257, 120], [350, 95], [512, 48], [672, 95], [766, 120], [512, 160], [512, 1018], [330, 240], [700, 240]].map(([x, y], i) => {
+const sparkles = [[330, 100], [397, 75], [512, 30], [627, 75], [694, 100], [512, 112], [410, 135], [612, 135], [512, 628]].map(([x, y], i) => {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }));
   s.position.copy(px(x, y, 0.35)); s.userData.phase = i * 1.37; s.userData.big = i === 2 || i === 5;
   lion.add(s); return s;
 });
 
-/* ---------------- iPhones ---------------- */
+/* ---------------- iPhones 18 Pro, 18 Pro Max e iPhone Duo ---------------- */
+// 18 Pro / Pro Max: unibody de alumínio, platô de câmera de ponta a ponta, 3 câmeras + flash/LiDAR.
+// Cores: Black, Silver, Glacier, Burgundy. Duo: dobrável estilo passaporte, titânio polido, Night Sky / Star White.
 const FINISH = {
-  roxo:   { frame: 0x6d5a9e, back: 0x3d2f66 },
-  ouro:   { frame: 0xe8c98a, back: 0xf3e3c3 },
-  prata:  { frame: 0xd7d9de, back: 0xeceef2 },
-  grafite:{ frame: 0x4a4a52, back: 0x1d1d22 },
-  menta:  { frame: 0xa6d8c6, back: 0xcfeee2 },
+  black:    { body: 0x2b2b30, glass: 0x1f1f24 },
+  silver:   { body: 0xd8dadf, glass: 0xe9ebee },
+  glacier:  { body: 0xbfd3df, glass: 0xd6e4ec },
+  burgundy: { body: 0x5a1a2a, glass: 0x4a1522 },
+  nightsky: { body: 0x232a45, glass: 0x161b2e },
+  starwhite:{ body: 0xe9e5dc, glass: 0xf2efe8 },
 };
+const MODEL = { pro: { w: 0.72, h: 1.48, r: 0.13 }, max: { w: 0.79, h: 1.62, r: 0.14 } };
 
 function roundedRect(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -211,38 +215,73 @@ function roundedRect(w, h, r) {
   s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
 }
-function planeFromShape(shape, w, h) {
+function planeFromShape(shape, w, h, u0 = 0, u1 = 1) {
   const g = new THREE.ShapeGeometry(shape, 12), p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  for (let i = 0; i < p.count; i++) uv.setXY(i, u0 + (p.getX(i) / w + 0.5) * (u1 - u0), p.getY(i) / h + 0.5);
+  return g;
+}
+const extrudeRR = (w, h, r, d, bevel = 0.01) => new THREE.ExtrudeGeometry(roundedRect(w - bevel * 2, h - bevel * 2, r), {
+  depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10,
+}).translate(0, 0, -d / 2);
+
+const lensRingMat = new THREE.MeshPhysicalMaterial({ color: 0x8d8d96, metalness: 1, roughness: 0.18 });
+const lensGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x04040a, metalness: 0.2, roughness: 0, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.8, envMapIntensity: 1.6 });
+const flashMat = new THREE.MeshPhysicalMaterial({ color: 0xf3ead2, roughness: 0.25, emissive: 0x332a10 });
+const screenMat = tex => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xbdbdbd });
+const alu = c => new THREE.MeshPhysicalMaterial({ color: c, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.75 });
+function lens(parent, x, y, z, r = 0.068) {
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 0.03, 40).rotateX(Math.PI / 2), lensRingMat);
+  ring.position.set(x, y, z); parent.add(ring);
+  const gl = new THREE.Mesh(new THREE.CircleGeometry(r * 0.72, 40), lensGlassMat); gl.position.set(x, y, z + 0.0155); parent.add(gl);
+}
+
+// 18 Pro / 18 Pro Max
+function makeSlab(kind, finish, screenTex) {
+  const { w, h, r } = MODEL[kind], f = FINISH[finish], d = 0.066, g = new THREE.Group();
+  g.add(new THREE.Mesh(extrudeRR(w, h, r, d), alu(f.body)));
+  const screen = new THREE.Mesh(planeFromShape(roundedRect(w - 0.04, h - 0.04, r - 0.02), w - 0.04, h - 0.04), screenMat(screenTex));
+  screen.position.z = d / 2 + 0.011; g.add(screen);
+  const back = new THREE.Group(); back.rotation.y = Math.PI; back.position.z = -d / 2 - 0.011; g.add(back);
+  // janela de vidro na parte de baixo da traseira
+  const glassH = h * 0.62;
+  const glass = new THREE.Mesh(planeFromShape(roundedRect(w - 0.1, glassH, r - 0.05), w - 0.1, glassH),
+    new THREE.MeshPhysicalMaterial({ color: f.glass, metalness: 0.15, roughness: 0.22, clearcoat: 1, envMapIntensity: 1 }));
+  glass.position.set(0, -h / 2 + glassH / 2 + 0.06, 0.001); back.add(glass);
+  // platô de câmera de ponta a ponta
+  const plH = h * 0.27, plY = h / 2 - plH / 2 - 0.018;
+  const plateau = new THREE.Mesh(extrudeRR(w - 0.03, plH, 0.1, 0.026, 0.008), alu(f.body));
+  plateau.position.set(0, plY, 0.013); back.add(plateau);
+  const z = 0.03, lx = -w / 2 + 0.15;
+  lens(back, lx, plY + 0.085, z); lens(back, lx, plY - 0.085, z); lens(back, lx + 0.15, plY, z);
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(0.03, 24), flashMat); fl.position.set(w / 2 - 0.12, plY + 0.06, z); back.add(fl);
+  const lidar = new THREE.Mesh(new THREE.CircleGeometry(0.026, 24), lensGlassMat); lidar.position.set(w / 2 - 0.12, plY - 0.06, z); back.add(lidar);
   return g;
 }
 
-const PW = 0.74, PH = 1.56, PD = 0.07, PR = 0.13;
-const phoneBodyGeo = new THREE.ExtrudeGeometry(roundedRect(PW - 0.02, PH - 0.02, PR), {
-  depth: PD, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 10,
-}).translate(0, 0, -PD / 2);
-const screenGeo = planeFromShape(roundedRect(PW - 0.05, PH - 0.05, PR - 0.02), PW - 0.05, PH - 0.05);
-const backGeo = planeFromShape(roundedRect(PW - 0.03, PH - 0.03, PR - 0.01), PW - 0.03, PH - 0.03);
-const bumpGeo = new THREE.ExtrudeGeometry(roundedRect(0.34, 0.34, 0.08), { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
-const lensGeo = new THREE.CylinderGeometry(0.062, 0.066, 0.035, 32).rotateX(Math.PI / 2);
-const glassGeo = new THREE.CircleGeometry(0.046, 32);
-const lensRingMat = new THREE.MeshPhysicalMaterial({ color: 0x9a9aa6, metalness: 1, roughness: 0.2 });
-const lensGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x050510, metalness: 0.2, roughness: 0, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.8, envMapIntensity: 2 });
-
-function makePhone(finishName, screenTex) {
-  const f = FINISH[finishName], g = new THREE.Group();
-  g.add(new THREE.Mesh(phoneBodyGeo, new THREE.MeshPhysicalMaterial({ color: f.frame, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 })));
-  const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false, color: 0xd6d6d6 }));
-  screen.position.z = PD / 2 + 0.0135; g.add(screen);
-  const back = new THREE.Mesh(backGeo, new THREE.MeshPhysicalMaterial({ color: f.back, metalness: 0.1, roughness: 0.35, clearcoat: 1, envMapIntensity: 1 }));
-  back.rotation.y = Math.PI; back.position.z = -PD / 2 - 0.0135; g.add(back);
-  const cam = new THREE.Group(); cam.rotation.y = Math.PI; cam.position.set(0.16, 0.5, -PD / 2 - 0.014); g.add(cam);
-  const bump = new THREE.Mesh(bumpGeo, new THREE.MeshPhysicalMaterial({ color: f.back, metalness: 0.4, roughness: 0.15, clearcoat: 1 }));
-  cam.add(bump);
-  [[-0.075, 0.075], [-0.075, -0.075], [0.075, 0]].forEach(([x, y]) => {
-    const ring = new THREE.Mesh(lensGeo, lensRingMat); ring.position.set(x, y, 0.035); cam.add(ring);
-    const gl = new THREE.Mesh(glassGeo, lensGlassMat); gl.position.set(x, y, 0.054); cam.add(gl);
-  });
+// iPhone Duo: dois painéis passaporte com dobradiça; tela interna contínua
+const DUO = { w: 0.7, h: 1.0, r: 0.1, d: 0.036 };
+function makeDuo(finish, innerTex, coverTex) {
+  const f = FINISH[finish], g = new THREE.Group();
+  const frame = new THREE.MeshPhysicalMaterial({ color: f.body, metalness: 1, roughness: 0.07, envMapIntensity: 1.6 }); // titânio espelhado
+  const panel = (side) => {
+    const p = new THREE.Group();
+    const body = new THREE.Mesh(extrudeRR(DUO.w, DUO.h, DUO.r, DUO.d, 0.008), frame);
+    body.position.x = side * DUO.w / 2; p.add(body);
+    const sw = DUO.w - 0.03, sh = DUO.h - 0.04;
+    const inner = new THREE.Mesh(planeFromShape(roundedRect(sw, sh, DUO.r - 0.02), sw, sh, side < 0 ? 0 : 0.5, side < 0 ? 0.5 : 1), screenMat(innerTex));
+    inner.position.set(side * DUO.w / 2, 0, DUO.d / 2 + 0.009); p.add(inner);
+    const back = new THREE.Group(); back.rotation.y = Math.PI; back.position.set(side * DUO.w / 2, 0, -DUO.d / 2 - 0.009); p.add(back);
+    if (side > 0) { // tela externa no painel direito
+      const cv = new THREE.Mesh(planeFromShape(roundedRect(sw - 0.04, sh - 0.04, DUO.r - 0.03), sw - 0.04, sh - 0.04), screenMat(coverTex)); back.add(cv);
+    } else { // vidro + duas câmeras no painel esquerdo
+      back.add(new THREE.Mesh(planeFromShape(roundedRect(sw, sh, DUO.r - 0.02), sw, sh), new THREE.MeshPhysicalMaterial({ color: f.glass, metalness: 0.2, roughness: 0.15, clearcoat: 1 })));
+      const pill = new THREE.Mesh(extrudeRR(0.17, 0.33, 0.08, 0.02, 0.006), frame); pill.position.set(-sw / 2 + 0.13, sh / 2 - 0.22, 0.012); back.add(pill);
+      lens(back, -sw / 2 + 0.13, sh / 2 - 0.15, 0.03, 0.058); lens(back, -sw / 2 + 0.13, sh / 2 - 0.29, 0.03, 0.058);
+    }
+    return p;
+  };
+  const L = panel(-1), R = panel(1); g.add(L, R);
+  g.userData.fold = a => { L.rotation.y = a / 2; R.rotation.y = -a / 2; }; // a = 0 aberto plano, π fechado
   return g;
 }
 
@@ -253,13 +292,13 @@ const pPos = new Float32Array(PCOUNT * 3), pCol = new Float32Array(PCOUNT * 3), 
 const pal = [new THREE.Color(C.violeta), new THREE.Color(C.lima), new THREE.Color(C.ouro), new THREE.Color(C.lavanda)];
 for (let i = 0; i < PCOUNT; i++) {
   pPos.set([(rnd() - 0.5) * 16, rnd() * 9, (rnd() - 0.7) * 10], i * 3);
-  const c = pal[(rnd() * pal.length) | 0]; pCol.set([c.r * 2, c.g * 2, c.b * 2], i * 3);
+  const c = pal[(rnd() * pal.length) | 0]; pCol.set([c.r * 1.3, c.g * 1.3, c.b * 1.3], i * 3);
   pSpd[i] = 0.15 + rnd() * 0.45;
 }
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
 pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
 const dotTex = canvasTexture(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(0.3, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.06, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.05, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
 scene.add(particles);
 
 // Explosão dourada do pouso
@@ -274,7 +313,7 @@ scene.add(burst);
 const composer = new EffectComposer(renderer);
 composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.45, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.3, 0.4, 0.93);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -294,25 +333,29 @@ let t0 = 0;
 
 async function init() {
   await document.fonts.ready;
-  const [lionImg, depthImg] = await Promise.all([loadImage('img/leao-frente.webp'), loadImage('img/leao-profundidade.png')]);
+  const [lionImg, depthImg] = await Promise.all([loadImage('img/leao-corpo.webp'), loadImage('img/leao-corpo-profundidade.png')]);
   const tex = new THREE.Texture(lionImg); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
   const dtex = new THREE.Texture(depthImg); dtex.needsUpdate = true;
   lionU.map.value = tex; lionU.depthMap.value = dtex;
-  const screens = [screenLock, screenLion, screenApps, screenCrown].map(fn => canvasTexture(600, 1300, (g, w, h) => fn(g, w, h, lionImg)));
-  screens.forEach(t => { t.anisotropy = 8; });
+  const screens = {
+    lock: canvasTexture(600, 1300, screenLock), lion: canvasTexture(600, 1300, (g, w, h) => screenLion(g, w, h, lionImg)),
+    apps: canvasTexture(600, 1300, screenApps), crown: canvasTexture(600, 1300, screenCrown),
+    duo: canvasTexture(1400, 1000, (g, w, h) => screenDuo(g, w, h, lionImg)), cover: canvasTexture(600, 840, screenCover),
+  };
+  Object.values(screens).forEach(t => { t.anisotropy = 8; });
 
-  // posição final, finish, tela, fase
+  // posição final, rotação, modelo, cor, tela (rotação y ≈ π mostra a traseira com as câmeras)
   const layout = [
-    { p: [-2.45, 3.0, -2.2], r: [0.12, 0.5, 0.14], f: 'roxo', s: 0 },
-    { p: [-1.85, 0.85, 0.4], r: [-0.05, 0.55, -0.12], f: 'prata', s: 2 },
-    { p: [2.2, 3.05, -2.0], r: [0.12, -0.55, -0.14], f: 'ouro', s: 1 },
-    { p: [1.8, 0.85, 0.3], r: [-0.05, -0.6, 0.12], f: 'grafite', s: 3 },
-    { p: [-1.25, 4.15, -6], r: [0.2, 0.3, 0.2], f: 'menta', s: 2 },
-    { p: [1.5, 4.3, -6.5], r: [0.2, -0.35, -0.18], f: 'roxo', s: 0 },
+    { p: [1.85, 3.2, -1.9], r: [0.08, -0.3, 0.06], mk: () => makeDuo('nightsky', screens.duo, screens.cover), fold: 0.75 },
+    { p: [-2.2, 3.05, -1.8], r: [0.1, 0.5, 0.12], mk: () => makeSlab('max', 'burgundy', screens.lion) },
+    { p: [-1.72, 1.0, 0.1], r: [-0.05, Math.PI - 0.7, -0.1], mk: () => makeSlab('pro', 'silver', screens.apps) },
+    { p: [1.72, 1.0, 0.0], r: [-0.05, Math.PI + 0.7, 0.1], mk: () => makeSlab('max', 'glacier', screens.crown) },
+    { p: [-1.25, 4.2, -6], r: [0.2, 0.3, 0.2], mk: () => makeDuo('starwhite', screens.duo, screens.cover), fold: Math.PI },
+    { p: [1.5, 4.3, -6.5], r: [0.2, -0.35, -0.18], mk: () => makeSlab('pro', 'black', screens.lock) },
   ];
   phones = layout.map((L, i) => {
-    const ph = makePhone(L.f, screens[L.s]);
-    ph.userData = { ...L, phase: i * 1.7, from: new THREE.Vector3(L.p[0] * 2.4, L.p[1] + 4, L.p[2] - 3) };
+    const ph = L.mk();
+    ph.userData = { ...ph.userData, ...L, fold: L.fold, foldFn: ph.userData.fold, phase: i * 1.7, from: new THREE.Vector3(L.p[0] * 2.4, L.p[1] + 4, L.p[2] - 3) };
     scene.add(ph); return ph;
   });
 
@@ -360,13 +403,11 @@ function render() {
 
   // leão: surge de baixo, ganha relevo e balança (parallax real do relevo)
   const e = st.intro;
-  lionRig.position.y = (1 - e) * -0.9;
-  lionRig.scale.setScalar(0.85 + e * 0.15);
+  lionRig.scale.setScalar(0.9 + e * 0.1);
   lionU.uAlpha.value = Math.min(1, e * 1.6);
   lionU.uRelief.value = 0.15 + e * 0.6;
-  lion.rotation.y = (1 - e) * 0.6 + Math.sin(t * 0.6) * 0.2;
-  lion.rotation.x = Math.sin(t * 0.45) * 0.05 - 0.03;
-  lion.position.y = LION_Y + Math.sin(t * 1.1) * 0.05;
+  lion.rotation.y = (1 - e) * 0.5 + Math.sin(t * 0.6) * 0.16;
+  lion.rotation.x = Math.sin(t * 0.45) * 0.025;
   lionU.uSweep.value = st.sweep;
   lionU.uFlash.value = st.flash;
   lionU.uEye.value = st.eye * (0.75 + Math.sin(t * 2.2) * 0.25);
@@ -374,19 +415,19 @@ function render() {
   // brilhos das joias
   sparkles.forEach(s => {
     const k = Math.max(0, Math.sin(t * 2.4 + s.userData.phase)) ** 6;
-    const base = s.userData.big ? 0.55 : 0.32;
-    s.material.opacity = Math.min(1, (k + st.flash) * Math.min(1, e * 2));
-    s.scale.setScalar(base * (0.5 + k * 0.9) + st.flash * 0.6);
+    const base = s.userData.big ? 0.4 : 0.22;
+    s.material.opacity = Math.min(1, (k + st.flash)) * 0.55 * Math.min(1, e * 2);
+    s.scale.setScalar(base * (0.5 + k * 0.8) + st.flash * 0.25);
     s.material.rotation = t * 0.6;
   });
   lion.localToWorld(v3.copy(CROWN));
   crownLight.position.set(v3.x, v3.y + 0.4, v3.z + 1);
-  crownLight.intensity = 4 + st.flash * 40;
+  crownLight.intensity = 3 + st.flash * 15;
 
   // onda de choque no chão + explosão dourada saindo da coroa
   shock.scale.setScalar(0.2 + st.shock * 5.5);
-  shock.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.9 : 0;
-  burst.material.opacity = st.shock > 0 ? (1 - st.shock) : 0;
+  shock.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.5 : 0;
+  burst.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.6 : 0;
   if (st.shock > 0) {
     const k = st.shock;
     for (let i = 0; i < BURST; i++) {
@@ -395,12 +436,12 @@ function render() {
     }
     bGeo.attributes.position.needsUpdate = true;
   }
-  bloom.strength = 0.45 + st.flash * 0.35;
+  bloom.strength = 0.3 + st.flash * 0.15;
 
   // HUD e halo
   hud.rotation.z = t * 0.18;
   hud.material.opacity = 0.35 + st.hud * 0.65;
-  halo.material.opacity = 0.45 + st.hud * 0.4 + Math.sin(t * 1.3) * 0.08;
+  halo.material.opacity = 0.3 + st.hud * 0.25 + Math.sin(t * 1.3) * 0.05;
   halo.rotation.z = -t * 0.1;
 
   // iPhones flutuando
@@ -412,6 +453,7 @@ function render() {
       THREE.MathUtils.lerp(d.from.y, d.p[1], e) + Math.sin(t * 0.9 + d.phase) * 0.12,
       THREE.MathUtils.lerp(d.from.z, d.p[2], e));
     ph.rotation.set(d.r[0] + Math.sin(t * 0.7 + d.phase) * 0.08, d.r[1] + (1 - e) * 3 + Math.sin(t * 0.45 + d.phase) * 0.35, d.r[2]);
+    if (d.fold !== undefined) d.foldFn(d.fold < 3 ? d.fold + Math.sin(t * 0.8 + d.phase) * 0.25 : d.fold); // Duo abre e fecha de leve
   });
 
   // partículas subindo
@@ -424,7 +466,7 @@ function loop() { render(); requestAnimationFrame(loop); }
 window.__render = render;
 
 /* ---------------- Telas dos iPhones (canvas 2D) ---------------- */
-function island(g, w) { g.fillStyle = '#000'; rr(g, w / 2 - 78, 30, 156, 44, 22); g.fill(); }
+function island(g, w) { g.fillStyle = '#000'; rr(g, w / 2 - 56, 30, 112, 38, 19); g.fill(); }
 function statusBar(g, w, color = '#fff') {
   g.fillStyle = color; g.font = '600 26px Inter'; g.textBaseline = 'middle'; g.fillText('10:08', 58, 52);
   [0, 1, 2, 3].forEach(i => { g.fillRect(w - 150 + i * 9, 62 - i * 5, 6, 6 + i * 5); });
@@ -480,6 +522,26 @@ function screenCrown(g, w, h) {
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = 'italic 400 84px "Instrument Serif"'; g.fillText('O rei da', w / 2, 760);
   g.font = '800 80px "Bricolage Grotesque"'; g.fillStyle = '#ffc23d'; g.fillText('tecnologia', w / 2, 850);
   g.fillStyle = 'rgba(255,255,255,.8)'; rr(g, w / 2 - 70, h - 34, 140, 8, 4); g.fill();
+}
+function screenDuo(g, w, h, img) { // tela interna do iPhone Duo (aberta, paisagem)
+  const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, '#2a1a5c'); r.addColorStop(0.5, '#3b3167'); r.addColorStop(1, '#0a0816');
+  g.fillStyle = r; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * 0.27, h * 0.55, 0, w * 0.27, h * 0.55, h * 0.6); glow.addColorStop(0, 'rgba(139,92,246,.7)'); glow.addColorStop(1, 'rgba(139,92,246,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.drawImage(img, w * 0.27 - 330, 70, 660, 825);
+  g.textAlign = 'left'; g.fillStyle = '#d4ff3a'; g.font = '600 34px Inter'; g.fillText('B L E S S   M U L T I M A R C A S', 760, 300);
+  g.fillStyle = '#fff'; g.font = '800 96px "Bricolage Grotesque"'; g.fillText('iPhone Duo', 760, 420);
+  g.font = 'italic 400 70px "Instrument Serif"'; g.fillStyle = '#ffc23d'; g.fillText('dobrável e de rei.', 760, 510);
+  g.font = '500 34px Inter'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('18 Pro  ·  18 Pro Max  ·  Duo', 760, 600);
+  g.fillStyle = '#d4ff3a'; rr(g, 760, 660, 300, 80, 40); g.fill();
+  g.fillStyle = '#0a0816'; g.font = '700 34px "Bricolage Grotesque"'; g.fillText('Garanta o seu', 800, 712);
+}
+function screenCover(g, w, h) { // tela externa do Duo fechado
+  aurora(g, w, h, 'rgba(62,230,181,0.6)', 'rgba(139,92,246,0.9)', '#120e24');
+  g.fillStyle = '#000'; rr(g, w / 2 - 50, 24, 100, 32, 16); g.fill();
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 170px "Bricolage Grotesque"'; g.fillText('10:08', w / 2, 330);
+  g.font = '500 30px Inter'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('terça-feira, 8 de dezembro', w / 2, 400);
+  drawCrownGlyph(g, w / 2, 620, 60, '#ffc23d');
 }
 function drawCrownGlyph(g, cx, cy, s, color) {
   g.fillStyle = color; g.beginPath();
