@@ -1,0 +1,13 @@
+{
+  "name": "bless-leao-coroa",
+  "private": true,
+  "description": "Post Instagram: leão 3D da Bless Multimarcas com coroa dourada",
+  "scripts": {
+    "build": "esbuild src/leao.js --bundle --format=esm --minify --outfile=leao.bundle.js",
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
