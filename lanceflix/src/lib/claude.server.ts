@@ -3,8 +3,9 @@ import { getRequest } from "@tanstack/react-start/server";
 
 // Modelo da Lia e do orientador de compra.
 export const CLAUDE_MODEL = "claude-opus-5-5";
-// Pelo Vercel AI Gateway usamos o Haiku, que cabe no crédito grátis mensal (limite de US$ 5 na Vercel).
-export const GATEWAY_MODEL = "anthropic/claude-haiku-5.5";
+// Pelo Vercel AI Gateway usamos um modelo do plano grátis (o Claude exige créditos pagos lá).
+// Troque por "anthropic/claude-haiku-5.5" se comprar créditos do gateway.
+export const GATEWAY_MODEL = process.env["AI_GATEWAY_MODEL"] || "google/gemini-2.5-flash";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 
 let directClient: Anthropic | undefined;
@@ -41,25 +42,33 @@ export async function claudeJson(opts: {
   maxTokens: number;
 }): Promise<{ text: string } | { error: "refusal" | "rate_limit" | "credits" | "unavailable" | "incomplete" }> {
   try {
-    const request = {
-      max_tokens: opts.maxTokens,
-      output_config: { effort: "low" as const, format: { type: "json_schema" as const, schema: opts.schema } },
-      system: opts.system,
-      messages: opts.messages,
-    };
     const { client, gateway } = resolveClient();
-    // O gateway já faz failover entre provedores; na API direta usamos o fallback do servidor.
-    const response = gateway
-      ? await client.messages.create({ ...request, model: GATEWAY_MODEL })
-      : await client.beta.messages.create({
-          ...request,
-          model: CLAUDE_MODEL,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
-        });
+    let response;
+    if (gateway) {
+      // Modelos de outros provedores: o formato JSON também vai no prompt, e a resposta é limpa antes do parse.
+      const system = `${opts.system}\n\nResponda somente com um objeto JSON válido (sem markdown) que siga este JSON Schema:\n${JSON.stringify(opts.schema)}`;
+      const base = { model: GATEWAY_MODEL, max_tokens: opts.maxTokens, system, messages: opts.messages };
+      try {
+        response = await client.messages.create({ ...base, output_config: { format: { type: "json_schema", schema: opts.schema } } });
+      } catch (error) {
+        if (!(error instanceof Anthropic.BadRequestError)) throw error;
+        response = await client.messages.create(base);
+      }
+    } else {
+      // Na API direta usamos o fallback do servidor.
+      response = await client.beta.messages.create({
+        model: CLAUDE_MODEL,
+        max_tokens: opts.maxTokens,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "low", format: { type: "json_schema", schema: opts.schema } },
+        system: opts.system,
+        messages: opts.messages,
+      });
+    }
     if (response.stop_reason === "refusal") return { error: "refusal" };
     if (response.stop_reason === "max_tokens") return { error: "incomplete" };
-    const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+    const text = extractJson(response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join(""));
     return text ? { text } : { error: "incomplete" };
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) return { error: "rate_limit" };
@@ -69,4 +78,12 @@ export async function claudeJson(opts: {
     } else console.error("Claude unavailable", error instanceof Error ? error.message : "");
     return { error: "unavailable" };
   }
+}
+
+/** Remove cercas de código e texto em volta do objeto JSON. */
+export function extractJson(raw: string): string {
+  const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
 }
