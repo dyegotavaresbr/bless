@@ -1,15 +1,14 @@
 # Leão 3D com coroa dourada · Bless Multimarcas
 
-Post animado para o Instagram (1080×1350, 4:5). O leão é o símbolo da marca (`site/img/leao-linha.webp`) vetorizado e extrudado em 3D. Por cima dele, uma coroa dourada com joias, iPhones flutuando, um HUD e circuitos de tecnologia.
+Post animado para o Instagram (1080×1350, 4:5). O leão é de frente, em metal (ouro e cromado) e com coroa brilhante de diamantes e ametista. A arte foi gerada por IA no Figma, a partir das referências enviadas, e fica em `img/leao-frente.webp`. Na cena, ela vira uma malha 3D deslocada por um mapa de profundidade (`img/leao-profundidade.png`), por isso focinho, coroa e juba têm parallax real quando o leão balança. Em volta: iPhones flutuando, HUD, circuitos e chão espelhado.
 
 - **Three.js**: cena 3D, chão espelhado e bloom.
-- **Motion** (`vendor/motion.js`): toda a coreografia. A coroa cai girando e pousa com onda de choque. Os textos entram em seguida e o "Bless" dourado ganha um reflexo.
+- **Motion** (`vendor/motion.js`): toda a coreografia. O leão surge e ganha relevo, a coroa acende com flash e onda de choque, os olhos de ametista brilham e um reflexo corre pelo metal. Os textos entram em seguida e o "Bless" dourado ganha um brilho.
 
 ## Arquivos
 - `saida/leao-coroa.mp4`: vídeo pronto para postar (10 s, 30 fps).
 - `index.html`: versão ao vivo. Para abrir, sirva a pasta: `npx http-server .`
 - `src/leao.js`: cena e animação. Depois de editar, rode `npm run build`.
-- `src/lion-paths.js`: contornos do leão e da coroa, gerados a partir da logo.
 
 ## Editar textos
 Os textos ficam em `index.html` (headline, subtítulo, CTA e chips). As telas dos iPhones ficam em `src/leao.js`, nas funções `screenLock`, `screenLion`, `screenApps` e `screenCrown`.

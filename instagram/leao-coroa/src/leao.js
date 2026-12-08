@@ -1,13 +1,11 @@
 // Bless Multimarcas — Leão 3D com coroa dourada (post Instagram 1080x1350)
 // Three.js para a cena 3D, Motion (window.Motion) para toda a coreografia.
 import * as THREE from 'three';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { BODY, CROWN } from './lion-paths.js';
 
 const { animate, stagger } = window.Motion;
 const W = 1080, H = 1350;
@@ -136,83 +134,65 @@ const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMa
     g.beginPath(); g.arc(w / 2, h / 2, w * 0.37, 0, Math.PI * 2); g.stroke();
   }),
 }));
-halo.position.set(0, 1.5, -2.2); scene.add(halo);
+halo.position.set(0, 2.4, -2.2); scene.add(halo);
 
-/* ---------------- O leão ---------------- */
-const lionRig = new THREE.Group(); scene.add(lionRig);   // entrada + balanço
+/* ---------------- O leão (arte frontal com relevo 3D real) ---------------- */
+// A arte do leão vira uma malha subdividida deslocada por um mapa de profundidade:
+// ao balançar, focinho, coroa e juba têm parallax de verdade.
+const lionRig = new THREE.Group(); scene.add(lionRig);
 const lion = new THREE.Group(); lionRig.add(lion);
-
-const LION_W = 3.2;
-const S = LION_W / 1720;          // largura útil do traçado em px → unidades
-const ORIGIN = { x: 880, y: 1555 }; // centro-x e pés do leão no viewBox
-
-function extrude(paths, depth, bevel) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${paths.map(d => `<path fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
-  const shapes = new SVGLoader().parse(svg).paths.flatMap(p => SVGLoader.createShapes(p));
-  const geo = new THREE.ExtrudeGeometry(shapes, {
-    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 5, curveSegments: 18,
-  });
-  // SVG (y para baixo) → mundo (y para cima), pés no chão, centrado em x e z
-  const m = new THREE.Matrix4().makeScale(S, -S, S).multiply(new THREE.Matrix4().makeTranslation(-ORIGIN.x, -ORIGIN.y, -depth / 2));
-  geo.applyMatrix4(m);
-  // escala negativa inverte a ordem dos triângulos: desfaz
-  const idx = geo.index;
-  if (idx) { for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a); } }
-  else { const pos = geo.attributes; for (const k in pos) { const at = pos[k], n = at.itemSize; for (let i = 0; i < at.count; i += 3) for (let c = 0; c < n; c++) { const t = at.array[(i + 1) * n + c]; at.array[(i + 1) * n + c] = at.array[(i + 2) * n + c]; at.array[(i + 2) * n + c] = t; } } }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-const chrome = new THREE.MeshPhysicalMaterial({
-  color: 0xe9e4ff, metalness: 1, roughness: 0.1, envMapIntensity: 1.5,
-  clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.35, iridescenceIOR: 1.6,
+const LH = 3.55, LW = LH * 1024 / 1280;
+const LION_Y = 2.12;
+const lionU = {
+  map: { value: null }, depthMap: { value: null }, uRelief: { value: 0 }, uSweep: { value: -1 },
+  uFlash: { value: 0 }, uEye: { value: 0 }, uAlpha: { value: 0 },
+};
+const lionMat = new THREE.ShaderMaterial({
+  uniforms: lionU, transparent: true, toneMapped: false,
+  vertexShader: `
+    uniform sampler2D depthMap; uniform float uRelief; varying vec2 vUv;
+    void main() {
+      vUv = uv; vec3 p = position; p.z += texture2D(depthMap, uv).r * uRelief;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`,
+  fragmentShader: `
+    uniform sampler2D map; uniform float uSweep, uFlash, uEye, uAlpha; varying vec2 vUv;
+    float spot(vec2 uv, vec2 c, float k) { vec2 d = (uv - c) * vec2(1.0, 1.25); return exp(-dot(d, d) * k); }
+    void main() {
+      vec4 c = texture2D(map, vUv);
+      if (c.a < 0.03) discard;
+      float l = max(c.r, max(c.g, c.b));
+      // faixa de brilho diagonal correndo pelo metal
+      float band = exp(-pow((vUv.x * 0.8 + (1.0 - vUv.y) * 0.6 - uSweep) * 6.0, 2.0));
+      vec3 col = c.rgb * (0.8 + uFlash * 0.22) + band * pow(l, 2.2) * vec3(1.0, 0.93, 0.78) * 1.1;
+      // olhos de ametista acendendo
+      float eye = spot(vUv, vec2(0.396, 0.633), 2600.0) + spot(vUv, vec2(0.606, 0.633), 2600.0);
+      col += eye * uEye * vec3(0.55, 0.25, 1.0) * 1.6;
+      gl_FragColor = vec4(col, c.a * uAlpha);
+      #include <colorspace_fragment>
+    }`,
 });
-const violetEdge = new THREE.MeshPhysicalMaterial({
-  color: 0xa78bfa, metalness: 0.6, roughness: 0.18, envMapIntensity: 1.2,
-  emissive: new THREE.Color(C.violeta), emissiveIntensity: 0.55, clearcoat: 1,
-});
-const gold = new THREE.MeshPhysicalMaterial({
-  color: 0xffc94a, metalness: 1, roughness: 0.14, envMapIntensity: 1.7, clearcoat: 1, clearcoatRoughness: 0.08,
-  emissive: new THREE.Color(0x5a3500), emissiveIntensity: 0.35,
-});
-const goldEdge = gold.clone(); goldEdge.color.set(0xffb020); goldEdge.emissive.set(0xff8a00); goldEdge.emissiveIntensity = 0.5;
+const lionMesh = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH, 180, 225), lionMat);
+lion.add(lionMesh);
+lion.position.y = LION_Y;
 
-const bodyMesh = new THREE.Mesh(extrude(BODY, 95, 22), [chrome, violetEdge]);
-lion.add(bodyMesh);
+// posição (px da arte 1024x1280) → coordenadas locais do leão
+const px = (x, y, z = 0.25) => new THREE.Vector3((x / 1024 - 0.5) * LW, (0.5 - y / 1280) * LH, z);
+const CROWN = px(512, 160, 0.3);
 
-// Coroa (grupo próprio: cai do céu, gira e pousa na cabeça)
-const crown = new THREE.Group(); lion.add(crown);
-const crownGeo = extrude(CROWN, 150, 26);
-crownGeo.computeBoundingBox();
-const crownTop = crownGeo.boundingBox.max.y;
-const crownMesh = new THREE.Mesh(crownGeo, [gold, goldEdge]);
-crown.add(crownMesh);
-
-// Joias nas 3 pontas da coroa
-const gemMat = new THREE.MeshPhysicalMaterial({
-  color: 0xff3b8a, metalness: 0, roughness: 0, transmission: 0.6, thickness: 0.3, ior: 2.2,
-  emissive: 0xff2d7a, emissiveIntensity: 0.9, envMapIntensity: 2,
-});
-const tips = [[1178, 228], [1366, 222], [1555, 228]].map(([x, y], i) => {
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(i === 1 ? 0.085 : 0.065, 0), i === 1 ? gemMat : gemMat.clone());
-  if (i !== 1) { gem.material.color.set(C.menta); gem.material.emissive.set(0x19c995); }
-  gem.position.set((x - ORIGIN.x) * S, (ORIGIN.y - y) * S + 0.1, 0);
-  crown.add(gem); return gem;
-});
-
-// Brilhos (estrelas) que piscam na coroa
+// Brilhos (estrelas) nas joias da coroa
 const starTex = canvasTexture(128, 128, (g, w) => {
   const c = w / 2, r = g.createRadialGradient(c, c, 0, c, c, c);
-  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.15, 'rgba(255,230,160,0.9)'); r.addColorStop(1, 'rgba(255,200,80,0)');
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.15, 'rgba(255,236,190,0.9)'); r.addColorStop(1, 'rgba(255,210,120,0)');
   g.fillStyle = r; g.beginPath(); g.arc(c, c, c * 0.35, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,245,210,0.95)';
+  g.fillStyle = 'rgba(255,248,225,0.95)';
   g.beginPath(); g.moveTo(c, 0); g.lineTo(c + 4, c); g.lineTo(c, w); g.lineTo(c - 4, c); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(0, c); g.lineTo(c, c - 4); g.lineTo(w, c); g.lineTo(c, c + 4); g.closePath(); g.fill();
 });
-const sparkles = [[1178, 210], [1366, 200], [1555, 212], [1290, 330], [1480, 330]].map(([x, y], i) => {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0 }));
-  s.position.set((x - ORIGIN.x) * S, (ORIGIN.y - y) * S + 0.12, 0.28);
-  s.userData.phase = i * 1.37; crown.add(s); return s;
+const sparkles = [[257, 120], [350, 95], [512, 48], [672, 95], [766, 120], [512, 160], [512, 1018], [330, 240], [700, 240]].map(([x, y], i) => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }));
+  s.position.copy(px(x, y, 0.35)); s.userData.phase = i * 1.37; s.userData.big = i === 2 || i === 5;
+  lion.add(s); return s;
 });
 
 /* ---------------- iPhones ---------------- */
@@ -294,17 +274,17 @@ scene.add(burst);
 const composer = new EffectComposer(renderer);
 composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.5, 0.86);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.45, 0.9);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 /* ---------------- Estado animado (Motion escreve aqui) ---------------- */
 const st = {
-  intro: 0,      // 0→1 leão surge
-  crown: 0,      // 0→1 coroa desce
-  spin: 0,       // giros da coroa
-  shock: 0,      // 0→1 onda de choque
-  flash: 0,      // pulso de luz no pouso
+  intro: 0,      // 0→1 leão surge e ganha relevo
+  shock: 0,      // 0→1 onda de choque da coroa
+  flash: 0,      // pulso de luz da coroa
+  eye: 0,        // olhos acendem
+  sweep: -1,     // brilho correndo no metal
   phones: 0,     // 0→1 iPhones entram
   hud: 0,        // anel HUD acende
 };
@@ -314,16 +294,19 @@ let t0 = 0;
 
 async function init() {
   await document.fonts.ready;
-  const lionImg = await loadImage('img/leao-linha.webp');
+  const [lionImg, depthImg] = await Promise.all([loadImage('img/leao-frente.webp'), loadImage('img/leao-profundidade.png')]);
+  const tex = new THREE.Texture(lionImg); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
+  const dtex = new THREE.Texture(depthImg); dtex.needsUpdate = true;
+  lionU.map.value = tex; lionU.depthMap.value = dtex;
   const screens = [screenLock, screenLion, screenApps, screenCrown].map(fn => canvasTexture(600, 1300, (g, w, h) => fn(g, w, h, lionImg)));
   screens.forEach(t => { t.anisotropy = 8; });
 
   // posição final, finish, tela, fase
   const layout = [
     { p: [-2.45, 3.0, -2.2], r: [0.12, 0.5, 0.14], f: 'roxo', s: 0 },
-    { p: [-2.0, 0.85, 0.4], r: [-0.05, 0.55, -0.12], f: 'prata', s: 2 },
-    { p: [2.35, 3.05, -2.0], r: [0.12, -0.55, -0.14], f: 'ouro', s: 1 },
-    { p: [2.05, 0.85, 0.3], r: [-0.05, -0.6, 0.12], f: 'grafite', s: 3 },
+    { p: [-1.85, 0.85, 0.4], r: [-0.05, 0.55, -0.12], f: 'prata', s: 2 },
+    { p: [2.2, 3.05, -2.0], r: [0.12, -0.55, -0.14], f: 'ouro', s: 1 },
+    { p: [1.8, 0.85, 0.3], r: [-0.05, -0.6, 0.12], f: 'grafite', s: 3 },
     { p: [-1.25, 4.15, -6], r: [0.2, 0.3, 0.2], f: 'menta', s: 2 },
     { p: [1.5, 4.3, -6.5], r: [0.2, -0.35, -0.18], f: 'roxo', s: 0 },
   ];
@@ -347,15 +330,13 @@ function choreograph() {
   animate(0, 1, { duration: 1.6, ease, onUpdate: set('intro') });
   animate(0, 1, { duration: 1.6, delay: 0.25, ease, onUpdate: set('phones') });
 
-  // Coroa: queda girando → pouso com pequeno quique
-  animate(0, 1, { duration: 1.25, delay: 1.35, ease: [0.55, 0, 0.9, 0.45], onUpdate: set('crown') })
-    .then(() => {
-      animate(1, [1, 0.965, 1], { duration: 0.45, ease: 'easeOut', onUpdate: set('crown') });
-      animate(0, 1, { duration: 1.4, ease: 'easeOut', onUpdate: set('shock') });
-      animate(1, 0, { duration: 1.1, ease: 'easeOut', onUpdate: set('flash') });
-      animate(0, 1, { duration: 1.2, ease, onUpdate: set('hud') });
-    });
-  animate(0, 1, { duration: 1.5, delay: 1.35, ease: 'easeOut', onUpdate: set('spin') });
+  // Coroa acende: flash, onda de choque, olhos de ametista
+  animate(0, 1, { duration: 1.4, delay: 1.9, ease: 'easeOut', onUpdate: set('shock') });
+  animate(0, [0, 1, 0], { duration: 1.3, delay: 1.75, times: [0, 0.15, 1], ease: 'easeOut', onUpdate: set('flash') });
+  animate(0, 1, { duration: 1.2, delay: 1.9, ease, onUpdate: set('hud') });
+  animate(0, 1, { duration: 0.9, delay: 2.1, ease, onUpdate: set('eye') });
+  // brilho varrendo o metal (repete)
+  animate(-0.4, 1.8, { duration: 1.6, delay: 1.2, repeat: Infinity, repeatDelay: 1.6, ease: 'easeInOut', onUpdate: set('sweep') });
 
   // Textos
   animate('.eyebrow > *', { opacity: [0, 1], y: [-18, 0] }, { delay: stagger(0.08, { startDelay: 0.5 }), duration: 0.7, ease });
@@ -377,41 +358,44 @@ function render() {
   camera.position.set(camBase.x + Math.sin(t * 0.35) * 0.35, camBase.y + Math.sin(t * 0.5) * 0.08, camBase.z - st.intro * 0.4);
   camera.lookAt(camTarget);
 
-  // leão: sobe do chão e balança mostrando o volume 3D
-  lionRig.position.y = (1 - st.intro) * -0.7;
-  lionRig.scale.setScalar(0.88 + st.intro * 0.12);
-  lion.rotation.y = (1 - st.intro) * -1.1 + Math.sin(t * 0.55) * 0.38 - 0.08;
-  lion.position.y = Math.sin(t * 1.1) * 0.035;
-  bodyMesh.material[1].emissiveIntensity = 0.5 + Math.sin(t * 2) * 0.12 + st.flash * 0.6;
+  // leão: surge de baixo, ganha relevo e balança (parallax real do relevo)
+  const e = st.intro;
+  lionRig.position.y = (1 - e) * -0.9;
+  lionRig.scale.setScalar(0.85 + e * 0.15);
+  lionU.uAlpha.value = Math.min(1, e * 1.6);
+  lionU.uRelief.value = 0.15 + e * 0.6;
+  lion.rotation.y = (1 - e) * 0.6 + Math.sin(t * 0.6) * 0.2;
+  lion.rotation.x = Math.sin(t * 0.45) * 0.05 - 0.03;
+  lion.position.y = LION_Y + Math.sin(t * 1.1) * 0.05;
+  lionU.uSweep.value = st.sweep;
+  lionU.uFlash.value = st.flash;
+  lionU.uEye.value = st.eye * (0.75 + Math.sin(t * 2.2) * 0.25);
 
-  // coroa
-  const c = st.crown;
-  crown.position.y = (1 - c) * 3.6;
-  crown.rotation.y = (1 - st.spin) * Math.PI * 4;
-  crown.scale.setScalar(1 + (1 - Math.min(c, 1)) * 0.25);
-  gold.emissiveIntensity = 0.35 + st.flash * 1.2;
-  crown.getWorldPosition(v3); crownLight.position.set(v3.x + 0.95, v3.y + crownTop + 0.25, v3.z + 0.6);
-  crownLight.intensity = 6 + st.flash * 40;
+  // brilhos das joias
   sparkles.forEach(s => {
     const k = Math.max(0, Math.sin(t * 2.4 + s.userData.phase)) ** 6;
-    s.material.opacity = c >= 0.99 ? k + st.flash : 0; s.scale.setScalar(0.25 + k * 0.4 + st.flash * 0.5);
+    const base = s.userData.big ? 0.55 : 0.32;
+    s.material.opacity = Math.min(1, (k + st.flash) * Math.min(1, e * 2));
+    s.scale.setScalar(base * (0.5 + k * 0.9) + st.flash * 0.6);
     s.material.rotation = t * 0.6;
   });
-  tips.forEach((g, i) => { g.rotation.y = t * 1.5 + i; });
+  lion.localToWorld(v3.copy(CROWN));
+  crownLight.position.set(v3.x, v3.y + 0.4, v3.z + 1);
+  crownLight.intensity = 4 + st.flash * 40;
 
-  // onda de choque + burst
+  // onda de choque no chão + explosão dourada saindo da coroa
   shock.scale.setScalar(0.2 + st.shock * 5.5);
   shock.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.9 : 0;
   burst.material.opacity = st.shock > 0 ? (1 - st.shock) : 0;
   if (st.shock > 0) {
-    crown.getWorldPosition(v3); const yb = v3.y + crownTop * 0.7, k = st.shock;
+    const k = st.shock;
     for (let i = 0; i < BURST; i++) {
       const v = bVel[i];
-      bPos.set([v3.x + 0.95 + v.x * k, yb + v.y * k - 2.2 * k * k, v.z * k], i * 3);
+      bPos.set([v3.x + v.x * k * 1.4, v3.y + v.y * k * 1.2 - 2.0 * k * k, v3.z + v.z * k], i * 3);
     }
     bGeo.attributes.position.needsUpdate = true;
   }
-  bloom.strength = 0.5 + st.flash * 0.6;
+  bloom.strength = 0.45 + st.flash * 0.35;
 
   // HUD e halo
   hud.rotation.z = t * 0.18;
@@ -469,9 +453,9 @@ function screenLion(g, w, h, img) {
   const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#3b3167'); r.addColorStop(0.55, '#8b5cf6'); r.addColorStop(1, '#1a1238');
   g.fillStyle = r; g.fillRect(0, 0, w, h);
   island(g, w); statusBar(g, w);
-  g.drawImage(img, 40, 330, w - 80, w - 80);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 92px "Bricolage Grotesque"'; g.fillText('BLESS', w / 2, 980);
-  g.font = '600 28px Inter'; g.fillStyle = '#d4ff3a'; g.fillText('M U L T I M A R C A S', w / 2, 1045);
+  g.drawImage(img, 70, 200, w - 140, (w - 140) * 1.25);
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 92px "Bricolage Grotesque"'; g.fillText('BLESS', w / 2, 1000);
+  g.font = '600 28px Inter'; g.fillStyle = '#d4ff3a'; g.fillText('M U L T I M A R C A S', w / 2, 1065);
   g.fillStyle = 'rgba(255,255,255,.8)'; rr(g, w / 2 - 70, h - 34, 140, 8, 4); g.fill();
 }
 function screenApps(g, w, h) {
