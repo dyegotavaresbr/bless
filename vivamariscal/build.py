@@ -67,7 +67,7 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 </svg>"""
 
 
-SITE = "https://vivamariscal.vercel.app"
+SITE = os.environ.get("SITE", "https://vivamariscal.vercel.app")
 
 
 def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Vivamariscal, casas de temporada em Bombinhas, SC"):
