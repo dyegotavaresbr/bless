@@ -77,7 +77,7 @@ export function CostCalculator() {
       <div className="mt-5 space-y-5">
         {GROUPS.map((group) => <fieldset key={group.title}>
           <legend className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{group.title}</legend>
-          <div className={cn("grid gap-2.5", group.keys.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
+          <div className={cn("grid gap-2.5", group.keys.length === 2 ? "grid-cols-1 min-[390px]:grid-cols-2" : "grid-cols-1 min-[390px]:grid-cols-2 sm:grid-cols-3")}>
             {group.keys.map((def) => <CalcKey key={def.key} def={def} value={input[def.key]} onChange={(value) => set(def.key, value)} />)}
           </div>
         </fieldset>)}
