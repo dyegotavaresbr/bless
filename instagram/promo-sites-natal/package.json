@@ -1,0 +1,13 @@
+{
+  "name": "bless-tecnologia-promo-sites-natal",
+  "private": true,
+  "description": "Reel Instagram: Oferta de Natal Bless Tecnologia — sites a partir de R$ 497 com hospedagem e domínio por 1 ano",
+  "scripts": {
+    "build": "esbuild src/sites.js --bundle --format=esm --minify --outfile=sites.bundle.js",
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
