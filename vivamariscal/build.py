@@ -92,9 +92,9 @@ def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Viva Maris
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{img}">
-<link rel="icon" href="{prefix}favicon.ico" sizes="48x48">
-<link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png">
+<link rel="icon" href="{prefix}favicon.ico?v={VER}" sizes="48x48">
+<link rel="icon" href="{prefix}assets/img/favicon.svg?v={VER}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png?v={VER}">
 <link rel="manifest" href="{prefix}site.webmanifest">
 <link rel="preload" href="{prefix}assets/fonts/the-seasons-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -161,7 +161,7 @@ def header(prefix, home):
     return f"""<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo" data-topo>
   <a class="marca" href="{prefix}index.html" aria-label="Viva Mariscal, página inicial">
-    <img src="{prefix}assets/img/logo-horizontal-escura.svg" alt="Viva Mariscal" width="190" height="50">
+    <img src="{prefix}assets/img/logo-horizontal-escura.svg?v={VER}" alt="Viva Mariscal" width="190" height="50">
   </a>
   <button class="btn-menu" type="button" aria-expanded="false" aria-controls="menu-mar" data-menu-abrir>
     <span class="btn-menu-ondas" aria-hidden="true"><svg viewBox="0 0 28 14"><path d="M1 4c3 0 3-2.5 6.5-2.5S10.5 4 14 4s3.5-2.5 6.5-2.5S24 4 27 4"/><path d="M1 11c3 0 3-2.5 6.5-2.5S10.5 11 14 11s3.5-2.5 6.5-2.5S24 11 27 11"/></svg></span>
@@ -198,7 +198,7 @@ def drawer(prefix):
     return f"""<div class="veu" data-veu hidden></div>
 <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="reserva-titulo" aria-hidden="true" data-gaveta>
   <div class="gaveta-topo">
-    <div><img class="gaveta-marca" src="{prefix}assets/img/logo-horizontal-clara.svg" alt="Viva Mariscal" width="150" height="39" data-marca-clara><h2 id="reserva-titulo">Reserve sua temporada</h2></div>
+    <div><img class="gaveta-marca" src="{prefix}assets/img/logo-horizontal-clara.svg?v={VER}" alt="Viva Mariscal" width="150" height="39" data-marca-clara><h2 id="reserva-titulo">Reserve sua temporada</h2></div>
     <button class="fechar" type="button" data-fechar aria-label="Fechar reserva">&times;</button>
   </div>
   <div class="alternar" role="radiogroup" aria-label="Como você quer reservar">
@@ -243,7 +243,7 @@ def footer(prefix):
   </div>
   <div class="rodape-in">
     <div class="rodape-marca">
-      <img src="{prefix}assets/img/logo-escura.svg" alt="Viva Mariscal" width="220" height="150">
+      <img src="{prefix}assets/img/logo-escura.svg?v={VER}" alt="Viva Mariscal" width="220" height="150">
       <p>Casas de temporada em Bombinhas, SC. Há 14 anos hospedando, com mais de 14.000 hóspedes recebidos.</p>
     </div>
     <nav class="mapa-site" aria-label="Mapa do site">
