@@ -64,7 +64,7 @@ export async function claudeJson(opts: {
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) return { error: "rate_limit" };
     if (error instanceof Anthropic.APIError) {
-      console.error("Claude API error", { status: error.status });
+      console.error("Claude API error", { status: error.status, message: error.message.slice(0, 300) });
       if (error.status === 402) return { error: "credits" };
     } else console.error("Claude unavailable", error instanceof Error ? error.message : "");
     return { error: "unavailable" };
