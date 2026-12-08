@@ -71,7 +71,7 @@ CASAS = [
         "rating": "4,91",
         "reviews": 23,
         "preferido": True,
-        "video": "mansao-diamante",
+        "video": None,
         "resumo": "A maior casa da Viva Mariscal: 8 suítes, até 34 pessoas e espaço para festas e casamentos.",
         "descricao": [
             "A 50 metros da Praia de Canto Grande e perto do Mirante do Pôr do Sol, a Mansão Diamante foi pensada para receber famílias inteiras e grupos grandes com conforto e privacidade. A Praia do Mariscal fica a cerca de 5 minutos a pé.",
@@ -107,7 +107,7 @@ CASAS = [
         "rating": "4,86",
         "reviews": 14,
         "preferido": True,
-        "video": "casa-agua-marinha",
+        "video": None,
         "resumo": "Duas casas no mesmo terreno, com piscina aquecida no centro, a 100 metros da praia de Bombas.",
         "descricao": [
             "São duas casas no mesmo terreno, uma com 5 quartos e outra com 3, com a piscina aquecida e a churrasqueira no centro. Cada grupo tem seu espaço e todos se encontram no lazer.",
@@ -142,7 +142,7 @@ CASAS = [
         "rating": "5,0",
         "reviews": 4,
         "preferido": False,
-        "video": "casa-gaivota",
+        "video": None,
         "resumo": "Cinco quartos climatizados e piscina aquecida, perto do calçadão de Bombas.",
         "descricao": [
             "A Casa Gaivota fica a 100 metros da Praia de Bombas, perto de mercado, farmácias e do calçadão. Dá para fazer tudo a pé.",
@@ -175,7 +175,7 @@ CASAS = [
         "rating": "5,0",
         "reviews": 2,
         "preferido": False,
-        "video": "casa-corrupiao",
+        "video": None,
         "resumo": "Solarium com vista para o mar e piscina aquecida, a 100 metros da praia de Bombas.",
         "descricao": [
             "A Casa Corrupião tem um solarium com vista para o mar, o lugar certo para o fim de tarde. Fica a 100 metros da Praia de Bombas, perto do calçadão e da Praia do Estaleiro.",
@@ -208,7 +208,7 @@ CASAS = [
         "rating": "4,69",
         "reviews": 16,
         "preferido": False,
-        "video": "casa-topazio",
+        "video": None,
         "resumo": "Três suítes com piscina e espaço gourmet, a 400 metros da Praia do Mariscal.",
         "descricao": [
             "A Casa Topázio fica a 400 metros da Praia do Mariscal, a praia mais badalada de Bombinhas, com selo Bandeira Azul, areia branca e trechos calmos para nadar.",

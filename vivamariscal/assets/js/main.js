@@ -563,4 +563,25 @@
     lb.addEventListener("click", (ev) => { if (ev.target === lb) fecharLb(); });
     lb.addEventListener("cancel", (ev) => { ev.preventDefault(); fecharLb(); });
   }
+  /* Transição de fotos no fundo das casas sem vídeo */
+  document.querySelectorAll("[data-slides]").forEach((box) => {
+    const sl = [...box.querySelectorAll(".slide")];
+    if (sl.length < 2) return;
+    sl.slice(1, 3).forEach((im) => { im.loading = "eager"; });
+    let i = 0;
+    const passo = () => {
+      if (document.hidden) return;
+      const prox = sl[(i + 1) % sl.length];
+      const vai = () => {
+        sl[i].classList.remove("ativo"); sl[i].classList.add("saindo");
+        const velho = sl[i];
+        setTimeout(() => velho.classList.remove("saindo"), 1800);
+        i = (i + 1) % sl.length;
+        sl[i].classList.add("ativo");
+        const depois = sl[(i + 1) % sl.length]; depois.loading = "eager";
+      };
+      if (prox.complete && prox.naturalWidth) vai(); else prox.addEventListener("load", vai, { once: true });
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(passo, 5200);
+  });
 })();

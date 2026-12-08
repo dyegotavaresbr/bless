@@ -11,7 +11,7 @@ Altere `data.py` (textos, fotos, notas) e rode `python3 build.py` para regenerar
 
 ## Vídeos
 - `assets/video/hero.mp4` e `casa-cristal*.mp4` vêm do vídeo enviado (comprimido de 96 MB para 13 MB / 6 MB no celular).
-- Para dar vídeo a outra casa: salve `assets/video/<slug>.mp4` e `<slug>-mobile.mp4`, um poster em `assets/img/`, e preencha `"video"` e `"poster"` da casa em `data.py`. Sem vídeo, a casa usa as fotos em sequência com zoom lento.
+- Para dar vídeo a outra casa: salve `assets/video/<slug>.mp4` e `<slug>-mobile.mp4` e preencha `"video"` da casa em `data.py`. Sem vídeo, a página da casa usa transição de fotos em alta resolução (c1–c4 e t1–t4).
 
 ## Atenção
-As fotos são carregadas direto do CDN do Airbnb (a0.muscache.com). Para não depender dele, baixe as fotos para `assets/img/` e troque as URLs em `data.py`.
+As fotos estão em `assets/fotos/` (originais do Airbnb: capas até 1600px, tour 1920px) com versões de 960px em `assets/fotos/m/` para celular e miniaturas.

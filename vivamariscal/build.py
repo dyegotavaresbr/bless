@@ -22,6 +22,14 @@ def fotos(c):
     return ["assets/fotos/" + f for f in fs]
 
 
+def mini(u):
+    return u.replace("assets/fotos/", "assets/fotos/m/")
+
+
+def ss(prefix, u, sizes):
+    return f'src="{prefix}{mini(u)}" srcset="{prefix}{mini(u)} 960w, {prefix}{u} 1920w" sizes="{sizes}"'
+
+
 def capa(c, n=0):
     return fotos(c)[n]
 
@@ -284,8 +292,8 @@ def card(c, prefix, cls=""):
     pref = '<span class="card-pref">Preferido dos hóspedes</span>' if c["preferido"] else ""
     return f"""<a class="card {cls}" href="{prefix}casas/{c['slug']}.html" data-praia="{e(c['praia'])}" data-revela>
   <span class="card-midia" style="view-transition-name: midia-{c['slug']}">
-    <img class="card-a" src="{prefix}{capa(c, 0)}" alt="" loading="lazy">
-    <img class="card-b" src="{prefix}{capa(c, 1)}" alt="" loading="lazy">
+    <img class="card-a" {ss(prefix, capa(c, 0), "(max-width: 760px) 100vw, 45vw")} alt="" loading="lazy">
+    <img class="card-b" {ss(prefix, capa(c, 1), "(max-width: 760px) 100vw, 45vw")} alt="" loading="lazy">
   </span>
   <span class="card-topo"><span>{e(c['praia'])}</span><span class="card-nota">{I['star']}{c['rating']}</span></span>
   <span class="card-base">
@@ -297,8 +305,19 @@ def card(c, prefix, cls=""):
 </a>"""
 
 
+PRI = 'fetchpriority="high"'
+LAZY = 'loading="lazy"'
+
+
 def video(c, prefix, cls="fundo"):
-    v = c["video"]
+    v = c.get("video")
+    if not v:
+        fs = fotos(c)
+        seq = [x for x in fs if "-c" in x][:4] + [x for x in fs if "-t" in x][:4]
+        imgs = "".join(
+            f'<img class="slide{" ativo" if i == 0 else ""}" {ss(prefix, u, "100vw")} alt="" {PRI if i == 0 else LAZY} decoding="async">'
+            for i, u in enumerate(seq))
+        return f'<div class="{cls} slides" data-slides aria-hidden="true">{imgs}</div>'
     return f"""<video class="{cls}" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="{prefix}{poster(c)}" data-video>
   <source src="{prefix}assets/video/{v}-mobile.mp4" type="video/mp4" media="(max-width: 760px)">
   <source src="{prefix}assets/video/{v}.mp4" type="video/mp4">
@@ -326,7 +345,7 @@ def home():
     meio = len(tour) // 2
 
     def faixa(itens):
-        figs = "".join(f'<a class="fita-item" href="casas/{c["slug"]}.html" tabindex="-1"><img src="{f}" alt="" loading="lazy"><span>{e(c["nome"])}</span></a>' for c, f in itens)
+        figs = "".join(f'<a class="fita-item" href="casas/{c["slug"]}.html" tabindex="-1"><img src="{mini(f)}" alt="" loading="lazy"><span>{e(c["nome"])}</span></a>' for c, f in itens)
         return figs + figs  # duplicado para o loop contínuo
 
     revs = "\n".join(f"""<figure class="aval">
@@ -336,7 +355,7 @@ def home():
 </figure>""" for a in AVALIACOES)
 
     ranking = "\n".join(f"""<li><a href="{airbnb_url(c)}" target="_blank" rel="noopener">
-  <img src="{capa(c)}" alt="" loading="lazy">
+  <img src="{mini(capa(c))}" alt="" loading="lazy">
   <span class="rk-nome">{e(c['nome'])}{'<small>Preferido dos hóspedes</small>' if c['preferido'] else ''}</span>
   <span class="rk-nota">{I['star']}{c['rating']}<small>{c['reviews']} avaliações</small></span>
 </a></li>""" for c in sorted(CASAS, key=lambda c: (-float(c['rating'].replace(',', '.')), -c['reviews'])))
@@ -450,7 +469,7 @@ def pagina_casa(c):
     p = "../"
     fs = fotos(c)
     gal = "\n".join(
-        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img src="{p}{u}" alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
+        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 100vw, 34vw")} alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
         for i, u in enumerate(fs))
     com = "\n".join(f"<li>{e(x)}</li>" for x in c["comodidades"])
     lead, *resto = c["descricao"]

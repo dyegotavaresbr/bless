@@ -667,3 +667,13 @@ html { overflow-x: clip; }
 /* vídeos de fundo sem nenhum controle nativo (iOS/Android) */
 video[data-video] { pointer-events: none; }
 video[data-video]::-webkit-media-controls, video[data-video]::-webkit-media-controls-start-playback-button, video[data-video]::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+
+/* Fundo em transição de fotos (casas sem vídeo) */
+.slides { position: relative; overflow: hidden; background: #0b2238; }
+.slides .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 1.8s cubic-bezier(.4, 0, .2, 1); will-change: opacity, transform; }
+.slides .slide.ativo { opacity: 1; z-index: 1; animation: kb 7.5s linear both; }
+.slides .slide.saindo { opacity: 0; z-index: 0; animation: kb 7.5s linear both; animation-delay: -5.2s; }
+.slides .slide:nth-child(even).ativo, .slides .slide:nth-child(even).saindo { animation-name: kb2; }
+@keyframes kb { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+@keyframes kb2 { from { transform: scale(1.12) translate3d(1.5%, 0, 0); } to { transform: scale(1.03) translate3d(0, -1%, 0); } }
+@media (prefers-reduced-motion: reduce) { .slides .slide.ativo { animation: none; transform: none; } }
