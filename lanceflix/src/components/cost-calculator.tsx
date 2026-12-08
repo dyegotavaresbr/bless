@@ -129,16 +129,16 @@ function CalcKey({ def, value, onChange }: { def: KeyDef; value: number; onChang
     <label htmlFor={id} className="flex items-baseline justify-between gap-1 text-[11px] font-semibold leading-tight text-muted-foreground">
       <span className="truncate">{def.label}</span>{def.hint && <span className="hidden shrink-0 text-[10px] font-normal opacity-80 xl:inline">{def.hint}</span>}
     </label>
-    <div className="mt-1.5 flex items-center gap-1">
-      <button type="button" aria-label={`Diminuir ${def.label}`} onClick={() => onChange(Number((value - def.step).toFixed(decimals)))} className="calc-step grid size-8 shrink-0 place-items-center rounded-lg"><Minus className="size-3.5" /></button>
-      <span className="flex min-w-0 flex-1 items-baseline justify-end gap-1 font-mono">
-        {def.unit === "R$" && <span className="text-[11px] text-muted-foreground">R$</span>}
+    <div className="mt-1.5 flex items-center gap-0.5 sm:gap-1">
+      <button type="button" aria-label={`Diminuir ${def.label}`} onClick={() => onChange(Number((value - def.step).toFixed(decimals)))} className="calc-step grid size-7 shrink-0 place-items-center rounded-lg sm:size-8"><Minus className="size-3.5" /></button>
+      <span className="flex min-w-0 flex-1 items-baseline justify-end gap-0.5 font-mono sm:gap-1">
+        {def.unit === "R$" && <span className="hidden text-[11px] text-muted-foreground min-[400px]:inline">R$</span>}
         <input id={id} type="text" inputMode="decimal" value={shown} onFocus={(event) => { setEditing(true); requestAnimationFrame(() => event.target.select()); }} onBlur={() => setEditing(false)}
           onChange={(event) => { const raw = def.unit === "%" ? event.target.value.replace(/[^\d,.]/g, "").replace(",", ".") : event.target.value.replace(/\D/g, ""); onChange(raw === "" ? 0 : Number(raw)); }}
-          className="calc-input w-full min-w-0 bg-transparent text-right text-base font-bold tabular-nums text-foreground outline-none md:text-lg" />
+          className="calc-input w-full min-w-0 bg-transparent text-right text-base font-bold tabular-nums tracking-tight text-foreground outline-none md:text-lg" />
         {def.unit !== "R$" && <span className="text-[11px] text-muted-foreground">{def.unit === "%" ? "%" : "m"}</span>}
       </span>
-      <button type="button" aria-label={`Aumentar ${def.label}`} onClick={() => onChange(Number((value + def.step).toFixed(decimals)))} className="calc-step grid size-8 shrink-0 place-items-center rounded-lg"><Plus className="size-3.5" /></button>
+      <button type="button" aria-label={`Aumentar ${def.label}`} onClick={() => onChange(Number((value + def.step).toFixed(decimals)))} className="calc-step grid size-7 shrink-0 place-items-center rounded-lg sm:size-8"><Plus className="size-3.5" /></button>
     </div>
   </div>;
 }

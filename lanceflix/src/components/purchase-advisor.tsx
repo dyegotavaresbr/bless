@@ -61,14 +61,20 @@ export function PurchaseAdvisor({ aboveMobileNav = false }: { aboveMobileNav?: b
   const [tucked, setTucked] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
+    // Na home do celular, o banner ocupa a tela e seus botões ficam onde o da Lia flutua.
+    const overHero = () => aboveMobileNav && window.scrollY < window.innerHeight * 0.55;
     const onScroll = () => {
       const y = window.scrollY;
-      if (window.innerWidth < 768 && Math.abs(y - last) > 12) setTucked(y > last && y > 120);
+      if (window.innerWidth >= 768) { setTucked(false); last = y; return; }
+      if (overHero()) setTucked(true);
+      else if (Math.abs(y - last) > 12) setTucked(y > last && y > 120);
       last = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [aboveMobileNav]);
   function dismissTeaser() { setTeaser(false); try { sessionStorage.setItem(TEASER_KEY, "1"); } catch { /* ok */ } }
 
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [entries, busy, view]);
