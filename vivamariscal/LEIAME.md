@@ -1,4 +1,4 @@
-# Site Viva Mariscal
+# Site Vivamariscal
 
 Site estático (HTML/CSS/JS), pronto para subir em qualquer hospedagem (ex.: Hostinger, pasta public_html).
 

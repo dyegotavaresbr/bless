@@ -1,4 +1,4 @@
-"""Dados das casas Viva Mariscal (coletados do site, perfil Airbnb e Instagram)."""
+"""Dados das casas Vivamariscal (coletados do site, perfil Airbnb e Instagram)."""
 
 WHATSAPP = "5547991440980"
 WHATSAPP_FMT = "(47) 99144-0980"
@@ -72,7 +72,7 @@ CASAS = [
         "reviews": 23,
         "preferido": True,
         "video": None,
-        "resumo": "A maior casa da Viva Mariscal: 8 suítes, até 34 pessoas e espaço para festas e casamentos.",
+        "resumo": "A maior casa da Vivamariscal: 8 suítes, até 34 pessoas e espaço para festas e casamentos.",
         "descricao": [
             "A 50 metros da Praia de Canto Grande e perto do Mirante do Pôr do Sol, a Mansão Diamante foi pensada para receber famílias inteiras e grupos grandes com conforto e privacidade. A Praia do Mariscal fica a cerca de 5 minutos a pé.",
             "São 8 suítes climatizadas e 2 lavabos (um deles junto à piscina), somando 10 banheiros, para até 34 hóspedes. A área de lazer recebe festas e casamentos, com valor sob consulta.",

@@ -1,4 +1,4 @@
-"""Gera o site estático da Viva Mariscal: python3 build.py"""
+"""Gera o site estático da Vivamariscal: python3 build.py"""
 import time as _t
 VER = _t.strftime("%Y%m%d%H%M")
 import glob
@@ -62,7 +62,7 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 SITE = "https://vivamariscal.vercel.app"
 
 
-def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Viva Mariscal, casas de temporada em Bombinhas, SC"):
+def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Vivamariscal, casas de temporada em Bombinhas, SC"):
     url = f"{SITE}/{path}"
     img = f"{SITE}/assets/img/{og}?v={VER}"
     meta = ('<meta name="claude:search" content="Site de divulgação de casas de temporada em Bombinhas, SC, com vídeos de fundo, '
@@ -79,7 +79,7 @@ def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Viva Maris
 <meta name="theme-color" content="#071E33">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Viva Mariscal">
+<meta property="og:site_name" content="Vivamariscal">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(title)}">
@@ -161,8 +161,8 @@ def header(prefix, home):
         for i, n in secoes)
     return f"""<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo" data-topo>
-  <a class="marca" href="{prefix}index.html" aria-label="Viva Mariscal, página inicial">
-    <img src="{prefix}assets/img/logo-horizontal-escura.svg?v={VER}" alt="Viva Mariscal" width="190" height="50">
+  <a class="marca" href="{prefix}index.html" aria-label="Vivamariscal, página inicial">
+    <img src="{prefix}assets/img/logo-horizontal-escura.svg?v={VER}" alt="Vivamariscal" width="190" height="50">
   </a>
   <button class="btn-menu" type="button" aria-expanded="false" aria-controls="menu-mar" data-menu-abrir>
     <span class="btn-menu-ondas" aria-hidden="true"><svg viewBox="0 0 28 14"><path d="M1 4c3 0 3-2.5 6.5-2.5S10.5 4 14 4s3.5-2.5 6.5-2.5S24 4 27 4"/><path d="M1 11c3 0 3-2.5 6.5-2.5S10.5 11 14 11s3.5-2.5 6.5-2.5S24 11 27 11"/></svg></span>
@@ -199,7 +199,7 @@ def drawer(prefix):
     return f"""<div class="veu" data-veu hidden></div>
 <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="reserva-titulo" aria-hidden="true" data-gaveta>
   <div class="gaveta-topo">
-    <div><img class="gaveta-marca" src="{prefix}assets/img/logo-horizontal-clara.svg?v={VER}" alt="Viva Mariscal" width="150" height="39" data-marca-clara><h2 id="reserva-titulo">Reserve sua temporada</h2></div>
+    <div><img class="gaveta-marca" src="{prefix}assets/img/logo-horizontal-clara.svg?v={VER}" alt="Vivamariscal" width="150" height="39" data-marca-clara><h2 id="reserva-titulo">Reserve sua temporada</h2></div>
     <button class="fechar" type="button" data-fechar aria-label="Fechar reserva">&times;</button>
   </div>
   <div class="alternar" role="radiogroup" aria-label="Como você quer reservar">
@@ -244,7 +244,7 @@ def footer(prefix):
   </div>
   <div class="rodape-in">
     <div class="rodape-marca">
-      <img src="{prefix}assets/img/logo-escura.svg?v={VER}" alt="Viva Mariscal" width="220" height="150">
+      <img src="{prefix}assets/img/logo-escura.svg?v={VER}" alt="Vivamariscal" width="220" height="150">
       <p>Casas de temporada em Bombinhas, SC. Há 14 anos hospedando, com mais de 14.000 hóspedes recebidos.</p>
     </div>
     <nav class="mapa-site" aria-label="Mapa do site">
@@ -272,7 +272,7 @@ def footer(prefix):
       </details>
     </nav>
   </div>
-  <p class="assina">© 2026 Viva Mariscal, Bombinhas, Santa Catarina. Atendimento em português, español e English.</p>
+  <div class="assina"><p>© 2026 Vivamariscal, Bombinhas, Santa Catarina. Atendimento em português, español e English.</p><a class="feito" href="https://blesstecnologia.com" target="_blank" rel="noopener">Feito com <span class="coracao" aria-label="amor">♥︎</span> pela Bless</a></div>
 </footer>
 <button class="ao-topo" type="button" aria-label="Voltar ao topo" data-ao-topo>
   <span class="ao-topo-agua" aria-hidden="true" data-ao-topo-agua></span>
@@ -361,7 +361,7 @@ def home():
   <span class="rk-nota">{I['star']}{c['rating']}<small>{c['reviews']} avaliações</small></span>
 </a></li>""" for c in sorted(CASAS, key=lambda c: (-float(c['rating'].replace(',', '.')), -c['reviews'])))
 
-    html = f"""{head('Viva Mariscal · Casas de temporada em Bombinhas, SC', 'Seis casas com piscina, perto do mar, em Canto Grande, Bombas e Mariscal. Reserve direto ou pelo Airbnb com um Superhost há 14 anos.', p, True)}
+    html = f"""{head('Vivamariscal · Casas de temporada em Bombinhas, SC', 'Seis casas com piscina, perto do mar, em Canto Grande, Bombas e Mariscal. Reserve direto ou pelo Airbnb com um Superhost há 14 anos.', p, True)}
 <body class="pg-home">
 {header(p, True)}
 <main id="conteudo">
@@ -479,7 +479,7 @@ def pagina_casa(c):
     pref = ', preferido dos hóspedes.' if c["preferido"] else "."
     outras = "\n".join(card(o, p, "card-mini") for o in CASAS if o["slug"] != c["slug"])
 
-    html = f"""{head(f"{c['nome']} · Viva Mariscal, Bombinhas", c['resumo'], p, path=f"casas/{c['slug']}", og=f"og-{c['slug']}.jpg", alt=f"{c['nome']}, Viva Mariscal em Bombinhas")}
+    html = f"""{head(f"{c['nome']} · Vivamariscal, Bombinhas", c['resumo'], p, path=f"casas/{c['slug']}", og=f"og-{c['slug']}.jpg", alt=f"{c['nome']}, Vivamariscal em Bombinhas")}
 <body class="pg-casa">
 {header(p, False)}
 <main id="conteudo">
