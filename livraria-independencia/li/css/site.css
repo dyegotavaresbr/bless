@@ -213,7 +213,6 @@ body.no-scroll .toast.is-on{transform:translate(-50%,0)}
   .stickers{max-width:300px;justify-self:center}
   .feed{grid-template-columns:1fr 1fr}
   .post,.post:nth-child(1),.post:nth-child(2){grid-column:span 1}
-  .post:nth-child(1){grid-column:span 2}
   .school,.visit{grid-template-columns:1fr;gap:36px}
 }
 @media (max-width:640px){

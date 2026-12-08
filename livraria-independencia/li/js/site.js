@@ -5,13 +5,17 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
-  /* ---------- Conteúdo: posts oficiais do Facebook ---------- */
+  /* ---------- Conteúdo: posts recentes do Instagram @livrariaindependencia ---------- */
+  var IG = "https://www.instagram.com/";
   var FEED = [
-    { slug: "rb-colecao-2027", brand: "Rebecca Bonbon", title: "Coleção RB 2027", text: "Chamando todas as RB Lovers: a coleção 2027 já chegou pra deixar o volta às aulas mais estiloso.", url: "https://www.facebook.com/reel/1414900514055385/", bg: "#FF8FC7", fg: "#0E1030" },
-    { slug: "rb-mochila-rodinhas", brand: "Rebecca Bonbon", title: "Mochila de rodinhas RB", text: "Prática, estilosa e feita pra te acompanhar o dia todo.", url: "https://www.facebook.com/reel/2848288355572903/", bg: "#2238F5", fg: "#FFFFFF" },
-    { slug: "flamengo-clio", brand: "Clio Style", title: "Linha Flamengo", text: "Pra quem tem orgulho de ser rubro-negro. Só pra quem é deca!", url: "https://www.facebook.com/reel/1687571829565815/", bg: "#E1061B", fg: "#FFFFFF" },
-    { slug: "tris-sense", brand: "TRIS", title: "Linha Sense", text: "Estímulos táteis e mecanismos silenciosos que ajudam no foco. Validada por psicólogos e pedagogos.", url: "https://www.facebook.com/reel/1799534281108488/", bg: "#B7F35A", fg: "#0E1030" },
-    { slug: "tris-tesoura-fruits", brand: "TRIS", title: "Tesoura Fruits", text: "Compacta, segura e fofa, com capa protetora de frutinhas. Cabe no estojo.", url: "https://www.facebook.com/reel/1139689965471271/", bg: "#FFD43B", fg: "#0E1030" }
+    { slug: "rb-colecao-2027", brand: "Rebecca Bonbon", title: "Coleção RB 2027", text: "Chamando todas as RB Lovers: a coleção 2027 chegou pra deixar o volta às aulas ainda mais estiloso.", url: IG + "reel/Dgc06I5SAyd/", video: true },
+    { slug: "rb-mochila-carrinho", brand: "Rebecca Bonbon", title: "Mochila de carrinho RB", text: "Carrinho retrátil, capa pras rodinhas, espaço pra notebook ou tablet e bolso antifurto.", url: IG + "p/Dge93zRBTrL/" },
+    { slug: "rb-foil-gloss", brand: "Rebecca Bonbon", title: "Coleção Foil & Gloss", text: "Mochila, estojo e lancheira com detalhes metalizados. Um trio pra volta às aulas.", url: IG + "p/Dgkisw9Rnus/" },
+    { slug: "rb-street-monochrome", brand: "Rebecca Bonbon", title: "Mochila Street Monochrome", text: "Minimalista nos detalhes, marcante no visual. Urbana e moderna pra rotina.", url: IG + "p/Dghu51XBTvP/" },
+    { slug: "clio-flamengo", brand: "Clio Style", title: "Linha Flamengo", text: "Pra quem tem orgulho de ser rubro-negro. Só pra quem é deca!", url: IG + "reel/DgcZa19SYJV/", video: true },
+    { slug: "kika-acessorios", brand: "KIKA", title: "Bolsas e mochilas KIKA", text: "Cada KIKA tem uma personalidade. Escolhe os acessórios que combinam com o seu dia.", url: IG + "reel/Dgp6o8ay0jG/", video: true },
+    { slug: "acrilex-pano-de-prato", brand: "Acrilex", title: "Pano de prato de Natal", text: "Tinta para tecido e boleadores pra personalizar o pano de prato. Fácil até pra quem está começando.", url: IG + "reel/DgqWCxMSSDo/", video: true },
+    { slug: "acrilex-puff-paint", brand: "Acrilex", title: "Popcorn Puff Paint", text: "A tinta cresce com o calor e o desenho fica em alto-relevo. Sempre com a ajuda de um adulto.", url: IG + "reel/Dge_Y0OSyMb/", video: true }
   ];
 
   var PICKS = [
@@ -133,11 +137,11 @@
     var el = $("[data-feed]");
     el.innerHTML = FEED.map(function (p, i) {
       return '<article class="post" style="--p-bg:' + p.bg + ';--p-fg:' + p.fg + '">' +
-        '<a class="post__media" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Ver vídeo de ' + esc(p.title) + ' no Facebook">' +
+        '<a class="post__media" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Ver ' + (p.video ? "vídeo" : "post") + ' de ' + esc(p.title) + ' no Instagram">' +
           '<div class="post__ph"><span class="post__brand">' + esc(p.brand) + '</span><span class="post__big">' + esc(p.title) + '</span></div>' +
           '<img src="/li/img/fb/' + p.slug + '.jpg" alt="" loading="' + (i < 2 ? "eager" : "lazy") + '" onerror="this.remove()">' +
           '<span class="post__chip">' + esc(p.brand) + '</span><span class="post__note">Foto ilustrativa</span>' +
-          '<span class="post__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' +
+          (p.video ? '<span class="post__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') +
         '</a>' +
         '<div class="post__body"><h3 class="post__title">' + esc(p.title) + '</h3><p class="post__text">' + esc(p.text) + '</p>' +
         '<button class="want" type="button" data-want="' + esc(p.title) + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20Z"/></svg><span>Quero</span></button></div>' +
