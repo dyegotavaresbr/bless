@@ -159,8 +159,8 @@ scene.add(burst);
 /* ---------------- iPhone 18 Pro Max ---------------- */
 // Unibody de alumínio, platô de câmera de ponta a ponta, 3 câmeras + flash/LiDAR, janela de vidro fosco.
 const FINISH = {
-  bordo: { body: 0x5c1626, glass: 0x5a1828, edge: 0x7a2236, ring: 0x9a3a50 },
-  preto: { body: 0x2c2c31, glass: 0x34343a, edge: 0x3e3e45, ring: 0x6a6a72 },
+  bordo: { body: 0x5c1626, glass: 0x5a1828, edge: 0x7a2236, ring: 0x9a3a50, logo: 0xc06078 },
+  preto: { body: 0x2c2c31, glass: 0x34343a, edge: 0x3e3e45, ring: 0x6a6a72, logo: 0x8a8a92 },
 };
 const M = { w: 0.79, h: 1.62, r: 0.15, d: 0.068 };
 
@@ -216,8 +216,90 @@ function makePhone(finish, screenTex) {
   const fl = new THREE.Mesh(new THREE.CircleGeometry(0.032, 28), flashMat); fl.position.set(w / 2 - 0.13, plY + 0.07, z); back.add(fl);
   const lidar = new THREE.Mesh(new THREE.CircleGeometry(0.028, 28), glassMat); lidar.position.set(w / 2 - 0.13, plY - 0.07, z); back.add(lidar);
   const mic = new THREE.Mesh(new THREE.CircleGeometry(0.008, 12), ringDark); mic.position.set(w / 2 - 0.13, plY, z); back.add(mic);
+  // logo da Apple espelhado no centro do vidro
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshPhysicalMaterial({
+    color: f.logo, metalness: 1, roughness: 0.12, alphaMap: appleTex, transparent: true, envMapIntensity: 1.4,
+  }));
+  logo.position.set(0, -0.07, 0.004); back.add(logo);
   return g;
 }
+
+
+/* ---------------- Natal: logo da maçã, gorro, pisca-pisca, neve e bolas ---------------- */
+// silhueta da maçã desenhada em canvas (vira alphaMap do adesivo metálico)
+const appleTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#fff';
+  g.beginPath(); g.moveTo(256, 168);
+  g.bezierCurveTo(300, 138, 382, 128, 420, 180); g.bezierCurveTo(462, 238, 452, 336, 424, 392);
+  g.bezierCurveTo(400, 440, 372, 470, 338, 470); g.bezierCurveTo(304, 470, 290, 456, 256, 456);
+  g.bezierCurveTo(222, 456, 208, 470, 174, 470); g.bezierCurveTo(140, 470, 112, 440, 88, 392);
+  g.bezierCurveTo(60, 336, 50, 238, 92, 180); g.bezierCurveTo(130, 128, 212, 138, 256, 168); g.fill();
+  g.fillStyle = '#000'; g.beginPath(); g.arc(478, 262, 74, 0, 7); g.fill();          // mordida
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(252, 150);
+  g.bezierCurveTo(250, 98, 288, 56, 338, 46); g.bezierCurveTo(340, 98, 302, 144, 252, 150); g.fill(); // folha
+  const t = new THREE.CanvasTexture(cv); return t;
+})();
+
+// gorro de Papai Noel (filho do aparelho: acompanha o giro)
+function santaHat() {
+  const hat = new THREE.Group();
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xb3122a, roughness: 0.85, sheen: 1, sheenColor: new THREE.Color(0xff6a7a), sheenRoughness: 0.5 });
+  const fur = new THREE.MeshPhysicalMaterial({ color: 0xc9c3bd, roughness: 1, sheen: 0.6, sheenColor: new THREE.Color(0xd8d4d0), sheenRoughness: 0.9, envMapIntensity: 0.5 });
+  // cone com a ponta caída (vértices curvados)
+  const pts = []; for (let i = 0; i <= 24; i++) { const y = i / 24; pts.push(new THREE.Vector2(0.2 * (1 - y) ** 0.9 + 0.004, y * 0.5)); }
+  const cone = new THREE.LatheGeometry(pts, 40), p = cone.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.5; p.setX(i, p.getX(i) + y ** 2.2 * 0.26); p.setY(i, p.getY(i) * (1 - y ** 3 * 0.35)); }
+  cone.computeVertexNormals();
+  hat.add(new THREE.Mesh(cone, red));
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.055, 20, 48).rotateX(Math.PI / 2), fur); hat.add(brim);
+  const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 3), fur); pom.position.set(0.26, 0.33, 0); hat.add(pom);
+  // encaixado no canto de cima, inclinado
+  hat.position.set(0.17, M.h / 2 + 0.02, 0); hat.rotation.set(0.1, Math.PI * 0.85, -0.42);
+  return hat;
+}
+
+// pisca-pisca preso à câmera (fica sempre no topo do quadro)
+const bulbs = [], lights = [];
+{
+  const D = 3, hh = D * Math.tan(THREE.MathUtils.degToRad(FRAME.fov / 2)), hw = hh * W / H;
+  const cols = [0xff2a3d, 0xffc23d, 0x2bd86a, 0xfff4e0, 0x3aa0ff, 0xff7a2a];
+  const glowT = canvasTexture(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  [[-1.05, 1.05, 0.045, hh * 1.0, 0], [-1.05, 0.05, 0.03, hh * 0.965, 1], [-0.05, 1.05, 0.03, hh * 0.965, 2]].forEach(([a, b, sag, y0, k]) => {
+    const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40, x = THREE.MathUtils.lerp(a, b, u) * hw; pts.push(new THREE.Vector3(x, y0 - Math.sin(u * Math.PI) * sag * hh * 2.2, -D)); }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.0022, 6), new THREE.MeshStandardMaterial({ color: 0x0f2a18, roughness: 0.6 }));
+    camera.add(wire); lights.push(wire);
+    const n = 9 + (k === 0 ? 5 : 0);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, q = curve.getPoint(u);
+      const c = new THREE.Color(cols[(i + k * 2) % cols.length]);
+      const bulb = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.012, 4, 10), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
+      bulb.position.set(q.x, q.y - 0.012, q.z); bulb.rotation.z = (i % 2 ? 0.25 : -0.25);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 }));
+      glow.scale.setScalar(0.06); bulb.add(glow);
+      bulb.userData = { c, glow }; camera.add(bulb); bulbs.push(bulb); lights.push(bulb);
+    }
+  });
+  scene.add(camera);
+}
+
+// neve
+const SNOW = 260, sGeo = new THREE.BufferGeometry(), sPos = new Float32Array(SNOW * 3), sSpd = new Float32Array(SNOW);
+for (let i = 0; i < SNOW; i++) { sPos.set([(rnd() - 0.5) * 10, rnd() * 7, -3 + rnd() * 6], i * 3); sSpd[i] = 0.25 + rnd() * 0.45; }
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+const snow = new THREE.Points(sGeo, new THREE.PointsMaterial({ size: 0.05, map: dotTex, color: 0xffffff, transparent: true, depthWrite: false, opacity: 0 }));
+scene.add(snow);
+
+// bolas de Natal (bordô e dourada) flutuando
+const balls = [[0x7a1f35, [PH_X + 1.35, 0.75, 0.9], 0.2], [0xd9a336, [PH_X - 1.15, 0.55, 1.1], 0.15], [0x1c1c20, [PH_X + 1.55, 3.4, -1.2], 0.13]].map(([c, p, r]) => {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshPhysicalMaterial({ color: c, metalness: 0.9, roughness: 0.12, clearcoat: 1, envMapIntensity: 1.6 })));
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.22, r * 0.25, r * 0.22, 20), new THREE.MeshPhysicalMaterial({ color: 0xd9b25a, metalness: 1, roughness: 0.25 }));
+  cap.position.y = r * 1.02; g.add(cap);
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(r * 0.1, r * 0.025, 8, 20), cap.material); loop.position.y = r * 1.2; g.add(loop);
+  g.userData.p = p; scene.add(g); return g;
+});
 
 /* ---------------- Pós-processamento ---------------- */
 const composer = new EffectComposer(renderer);
@@ -228,7 +310,7 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 /* ---------------- Estado animado (Motion escreve aqui) ---------------- */
-const st = { enter: 0, impact: 0, flash: 0, fx: 0, sweep: -1 };
+const st = { enter: 0, impact: 0, flash: 0, fx: 0, sweep: -1, xmas: 0 };
 let phones = [];
 let t0 = 0;
 
@@ -245,6 +327,7 @@ async function init() {
   phones = layout.map((L, i) => {
     const ph = makePhone(L.f, scr); ph.scale.setScalar(S);
     ph.userData = { ...L, phase: i * 2.1 };
+    if (L.f === 'preto') ph.add(santaHat());
     scene.add(ph); return ph;
   });
   const go = () => { t0 = performance.now(); choreograph(); };
@@ -261,6 +344,7 @@ function choreograph() {
   animate(0, 1, { duration: 1.3, delay: 1.25, ease: 'easeOut', onUpdate: set('impact') });             // onda de choque + faíscas
   animate(0, [0, 1, 0], { duration: 1.1, delay: 1.15, times: [0, 0.12, 1], ease: 'easeOut', onUpdate: set('flash') });
   animate(0, 1, { duration: 1.2, delay: 0.3, ease, onUpdate: set('fx') });
+  animate(0, 1, { duration: 1.4, delay: 0.5, ease, onUpdate: set('xmas') });                           // pisca-pisca e neve
   animate(-1, 2, { duration: 1.8, delay: 1.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut', onUpdate: set('sweep') }); // luz varrendo o metal
 
   animate('.logo', { opacity: [0, 1], y: [-20, 0] }, { delay: 0.3, duration: 0.7, ease });
@@ -313,6 +397,13 @@ function render() {
   rimR.intensity = 30 + st.flash * 40;
 
   for (let i = 0; i < PCOUNT; i++) pPos[i * 3 + 1] = (pPos[i * 3 + 1] + pSpd[i] / 60) % 7;
+  // Natal: neve caindo, pisca-pisca, bolas flutuando
+  for (let i = 0; i < SNOW; i++) { let y = sPos[i * 3 + 1] - sSpd[i] / 60; if (y < 0) y += 7; sPos[i * 3 + 1] = y; sPos[i * 3] += Math.sin(t * 1.3 + i) * 0.0015; }
+  sGeo.attributes.position.needsUpdate = true;
+  snow.material.opacity = st.xmas * 0.9;
+  bulbs.forEach((b, i) => { const k = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.6 + i * 1.9)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar((0.4 + k * 2.4) * st.xmas); b.userData.glow.material.opacity = k * 0.55 * st.xmas; });
+  lights.forEach(l => { l.visible = st.xmas > 0.01; });
+  balls.forEach((b, i) => { const d = b.userData; b.position.set(d.p[0], d.p[1] + Math.sin(t * 0.9 + i) * 0.06 + (1 - st.xmas) * 3, d.p[2]); b.rotation.y = t * 0.4 + i; });
   pGeo.attributes.position.needsUpdate = true;
 
   composer.render();
