@@ -141,8 +141,19 @@ halo.position.set(0, 2.1, -2.2); scene.add(halo);
 // ao balançar, focinho, coroa e juba têm parallax de verdade.
 const lionRig = new THREE.Group(); scene.add(lionRig);
 const lion = new THREE.Group(); lionRig.add(lion);
-const LH = 3.65, LW = LH * 1024 / 1280;
-const LION_Y = 1.72; // patas no chão
+// Duas versões: corpo inteiro (padrão) ou só a cabeça (?cabeca)
+const CABECA = location.search.includes('cabeca');
+const ART = CABECA ? {
+  img: 'img/leao-cabeca.webp', depth: 'img/leao-cabeca-profundidade.png', h: 3.3, y: 2.35, bob: 0.06,
+  eyes: [0.389, 0.605, 0.611, 0.605], crown: [512, 170],
+  stars: [[512, 40], [512, 180], [258, 195], [766, 195], [358, 245], [665, 245], [268, 140], [757, 130], [512, 1068]], big: [0, 1],
+} : {
+  img: 'img/leao-corpo.webp', depth: 'img/leao-corpo-profundidade.png', h: 3.65, y: 1.72, bob: 0,
+  eyes: [0.4365, 0.756, 0.5635, 0.756], crown: [512, 120],
+  stars: [[357, 80], [410, 55], [512, 20], [614, 55], [667, 80], [512, 110], [420, 175], [604, 175], [512, 232]], big: [2, 5],
+};
+const LH = ART.h, LW = LH * 1024 / 1280;
+const LION_Y = ART.y; // corpo: patas no chão · cabeça: flutuando
 const lionU = {
   map: { value: null }, depthMap: { value: null }, uRelief: { value: 0 }, uSweep: { value: -1 },
   uFlash: { value: 0 }, uEye: { value: 0 }, uAlpha: { value: 0 },
@@ -166,7 +177,7 @@ const lionMat = new THREE.ShaderMaterial({
       float band = exp(-pow((vUv.x * 0.8 + (1.0 - vUv.y) * 0.6 - uSweep) * 6.0, 2.0));
       vec3 col = c.rgb * (0.8 + uFlash * 0.12) + band * pow(l, 2.4) * vec3(1.0, 0.93, 0.78) * 0.55;
       // olhos de ametista acendendo
-      float eye = spot(vUv, vec2(0.4365, 0.756), 6000.0) + spot(vUv, vec2(0.5635, 0.756), 6000.0);
+      float eye = spot(vUv, vec2(${ART.eyes[0]}, ${ART.eyes[1]}), 6000.0) + spot(vUv, vec2(${ART.eyes[2]}, ${ART.eyes[3]}), 6000.0);
       col += eye * uEye * vec3(1.0, 0.62, 0.15) * 0.7; // olhos âmbar
       gl_FragColor = vec4(col, c.a * uAlpha);
       #include <colorspace_fragment>
@@ -178,7 +189,7 @@ lion.position.y = LION_Y;
 
 // posição (px da arte 1024x1280) → coordenadas locais do leão
 const px = (x, y, z = 0.25) => new THREE.Vector3((x / 1024 - 0.5) * LW, (0.5 - y / 1280) * LH, z);
-const CROWN = px(512, 120, 0.3);
+const CROWN = px(ART.crown[0], ART.crown[1], 0.3);
 
 // Brilhos (estrelas) nas joias da coroa
 const starTex = canvasTexture(128, 128, (g, w) => {
@@ -189,9 +200,9 @@ const starTex = canvasTexture(128, 128, (g, w) => {
   g.beginPath(); g.moveTo(c, 0); g.lineTo(c + 4, c); g.lineTo(c, w); g.lineTo(c - 4, c); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(0, c); g.lineTo(c, c - 4); g.lineTo(w, c); g.lineTo(c, c + 4); g.closePath(); g.fill();
 });
-const sparkles = [[357, 80], [410, 55], [512, 20], [614, 55], [667, 80], [512, 110], [420, 175], [604, 175], [512, 232]].map(([x, y], i) => {
+const sparkles = ART.stars.map(([x, y], i) => {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }));
-  s.position.copy(px(x, y, 0.35)); s.userData.phase = i * 1.37; s.userData.big = i === 2 || i === 5;
+  s.position.copy(px(x, y, 0.35)); s.userData.phase = i * 1.37; s.userData.big = ART.big.includes(i);
   lion.add(s); return s;
 });
 
@@ -333,7 +344,7 @@ let t0 = 0;
 
 async function init() {
   await document.fonts.ready;
-  const [lionImg, depthImg] = await Promise.all([loadImage('img/leao-corpo.webp'), loadImage('img/leao-corpo-profundidade.png')]);
+  const [lionImg, depthImg] = await Promise.all([loadImage(ART.img), loadImage(ART.depth)]);
   const tex = new THREE.Texture(lionImg); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
   const dtex = new THREE.Texture(depthImg); dtex.needsUpdate = true;
   lionU.map.value = tex; lionU.depthMap.value = dtex;
@@ -408,6 +419,7 @@ function render() {
   lionU.uRelief.value = 0.15 + e * 0.6;
   lion.rotation.y = (1 - e) * 0.5 + Math.sin(t * 0.6) * 0.16;
   lion.rotation.x = Math.sin(t * 0.45) * 0.025;
+  lion.position.y = LION_Y + Math.sin(t * 0.9) * ART.bob;
   lionU.uSweep.value = st.sweep;
   lionU.uFlash.value = st.flash;
   lionU.uEye.value = st.eye * (0.75 + Math.sin(t * 2.2) * 0.25);

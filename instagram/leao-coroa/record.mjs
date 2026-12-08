@@ -1,5 +1,5 @@
 // Grava o post em MP4 1080x1350 30fps, quadro a quadro (relógio falso = sem travadas).
-// Uso: node record.mjs [segundos=10] [--still=3.8]  → saida/leao-coroa.mp4
+// Uso: node record.mjs [segundos=10] [--still=3.8] [--cabeca]  → saida/leao-coroa.mp4 (ou leao-cabeca.mp4)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
@@ -10,6 +10,8 @@ const DIR = new URL('.', import.meta.url).pathname;
 const args = process.argv.slice(2);
 const SECONDS = Number(args.find(a => !a.startsWith('--')) ?? 10);
 const STILL = args.find(a => a.startsWith('--still='))?.split('=')[1];
+const CAB = args.includes('--cabeca'); // versão só com a cabeça do leão
+const NAME = CAB ? 'leao-cabeca' : 'leao-coroa';
 const FPS = 30;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
@@ -17,7 +19,7 @@ const server = createServer(async (req, res) => {
   try { const p = join(DIR, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html')); res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }); res.end(await readFile(p)); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
-const url = `http://localhost:${server.address().port}/index.html?record`;
+const url = `http://localhost:${server.address().port}/index.html?record${CAB ? '&cabeca' : ''}`;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
@@ -37,7 +39,7 @@ const post = page.locator('#post');
 if (STILL) {
   await page.clock.runFor(Math.round(Number(STILL) * 1000));
   await page.evaluate(() => window.__render());
-  await post.screenshot({ path: join(out, `quadro-${STILL}s.png`) });
+  await post.screenshot({ path: join(out, `${CAB ? 'cabeca-' : ''}quadro-${STILL}s.png`) });
 } else {
   const frames = join(DIR, 'frames'); await rm(frames, { recursive: true, force: true }); await mkdir(frames);
   let elapsed = 0;
@@ -49,7 +51,7 @@ if (STILL) {
     if (i % 30 === 0) process.stdout.write(`${i / FPS}s `);
   }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(frames, 'f%04d.png'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, 'leao-coroa.mp4')]);
-  console.log('\nok →', join(out, 'leao-coroa.mp4'));
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, NAME + '.mp4')]);
+  console.log('\nok →', join(out, NAME + '.mp4'));
 }
 await browser.close(); server.close();
