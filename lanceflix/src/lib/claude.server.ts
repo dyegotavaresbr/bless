@@ -3,8 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 
 // Modelo da Lia e do orientador de compra.
 export const CLAUDE_MODEL = "claude-opus-5-5";
-// Mesmo modelo pelo Vercel AI Gateway (limite de gasto configurado na Vercel).
-export const GATEWAY_MODEL = "anthropic/claude-opus-5.5";
+// Pelo Vercel AI Gateway usamos o Haiku, que cabe no crédito grátis mensal (limite de US$ 5 na Vercel).
+export const GATEWAY_MODEL = "anthropic/claude-haiku-5.5";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 
 let directClient: Anthropic | undefined;
