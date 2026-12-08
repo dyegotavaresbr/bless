@@ -6,6 +6,7 @@ import json
 import os
 from html import escape as e
 
+from icones import icone
 from marinho import deco, gaivotas, mapa
 from data import (AIRBNB_PROFILE, AVALIACOES, CASAS, EMAIL, HOST, INSTAGRAM,
                   WHATSAPP, WHATSAPP_FMT)
@@ -471,7 +472,7 @@ def pagina_casa(c):
     gal = "\n".join(
         f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 100vw, 34vw")} alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
         for i, u in enumerate(fs))
-    com = "\n".join(f"<li>{e(x)}</li>" for x in c["comodidades"])
+    com = "\n".join(f"<li>{icone(x)}{e(x)}</li>" for x in c["comodidades"])
     lead, *resto = c["descricao"]
     desc = "\n".join(f"<p>{e(x)}</p>" for x in resto)
     garagem = f"<div><dd>{c['garagem']}</dd><dt>vagas de garagem</dt></div>" if c["garagem"] else ""
