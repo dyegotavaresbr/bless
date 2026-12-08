@@ -166,8 +166,8 @@ const lionMat = new THREE.ShaderMaterial({
       float band = exp(-pow((vUv.x * 0.8 + (1.0 - vUv.y) * 0.6 - uSweep) * 6.0, 2.0));
       vec3 col = c.rgb * (0.8 + uFlash * 0.12) + band * pow(l, 2.4) * vec3(1.0, 0.93, 0.78) * 0.55;
       // olhos de ametista acendendo
-      float eye = spot(vUv, vec2(0.4365, 0.7695), 6000.0) + spot(vUv, vec2(0.5635, 0.7695), 6000.0);
-      col += eye * uEye * vec3(0.55, 0.25, 1.0) * 0.9;
+      float eye = spot(vUv, vec2(0.4365, 0.756), 6000.0) + spot(vUv, vec2(0.5635, 0.756), 6000.0);
+      col += eye * uEye * vec3(1.0, 0.62, 0.15) * 0.7; // olhos âmbar
       gl_FragColor = vec4(col, c.a * uAlpha);
       #include <colorspace_fragment>
     }`,
@@ -178,7 +178,7 @@ lion.position.y = LION_Y;
 
 // posição (px da arte 1024x1280) → coordenadas locais do leão
 const px = (x, y, z = 0.25) => new THREE.Vector3((x / 1024 - 0.5) * LW, (0.5 - y / 1280) * LH, z);
-const CROWN = px(512, 110, 0.3);
+const CROWN = px(512, 120, 0.3);
 
 // Brilhos (estrelas) nas joias da coroa
 const starTex = canvasTexture(128, 128, (g, w) => {
@@ -189,7 +189,7 @@ const starTex = canvasTexture(128, 128, (g, w) => {
   g.beginPath(); g.moveTo(c, 0); g.lineTo(c + 4, c); g.lineTo(c, w); g.lineTo(c - 4, c); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(0, c); g.lineTo(c, c - 4); g.lineTo(w, c); g.lineTo(c, c + 4); g.closePath(); g.fill();
 });
-const sparkles = [[330, 100], [397, 75], [512, 30], [627, 75], [694, 100], [512, 112], [410, 135], [612, 135], [512, 628]].map(([x, y], i) => {
+const sparkles = [[357, 80], [410, 55], [512, 20], [614, 55], [667, 80], [512, 110], [420, 175], [604, 175], [512, 232]].map(([x, y], i) => {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0 }));
   s.position.copy(px(x, y, 0.35)); s.userData.phase = i * 1.37; s.userData.big = i === 2 || i === 5;
   lion.add(s); return s;
