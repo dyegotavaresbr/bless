@@ -108,8 +108,8 @@ export function EpisodeVideo({ episode, next }: { episode: SeriesEpisode; next?:
 
   const deviceBusy = state === "device_busy";
   return <div className="relative aspect-video max-h-[80svh] w-full overflow-hidden bg-background" aria-label={`Vídeo de ${episode.title}`}>
-    <img src={simulated?.poster ?? episode.image} alt="" width={1280} height={720} className="absolute inset-0 h-full w-full object-cover" />
-    <div className="absolute inset-0 bg-background/60" />
+    <img src={simulated?.poster ?? episode.image} alt="" width={1280} height={720} className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" />
+    <div className="absolute inset-0 bg-background/75" />
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center md:gap-2">
       {busy ? <LoaderCircle className="hidden size-7 animate-spin text-primary sm:block md:mb-1 md:size-12" /> : locked ? <LockKeyhole className="hidden size-7 sm:block md:mb-1 md:size-12" /> : deviceBusy ? <Monitor className="hidden size-7 sm:block md:mb-1 md:size-12" /> : available ? null : <Film className="hidden size-7 text-muted-foreground sm:block md:mb-1 md:size-12" />}
       {!locked && available && !busy && !state && !failed

@@ -7,7 +7,7 @@ import { oauthReturnPath } from '@/lib/oauth-return-path';
 export const Route = createFileRoute('/login')({
   ssr: false, staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({ next: oauthReturnPath(search['next']) }),
-  head: () => ({ meta: [{ title: 'Conectar sua conta · Lanceflix' }, { name: 'description', content: 'Entre na sua conta Lanceflix para conectar um assistente.' }, { property: 'og:title', content: 'Conectar sua conta · Lanceflix' }, { property: 'og:description', content: 'Acesso seguro à sua conta Lanceflix.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'Entrar · Lanceflix' }, { name: 'description', content: 'Entre na sua conta Lanceflix para continuar assistindo.' }, { property: 'og:title', content: 'Entrar · Lanceflix' }, { property: 'og:description', content: 'Acesso seguro à sua conta Lanceflix.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: Login,
 });
 function Login() {

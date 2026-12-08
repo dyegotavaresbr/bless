@@ -49,8 +49,25 @@ export function PurchaseAdvisor({ aboveMobileNav = false }: { aboveMobileNav?: b
 
   useEffect(() => {
     if (sessionStorage.getItem(TEASER_KEY)) return;
-    const timer = window.setTimeout(() => setTeaser(true), 7000);
-    return () => window.clearTimeout(timer);
+    // No celular o balão cobriria os botões do topo: só aparece depois que a pessoa rola a página.
+    let due = false;
+    const show = () => { if (due && (window.innerWidth >= 768 || window.scrollY > window.innerHeight * 0.7)) setTeaser(true); };
+    const timer = window.setTimeout(() => { due = true; show(); }, 7000);
+    window.addEventListener("scroll", show, { passive: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", show); };
+  }, []);
+
+  // No celular, recolhe o botão enquanto a pessoa rola para baixo, para não cobrir campos e textos.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (window.innerWidth < 768 && Math.abs(y - last) > 12) setTucked(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   function dismissTeaser() { setTeaser(false); try { sessionStorage.setItem(TEASER_KEY, "1"); } catch { /* ok */ } }
 
@@ -83,7 +100,7 @@ export function PurchaseAdvisor({ aboveMobileNav = false }: { aboveMobileNav?: b
   const chips = !entries.some((entry) => entry.role === "user") ? liaStarters : last?.role === "assistant" ? last.reply?.suggestions ?? [] : [];
 
   return <>
-    <div className={cn("fixed right-4 z-40 flex flex-col items-end gap-3 md:bottom-6 md:right-6", aboveMobileNav ? "bottom-20" : "bottom-4")}>
+    <div className={cn("fixed right-4 z-40 flex flex-col items-end gap-3 transition-all duration-300 md:bottom-6 md:right-6 md:translate-y-0 md:opacity-100", aboveMobileNav ? "bottom-20" : "bottom-4", tucked && "pointer-events-none translate-y-24 opacity-0")}>
       {teaser && !open && <div role="status" className="relative max-w-64 rounded-2xl rounded-br-sm border border-border bg-popover p-3 pr-9 text-sm shadow-cinema animate-in fade-in slide-in-from-bottom-2">
         <p><strong>Lia</strong> · Posso te ajudar a descobrir quanto custa um imóvel além do lance?</p>
         <button type="button" aria-label="Fechar aviso da Lia" onClick={dismissTeaser} className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-muted-foreground hover:bg-secondary"><X className="size-3.5" /></button>
