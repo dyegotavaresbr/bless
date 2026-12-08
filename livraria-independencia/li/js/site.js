@@ -139,8 +139,8 @@
       return '<article class="post" style="--p-bg:' + p.bg + ';--p-fg:' + p.fg + '">' +
         '<a class="post__media" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Ver ' + (p.video ? "vídeo" : "post") + ' de ' + esc(p.title) + ' no Instagram">' +
           '<div class="post__ph"><span class="post__brand">' + esc(p.brand) + '</span><span class="post__big">' + esc(p.title) + '</span></div>' +
-          '<img src="/li/img/fb/' + p.slug + '.jpg" alt="" loading="' + (i < 2 ? "eager" : "lazy") + '" onerror="this.remove()">' +
-          '<span class="post__chip">' + esc(p.brand) + '</span><span class="post__note">Foto ilustrativa</span>' +
+          '<img src="/li/img/fb/' + p.slug + '.jpg" alt="" loading="' + (i < 4 ? "eager" : "lazy") + '" onerror="this.remove()">' +
+          '<span class="post__chip">' + esc(p.brand) + '</span>' +
           (p.video ? '<span class="post__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') +
         '</a>' +
         '<div class="post__body"><h3 class="post__title">' + esc(p.title) + '</h3><p class="post__text">' + esc(p.text) + '</p>' +
