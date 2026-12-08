@@ -1,0 +1,13 @@
+{
+  "name": "bless-promo-18promax",
+  "private": true,
+  "description": "Arte promocional Instagram: iPhone 18 Pro Max 256GB bordô e preto — Bless Multimarcas",
+  "scripts": {
+    "build": "esbuild src/promo.js --bundle --format=esm --minify --outfile=promo.bundle.js",
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
