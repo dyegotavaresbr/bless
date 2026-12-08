@@ -6,7 +6,8 @@ import tsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
 
 export default defineConfig(({ command, mode }) => {
-  const env = { ...process.env, ...loadEnv(mode, process.cwd(), "") };
+  // Variáveis do ambiente (Vercel) têm prioridade sobre os arquivos .env.
+  const env = { ...loadEnv(mode, process.cwd(), ""), ...process.env };
   // Supabase URL e chave publicável são públicas: expostas ao navegador no build.
   const publicEnv: Record<string, string> = {
     VITE_SUPABASE_URL: env['VITE_SUPABASE_URL'] || env['SUPABASE_URL'] || "",
