@@ -684,3 +684,35 @@ video[data-video]::-webkit-media-controls, video[data-video]::-webkit-media-cont
 @keyframes kb { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
 @keyframes kb2 { from { transform: scale(1.12) translate3d(1.5%, 0, 0); } to { transform: scale(1.03) translate3d(0, -1%, 0); } }
 @media (prefers-reduced-motion: reduce) { .slides .slide.ativo { animation: none; transform: none; } }
+
+/* ================= dourado: acentos do logo ================= */
+:root {
+  --ouro: #C9A866;
+  --ouro-claro: #E8D4A2;
+  --ouro-escuro: #9A7638;
+  --ouro-grad: linear-gradient(115deg, #8C6A31 0%, #C9A866 30%, #F1E2B8 50%, #C9A866 70%, #9A7638 100%);
+}
+/* estrelas e notas */
+.heroi-sobre .i-star, .card-nota .i-star, .chip-nota .i-star, .rk-nota svg, .aval-estrelas { color: var(--ouro-claro); }
+.nota-contorno { stroke: var(--ouro-claro); }
+/* números grandes em ouro metálico */
+.numeros-home dd, .numeros-casa dd { background: var(--ouro-grad); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.6s var(--ease); }
+.numeros-home div:hover dd, .numeros-casa div:hover dd { background-position: 100% 0; }
+/* filetes */
+.numeros-home div { border-top-color: rgba(154,118,56,.45); }
+.numeros-casa { border-block-color: rgba(154,118,56,.35); }
+.rodape-cta { border-bottom-color: rgba(232,212,162,.28); }
+.secao-topo h2 { position: relative; padding-bottom: .9rem; }
+.secao-topo h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.2rem; height: 1px; background: var(--ouro-grad); }
+.casa-conteudo h2 { position: relative; padding-top: 1.1rem; }
+.casa-conteudo h2::before { content: ""; position: absolute; left: 0; top: 0; width: 2.4rem; height: 1px; background: var(--ouro-grad); }
+/* links e detalhes */
+.card-ver { color: var(--ouro-claro); }
+.menu a::after { background: var(--ouro-claro); }
+.comodidades .ic { stroke: var(--ouro-escuro); }
+.cartao { position: relative; }
+.cartao::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ouro-grad); z-index: 2; }
+.na-a { fill: var(--ouro-claro); }
+.na-b { fill: var(--ouro); }
+.btn-vidro { border-color: rgba(232,212,162,.6); }
+.feito .coracao { color: var(--ouro-claro); }
