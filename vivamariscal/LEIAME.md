@@ -14,4 +14,4 @@ Altere `data.py` (textos, fotos, notas) e rode `python3 build.py` para regenerar
 - Para dar vídeo a outra casa: salve `assets/video/<slug>.mp4` e `<slug>-mobile.mp4` e preencha `"video"` da casa em `data.py`. Sem vídeo, a página da casa usa transição de fotos em alta resolução (c1–c4 e t1–t4).
 
 ## Atenção
-As fotos estão em `assets/fotos/` (originais do Airbnb: capas até 1600px, tour 1920px) com versões de 960px em `assets/fotos/m/` para celular e miniaturas.
+As fotos estão em `assets/fotos/` em WebP: original (capas 1600px, tour 1920px), `l/` 1200px e `m/` 720px. O navegador escolhe o tamanho pela tela (srcset); no fundo das casas sem vídeo só a primeira foto carrega com a página.

@@ -17,8 +17,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 def fotos(c):
     """Fotos locais da casa: capas (c*) primeiro, depois o tour (t*)."""
     p = c["fotos"]
-    key = lambda f: (f.split("-")[-1][0], int(f.split("-")[-1][1:-4]))
-    fs = sorted((os.path.basename(f) for f in glob.glob(os.path.join(ROOT, "assets/fotos", p + "-*.jpg"))
+    key = lambda f: (f.split("-")[-1][0], int(f.split("-")[-1][1:].split(".")[0]))
+    fs = sorted((os.path.basename(f) for f in glob.glob(os.path.join(ROOT, "assets/fotos", p + "-*.webp"))
                  if not os.path.basename(f).startswith("poster")), key=key)
     return ["assets/fotos/" + f for f in fs]
 
@@ -27,8 +27,16 @@ def mini(u):
     return u.replace("assets/fotos/", "assets/fotos/m/")
 
 
+def media(u):
+    return u.replace("assets/fotos/", "assets/fotos/l/")
+
+
+def srcset(prefix, u):
+    return f"{prefix}{mini(u)} 720w, {prefix}{media(u)} 1200w, {prefix}{u} 1920w"
+
+
 def ss(prefix, u, sizes):
-    return f'src="{prefix}{mini(u)}" srcset="{prefix}{mini(u)} 960w, {prefix}{u} 1920w" sizes="{sizes}"'
+    return f'src="{prefix}{mini(u)}" srcset="{srcset(prefix, u)}" sizes="{sizes}"'
 
 
 def capa(c, n=0):
@@ -153,7 +161,7 @@ def header(prefix, home):
     links_menu = "".join(
         f'<li><a href="{base}#{i}" data-menu-link>{e(n)}</a></li>' for i, n in SECOES_HOME if i != "inicio")
     casas_menu = "".join(
-        f'<li><a href="{prefix}casas/{c["slug"]}.html" data-menu-casa="{prefix}{capa(c)}" data-menu-link>'
+        f'<li><a href="{prefix}casas/{c["slug"]}.html" data-menu-casa="{prefix}{media(capa(c))}" data-menu-link>'
         f'<span class="mc-nome">{e(c["nome"])}</span><span class="mc-info">{e(c["praia"])}, até {c["hospedes"]} pessoas</span></a></li>'
         for c in CASAS)
     trilho = "".join(
@@ -284,7 +292,7 @@ def footer(prefix):
 def script(prefix):
     dados = [{"slug": c["slug"], "nome": c["nome"], "hospedes": c["hospedes"], "airbnb": airbnb_url(c),
               "rating": c["rating"], "reviews": c["reviews"], "praia": c["praia"], "mar": c["mar"],
-              "foto": prefix + capa(c)} for c in CASAS]
+              "foto": prefix + media(capa(c))} for c in CASAS]
     return f"""<script>window.VM = {json.dumps({"casas": dados, "whats": WHATSAPP}, ensure_ascii=False)};</script>
 <script src="{prefix}assets/js/main.js?v={VER}" defer></script>"""
 
@@ -293,8 +301,8 @@ def card(c, prefix, cls=""):
     pref = '<span class="card-pref">Preferido dos hóspedes</span>' if c["preferido"] else ""
     return f"""<a class="card {cls}" href="{prefix}casas/{c['slug']}.html" data-praia="{e(c['praia'])}" data-revela>
   <span class="card-midia" style="view-transition-name: midia-{c['slug']}">
-    <img class="card-a" {ss(prefix, capa(c, 0), "(max-width: 760px) 100vw, 45vw")} alt="" loading="lazy">
-    <img class="card-b" {ss(prefix, capa(c, 1), "(max-width: 760px) 100vw, 45vw")} alt="" loading="lazy">
+    <img class="card-a" {ss(prefix, capa(c, 0), "(max-width: 760px) 60vw, 45vw")} alt="" loading="lazy">
+    <img class="card-b" {ss(prefix, capa(c, 1), "(max-width: 760px) 60vw, 45vw")} alt="" loading="lazy">
   </span>
   <span class="card-topo"><span>{e(c['praia'])}</span><span class="card-nota">{I['star']}{c['rating']}</span></span>
   <span class="card-base">
@@ -315,8 +323,10 @@ def video(c, prefix, cls="fundo"):
     if not v:
         fs = fotos(c)
         seq = [x for x in fs if "-c" in x][:4] + [x for x in fs if "-t" in x][:4]
+        # só a primeira foto carrega com a página; as demais entram uma a uma pelo JS
         imgs = "".join(
-            f'<img class="slide{" ativo" if i == 0 else ""}" {ss(prefix, u, "100vw")} alt="" {PRI if i == 0 else LAZY} decoding="async">'
+            f'<img class="slide ativo" {ss(prefix, u, "100vw")} alt="" {PRI} decoding="async">' if i == 0 else
+            f'<img class="slide" data-srcset="{srcset(prefix, u)}" sizes="100vw" alt="" decoding="async">'
             for i, u in enumerate(seq))
         return f'<div class="{cls} slides" data-slides aria-hidden="true">{imgs}</div>'
     return f"""<video class="{cls}" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="{prefix}{poster(c)}" data-video>
@@ -368,6 +378,7 @@ def home():
 <section class="heroi heroi-home" id="inicio" data-tom="escuro">
   <div class="heroi-midia">
     <video class="fundo" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="assets/img/cristal-pool.jpg" data-video>
+      <source src="assets/video/hero-mobile.mp4" type="video/mp4" media="(max-width: 760px)">
       <source src="assets/video/hero.mp4" type="video/mp4">
     </video>
   </div>
@@ -470,7 +481,7 @@ def pagina_casa(c):
     p = "../"
     fs = fotos(c)
     gal = "\n".join(
-        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 100vw, 34vw")} alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
+        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 50vw, 34vw")} alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
         for i, u in enumerate(fs))
     com = "\n".join(f"<li>{icone(x)}{e(x)}</li>" for x in c["comodidades"])
     lead, *resto = c["descricao"]
@@ -516,7 +527,7 @@ def pagina_casa(c):
   </article>
   <aside class="casa-lado">
     <div class="cartao">
-      <img class="cartao-img" src="{p}{capa(c, 1)}" alt="" loading="lazy">
+      <img class="cartao-img" src="{p}{mini(capa(c, 1))}" alt="" loading="lazy">
       <div class="cartao-in">
         <h2>Reserve a {e(c['nome'])}</h2>
         <p>Direto com a gente pelo WhatsApp ou pelo Airbnb. Você escolhe.</p>

@@ -567,7 +567,10 @@
   document.querySelectorAll("[data-slides]").forEach((box) => {
     const sl = [...box.querySelectorAll(".slide")];
     if (sl.length < 2) return;
-    sl.slice(1, 3).forEach((im) => { im.loading = "eager"; });
+    const carrega = (im) => { if (im.dataset.srcset) { im.srcset = im.dataset.srcset; delete im.dataset.srcset; } };
+    // a próxima foto só começa a baixar depois que a primeira apareceu
+    const pre = () => carrega(sl[1]);
+    if (sl[0].complete) setTimeout(pre, 1200); else sl[0].addEventListener("load", () => setTimeout(pre, 1200), { once: true });
     let i = 0;
     const passo = () => {
       if (document.hidden) return;
@@ -578,8 +581,9 @@
         setTimeout(() => velho.classList.remove("saindo"), 1800);
         i = (i + 1) % sl.length;
         sl[i].classList.add("ativo");
-        const depois = sl[(i + 1) % sl.length]; depois.loading = "eager";
+        carrega(sl[(i + 1) % sl.length]);
       };
+      carrega(prox);
       if (prox.complete && prox.naturalWidth) vai(); else prox.addEventListener("load", vai, { once: true });
     };
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(passo, 5200);
