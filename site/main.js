@@ -42,14 +42,12 @@ const track = $('#clientes');
   track.appendChild(img);
 });
 
-// Manifesto: cada palavra vira um span para acender ao rolar
-const manifesto = $('[data-words]');
+// Divide um texto em palavras, cada uma num elemento
 const splitWords = (el, make) => {
   const words = el.textContent.trim().split(/\s+/);
   el.textContent = '';
   words.forEach((w, i) => { if (i) el.append(' '); el.append(make(w)); });
 };
-splitWords(manifesto, (w) => Object.assign(document.createElement('span'), { className: 'w', textContent: w }));
 
 // Cartões de segmento: índice para o empilhamento
 $$('.scard').forEach((c, i) => c.style.setProperty('--i', i));
@@ -402,7 +400,6 @@ function initHero({ animate, stagger, scroll, inView }) {
 
 /* ---------- Demais seções (GSAP) ---------- */
 if (reduce || !window.gsap) {
-  $$('.manifesto__text .w').forEach((w) => (w.style.opacity = 1));
 } else {
   initMotion();
 }
@@ -453,12 +450,6 @@ function initMotion() {
   });
   $$('[data-reveal]').filter((el) => !el.closest('.hero')).forEach((el) => {
     gsap.from(el, { autoAlpha: 0, y: 40, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
-  });
-
-  // Manifesto: palavras acendem conforme a rolagem
-  gsap.to('.manifesto__text .w', {
-    opacity: 1, stagger: .1, ease: 'none',
-    scrollTrigger: { trigger: '.manifesto', start: 'top 70%', end: 'bottom 60%', scrub: true },
   });
 
   // Leão: a moldura pequena abre até a tela cheia enquanto o texto se separa

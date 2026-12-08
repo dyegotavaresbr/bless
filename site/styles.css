@@ -173,9 +173,6 @@ p { margin: 0 0 1em; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* Manifesto */
-.manifesto { padding: clamp(100px, 18vh, 200px) 0; }
-.manifesto__text { font: 700 clamp(1.8rem, 4.2vw, 3.6rem)/1.12 var(--display); letter-spacing: -.02em; max-width: 24ch; margin: 0; }
-.manifesto__text .w { opacity: .14; }
 
 /* Leão em tela cheia */
 .lionshow__pin { position: relative; height: 100vh; overflow: hidden; display: grid; place-items: center; }
@@ -644,5 +641,4 @@ p { margin: 0 0 1em; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .loader { display: none; }
   .grain { display: none; }
-  .manifesto__text .w { opacity: 1; }
 }
