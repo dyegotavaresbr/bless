@@ -1,4 +1,4 @@
-// Bless Multimarcas — Leão 3D com coroa dourada (post Instagram 1080x1350)
+// Bless Multimarcas — Leão 3D com coroa dourada (Reels Instagram 1080x1920)
 // Three.js para a cena 3D, Motion (window.Motion) para toda a coreografia.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const { animate, stagger } = window.Motion;
-const W = 1080, H = 1350;
+const W = 1080, H = 1920;
 const RECORD = new URLSearchParams(location.search).has('record');
 
 // Paleta da marca (site/styles.css)
@@ -33,9 +33,9 @@ const scene = new THREE.Scene();
 const HORIZON = 0x1b1340;
 scene.fog = new THREE.Fog(HORIZON, 12, 26);
 
-const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
 const camBase = new THREE.Vector3(0, 2.3, 11.2);
-const camTarget = new THREE.Vector3(0, 1.38, 0);
+const camTarget = new THREE.Vector3(0, 1.0, 0);
 
 // Fundo: gradiente vertical roxo → noite
 scene.background = canvasTexture(64, 512, (g, w, h) => {
@@ -409,7 +409,7 @@ async function init() {
   // posição final, rotação, modelo, cor, tela (rotação y ≈ π mostra a traseira com as câmeras)
   const layout = [
     { p: [1.85, 3.2, -1.9], r: [0.08, -0.3, 0.06], mk: () => makeDuo('nightsky', screens.duo, screens.cover), fold: 0.75 },
-    { p: [-2.2, 3.05, -1.8], r: [0.1, 0.5, 0.12], mk: () => makeSlab('max', 'burgundy', screens.lion) },
+    { p: [-2.1, 2.55, -1.8], r: [0.1, 0.5, 0.12], mk: () => makeSlab('max', 'burgundy', screens.lion) },
     { p: [-1.72, 1.0, 0.1], r: [-0.05, Math.PI - 0.7, -0.1], mk: () => makeSlab('pro', 'silver', screens.apps) },
     { p: [1.72, 1.0, 0.0], r: [-0.05, Math.PI + 0.7, 0.1], mk: () => makeSlab('max', 'glacier', screens.crown) },
     { p: [-1.25, 4.2, -6], r: [0.2, 0.3, 0.2], mk: () => makeDuo('starwhite', screens.duo, screens.cover), fold: Math.PI },
@@ -452,10 +452,10 @@ function choreograph() {
   animate('.word', { opacity: [0, 1], y: [70, 0], filter: ['blur(12px)', 'blur(0px)'] },
     { delay: stagger(0.09, { startDelay: 2.55 }), duration: 0.9, ease });
   animate('.sub', { opacity: [0, 1], y: [24, 0] }, { delay: 3.25, duration: 0.8, ease });
-  animate('.cta', { opacity: [0, 1], scale: [0.85, 1] }, { delay: 3.5, type: 'spring', stiffness: 260, damping: 16 });
+  animate('.cta', { opacity: [0, 1], scale: [0.85, 1] }, { delay: 3.85, type: 'spring', stiffness: 260, damping: 16 });
   // reflexo correndo no "Bless" dourado (loop)
   animate('.gold', { backgroundPosition: ['160% 0', '-60% 0'] }, { delay: 3.2, duration: 2.4, repeat: Infinity, repeatDelay: 1.2, ease: 'easeInOut' });
-  animate('.chip', { opacity: [0, 1], x: [30, 0] }, { delay: stagger(0.1, { startDelay: 0.8 }), duration: 0.7, ease });
+  animate('.chip', { opacity: [0, 1], x: [-30, 0] }, { delay: stagger(0.12, { startDelay: 3.5 }), duration: 0.7, ease });
 }
 
 /* ---------------- Render de cada quadro ---------------- */

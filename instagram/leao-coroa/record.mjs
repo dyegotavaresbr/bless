@@ -1,4 +1,4 @@
-// Grava o post em MP4 1080x1350 30fps, quadro a quadro (relógio falso = sem travadas).
+// Grava o post em MP4 1080x1920 30fps, quadro a quadro (relógio falso = sem travadas).
 // Uso: node record.mjs [segundos=10] [--still=3.8] [--cabeca]  → saida/leao-coroa.mp4 (ou leao-cabeca.mp4)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -22,7 +22,7 @@ const server = createServer(async (req, res) => {
 const url = `http://localhost:${server.address().port}/index.html?record${CAB ? '&cabeca' : ''}`;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 page.on('console', m => m.type() === 'error' && console.error('[page]', m.text()));
 page.on('pageerror', e => console.error('[page]', e.message));
 await page.clock.install({ time: 0 });

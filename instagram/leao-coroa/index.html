@@ -12,56 +12,55 @@
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; background: #000; }
   body { display: grid; place-items: center; overflow: hidden; }
-  /* Arte fixa em 1080x1350 (4:5 do feed), escalada para caber na janela */
-  #post { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--night);
+  /* Arte fixa em 1080x1920 (9:16 do Reels), escalada para caber na janela.
+     Áreas seguras do Reels: ~140px no topo, ~330px embaixo e ~150px à direita ficam sob a interface. */
+  #post { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--night);
           transform-origin: center; font-family: Inter, sans-serif; color: var(--lavanda); }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .ui { position: absolute; inset: 0; pointer-events: none; }
 
-  .eyebrow { position: absolute; top: 64px; left: 72px; right: 72px; display: flex; align-items: center; gap: 18px; }
-    .brand { font: 700 30px/1 "Bricolage Grotesque"; letter-spacing: .02em; }
-  .brand small { display: block; margin-top: 6px; font: 600 15px/1 Inter; letter-spacing: .42em; color: var(--lima); }
-  .chips { margin-left: auto; display: flex; gap: 10px; }
-  .chip { padding: 10px 16px; border-radius: 999px; font: 600 16px/1 Inter; letter-spacing: .02em;
-          background: rgba(245,243,255,.08); border: 1px solid rgba(245,243,255,.22); backdrop-filter: blur(8px); }
+  .eyebrow { position: absolute; top: 150px; left: 64px; }
+  .logo { display: block; height: 230px; filter: drop-shadow(0 4px 18px rgba(0,0,0,.55)); }
+  .chips { display: flex; gap: 12px; margin-top: 30px; }
+  .chip { padding: 14px 22px; border-radius: 999px; font: 700 24px/1 Inter; letter-spacing: .01em;
+          background: rgba(245,243,255,.1); border: 1px solid rgba(245,243,255,.3); backdrop-filter: blur(8px); }
+  .chip b { color: var(--lima); margin-right: 8px; }
 
-  .copy { position: absolute; left: 72px; right: 72px; bottom: 74px; }
-  h1 { font: 800 112px/.92 "Bricolage Grotesque"; letter-spacing: -.035em; }
+  .copy { position: absolute; left: 64px; right: 170px; bottom: 330px; }
+  h1 { font: 800 118px/.92 "Bricolage Grotesque"; letter-spacing: -.035em; }
   h1 .line { display: block; white-space: nowrap; }
   .word { display: inline-block; }
-  .serif { font: italic 400 122px/.9 "Instrument Serif"; letter-spacing: -.01em; }
+  .serif { font: italic 400 128px/.9 "Instrument Serif"; letter-spacing: -.01em; }
   .gold { background: linear-gradient(100deg, #b8860b 0%, #ffd76a 30%, #fff6d0 45%, #ffc23d 55%, #a8760a 100%);
           background-size: 250% 100%; background-position: 160% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
           filter: drop-shadow(0 0 22px rgba(255,194,61,.35)); }
-  .row { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; gap: 24px; }
-  .sub { font: 500 27px/1.3 Inter; color: rgba(245,243,255,.82); max-width: 560px; }
-  .cta { flex: none; padding: 22px 34px; border-radius: 999px; background: var(--lima); color: var(--night);
-         font: 700 26px/1 "Bricolage Grotesque"; box-shadow: 0 0 40px rgba(212,255,58,.35); }
+  .sub { margin-top: 26px; font: 700 40px/1.15 "Bricolage Grotesque"; letter-spacing: -.01em; }
+  .sub span { display: block; margin-top: 8px; font: 500 28px/1.3 Inter; letter-spacing: 0; color: rgba(245,243,255,.8); }
+  .cta { display: inline-block; margin-top: 30px; padding: 24px 38px; border-radius: 999px; background: var(--lima); color: var(--night);
+         font: 700 30px/1 "Bricolage Grotesque"; box-shadow: 0 0 40px rgba(212,255,58,.35); }
   #fade { position: absolute; inset: 0; background: #000; }
   /* legibilidade do texto sobre a cena */
-  .shade-top { position: absolute; inset: 0 0 auto 0; height: 260px; background: linear-gradient(#05040cdd, #05040c00); }
-  .shade-bot { position: absolute; inset: auto 0 0 0; height: 470px; background: linear-gradient(#05040c00, #05040cf0 62%); }
+  .shade-top { position: absolute; inset: 0 0 auto 0; height: 440px; background: linear-gradient(#05040cdd, #05040c00); }
+  .shade-bot { position: absolute; inset: auto 0 0 0; height: 1000px; background: linear-gradient(#05040c00, #05040ce6 45%, #05040cf5); }
 </style>
 </head>
 <body>
 <div id="post">
-  <canvas id="gl" width="1080" height="1350"></canvas>
+  <canvas id="gl" width="1080" height="1920"></canvas>
   <div class="ui">
     <div class="shade-top"></div>
     <div class="shade-bot"></div>
     <header class="eyebrow">
-      <div class="brand">Bless<small>MULTIMARCAS</small></div>
-      <div class="chips"><span class="chip">iPhone 18 Pro</span><span class="chip">18 Pro Max</span><span class="chip">iPhone Duo</span></div>
+      <img class="logo" src="img/logo-bless.png" alt="Bless Multimarcas">
     </header>
     <div class="copy">
       <h1>
         <span class="line"><span class="word">Quem</span> <span class="word">reina,</span></span>
         <span class="line"><span class="word serif">escolhe</span> <span class="word gold">Bless.</span></span>
       </h1>
-      <div class="row">
-        <p class="sub">iPhone 18 Pro, 18 Pro Max e o novo iPhone Duo. O reino da tecnologia é aqui.</p>
-        <span class="cta">Chama no direct</span>
-      </div>
+      <p class="sub">Temos todos os modelos de iPhone.<span>Do clássico ao 18 Pro Max e o novo iPhone Duo.</span></p>
+      <div class="chips"><span class="chip"><b>✓</b>Lacrados</span><span class="chip"><b>✓</b>Seminovos</span></div>
+      <span class="cta">Chama no direct</span>
     </div>
   </div>
   <div id="fade"></div>
@@ -74,7 +73,7 @@
 <script>
   // escala o post 1080x1350 para caber na tela (no modo gravação fica 1:1)
   const post = document.getElementById('post');
-  const fit = () => { if (location.search.includes('record')) return; const k = Math.min(innerWidth / 1080, innerHeight / 1350); post.style.transform = `scale(${k})`; };
+  const fit = () => { if (location.search.includes('record')) return; const k = Math.min(innerWidth / 1080, innerHeight / 1920); post.style.transform = `scale(${k})`; };
   fit(); addEventListener('resize', fit);
 </script>
 <script type="module" src="leao.bundle.js"></script>
