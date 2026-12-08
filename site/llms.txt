@@ -9,6 +9,7 @@
 - Bless Cardápio: cardápio digital com pedido direto, sem comissão de aplicativo.
 - Bless Bio: mini site para a bio do Instagram.
 - Bless Google: gestão do perfil da empresa no Google Maps.
+- Loja+ (a partir de R$ 149/mês): gestão para lojas de celulares, com PDV com Pix e IMEI, estoque, assistência técnica, trade-in e loja online. Conta demo em https://loja.blesstecnologia.com
 
 ## Projetos sob medida
 Landing pages, sites institucionais, lojas virtuais, sistemas web e aplicativos Android e iOS, com orçamento por escrito.

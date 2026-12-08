@@ -483,6 +483,15 @@ p { margin: 0 0 1em; }
 .shop__item span { color: #4B5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shop__cart { grid-column: 1 / -1; text-align: center; padding: 6px; border-radius: 999px; background: #32BCAD; color: #fff; font-weight: 700; }
 
+.cover--lojamais { background: radial-gradient(120% 90% at 100% 0%, #2F6BFF, #0C1633 72%); }
+.pdv { width: 100%; max-width: 290px; display: grid; gap: 5px; padding: 0 12px 12px; border-radius: 16px; background: #F5F7FB; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); font-size: .74rem; color: #1F2937; overflow: hidden; }
+.pdv__top { display: flex; align-items: center; justify-content: space-between; margin: 0 -12px 4px !important; padding: 8px 12px; background: #0C1633; color: #fff; font-weight: 800; }
+.pdv__item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.pdv__imei { padding-left: 8px; font-size: .66rem; color: #2F6BFF; font-weight: 600; }
+.pdv__pix { margin-top: 3px !important; padding: 6px; border-radius: 999px; text-align: center; background: #32BCAD; color: #fff; font-weight: 700; }
+.pdv__badge { position: absolute; right: 14px; top: 14px; display: grid; padding: 8px 12px; border-radius: 14px; background: var(--lima); font-size: .66rem; font-weight: 600; line-height: 1.1; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+.pdv__badge strong { font: 800 1.3rem/1 var(--display); }
+
 .menu { width: 100%; padding: 14px; border-radius: 16px; background: #FFFBF2; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); font-size: .78rem; }
 .menu__title { font: 800 1.2rem var(--display); margin-bottom: 6px !important; color: #3B1F0F; }
 .menu ul { list-style: none; margin: 0; padding: 0; }
