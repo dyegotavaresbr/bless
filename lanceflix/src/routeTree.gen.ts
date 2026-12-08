@@ -14,15 +14,12 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as ComprarRouteImport } from './routes/comprar'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MentoriaRouteImport } from './routes/mentoria'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AssistirEpisodeIdRouteImport } from './routes/assistir.$episodeId'
 import { Route as CompraResultadoRouteImport } from './routes/compra.resultado'
 import { Route as SerieBastidoresDoLeilaoRouteImport } from './routes/serie.bastidores-do-leilao'
-import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicVideosEpisodeIdRouteImport } from './routes/api/public/videos/$episodeId'
 
@@ -51,11 +48,6 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MentoriaRoute = MentoriaRouteImport.update({
   id: '/mentoria',
   path: '/mentoria',
@@ -71,12 +63,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AssistirEpisodeIdRoute = AssistirEpisodeIdRouteImport.update({
   id: '/assistir/$episodeId',
   path: '/assistir/$episodeId',
@@ -90,11 +76,6 @@ const CompraResultadoRoute = CompraResultadoRouteImport.update({
 const SerieBastidoresDoLeilaoRoute = SerieBastidoresDoLeilaoRouteImport.update({
   id: '/serie/bastidores-do-leilao',
   path: '/serie/bastidores-do-leilao',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsWebhookRoute =
@@ -116,15 +97,12 @@ export interface FileRoutesByFullPath {
   '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
-  '/mcp': typeof McpRoute
   '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/assistir/$episodeId': typeof AssistirEpisodeIdRoute
   '/compra/resultado': typeof CompraResultadoRoute
   '/serie/bastidores-do-leilao': typeof SerieBastidoresDoLeilaoRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/videos/$episodeId': typeof ApiPublicVideosEpisodeIdRoute
 }
@@ -134,15 +112,12 @@ export interface FileRoutesByTo {
   '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
-  '/mcp': typeof McpRoute
   '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/assistir/$episodeId': typeof AssistirEpisodeIdRoute
   '/compra/resultado': typeof CompraResultadoRoute
   '/serie/bastidores-do-leilao': typeof SerieBastidoresDoLeilaoRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/videos/$episodeId': typeof ApiPublicVideosEpisodeIdRoute
 }
@@ -153,15 +128,12 @@ export interface FileRoutesById {
   '/calculadora': typeof CalculadoraRoute
   '/comprar': typeof ComprarRoute
   '/login': typeof LoginRoute
-  '/mcp': typeof McpRoute
   '/mentoria': typeof MentoriaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/assistir/$episodeId': typeof AssistirEpisodeIdRoute
   '/compra/resultado': typeof CompraResultadoRoute
   '/serie/bastidores-do-leilao': typeof SerieBastidoresDoLeilaoRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/videos/$episodeId': typeof ApiPublicVideosEpisodeIdRoute
 }
@@ -173,15 +145,12 @@ export interface FileRouteTypes {
     | '/calculadora'
     | '/comprar'
     | '/login'
-    | '/mcp'
     | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
-    | '/.well-known/oauth-protected-resource'
     | '/assistir/$episodeId'
     | '/compra/resultado'
     | '/serie/bastidores-do-leilao'
-    | '/.lovable/oauth/consent'
     | '/api/public/payments/webhook'
     | '/api/public/videos/$episodeId'
   fileRoutesByTo: FileRoutesByTo
@@ -191,15 +160,12 @@ export interface FileRouteTypes {
     | '/calculadora'
     | '/comprar'
     | '/login'
-    | '/mcp'
     | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
-    | '/.well-known/oauth-protected-resource'
     | '/assistir/$episodeId'
     | '/compra/resultado'
     | '/serie/bastidores-do-leilao'
-    | '/.lovable/oauth/consent'
     | '/api/public/payments/webhook'
     | '/api/public/videos/$episodeId'
   id:
@@ -209,15 +175,12 @@ export interface FileRouteTypes {
     | '/calculadora'
     | '/comprar'
     | '/login'
-    | '/mcp'
     | '/mentoria'
     | '/reset-password'
     | '/sitemap.xml'
-    | '/.well-known/oauth-protected-resource'
     | '/assistir/$episodeId'
     | '/compra/resultado'
     | '/serie/bastidores-do-leilao'
-    | '/.lovable/oauth/consent'
     | '/api/public/payments/webhook'
     | '/api/public/videos/$episodeId'
   fileRoutesById: FileRoutesById
@@ -228,15 +191,12 @@ export interface RootRouteChildren {
   CalculadoraRoute: typeof CalculadoraRoute
   ComprarRoute: typeof ComprarRoute
   LoginRoute: typeof LoginRoute
-  McpRoute: typeof McpRoute
   MentoriaRoute: typeof MentoriaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   AssistirEpisodeIdRoute: typeof AssistirEpisodeIdRoute
   CompraResultadoRoute: typeof CompraResultadoRoute
   SerieBastidoresDoLeilaoRoute: typeof SerieBastidoresDoLeilaoRoute
-  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicVideosEpisodeIdRoute: typeof ApiPublicVideosEpisodeIdRoute
 }
@@ -278,13 +238,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mentoria': {
       id: '/mentoria'
       path: '/mentoria'
@@ -306,13 +259,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/assistir/$episodeId': {
       id: '/assistir/$episodeId'
       path: '/assistir/$episodeId'
@@ -332,13 +278,6 @@ declare module '@tanstack/react-router' {
       path: '/serie/bastidores-do-leilao'
       fullPath: '/serie/bastidores-do-leilao'
       preLoaderRoute: typeof SerieBastidoresDoLeilaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.lovable/oauth/consent': {
-      id: '/.lovable/oauth/consent'
-      path: '/.lovable/oauth/consent'
-      fullPath: '/.lovable/oauth/consent'
-      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payments/webhook': {
@@ -364,16 +303,12 @@ const rootRouteChildren: RootRouteChildren = {
   CalculadoraRoute: CalculadoraRoute,
   ComprarRoute: ComprarRoute,
   LoginRoute: LoginRoute,
-  McpRoute: McpRoute,
   MentoriaRoute: MentoriaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  Char91DotwellKnownChar93OauthProtectedResourceRoute:
-    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   AssistirEpisodeIdRoute: AssistirEpisodeIdRoute,
   CompraResultadoRoute: CompraResultadoRoute,
   SerieBastidoresDoLeilaoRoute: SerieBastidoresDoLeilaoRoute,
-  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicVideosEpisodeIdRoute: ApiPublicVideosEpisodeIdRoute,
 }

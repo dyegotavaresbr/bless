@@ -45,7 +45,7 @@ export const savePlanPrice = createServerFn({ method: "POST" }).middleware([requ
       const prices = await stripe.prices.list({ lookup_keys: [accessPlan.priceId], active: true, limit: 1 });
       const current = prices.data[0];
       if (!current) throw new Error("Plano não encontrado neste ambiente de pagamento.");
-      if (current.unit_amount !== data.amount) await stripe.prices.create({ currency: accessPlan.currency, unit_amount: data.amount, product: typeof current.product === "string" ? current.product : current.product.id, lookup_key: accessPlan.priceId, transfer_lookup_key: true, metadata: { lovable_external_id: accessPlan.priceId }, ...(current.tax_behavior === "exclusive" || current.tax_behavior === "inclusive" ? { tax_behavior: current.tax_behavior } : {}) });
+      if (current.unit_amount !== data.amount) await stripe.prices.create({ currency: accessPlan.currency, unit_amount: data.amount, product: typeof current.product === "string" ? current.product : current.product.id, lookup_key: accessPlan.priceId, transfer_lookup_key: true, metadata: { external_id: accessPlan.priceId }, ...(current.tax_behavior === "exclusive" || current.tax_behavior === "inclusive" ? { tax_behavior: current.tax_behavior } : {}) });
       const saved = await context.supabase.from("plan_settings").upsert({ ...data, updated_at: new Date().toISOString() });
       if (saved.error) throw new Error("O preço foi atualizado no pagamento, mas não na página. Salve novamente para sincronizar.");
       return { saved: true };

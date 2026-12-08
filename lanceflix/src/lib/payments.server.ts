@@ -43,7 +43,7 @@ export async function reconcilePurchase(session: Stripe.Checkout.Session, enviro
   const stripe = createStripeClient(environment);
   const lines = await stripe.checkout.sessions.listLineItems(session.id, { limit: 2, expand: ["data.price"] });
   const line = lines.data[0];
-  if (lines.data.length !== 1 || line?.quantity !== 1 || (line.price?.lookup_key !== accessPlan.priceId && line.price?.metadata?.['lovable_external_id'] !== accessPlan.priceId)) throw new Error("Purchase does not match the access plan");
+  if (lines.data.length !== 1 || line?.quantity !== 1 || (line.price?.lookup_key !== accessPlan.priceId && line.price?.metadata?.['external_id'] !== accessPlan.priceId)) throw new Error("Purchase does not match the access plan");
   const intentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
   let status: PurchaseStatus = fallbackStatus;
   if (intentId) {

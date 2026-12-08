@@ -66,7 +66,7 @@ export function EpisodeVideo({ episode, next }: { episode: SeriesEpisode; next?:
     setBusy(true); setFailed(false); setState(""); setEnded(false); setCountdown(null);
     try {
       if (free) {
-        // Vídeo enviado ao Lovable, se existir; senão, o vídeo simulado de demonstração.
+        // Vídeo enviado ao storage, se existir; senão, o vídeo simulado de demonstração.
         const uploaded = student.availableVideos.data?.includes(episode.id) ? `/api/public/videos/${episode.id}` : null;
         const chosen = uploaded ?? simulated?.src ?? `/api/public/videos/${episode.id}`;
         setSource(chosen); activeSource.current = chosen; return;
