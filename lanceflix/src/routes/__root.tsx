@@ -16,6 +16,7 @@ import { StudentAccount } from "@/components/student-account";
 import { publicCatalogOptions } from "@/lib/public-catalog-query";
 
 function NotFoundComponent() {
+  useEffect(() => { document.title = "Página não encontrada · Lanceflix"; }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
