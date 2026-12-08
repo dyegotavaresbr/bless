@@ -156,7 +156,7 @@ const LH = ART.h, LW = LH * 1024 / 1280;
 const LION_Y = ART.y; // corpo: patas no chão · cabeça: flutuando
 const lionU = {
   map: { value: null }, depthMap: { value: null }, uRelief: { value: 0 }, uSweep: { value: -1 },
-  uFlash: { value: 0 }, uEye: { value: 0 }, uAlpha: { value: 0 },
+  uFlash: { value: 0 }, uEye: { value: 0 }, uAlpha: { value: 0 }, uRoar: { value: 0 },
 };
 const lionMat = new THREE.ShaderMaterial({
   uniforms: lionU, transparent: true, toneMapped: false,
@@ -167,10 +167,59 @@ const lionMat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }`,
   fragmentShader: `
-    uniform sampler2D map; uniform float uSweep, uFlash, uEye, uAlpha; varying vec2 vUv;
+    uniform sampler2D map; uniform float uSweep, uFlash, uEye, uAlpha, uRoar; varying vec2 vUv;
+    // Rugido (só na versão cabeça): o queixo desce, o lábio sobe e aparece a boca com presas.
+    // Tudo em pixels da arte 1024x1280; a boca fecha em y≈762, centro x=512.
+    float tri(float x, float y, float cx, float y0, float len, float wid, float dir) {
+      float r = (y - y0) * dir / len;                       // 0 na base → 1 na ponta
+      float hw = wid * (1.0 - r);
+      return step(0.0, r) * step(r, 1.0) * smoothstep(hw + 0.8, hw - 0.8, abs(x - cx));
+    }
+    vec4 roarSample(vec2 uv, out float mouth, out vec3 mcol) {
+      mouth = 0.0; mcol = vec3(0.0);
+      ${CABECA ? '' : 'return texture2D(map, uv);'}
+      vec2 P = vec2(uv.x * 1024.0, (1.0 - uv.y) * 1280.0);
+      float dx = (P.x - 512.0) / 88.0;
+      float w = pow(max(0.0, 1.0 - dx * dx / 1.6), 1.3);    // abertura ao longo da boca
+      float lip = 762.0 + 20.0 * min(dx * dx, 1.4);
+      float D = uRoar * 105.0, L = uRoar * 18.0;
+      float sy = P.y;
+      if (P.y >= lip) sy = P.y - D * w * (1.0 - smoothstep(870.0, 1010.0, P.y));
+      else sy = P.y + L * w * smoothstep(650.0, lip, P.y);
+      bool inMouth = (P.y >= lip && sy < lip) || (P.y < lip && sy >= lip);
+      if (inMouth && uRoar > 0.002) {
+        float top = lip - L * w, bot = lip + D * w, h = max(bot - top, 1.0);
+        float my = clamp((P.y - top) / h, 0.0, 1.0), mx = dx / 1.26;
+        float dark = exp(-(mx * mx * 2.5 + (my - 0.4) * (my - 0.4) * 3.0));
+        vec3 col = mix(vec3(0.36, 0.07, 0.08), vec3(0.03, 0.0, 0.01), dark);
+        float tongue = smoothstep(1.0, 0.75, length(vec2(mx / 0.55, (my - 1.08) / 0.42)));
+        col = mix(col, vec3(0.55, 0.2, 0.22) * (0.55 + 0.45 * my), tongue);
+        // lábios/gengiva escuros nas bordas da abertura (sombra)
+        float rim = smoothstep(9.0, 0.0, P.y - top) + smoothstep(7.0, 0.0, bot - P.y) * 0.8;
+        col = mix(col, vec3(0.16, 0.03, 0.04), clamp(rim, 0.0, 1.0) * 0.85);
+        col *= 1.0 - smoothstep(0.75, 1.0, abs(mx)) * 0.6;
+        vec3 ivory = vec3(0.95, 0.91, 0.82);
+        float fu = min(52.0, h * 0.62), fl = min(36.0, h * 0.42);
+        float teeth = tri(P.x, P.y, 466.0, top, fu, 11.0, 1.0) + tri(P.x, P.y, 558.0, top, fu, 11.0, 1.0)
+                    + tri(P.x, P.y, 476.0, bot, fl, 9.0, -1.0) + tri(P.x, P.y, 548.0, bot, fl, 9.0, -1.0);
+        for (int i = 0; i < 4; i++) {                          // incisivos
+          float cx = 494.0 + float(i) * 12.0;
+          teeth += tri(P.x, P.y, cx, top, min(11.0, h * 0.2), 5.0, 1.0) + tri(P.x, P.y, cx, bot, min(8.0, h * 0.15), 5.0, -1.0);
+        }
+        teeth = clamp(teeth, 0.0, 1.0);
+        col = mix(col, ivory * (0.7 + 0.3 * (1.0 - abs(my - 0.5) * 2.0)), teeth);
+        mouth = 1.0; mcol = pow(col, vec3(2.2)) * 0.8;  // cores escritas em sRGB → linear
+        return vec4(0.0);
+      }
+      return texture2D(map, vec2(uv.x, 1.0 - sy / 1280.0));
+    }
     float spot(vec2 uv, vec2 c, float k) { vec2 d = (uv - c) * vec2(1.0, 1.25); return exp(-dot(d, d) * k); }
     void main() {
-      vec4 c = texture2D(map, vUv);
+      float mouth; vec3 mcol;
+      vec4 c = roarSample(vUv, mouth, mcol);
+      if (mouth > 0.5) { gl_FragColor = vec4(mcol, uAlpha); 
+#include <colorspace_fragment>
+        return; }
       if (c.a < 0.03) discard;
       float l = max(c.r, max(c.g, c.b));
       // faixa de brilho diagonal correndo pelo metal
@@ -337,6 +386,8 @@ const st = {
   sweep: -1,     // brilho correndo no metal
   phones: 0,     // 0→1 iPhones entram
   hud: 0,        // anel HUD acende
+  roar0: 0, roar1: 0, // abertura da boca nos dois rugidos
+  shock2: 0,     // onda de choque do segundo rugido
 };
 
 let phones = [];
@@ -371,7 +422,7 @@ async function init() {
   });
 
   const go = () => { t0 = performance.now(); choreograph(); };
-  if (RECORD) { window.__go = go; window.__started = true; }
+  if (RECORD) { window.__go = go; window.__started = true; window.__st = st; }
   else { go(); loop(); }
 }
 
@@ -389,6 +440,10 @@ function choreograph() {
   animate(0, [0, 1, 0], { duration: 1.3, delay: 1.75, times: [0, 0.15, 1], ease: 'easeOut', onUpdate: set('flash') });
   animate(0, 1, { duration: 1.2, delay: 1.9, ease, onUpdate: set('hud') });
   animate(0, 1, { duration: 0.9, delay: 2.1, ease, onUpdate: set('eye') });
+  // Rugidos: a boca abre rápido, segura tremendo e fecha (versão cabeça)
+  // (cada animação escreve numa chave própria: animações com delay já escrevem o valor inicial)
+  if (CABECA) [1.7, 6.2].forEach((d, i) => animate(0, [0, 1, 0.92, 1, 0], { duration: 1.6, delay: d, times: [0, 0.18, 0.5, 0.7, 1], ease: 'easeInOut', onUpdate: set('roar' + i) }));
+  if (CABECA) animate(0, 1, { duration: 1.4, delay: 6.35, ease: 'easeOut', onUpdate: set('shock2') });
   // brilho varrendo o metal (repete)
   animate(-0.4, 1.8, { duration: 1.6, delay: 1.2, repeat: Infinity, repeatDelay: 1.6, ease: 'easeInOut', onUpdate: set('sweep') });
 
@@ -420,6 +475,12 @@ function render() {
   lion.rotation.y = (1 - e) * 0.5 + Math.sin(t * 0.6) * 0.16;
   lion.rotation.x = Math.sin(t * 0.45) * 0.025;
   lion.position.y = LION_Y + Math.sin(t * 0.9) * ART.bob;
+  // rugido: boca treme, cabeça recua e cresce um pouco, câmera chacoalha
+  const r = Math.max(st.roar0, st.roar1);
+  lionU.uRoar.value = r * (1 + Math.sin(t * 55) * 0.04 * r);
+  lion.rotation.x -= r * 0.07;
+  lion.scale.setScalar(1 + r * 0.045);
+  camera.position.x += Math.sin(t * 61) * 0.035 * r; camera.position.y += Math.sin(t * 47) * 0.03 * r;
   lionU.uSweep.value = st.sweep;
   lionU.uFlash.value = st.flash;
   lionU.uEye.value = st.eye * (0.75 + Math.sin(t * 2.2) * 0.25);
@@ -437,11 +498,12 @@ function render() {
   crownLight.intensity = 3 + st.flash * 15;
 
   // onda de choque no chão + explosão dourada saindo da coroa
-  shock.scale.setScalar(0.2 + st.shock * 5.5);
-  shock.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.5 : 0;
-  burst.material.opacity = st.shock > 0 ? (1 - st.shock) * 0.6 : 0;
-  if (st.shock > 0) {
-    const k = st.shock;
+  const sk = st.shock2 > 0 ? st.shock2 : st.shock;
+  shock.scale.setScalar(0.2 + sk * 5.5);
+  shock.material.opacity = sk > 0 ? (1 - sk) * 0.5 : 0;
+  burst.material.opacity = sk > 0 ? (1 - sk) * 0.6 : 0;
+  if (sk > 0) {
+    const k = sk;
     for (let i = 0; i < BURST; i++) {
       const v = bVel[i];
       bPos.set([v3.x + v.x * k * 1.4, v3.y + v.y * k * 1.2 - 2.0 * k * k, v3.z + v.z * k], i * 3);
