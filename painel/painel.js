@@ -64,6 +64,17 @@
   const guardada = sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE);
   if (guardada) abrir(guardada).then(entrar).catch(() => { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); });
 
+  // ---------- tema
+  function aplicarTema(t) {
+    document.documentElement.dataset.tema = t;
+    localStorage.setItem("vm-painel-tema", t);
+    const cor = t === "claro" ? "clara" : "escura";
+    $$("img[data-logo]").forEach((i) => (i.src = `/assets/img/logo-${i.dataset.logo === "horizontal" ? "horizontal-" : ""}${cor}.svg`));
+    document.querySelector('meta[name="theme-color"]').content = t === "claro" ? "#EEF4F7" : "#071E33";
+  }
+  aplicarTema(document.documentElement.dataset.tema || "escuro");
+  $("#tema").addEventListener("click", () => aplicarTema(document.documentElement.dataset.tema === "claro" ? "escuro" : "claro"));
+
   // ---------- estado
   let DADOS, CASA, M; // M = medidas calculadas da casa
   const HOJE = hojeLocal();
@@ -186,7 +197,7 @@
   }
 
   function renderChegadas() {
-    const lista = M.reservas.filter((r) => r.saida > HOJE).slice(0, 10);
+    const lista = M.reservas.filter((r) => r.saida > HOJE).slice(0, innerWidth < 700 ? 4 : 8);
     $("#chegadas").innerHTML = lista.length ? lista.map((r) => {
       const n = dif(HOJE, r.entrada), agora = n <= 0;
       return `<article class="chegada vidro brilho" data-r="${r.id}">
