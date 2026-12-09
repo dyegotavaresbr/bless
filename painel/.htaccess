@@ -3,3 +3,4 @@ DirectoryIndex index.html
   Header set X-Robots-Tag "noindex, nofollow, noarchive"
   Header set Cache-Control "no-store"
 </IfModule>
+AddType "text/plain; charset=utf-8" .gs

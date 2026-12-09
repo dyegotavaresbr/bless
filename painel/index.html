@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/painel.css?v=2">
+<link rel="stylesheet" href="/painel/painel.css?v=3">
 </head>
 <body>
 <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -22,7 +22,7 @@
     <img data-logo="vertical" src="/assets/img/logo-escura.svg" alt="Vivamariscal" class="cadeado-logo" width="220" height="150">
     <p class="sobretitulo">Painel do proprietário</p>
     <h1>Acesso restrito</h1>
-    <p class="cadeado-txt">Os dados das reservas ficam criptografados. Digite a senha para abrir.</p>
+    <p class="cadeado-txt">Área do proprietário. Digite a senha para abrir o painel.</p>
     <input type="text" name="username" value="painel" autocomplete="username" hidden>
     <label class="campo">
       <span>Senha</span>
@@ -81,8 +81,10 @@
           <span class="cal-rotulo" id="cal-rotulo"></span>
           <button class="btn-vidro mini seta" id="cal-prox" type="button" aria-label="Próximo">›</button>
           <button class="btn-vidro mini" id="cal-hoje" type="button">Hoje</button>
+          <button class="btn btn-ouro mini-ouro" id="nova-reserva" type="button"><span>+ Nova reserva</span></button>
         </div>
       </div>
+      <div class="sync" id="sync"></div>
       <div class="legenda">
         <span><i class="lg-ocupado"></i>Reservado</span>
         <span><i class="lg-livre"></i>Livre</span>
@@ -179,6 +181,6 @@
 <dialog class="modal vidro" id="modal"><div id="modal-corpo"></div><button class="btn-vidro mini fechar" type="button" data-fechar>Fechar</button></dialog>
 <div class="aviso-toast" id="toast" role="status"></div>
 
-<script src="/painel/painel.js?v=2"></script>
+<script src="/painel/painel.js?v=3"></script>
 </body>
 </html>
