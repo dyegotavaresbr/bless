@@ -6,7 +6,26 @@
       "local": "Canto Grande, Bombinhas/SC",
       "foto": "/assets/fotos/diamante-c1.webp",
       "locacoes": "Tabela_locacoes_Diamante.xlsx",
-      "tarifas": "Tarifas_Diamante.xlsx"
+      "tarifas": "Tarifas_Diamante.xlsx",
+      "capacidade": 34
+    },
+    {
+      "slug": "casa-agua-marinha",
+      "nome": "Casa Água Marinha",
+      "local": "Bombas, Bombinhas/SC",
+      "capacidade": 30,
+      "foto": "/assets/fotos/agua-marinha-c1.webp",
+      "locacoes": "Tabela_locacoes_Agua_Marinha.xlsx",
+      "tarifas": "Tarifas_Agua_Marinha.xlsx"
+    },
+    {
+      "slug": "casa-cristal",
+      "nome": "Casa Cristal",
+      "local": "Canto Grande, Bombinhas/SC",
+      "capacidade": 22,
+      "foto": "/assets/fotos/cristal-c1.webp",
+      "locacoes": "Tabela_locacoes_Cristal.xlsx",
+      "tarifas": "Tarifas_Cristal.xlsx"
     }
   ]
 }

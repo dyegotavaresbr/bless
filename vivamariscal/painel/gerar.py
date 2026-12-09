@@ -241,7 +241,10 @@ def main():
     cfg = json.loads((AQUI / "casas.json").read_text())
     fonte = Path(os.environ.get("PAINEL_FONTE", AQUI / "fonte"))
     casas = []
+    so = set(filter(None, os.environ.get("PAINEL_CASAS", "").split(",")))  # ex.: PAINEL_CASAS=casa-cristal,casa-agua-marinha
     for casa in cfg["casas"]:
+        if so and casa["slug"] not in so:
+            continue
         reservas, avisos = ler_reservas(fonte / casa["locacoes"])
         tarifas = ler_tarifas(fonte / casa["tarifas"]) if casa.get("tarifas") else None
         casas.append({k: casa[k] for k in ("slug", "nome", "local", "capacidade", "foto") if k in casa}

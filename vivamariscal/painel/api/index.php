@@ -17,6 +17,7 @@ try {
             if (!is_file(vm_dir() . '/config.php')) { require_once __DIR__ . '/_primeiro.php'; vm_primeiro_acesso((string)($b['senha'] ?? '')); }
             $hash = vm_config()['senha_hash'] ?? '';
             if (!$hash || !password_verify((string)($b['senha'] ?? ''), $hash)) { vm_falhou($ip); usleep(400000); vm_erro('senha incorreta', 401); }
+            if (is_file(dirname(__DIR__) . '/dados.enc')) { require_once __DIR__ . '/_primeiro.php'; try { vm_importar_pendente((string)$b['senha']); } catch (Throwable $e) {} }
             vm_sessao(!empty($b['lembrar']));
             session_regenerate_id(true);
             $_SESSION['ok'] = true;

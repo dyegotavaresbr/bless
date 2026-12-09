@@ -9,3 +9,4 @@ painel-aberto*.json
 painel-dados/
 *.sqlite
 *.sqlite-*
+painel/dados.enc
