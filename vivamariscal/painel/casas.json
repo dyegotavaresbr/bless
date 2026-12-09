@@ -1,0 +1,12 @@
+{
+  "casas": [
+    {
+      "slug": "mansao-diamante",
+      "nome": "Casa Diamante",
+      "local": "Canto Grande, Bombinhas/SC",
+      "foto": "/assets/fotos/diamante-c1.webp",
+      "locacoes": "Tabela_locacoes_Diamante.xlsx",
+      "tarifas": "Tarifas_Diamante.xlsx"
+    }
+  ]
+}

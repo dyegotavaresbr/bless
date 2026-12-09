@@ -15,3 +15,11 @@ Altere `data.py` (textos, fotos, notas) e rode `python3 build.py` para regenerar
 
 ## Atenção
 As fotos estão em `assets/fotos/` em WebP: original (capas 1600px, tour 1920px), `l/` 1200px e `m/` 720px. O navegador escolhe o tamanho pela tela (srcset); no fundo das casas sem vídeo só a primeira foto carrega com a página.
+
+## Painel (/painel)
+Painel interno de ocupação, financeiro e clientes de cada casa, protegido por senha.
+- Os dados saem das planilhas de cada casa e ficam em `painel/dados.enc`, criptografados (AES-256-GCM, chave derivada da senha). O navegador só abre com a senha; CPF/RG não entram.
+- As planilhas **nunca** vão para o repositório (ele é público). Guarde-as fora dele e aponte com `PAINEL_FONTE`.
+- Atualizar ou adicionar casa: inclua a casa em `painel/casas.json` (slug, nome, nomes dos arquivos) e rode
+  `PAINEL_FONTE=/caminho/das/planilhas PAINEL_SENHA='senha' python3 painel/gerar.py`
+- Para trocar a senha, rode o mesmo comando com a senha nova.

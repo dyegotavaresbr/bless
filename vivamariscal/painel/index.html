@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#071E33">
+<title>Painel · Vivamariscal</title>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/painel.css?v=1">
+</head>
+<body>
+<div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- tela de acesso -->
+<main id="cadeado" class="cadeado">
+  <form class="cadeado-cartao vidro" id="form-senha" autocomplete="on">
+    <img src="/assets/img/logo-escura.svg" alt="Vivamariscal" class="cadeado-logo" width="220" height="150">
+    <p class="sobretitulo">Painel do proprietário</p>
+    <h1>Acesso restrito</h1>
+    <p class="cadeado-txt">Os dados das reservas ficam criptografados. Digite a senha para abrir.</p>
+    <input type="text" name="username" value="painel" autocomplete="username" hidden>
+    <label class="campo">
+      <span>Senha</span>
+      <input type="password" id="senha" name="password" autocomplete="current-password" required autofocus>
+    </label>
+    <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar neste aparelho</label>
+    <button class="btn btn-ouro" type="submit"><span>Entrar</span></button>
+    <p class="cadeado-erro" id="erro-senha" role="alert" hidden>Senha incorreta.</p>
+  </form>
+</main>
+
+<!-- painel -->
+<div id="app" hidden>
+  <header class="barra">
+    <a class="barra-marca" href="/" title="Site da Vivamariscal"><img src="/assets/img/logo-horizontal-escura.svg" alt="Vivamariscal" width="150" height="39"></a>
+    <nav class="barra-nav" id="nav">
+      <a href="#visao">Visão geral</a>
+      <a href="#calendario">Calendário</a>
+      <a href="#livres">Datas livres</a>
+      <a href="#financeiro">Financeiro</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#historico">Histórico</a>
+    </nav>
+    <div class="barra-acoes">
+      <div class="casas" id="casas" role="tablist" aria-label="Casas"></div>
+      <button class="btn-vidro mini" id="sair" type="button" title="Sair e esquecer a senha">Sair</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <section id="visao" class="heroi">
+      <div class="heroi-foto" id="heroi-foto"></div>
+      <div class="heroi-txt">
+        <p class="sobretitulo" id="casa-local"></p>
+        <h1 id="casa-nome"></h1>
+        <p class="heroi-sub" id="casa-sub"></p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section id="proximas" class="bloco">
+      <div class="bloco-topo"><h2>Próximas chegadas</h2><p class="bloco-sub">O que precisa estar pronto na casa</p></div>
+      <div class="chegadas" id="chegadas"></div>
+    </section>
+
+    <section id="calendario" class="bloco">
+      <div class="bloco-topo">
+        <div><h2>Calendário de ocupação</h2><p class="bloco-sub" id="cal-sub"></p></div>
+        <div class="controles">
+          <div class="segmento" id="cal-modo">
+            <button type="button" data-modo="ano" class="ativo">Ano</button>
+            <button type="button" data-modo="mes">Mês</button>
+          </div>
+          <button class="btn-vidro mini seta" id="cal-ant" type="button" aria-label="Anterior">‹</button>
+          <span class="cal-rotulo" id="cal-rotulo"></span>
+          <button class="btn-vidro mini seta" id="cal-prox" type="button" aria-label="Próximo">›</button>
+          <button class="btn-vidro mini" id="cal-hoje" type="button">Hoje</button>
+        </div>
+      </div>
+      <div class="legenda">
+        <span><i class="lg-ocupado"></i>Reservado</span>
+        <span><i class="lg-livre"></i>Livre</span>
+        <span><i class="lg-feriado"></i>Feriado / pacote</span>
+        <span><i class="lg-hoje"></i>Hoje</span>
+      </div>
+      <div class="cal" id="cal"></div>
+    </section>
+
+    <section id="livres" class="bloco">
+      <div class="bloco-topo">
+        <div><h2>Datas disponíveis</h2><p class="bloco-sub" id="livres-sub"></p></div>
+        <div class="controles">
+          <div class="segmento" id="livres-filtro">
+            <button type="button" data-f="todas" class="ativo">Todas</button>
+            <button type="button" data-f="vendaveis">Vendáveis</button>
+            <button type="button" data-f="feriados">Feriados</button>
+            <button type="button" data-f="fds">Fins de semana</button>
+          </div>
+          <button class="btn-vidro mini" id="copiar-livres" type="button">Copiar para WhatsApp</button>
+        </div>
+      </div>
+      <div class="livres" id="lista-livres"></div>
+    </section>
+
+    <section id="financeiro" class="bloco">
+      <div class="bloco-topo"><div><h2>Financeiro</h2><p class="bloco-sub">Valores estimados pela tabela de tarifas (diárias + limpeza + roupas quando pedidas).</p></div></div>
+      <div class="kpis kpis-fin" id="kpis-fin"></div>
+      <div class="grade-2">
+        <article class="cartao vidro">
+          <h3>Receita por mês</h3>
+          <p class="cartao-sub">Reservado × potencial das noites livres</p>
+          <div class="grafico" id="g-receita"></div>
+        </article>
+        <article class="cartao vidro">
+          <h3>Canais de reserva</h3>
+          <p class="cartao-sub" id="g-canais-sub"></p>
+          <div class="grafico rosca" id="g-canais"></div>
+        </article>
+      </div>
+      <article class="cartao vidro">
+        <h3>Saldos a receber</h3>
+        <p class="cartao-sub">Pendências anotadas na planilha para estadas que ainda não terminaram</p>
+        <div class="tabela-rolo"><table class="tabela" id="t-pendencias"></table></div>
+      </article>
+    </section>
+
+    <section id="clientes" class="bloco">
+      <div class="bloco-topo">
+        <div><h2>Clientes</h2><p class="bloco-sub" id="clientes-sub"></p></div>
+        <div class="controles">
+          <div class="segmento" id="cli-filtro">
+            <button type="button" data-f="todos" class="ativo">Todos</button>
+            <button type="button" data-f="recorrentes">Recorrentes</button>
+            <button type="button" data-f="alertas">Alertas</button>
+          </div>
+          <label class="busca"><input type="search" id="busca-cli" placeholder="Buscar nome ou telefone"></label>
+        </div>
+      </div>
+      <div class="kpis kpis-cli" id="kpis-cli"></div>
+      <article class="cartao vidro">
+        <div class="tabela-rolo alta"><table class="tabela" id="t-clientes"></table></div>
+      </article>
+    </section>
+
+    <section id="historico" class="bloco">
+      <div class="bloco-topo"><div><h2>Histórico desde 2014</h2><p class="bloco-sub">Cada temporada vai de julho a junho</p></div></div>
+      <div class="grade-2">
+        <article class="cartao vidro">
+          <h3>Reservas e noites por temporada</h3>
+          <div class="grafico" id="g-temporadas"></div>
+        </article>
+        <article class="cartao vidro">
+          <h3>Canais ao longo dos anos</h3>
+          <div class="grafico" id="g-canais-anos"></div>
+        </article>
+      </div>
+      <article class="cartao vidro">
+        <h3>Mapa de ocupação</h3>
+        <p class="cartao-sub">Percentual de noites ocupadas em cada mês</p>
+        <div class="mapa-calor" id="g-calor"></div>
+      </article>
+      <details class="cartao vidro qualidade">
+        <summary>Qualidade dos dados <span id="n-avisos"></span></summary>
+        <ul id="avisos"></ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rodape">Vivamariscal · painel interno · <span id="gerado"></span></footer>
+</div>
+
+<div class="dica" id="dica" role="tooltip" hidden></div>
+<dialog class="modal vidro" id="modal"><div id="modal-corpo"></div><button class="btn-vidro mini fechar" type="button" data-fechar>Fechar</button></dialog>
+<div class="aviso-toast" id="toast" role="status"></div>
+
+<script src="/painel/painel.js?v=1"></script>
+</body>
+</html>
