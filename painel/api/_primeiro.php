@@ -5,10 +5,11 @@
 declare(strict_types=1);
 
 /** Abre painel/dados.enc com a senha. Devolve os dados ou null se a senha não abre. */
-function vm_ler_enc(string $senha): ?array {
+function vm_ler_enc(string $senha, ?string $conteudo = null): ?array {
     $arq = dirname(__DIR__) . '/dados.enc';
-    if (!is_file($arq) || $senha === '') return null;
-    $e = json_decode((string)file_get_contents($arq), true);
+    if ($conteudo === null && !is_file($arq)) return null;
+    if ($senha === '') return null;
+    $e = json_decode($conteudo ?? (string)file_get_contents($arq), true);
     if (!is_array($e) || ($e['kdf'] ?? '') !== 'PBKDF2-SHA256') return null;
     $chave = hash_pbkdf2('sha256', $senha, base64_decode($e['sal']), (int)$e['iter'], 32, true);
     $ct = base64_decode($e['dados']);
