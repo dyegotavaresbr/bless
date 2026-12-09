@@ -1,0 +1,615 @@
+/* Painel Vivamariscal — abre dados.enc no navegador (AES-GCM + PBKDF2) e monta o painel de cada casa. */
+(() => {
+  "use strict";
+
+  // ---------- utilidades
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const D = (s) => new Date(s + "T00:00:00Z");
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const soma = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  const dif = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+  const dsem = (s) => D(s).getUTCDay();
+  const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const MES3 = MESES.map((m) => m.slice(0, 3));
+  const SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const num = new Intl.NumberFormat("pt-BR");
+  const R = (v) => (v == null ? "—" : brl.format(v));
+  const Rk = (v) => (v >= 1e6 ? `R$ ${(v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : v >= 1e4 ? `R$ ${(v / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: v >= 1e5 ? 0 : 1 })} mil` : brl.format(v));
+  const dm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+  const dma = (s) => `${dm(s)}/${s.slice(2, 4)}`;
+  const temporadaDe = (s) => { const y = +s.slice(0, 4), m = +s.slice(5, 7); const a = m >= 7 ? y : y - 1; return `${String(a % 100).padStart(2, "0")}-${String((a + 1) % 100).padStart(2, "0")}`; };
+  const rotTemp = (t) => t.replace("-", "/");
+  const CORES = ["#C9A866", "#8FE8F0", "#6BB6E5", "#EDE4D0", "#8A97E8", "#E8A0B4", "#4FB3A9", "#9A7638"];
+  const COR_OUTROS = "#4E6275";
+  const plural = (n, s, p) => `${num.format(n)} ${n === 1 ? s : p || s + "s"}`;
+  const wa = (t) => (t ? `https://wa.me/${t.length <= 11 ? "55" + t : t}` : null);
+  const fmtTel = (t) => (!t ? "" : t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t);
+
+  // ---------- acesso
+  const CHAVE = "vm-painel";
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function abrir(senha) {
+    const env = await (await fetch("/painel/dados.enc", { cache: "no-store" })).json();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+    const chave = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.sal), iterations: env.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv) }, chave, b64(env.dados));
+    return JSON.parse(new TextDecoder().decode(claro));
+  }
+
+  const form = $("#form-senha");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const senha = $("#senha").value;
+    const btn = form.querySelector("button");
+    btn.disabled = true; btn.firstElementChild.textContent = "Abrindo…";
+    try {
+      const dados = await abrir(senha);
+      ($("#lembrar").checked ? localStorage : sessionStorage).setItem(CHAVE, senha);
+      entrar(dados);
+    } catch (err) {
+      $("#erro-senha").hidden = false;
+      $("#erro-senha").textContent = err instanceof SyntaxError || err.name === "TypeError" && !crypto.subtle ? "Não foi possível carregar os dados." : "Senha incorreta.";
+      form.classList.remove("treme"); void form.offsetWidth; form.classList.add("treme");
+      $("#senha").select();
+    } finally {
+      btn.disabled = false; btn.firstElementChild.textContent = "Entrar";
+    }
+  });
+  $("#sair").addEventListener("click", () => { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); location.reload(); });
+
+  const guardada = sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE);
+  if (guardada) abrir(guardada).then(entrar).catch(() => { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); });
+
+  // ---------- estado
+  let DADOS, CASA, M; // M = medidas calculadas da casa
+  const HOJE = hojeLocal();
+  const est = { calModo: "ano", calInicio: null, livresF: "todas", cliF: "todos", cliBusca: "", cliOrdem: ["ultima", -1] };
+
+  function entrar(dados) {
+    DADOS = dados;
+    $("#cadeado").classList.add("abrindo");
+    setTimeout(() => {
+      $("#cadeado").hidden = true;
+      $("#app").hidden = false;
+      const salvo = localStorage.getItem("vm-painel-casa");
+      montarCasas(salvo);
+      efeitos();
+    }, 380);
+  }
+
+  function montarCasas(slug) {
+    const box = $("#casas");
+    box.innerHTML = DADOS.casas.map((c) => `<button type="button" role="tab" data-slug="${esc(c.slug)}"><span class="gema"></span>${esc(c.nome.replace(/^(Casa|Mansão) /, ""))}</button>`).join("");
+    box.onclick = (e) => { const b = e.target.closest("button"); if (b) escolherCasa(b.dataset.slug); };
+    escolherCasa(DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
+  }
+
+  function escolherCasa(slug) {
+    CASA = DADOS.casas.find((c) => c.slug === slug);
+    localStorage.setItem("vm-painel-casa", slug);
+    $$("#casas button").forEach((b) => { b.classList.toggle("ativo", b.dataset.slug === slug); b.setAttribute("aria-selected", b.dataset.slug === slug); });
+    M = medir(CASA);
+    est.calInicio = inicioCal();
+    renderTudo();
+  }
+
+  const estreito = () => innerWidth < 700;
+  const inicioCal = () => (estreito() ? HOJE.slice(0, 8) + "01" : inicioTemporada(HOJE));
+  const inicioTemporada = (s) => { const y = +s.slice(0, 4), m = +s.slice(5, 7); return `${m >= 7 ? y : y - 1}-07-01`; };
+
+  // ---------- cálculos
+  function medir(casa) {
+    const reservas = casa.reservas.map((r, i) => ({ ...r, id: i }));
+    const noite = new Map(), saida = new Map();
+    for (const r of reservas) {
+      for (let d = r.entrada; d < r.saida; d = soma(d, 1)) if (!noite.has(d)) noite.set(d, r);
+      saida.set(r.saida, r);
+    }
+    const tf = casa.tarifas;
+    const periodos = tf ? tf.periodos : [];
+    const tarifa = (d) => {
+      const p = periodos.find((p) => p.inicio <= d && d < p.fim) || periodos.find((p) => p.inicio <= d && d <= p.fim);
+      if (!p) return null;
+      const fds = [5, 6].includes(dsem(d));
+      return { p, valor: fds ? p.fds : p.semana, fds };
+    };
+    const hIni = periodos.length ? periodos[0].inicio : null;
+    const hFim = periodos.length ? periodos.reduce((a, p) => (p.fim > a ? p.fim : a), periodos[0].fim) : null;
+    const taxas = (tf && tf.taxas) || {};
+    for (const r of reservas) {
+      let total = 0, ok = r.noites > 0;
+      for (let d = r.entrada; d < r.saida; d = soma(d, 1)) { const t = tarifa(d); if (!t) { ok = false; break; } total += t.valor; }
+      r.diarias = ok ? total : null;
+      r.estimado = ok ? total + (taxas.limpeza || 0) + (r.roupas ? taxas.roupas || 0 : 0) : null;
+      r.temp = temporadaDe(r.entrada);
+    }
+    return { reservas, noite, saida, tarifa, hIni, hFim, taxas, periodos };
+  }
+
+  const ocupadas = (a, b) => { let n = 0; for (let d = a; d < b; d = soma(d, 1)) if (M.noite.has(d)) n++; return n; };
+
+  // ---------- render
+  function renderTudo() {
+    const c = CASA;
+    $("#casa-nome").textContent = c.nome;
+    $("#casa-local").textContent = c.local || "";
+    const temps = [...new Set(M.reservas.map((r) => r.temp))];
+    $("#casa-sub").textContent = `${plural(M.reservas.length, "reserva")} registradas desde ${MESES[+M.reservas[0].entrada.slice(5, 7) - 1]} de ${M.reservas[0].entrada.slice(0, 4)}, em ${temps.length} temporadas. Hoje é ${SEM[dsem(HOJE)]}, ${dma(HOJE)}.`;
+    $("#heroi-foto").innerHTML = c.foto ? `<img src="${esc(c.foto)}" alt="">` : "";
+    $("#gerado").textContent = `dados de ${new Date(DADOS.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
+    renderKpis(); renderChegadas(); renderCal(); renderLivres(); renderFin(); renderClientes(); renderHistorico();
+    animarNumeros(); revelar();
+  }
+
+  function kpi({ rot, valor, fmt = "n", sub = "", barra = null }) {
+    return `<dl class="kpi vidro brilho"><dt>${rot}</dt><dd data-valor="${valor}" data-fmt="${fmt}">${formatar(valor, fmt)}</dd>${barra != null ? `<div class="barrinha"><i data-w="${Math.min(100, barra)}"></i></div>` : ""}${sub ? `<small>${sub}</small>` : ""}</dl>`;
+  }
+  const formatar = (v, f) => (v == null || Number.isNaN(v) ? "—" : f === "R" ? Rk(v) : f === "%" ? `${Math.round(v)}%` : f.startsWith("t:") ? f.slice(2) : num.format(Math.round(v)));
+
+  function renderKpis() {
+    const t = temporadaDe(HOJE), ini = inicioTemporada(HOJE), fim = soma(ini, dif(ini, `${+ini.slice(0, 4) + 1}-07-01`));
+    const oc90 = ocupadas(HOJE, soma(HOJE, 90)) / 90 * 100;
+    const nTemp = ocupadas(ini, fim), diasTemp = dif(ini, fim);
+    const rsTemp = M.reservas.filter((r) => r.temp === t);
+    const comTarifa = rsTemp.filter((r) => r.estimado != null);
+    const receitaTemp = comTarifa.reduce((a, r) => a + r.estimado, 0);
+    const abertas = M.reservas.filter((r) => r.saida >= HOJE);
+    const aReceber = abertas.reduce((a, r) => a + (r.pendente || 0), 0);
+    const agora = M.reservas.find((r) => r.entrada <= HOJE && HOJE < r.saida);
+    const prox = M.reservas.find((r) => r.entrada > HOJE);
+    const futuras = M.reservas.filter((r) => r.entrada >= HOJE).length;
+    $("#kpis").innerHTML = [
+      kpi({ rot: "Ocupação 90 dias", valor: oc90, fmt: "%", barra: oc90, sub: `${ocupadas(HOJE, soma(HOJE, 90))} de 90 noites reservadas` }),
+      kpi({ rot: `Temporada ${rotTemp(t)}`, valor: nTemp, sub: `noites reservadas · ${Math.round(nTemp / diasTemp * 100)}% de ocupação`, barra: nTemp / diasTemp * 100 }),
+      kpi({ rot: "Receita estimada", valor: receitaTemp, fmt: "R", sub: `temporada ${rotTemp(t)} · ${comTarifa.length} de ${rsTemp.length} reservas com tarifa` }),
+      kpi({ rot: "Saldo a receber", valor: aReceber, fmt: "R", sub: `${abertas.filter((r) => r.pendente > 0).length} reservas com saldo em aberto` }),
+      agora
+        ? kpi({ rot: "Hospedado agora", valor: 0, fmt: `t:${esc(agora.nome.split(" ")[0])}`, sub: `sai ${SEM[dsem(agora.saida)]}, ${dm(agora.saida)}${agora.hora_saida ? " às " + esc(agora.hora_saida) : ""}` })
+        : kpi({ rot: "Próxima chegada", valor: prox ? dif(HOJE, prox.entrada) : null, fmt: prox ? `t:${dif(HOJE, prox.entrada) === 1 ? "amanhã" : "em " + dif(HOJE, prox.entrada) + " dias"}` : "n", sub: prox ? `${esc(prox.nome)} · ${dm(prox.entrada)}` : "nenhuma reserva futura" }),
+      kpi({ rot: "Reservas futuras", valor: futuras, sub: `até ${dma(M.reservas.at(-1).saida)}` }),
+    ].join("");
+  }
+
+  function etiquetas(r) {
+    const e = [];
+    if (r.pax) e.push(`<span class="etq">${r.pax} pessoas</span>`);
+    if (r.canal) e.push(`<span class="etq agua">${esc(r.canal)}</span>`);
+    if (r.roupas) e.push(`<span class="etq ouro">com roupas</span>`);
+    if (r.tipo) e.push(`<span class="etq">${r.tipo}</span>`);
+    if (r.pendente > 0) e.push(`<span class="etq ouro">saldo ${Rk(r.pendente)}</span>`);
+    if (r.alerta) e.push(`<span class="etq alerta">alerta</span>`);
+    return e.join("");
+  }
+
+  function renderChegadas() {
+    const lista = M.reservas.filter((r) => r.saida > HOJE).slice(0, 10);
+    $("#chegadas").innerHTML = lista.length ? lista.map((r) => {
+      const n = dif(HOJE, r.entrada), agora = n <= 0;
+      return `<article class="chegada vidro brilho" data-r="${r.id}">
+        <div class="quando"><span class="dia">${dm(r.entrada)}</span><span class="falta ${agora ? "agora" : ""}">${agora ? "hospedado agora" : n === 1 ? "amanhã" : n < 60 ? `em ${n} dias` : `em ${Math.round(n / 30)} meses`}</span></div>
+        <h3>${esc(r.nome)}</h3>
+        <p>${SEM[dsem(r.entrada)]} ${r.hora_entrada ? esc(r.hora_entrada) : ""} → ${SEM[dsem(r.saida)]} ${dm(r.saida)} ${r.hora_saida ? esc(r.hora_saida) : ""} · ${plural(r.noites, "noite")}</p>
+        ${r.obs ? `<p style="margin-top:.5rem">${esc(r.obs)}</p>` : ""}
+        <div class="etiquetas">${etiquetas(r)}</div>
+      </article>`;
+    }).join("") : `<p class="vazio-msg">Nenhuma chegada prevista.</p>`;
+  }
+
+  // ---------- calendário
+  function celula(d, grande) {
+    const r = M.noite.get(d), s = M.saida.get(d), t = M.tarifa(d);
+    const cls = ["d"];
+    if (d < HOJE) cls.push("passado");
+    if (d === HOJE) cls.push("hoje");
+    if (t && t.p.feriado) cls.push("feriado");
+    let rot = "";
+    if (r) {
+      cls.push("oc");
+      if (r.entrada === d) cls.push(s && s !== r ? "fim-ini" : "ini");
+      if (grande && (r.entrada === d || d.endsWith("-01") || dsem(d) === 0)) rot = esc(r.nome.split(" ")[0]);
+    } else if (s) {
+      cls.push("so-fim");
+      if (grande) rot = `sai ${esc(s.nome.split(" ")[0])}`;
+    } else if (grande && t && d >= HOJE) rot = Rk(t.valor);
+    const id = r ? r.id : s ? s.id : "";
+    return `<div class="${cls.join(" ")}" data-d="${d}" data-r="${id}">${grande ? `<b>${+d.slice(8)}</b><em>${rot}</em>` : +d.slice(8)}</div>`;
+  }
+
+  function mesHTML(y, m, grande) {
+    const p = `${y}-${String(m + 1).padStart(2, "0")}-01`;
+    const dias = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const ult = soma(p, dias);
+    const oc = ocupadas(p, ult);
+    let h = "";
+    for (let i = 0; i < dsem(p); i++) h += `<div class="d vazio"></div>`;
+    for (let i = 0; i < dias; i++) h += celula(soma(p, i), grande);
+    return `<div class="mes vidro"><h4>${MESES[m][0].toUpperCase() + MESES[m].slice(1)} ${grande ? y : `<span style="opacity:.5;font-size:.8em">${y}</span>`}<small>${Math.round(oc / dias * 100)}% · ${oc} noites</small></h4>
+      <div class="semana">${SEM.map((s) => `<span>${grande ? s : s[0].toUpperCase()}</span>`).join("")}</div><div class="dias">${h}</div></div>`;
+  }
+
+  function renderCal() {
+    const [y, m] = est.calInicio.split("-").map(Number);
+    const box = $("#cal");
+    const grande = est.calModo === "mes";
+    box.classList.toggle("grande", grande);
+    let h = "";
+    const n = grande ? 1 : 12;
+    for (let i = 0; i < n; i++) { const mm = (m - 1 + i) % 12, yy = y + Math.floor((m - 1 + i) / 12); h += mesHTML(yy, mm, grande); }
+    box.innerHTML = h;
+    const fim = grande ? soma(est.calInicio, new Date(Date.UTC(y, m, 0)).getUTCDate()) : `${y + 1}-${String(m).padStart(2, "0")}-01`;
+    const oc = ocupadas(est.calInicio, fim), tot = dif(est.calInicio, fim);
+    $("#cal-rotulo").textContent = grande ? `${MES3[m - 1]} ${y}` : `${MES3[m - 1]} ${y} – ${MES3[(m + 10) % 12]} ${y + (m === 1 ? 0 : 1)}`;
+    $("#cal-sub").textContent = `${oc} de ${tot} noites reservadas no período (${Math.round(oc / tot * 100)}%). Passe o mouse para ver hóspede ou diária; clique para detalhes.`;
+  }
+
+  $("#cal-modo").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    est.calModo = b.dataset.modo;
+    $$("#cal-modo button").forEach((x) => x.classList.toggle("ativo", x === b));
+    est.calInicio = est.calModo === "mes" ? HOJE.slice(0, 8) + "01" : inicioCal();
+    renderCal();
+  });
+  const moverCal = (dir) => {
+    const [y, m] = est.calInicio.split("-").map(Number);
+    const passo = est.calModo === "mes" ? 1 : 12;
+    const t = (m - 1) + dir * passo;
+    est.calInicio = `${y + Math.floor(t / 12)}-${String(((t % 12) + 12) % 12 + 1).padStart(2, "0")}-01`;
+    renderCal();
+  };
+  $("#cal-ant").addEventListener("click", () => moverCal(-1));
+  $("#cal-prox").addEventListener("click", () => moverCal(1));
+  $("#cal-hoje").addEventListener("click", () => { est.calInicio = est.calModo === "mes" ? HOJE.slice(0, 8) + "01" : inicioCal(); renderCal(); const h = $("#cal .hoje"); h && h.classList.add("destaque"); });
+
+  // ---------- datas livres
+  function janelasLivres() {
+    if (!M.hFim) return [];
+    const out = [];
+    let cur = null;
+    const fecha = () => { if (cur) { out.push(cur); cur = null; } };
+    for (let d = HOJE > M.hIni ? HOJE : M.hIni; d < M.hFim; d = soma(d, 1)) {
+      const t = M.tarifa(d);
+      if (M.noite.has(d) || !t) { fecha(); continue; }
+      if (!cur) cur = { inicio: d, p: t.p, ps: [], noites: 0, valor: 0, fds: 0 };
+      if (!cur.ps.includes(t.p)) cur.ps.push(t.p);
+      cur.noites++; cur.valor += t.valor; if (t.fds) cur.fds++;
+      cur.fim = soma(d, 1);
+    }
+    fecha();
+    return out.map((j) => ({ ...j, feriado: j.ps.some((p) => p.feriado), nomes: j.ps.map((p) => p.nome).join(", "), vendavel: j.noites >= Math.min(...j.ps.map((p) => p.minimo)) }));
+  }
+
+  function renderLivres() {
+    const todas = janelasLivres();
+    const f = est.livresF;
+    const lista = todas.filter((j) => f === "todas" || (f === "vendaveis" && j.vendavel) || (f === "feriados" && j.feriado) || (f === "fds" && j.fds > 0));
+    const vend = todas.filter((j) => j.vendavel);
+    $("#livres-sub").textContent = M.hFim
+      ? `${plural(todas.reduce((a, j) => a + j.noites, 0), "noite livre", "noites livres")} até ${dma(M.hFim)}, ${plural(vend.length, "janela vendável", "janelas vendáveis")} respeitando a estada mínima. Potencial de ${Rk(vend.reduce((a, j) => a + j.valor, 0))} em diárias.`
+      : "Sem tabela de tarifas para esta casa.";
+    $("#lista-livres").innerHTML = lista.length ? lista.map((j) => `
+      <article class="livre vidro brilho ${j.vendavel ? "" : "curta"}" data-d="${j.inicio}">
+        <div class="datas">${SEM[dsem(j.inicio)]} ${dm(j.inicio)} → ${SEM[dsem(j.fim)]} ${dm(j.fim)}<small>${j.inicio.slice(0, 4)} · ${plural(j.noites, "noite")}</small></div>
+        <div class="linha"><span>${esc(j.nomes)} · mín. ${plural(j.p.minimo, "noite")}</span><span class="valor">${Rk(j.valor)}</span></div>
+        <div class="etiquetas">${j.vendavel ? `<span class="etq agua">vendável</span>` : `<span class="etq">abaixo da estada mínima</span>`}${j.feriado ? `<span class="etq ouro">feriado / pacote</span>` : ""}${j.fds ? `<span class="etq">${plural(j.fds, "noite")} de fim de semana</span>` : ""}</div>
+      </article>`).join("") : `<p class="vazio-msg">Nenhuma data neste filtro.</p>`;
+    est._livres = lista;
+  }
+  $("#livres-filtro").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    est.livresF = b.dataset.f; $$("#livres-filtro button").forEach((x) => x.classList.toggle("ativo", x === b)); renderLivres(); revelar();
+  });
+  $("#copiar-livres").addEventListener("click", async () => {
+    const vend = (est._livres || []).filter((j) => j.vendavel);
+    const txt = `Datas disponíveis · ${CASA.nome}\n` + vend.map((j) => `• ${dm(j.inicio)} a ${dm(j.fim)}/${j.fim.slice(2, 4)} (${plural(j.noites, "noite")}) · ${j.nomes}`).join("\n");
+    try { await navigator.clipboard.writeText(txt); toast(`${vend.length} janelas copiadas`); } catch { toast("Não foi possível copiar"); }
+  });
+  $("#lista-livres").addEventListener("click", (e) => {
+    const c = e.target.closest(".livre"); if (!c) return;
+    est.calModo = "mes"; $$("#cal-modo button").forEach((x) => x.classList.toggle("ativo", x.dataset.modo === "mes"));
+    est.calInicio = c.dataset.d.slice(0, 8) + "01"; renderCal();
+    $("#calendario").scrollIntoView();
+    const cel = $(`#cal [data-d="${c.dataset.d}"]`); cel && cel.classList.add("destaque");
+  });
+
+  // ---------- financeiro
+  function renderFin() {
+    const box = $("#kpis-fin");
+    if (!M.hFim) { box.innerHTML = ""; $("#g-receita").innerHTML = `<p class="vazio-msg">Sem tabela de tarifas.</p>`; }
+    else {
+      const rsH = M.reservas.filter((r) => r.entrada >= M.hIni && r.estimado != null);
+      const reservado = rsH.reduce((a, r) => a + r.estimado, 0);
+      const noitesR = rsH.reduce((a, r) => a + r.noites, 0);
+      const diarias = rsH.reduce((a, r) => a + r.diarias, 0);
+      const livres = janelasLivres();
+      const pot = livres.reduce((a, j) => a + j.valor, 0);
+      const potV = livres.filter((j) => j.vendavel).reduce((a, j) => a + j.valor, 0);
+      const totalN = dif(M.hIni, M.hFim);
+      const cauc = M.reservas.filter((r) => r.saida >= HOJE && r.caucao).reduce((a, r) => a + r.caucao, 0);
+      box.innerHTML = [
+        kpi({ rot: "Receita reservada", valor: reservado, fmt: "R", sub: `${plural(rsH.length, "reserva")} de ${MES3[+M.hIni.slice(5, 7) - 1]}/${M.hIni.slice(2, 4)} a ${MES3[+M.hFim.slice(5, 7) - 1]}/${M.hFim.slice(2, 4)}` }),
+        kpi({ rot: "Potencial em aberto", valor: potV, fmt: "R", sub: `em janelas vendáveis · ${Rk(pot)} somando todas as noites livres`, barra: reservado / (reservado + pot) * 100 }),
+        kpi({ rot: "Diária média", valor: noitesR ? diarias / noitesR : null, fmt: "R", sub: `${noitesR} noites vendidas no período` }),
+        kpi({ rot: "Ticket médio", valor: rsH.length ? reservado / rsH.length : null, fmt: "R", sub: "por reserva, com taxas" }),
+        kpi({ rot: "Cauções em jogo", valor: cauc, fmt: "R", sub: "a receber ou devolver nas próximas estadas" }),
+        kpi({ rot: "Ocupação do período", valor: ocupadas(M.hIni, M.hFim) / totalN * 100, fmt: "%", barra: ocupadas(M.hIni, M.hFim) / totalN * 100, sub: `${ocupadas(M.hIni, M.hFim)} de ${totalN} noites com tarifa` }),
+      ].join("");
+      graficoReceita();
+    }
+    graficoCanais();
+    tabelaPendencias();
+  }
+
+  function graficoReceita() {
+    const meses = [];
+    for (let d = M.hIni.slice(0, 8) + "01"; d < M.hFim; ) {
+      const [y, m] = d.split("-").map(Number);
+      const prox = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}-01`;
+      let res = 0, pot = 0;
+      for (let x = d; x < prox && x < M.hFim; x = soma(x, 1)) {
+        const t = M.tarifa(x); if (!t) continue;
+        if (M.noite.has(x)) res += t.valor; else if (x >= HOJE) pot += t.valor;
+      }
+      for (const r of M.reservas) if (r.entrada >= d && r.entrada < prox && r.estimado != null) res += r.estimado - r.diarias;
+      meses.push({ rot: `${MES3[m - 1]}${m === 1 || meses.length === 0 ? "/" + String(y).slice(2) : ""}`, res, pot, chave: d });
+      d = prox;
+    }
+    const W = 640, H = 260, pad = { l: 46, r: 8, t: 10, b: 26 };
+    const max = Math.max(...meses.map((m) => m.res + m.pot)) * 1.08 || 1;
+    const bw = (W - pad.l - pad.r) / meses.length;
+    const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+    let s = "";
+    for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; s += `<line class="eixo" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end">${v >= 1000 ? Math.round(v / 1000) + "k" : 0}</text>`; }
+    meses.forEach((m, i) => {
+      const x = pad.l + i * bw + bw * 0.16, w = bw * 0.68;
+      s += `<rect class="barra-g" style="animation-delay:${i * 40}ms" x="${x}" y="${y(m.res + m.pot)}" width="${w}" height="${y(m.res) - y(m.res + m.pot)}" rx="4" fill="rgba(143,232,240,.10)" stroke="rgba(143,232,240,.55)" stroke-dasharray="3 3" data-dica="<b>${m.rot}</b><br>Potencial livre: ${R(m.pot)}"/>`;
+      s += `<rect class="barra-g" style="animation-delay:${i * 40}ms" x="${x}" y="${y(m.res)}" width="${w}" height="${H - pad.b - y(m.res)}" rx="4" fill="url(#gOuro)" data-dica="<b>${m.rot}</b><br>Reservado: ${R(m.res)}"/>`;
+      s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${m.rot}</text>`;
+    });
+    $("#g-receita").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gOuro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E2B8"/><stop offset="1" stop-color="#9A7638"/></linearGradient></defs>${s}</svg>
+      <div class="leg-g"><span><i style="background:linear-gradient(#F1E2B8,#9A7638)"></i>Reservado (estimado)</span><span><i style="border:1px dashed rgba(143,232,240,.7)"></i>Potencial das noites livres</span></div>`;
+  }
+
+  function contarCanais(rs) {
+    const c = new Map();
+    for (const r of rs) c.set(r.canal || "Não informado", (c.get(r.canal || "Não informado") || 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }
+
+  function graficoCanais() {
+    const t = temporadaDe(HOJE);
+    const rs = M.reservas.filter((r) => r.temp >= t);
+    $("#g-canais-sub").textContent = `Temporada ${rotTemp(t)} em diante · ${plural(rs.length, "reserva")}`;
+    let lst = contarCanais(rs);
+    if (lst.length > 7) lst = [...lst.slice(0, 6), ["Outros", lst.slice(6).reduce((a, x) => a + x[1], 0)]];
+    const tot = lst.reduce((a, x) => a + x[1], 0) || 1;
+    let ang = -Math.PI / 2, s = "";
+    const C = 90, Rr = 82, ri = 54;
+    lst.forEach(([nome, n], i) => {
+      const a2 = ang + (n / tot) * Math.PI * 2;
+      const big = a2 - ang > Math.PI ? 1 : 0;
+      const p = (a, r) => `${C + r * Math.cos(a)} ${C + r * Math.sin(a)}`;
+      const cor = nome === "Outros" ? COR_OUTROS : CORES[i % CORES.length];
+      s += lst.length === 1
+        ? `<circle class="fatia" cx="${C}" cy="${C}" r="${(Rr + ri) / 2}" fill="none" stroke="${cor}" stroke-width="${Rr - ri}"/>`
+        : `<path class="fatia" d="M ${p(ang, Rr)} A ${Rr} ${Rr} 0 ${big} 1 ${p(a2, Rr)} L ${p(a2, ri)} A ${ri} ${ri} 0 ${big} 0 ${p(ang, ri)} Z" fill="${cor}" data-dica="<b>${esc(nome)}</b><br>${n} reservas · ${Math.round(n / tot * 100)}%"/>`;
+      ang = a2;
+    });
+    $("#g-canais").innerHTML = `<svg viewBox="0 0 180 180">${s}<text class="rosca-centro" x="90" y="96" text-anchor="middle">${tot}</text><text x="90" y="114" text-anchor="middle">reservas</text></svg>
+      <ul>${lst.map(([n, v], i) => `<li><i style="background:${n === "Outros" ? COR_OUTROS : CORES[i % CORES.length]}"></i>${esc(n)}<b>${Math.round(v / tot * 100)}%</b></li>`).join("")}</ul>`;
+  }
+
+  function tabelaPendencias() {
+    const rs = M.reservas.filter((r) => r.saida >= HOJE);
+    const tot = rs.reduce((a, r) => a + (r.pendente || 0), 0);
+    $("#t-pendencias").innerHTML = `<thead><tr><th>Hóspede</th><th>Entrada</th><th>Noites</th><th>Canal</th><th>Caução</th><th>Estimado</th><th>Saldo</th></tr></thead><tbody>${rs.map((r) => `
+      <tr data-r="${r.id}" style="cursor:pointer"><td><strong>${esc(r.nome)}</strong></td><td>${dma(r.entrada)}</td><td class="n">${r.noites}</td><td>${esc(r.canal || "—")}</td><td class="n">${R(r.caucao)}</td><td class="n">${R(r.estimado)}</td>
+      <td class="n">${r.pendente === 0 ? `<span class="etq agua">quitado</span>` : r.pendente ? `<strong>${R(r.pendente)}</strong>` : "—"}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="6"><strong>Total a receber</strong></td><td class="n"><strong style="color:var(--ouro-claro)">${R(tot)}</strong></td></tr></tfoot>`;
+  }
+
+  // ---------- clientes
+  function clientes() {
+    const g = new Map();
+    for (const r of M.reservas) {
+      const k = r.telefone ? "t" + r.telefone.slice(-8) : "n" + r.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      if (!g.has(k)) g.set(k, { nome: r.nome, telefone: r.telefone, pais: r.pais, reservas: [], noites: 0, canais: new Map(), alerta: false, pax: 0 });
+      const c = g.get(k);
+      c.reservas.push(r); c.noites += r.noites; c.alerta ||= r.alerta; c.pax = Math.max(c.pax, r.pax || 0);
+      if (r.canal) c.canais.set(r.canal, (c.canais.get(r.canal) || 0) + 1);
+      if (r.entrada >= c.reservas[0].entrada) { c.nome = r.nome.length >= 3 ? r.nome : c.nome; c.telefone = r.telefone || c.telefone; }
+    }
+    return [...g.values()].map((c) => ({ ...c, n: c.reservas.length, primeira: c.reservas[0].entrada, ultima: c.reservas.at(-1).entrada, canal: [...c.canais.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "—", estimado: c.reservas.reduce((a, r) => a + (r.estimado || 0), 0) }));
+  }
+
+  function renderClientes() {
+    const todos = clientes();
+    M.clientes = todos;
+    const rec = todos.filter((c) => c.n >= 2);
+    const resRec = rec.reduce((a, c) => a + c.n, 0);
+    const paxs = M.reservas.filter((r) => r.pax).map((r) => r.pax);
+    $("#clientes-sub").textContent = `${plural(todos.length, "cliente")} agrupados por telefone (ou nome, quando não há telefone). CPF e RG não entram no painel.`;
+    $("#kpis-cli").innerHTML = [
+      kpi({ rot: "Clientes únicos", valor: todos.length, sub: `em ${plural(M.reservas.length, "reserva")}` }),
+      kpi({ rot: "Voltaram", valor: rec.length, sub: `${Math.round(resRec / M.reservas.length * 100)}% das reservas vêm de quem já se hospedou`, barra: resRec / M.reservas.length * 100 }),
+      kpi({ rot: "Grupo médio", valor: paxs.length ? paxs.reduce((a, b) => a + b, 0) / paxs.length : null, sub: `pessoas por reserva · máximo de ${Math.max(...paxs)}` }),
+      kpi({ rot: "Estada média", valor: M.reservas.reduce((a, r) => a + r.noites, 0) / M.reservas.length, fmt: "t:" + (M.reservas.reduce((a, r) => a + r.noites, 0) / M.reservas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }), sub: "noites por reserva" }),
+    ].join("");
+    tabelaClientes();
+  }
+
+  function tabelaClientes() {
+    const q = est.cliBusca.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const qd = q.replace(/\D/g, "");
+    let lst = M.clientes.filter((c) => est.cliF === "todos" || (est.cliF === "recorrentes" && c.n >= 2) || (est.cliF === "alertas" && c.alerta));
+    if (q) lst = lst.filter((c) => c.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q) || (qd.length >= 3 && (c.telefone || "").includes(qd)));
+    const [campo, dir] = est.cliOrdem;
+    lst.sort((a, b) => (a[campo] > b[campo] ? 1 : a[campo] < b[campo] ? -1 : 0) * dir);
+    const th = (k, t) => `<th data-k="${k}">${t}${campo === k ? (dir > 0 ? " ↑" : " ↓") : ""}</th>`;
+    $("#t-clientes").innerHTML = `<thead><tr>${th("nome", "Cliente")}<th>Contato</th>${th("n", "Reservas")}${th("noites", "Noites")}${th("pax", "Grupo")}${th("canal", "Canal")}${th("primeira", "Primeira")}${th("ultima", "Última")}</tr></thead><tbody>${lst.map((c) => `
+      <tr data-r="${c.reservas.at(-1).id}" style="cursor:pointer"><td><strong>${esc(c.nome)}</strong> ${c.n >= 2 ? `<span class="etq ouro">${c.n}×</span>` : ""} ${c.alerta ? `<span class="etq alerta">não alugar</span>` : ""}</td>
+      <td>${c.telefone ? `<a class="wa" href="${wa(c.telefone)}" target="_blank" rel="noopener">${fmtTel(c.telefone)}</a>` : esc(c.pais || "—")}</td>
+      <td class="n">${c.n}</td><td class="n">${c.noites}</td><td class="n">${c.pax || "—"}</td><td>${esc(c.canal)}</td><td>${dma(c.primeira)}</td><td>${dma(c.ultima)}</td></tr>`).join("")}</tbody>`;
+  }
+  $("#cli-filtro").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; est.cliF = b.dataset.f; $$("#cli-filtro button").forEach((x) => x.classList.toggle("ativo", x === b)); tabelaClientes(); });
+  $("#busca-cli").addEventListener("input", (e) => { est.cliBusca = e.target.value; tabelaClientes(); });
+  $("#t-clientes").addEventListener("click", (e) => {
+    const th = e.target.closest("th[data-k]");
+    if (th) { const k = th.dataset.k; est.cliOrdem = [k, est.cliOrdem[0] === k ? -est.cliOrdem[1] : (k === "nome" || k === "canal" ? 1 : -1)]; tabelaClientes(); }
+  });
+
+  // ---------- histórico
+  const PARADAS = [[0, [24, 62, 104]], [0.35, [54, 120, 160]], [0.6, [154, 118, 56]], [0.8, [201, 168, 102]], [1, [241, 226, 184]]];
+  function misturar(p) {
+    let i = 1; while (i < PARADAS.length - 1 && p > PARADAS[i][0]) i++;
+    const [p0, c0] = PARADAS[i - 1], [p1, c1] = PARADAS[i], k = (p - p0) / (p1 - p0 || 1);
+    return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * k)).join(",")})`;
+  }
+  function renderHistorico() {
+    const temps = [...new Set(M.reservas.map((r) => r.temp))].sort();
+    const porT = temps.map((t) => { const rs = M.reservas.filter((r) => r.temp === t); return { t, n: rs.length, noites: rs.reduce((a, r) => a + r.noites, 0), rs }; });
+    // barras de noites + número de reservas
+    const W = 640, H = 260, pad = { l: 40, r: 8, t: 22, b: 26 };
+    const max = Math.max(...porT.map((x) => x.noites)) * 1.1;
+    const bw = (W - pad.l - pad.r) / porT.length;
+    const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+    let s = "";
+    for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; s += `<line class="eixo" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+    const atual = temporadaDe(HOJE);
+    porT.forEach((x, i) => {
+      const bx = pad.l + i * bw + bw * 0.18, w = bw * 0.64;
+      s += `<rect class="barra-g" style="animation-delay:${i * 50}ms" x="${bx}" y="${y(x.noites)}" width="${w}" height="${H - pad.b - y(x.noites)}" rx="4" fill="${x.t === atual ? "url(#gAgua)" : "url(#gOuro2)"}" data-dica="<b>Temporada ${rotTemp(x.t)}</b><br>${x.n} reservas · ${x.noites} noites${x.t >= atual ? "<br>(em andamento)" : ""}"/>`;
+      s += `<text x="${bx + w / 2}" y="${y(x.noites) - 6}" text-anchor="middle" style="fill:var(--txt-2)">${x.n}</text>`;
+      s += `<text x="${bx + w / 2}" y="${H - 8}" text-anchor="middle">${x.t.slice(0, 2)}</text>`;
+    });
+    $("#g-temporadas").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gOuro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E2B8"/><stop offset="1" stop-color="#9A7638"/></linearGradient><linearGradient id="gAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE8F0"/><stop offset="1" stop-color="#22307A"/></linearGradient></defs>${s}</svg>
+      <div class="leg-g"><span><i style="background:linear-gradient(#F1E2B8,#9A7638)"></i>Noites reservadas (número de reservas acima)</span><span><i style="background:linear-gradient(#8FE8F0,#22307A)"></i>Temporada atual</span></div>`;
+
+    // canais por temporada (100%)
+    const top = contarCanais(M.reservas).filter(([n]) => n !== "Não informado").slice(0, 6).map(([n]) => n);
+    const cor = (n) => (top.includes(n) ? CORES[top.indexOf(n)] : COR_OUTROS);
+    const W2 = 420, H2 = 260, pad2 = { l: 34, r: 4, t: 10, b: 26 };
+    const bw2 = (W2 - pad2.l - pad2.r) / porT.length;
+    const y2 = (p) => pad2.t + (1 - p) * (H2 - pad2.t - pad2.b);
+    let s2 = "";
+    [0, .5, 1].forEach((p) => { s2 += `<line class="eixo" x1="${pad2.l}" x2="${W2 - pad2.r}" y1="${y2(p)}" y2="${y2(p)}"/><text x="${pad2.l - 6}" y="${y2(p) + 4}" text-anchor="end">${p * 100}%</text>`; });
+    porT.forEach((x, i) => {
+      const cont = new Map();
+      for (const r of x.rs) { const k = !r.canal ? null : top.includes(r.canal) ? r.canal : "Outros"; if (k) cont.set(k, (cont.get(k) || 0) + 1); }
+      const tot = [...cont.values()].reduce((a, b) => a + b, 0) || 1;
+      let acc = 0;
+      const bx = pad2.l + i * bw2 + bw2 * 0.14, w = bw2 * 0.72;
+      [...top, "Outros"].forEach((k) => {
+        const v = cont.get(k) || 0; if (!v) return;
+        const p0 = acc / tot, p1 = (acc + v) / tot; acc += v;
+        s2 += `<rect class="barra-g" style="animation-delay:${i * 50}ms" x="${bx}" y="${y2(p1)}" width="${w}" height="${y2(p0) - y2(p1)}" fill="${cor(k)}" data-dica="<b>${rotTemp(x.t)} · ${esc(k)}</b><br>${v} de ${tot} reservas (${Math.round(v / tot * 100)}%)"/>`;
+      });
+      s2 += `<text x="${bx + w / 2}" y="${H2 - 8}" text-anchor="middle">${x.t.slice(0, 2)}</text>`;
+    });
+    $("#g-canais-anos").innerHTML = `<svg viewBox="0 0 ${W2} ${H2}">${s2}</svg><div class="leg-g">${[...top, "Outros"].map((n) => `<span><i style="background:${cor(n)}"></i>${esc(n)}</span>`).join("")}</div>`;
+
+    // mapa de calor
+    const ordem = [7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6];
+    let h = `<table><thead><tr><th>Temporada</th>${ordem.map((m) => `<th>${MES3[m - 1]}</th>`).join("")}<th>Ano</th></tr></thead><tbody>`;
+    for (const t of temps) {
+      const a = 2000 + +t.slice(0, 2);
+      let linha = "", oc = 0, tot = 0;
+      for (const m of ordem) {
+        const y = m >= 7 ? a : a + 1;
+        const ini = `${y}-${String(m).padStart(2, "0")}-01`;
+        const dias = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const o = ocupadas(ini, soma(ini, dias));
+        oc += o; tot += dias;
+        const p = o / dias;
+        const bg = p === 0 ? "rgba(255,255,255,.035)" : misturar(p);
+        linha += `<td style="background:${bg};${p > .55 ? "" : ""}" data-dica="<b>${MESES[m - 1]} ${y}</b><br>${o} de ${dias} noites · ${Math.round(p * 100)}%">${Math.round(p * 100)}%</td>`;
+      }
+      h += `<tr><th>${rotTemp(t)}</th>${linha}<th style="color:var(--ouro-claro)">${Math.round(oc / tot * 100)}%</th></tr>`;
+    }
+    $("#g-calor").innerHTML = h + "</tbody></table>";
+
+    const av = CASA.avisos || [];
+    $("#n-avisos").textContent = av.length ? `${av.length} ajustes automáticos` : "nenhum ajuste";
+    $("#avisos").innerHTML = av.map((a) => `<li>${esc(a)}</li>`).join("");
+  }
+
+  // ---------- detalhes (modal)
+  function abrirReserva(id) {
+    const r = M.reservas[id]; if (!r) return;
+    const cli = (M.clientes || []).find((c) => c.reservas.includes(r));
+    $("#modal-corpo").innerHTML = `<p class="sobretitulo">${r.entrada <= HOJE && HOJE < r.saida ? "Hospedado agora" : r.entrada > HOJE ? "Reserva futura" : "Estada concluída"} · temporada ${rotTemp(r.temp)}</p>
+      <h3>${esc(r.nome)}</h3>
+      <div class="etiquetas">${etiquetas(r)}</div>
+      <dl>
+        <dt>Entrada</dt><dd>${SEM[dsem(r.entrada)]}, ${dma(r.entrada)}${r.hora_entrada ? " às " + esc(r.hora_entrada) : ""}</dd>
+        <dt>Saída</dt><dd>${SEM[dsem(r.saida)]}, ${dma(r.saida)}${r.hora_saida ? " às " + esc(r.hora_saida) : ""}</dd>
+        <dt>Noites</dt><dd>${r.noites}</dd>
+        <dt>Contato</dt><dd>${r.telefone ? `<a href="${wa(r.telefone)}" target="_blank" rel="noopener" style="color:var(--agua)">${fmtTel(r.telefone)}</a>` : esc(r.pais || "—")}</dd>
+        <dt>Caução</dt><dd>${R(r.caucao)}</dd>
+        <dt>Saldo</dt><dd>${r.pendente === 0 ? "quitado" : R(r.pendente)}</dd>
+        <dt>Estimado</dt><dd>${r.estimado != null ? `${R(r.estimado)} <span style="color:var(--txt-3)">(${R(r.diarias)} em diárias + taxas)</span>` : "sem tarifa para essas datas"}</dd>
+        ${r.obs ? `<dt>Observações</dt><dd>${esc(r.obs)}</dd>` : ""}
+        ${cli && cli.n > 1 ? `<dt>Histórico</dt><dd>${cli.n} estadas: ${cli.reservas.map((x) => dma(x.entrada)).join(", ")}</dd>` : ""}
+      </dl>`;
+    $("#modal").showModal();
+  }
+  $("#modal").addEventListener("click", (e) => { if (e.target.matches("[data-fechar]") || e.target === $("#modal")) $("#modal").close(); });
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-r]");
+    if (!el || el.dataset.r === "" || e.target.closest("a")) return;
+    if (el.closest("#app")) abrirReserva(+el.dataset.r);
+  });
+
+  // ---------- dicas
+  const dica = $("#dica");
+  document.addEventListener("pointerover", (e) => {
+    const el = e.target.closest("[data-dica], .d[data-d]");
+    if (!el || el.classList.contains("vazio")) { dica.hidden = true; return; }
+    let h = el.dataset.dica;
+    if (!h) {
+      const d = el.dataset.d, r = M.noite.get(d), s = M.saida.get(d), t = M.tarifa(d);
+      const dt = `${SEM[dsem(d)]}, ${dma(d)}`;
+      if (r) h = `<b>${esc(r.nome)}</b><br>${dt} · ${dm(r.entrada)} → ${dm(r.saida)}${r.pax ? ` · ${r.pax} pessoas` : ""}${s && s !== r ? `<br>sai ${esc(s.nome)} pela manhã` : ""}`;
+      else if (s) h = `<b>Livre a partir de ${esc(s.hora_saida || "hoje")}</b><br>${dt} · sai ${esc(s.nome)}${t ? `<br>${esc(t.p.nome)} · ${R(t.valor)}/noite` : ""}`;
+      else h = `<b>Livre</b><br>${dt}${t ? `<br>${esc(t.p.nome)} · ${R(t.valor)}/noite · mín. ${t.p.minimo}` : ""}`;
+    }
+    dica.innerHTML = h; dica.hidden = false;
+    const b = el.getBoundingClientRect();
+    dica.style.left = Math.min(innerWidth - 140, Math.max(140, b.left + b.width / 2)) + "px";
+    dica.style.top = Math.max(70, b.top) + "px";
+  });
+  addEventListener("scroll", () => (dica.hidden = true), { passive: true });
+
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("mostra"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("mostra"), 2400); }
+
+  // ---------- efeitos
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animarNumeros() {
+    $$(".kpi dd[data-valor]").forEach((el) => {
+      const v = parseFloat(el.dataset.valor), f = el.dataset.fmt;
+      if (calmo || Number.isNaN(v) || f.startsWith("t:")) return;
+      const t0 = performance.now(), dur = 1300;
+      const passo = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = formatar(v * e, f); if (p < 1) requestAnimationFrame(passo); };
+      requestAnimationFrame(passo);
+    });
+    requestAnimationFrame(() => $$(".barrinha i").forEach((i) => (i.style.width = i.dataset.w + "%")));
+  }
+  let io;
+  function revelar() {
+    io ||= new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    $$(".kpi, .chegada, .mes, .livre, .cartao, .bloco-topo").forEach((el, i) => { if (!el.classList.contains("revelar")) { el.classList.add("revelar"); el.style.transitionDelay = `${(i % 6) * 60}ms`; } if (!el.classList.contains("visto")) io.observe(el); });
+  }
+  function efeitos() {
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target.closest(".brilho"); if (!el) return;
+      const b = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - b.left}px`); el.style.setProperty("--my", `${e.clientY - b.top}px`);
+    }, { passive: true });
+    const links = $$("#nav a");
+    const nav = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+    $$("main section[id]").forEach((s) => nav.observe(s));
+  }
+})();
