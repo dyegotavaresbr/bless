@@ -91,6 +91,10 @@ scene.background = canvasTexture(W, H, (g, w, h) => {
   [0.12, 0.2, 0.33, 0.58, 0.69, 0.83, 0.92].forEach((u, i) => { const x = u * w; house(x, h2(x) + 12, 34 + (i % 3) * 8); });
   for (let i = 0; i < 18; i++) { const x = rnd() * w; pine(x, h2(x) + 10, 34 + rnd() * 34, '#1a1244'); }
   g.fillStyle = '#5a4aa0'; g.fillRect(0, hz0 + 6, w, h - hz0);
+  // escurece o cenário para os aparelhos serem o destaque
+  g.fillStyle = 'rgba(4,2,16,0.5)'; g.fillRect(0, 0, w, h);
+  const vg = g.createRadialGradient(w / 2, h * 0.45, w * 0.3, w / 2, h * 0.45, h * 0.75); vg.addColorStop(0, 'rgba(4,2,16,0)'); vg.addColorStop(1, 'rgba(4,2,16,0.6)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
 });
 /* ---------------- Estúdio de reflexo (softboxes) ---------------- */
 {
@@ -114,7 +118,7 @@ scene.background = canvasTexture(W, H, (g, w, h) => {
   scene.environment = pm.fromScene(env, 0.02).texture;
 }
 
-scene.add(new THREE.HemisphereLight(0x9c85ff, 0x0a0816, 0.5));
+const hemi = new THREE.HemisphereLight(0x9c85ff, 0x0a0816, 0.5); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-3, 7, 6); scene.add(key);
 const rimR = new THREE.PointLight(0xa78bfa, 30, 9); rimR.position.set(3.4, 3.0, -0.6); scene.add(rimR);
 const rimW = new THREE.PointLight(0xffffff, 34, 8); rimW.position.set(-2.8, 3.2, -2); scene.add(rimW);
@@ -122,8 +126,8 @@ const sweepLight = new THREE.PointLight(0xffffff, 0, 5); scene.add(sweepLight);
 const fillL = new THREE.SpotLight(0xffffff, 30, 12, 0.45, 0.7); fillL.position.set(-3.5, 3.5, 3); scene.add(fillL); scene.add(fillL.target);
 
 /* ---------------- Chão de neve + pinheiros decorados ---------------- */
-scene.fog = new THREE.Fog(0x2e2366, 11, 30);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xa9a8de, roughness: 0.95 }));
+scene.fog = new THREE.Fog(0x181236, 9, 26);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x55547e, roughness: 0.95 }));
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 // montinhos de neve
 for (let i = 0; i < 14; i++) {
@@ -132,8 +136,8 @@ for (let i = 0; i < 14; i++) {
 }
 const treeLights = [];
 function xmasTree(x, z, hgt) {
-  const g = new THREE.Group(), green = new THREE.MeshStandardMaterial({ color: 0x16603f, roughness: 0.75 });
-  const snowM = new THREE.MeshStandardMaterial({ color: 0xd8dbf5, roughness: 0.9 });
+  const g = new THREE.Group(), green = new THREE.MeshStandardMaterial({ color: 0x0c3826, roughness: 0.8 });
+  const snowM = new THREE.MeshStandardMaterial({ color: 0x8d90b0, roughness: 0.9 });
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * hgt / 3, 0.1 * hgt / 3, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0x3a2416 }));
   trunk.position.y = 0.17; g.add(trunk);
   const tiers = 5;
@@ -440,8 +444,51 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.5, 0.86);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
+
+/* ---------------- MacBook Pro ---------------- */
+// Origem na dobradiça: a base vai para a frente (+z), a tampa gira em torno do eixo x (st.lid abre).
+const MB = { w: 2.3, d: 1.58, t: 0.045, lh: 1.5, lt: 0.022 };
+const keysTex = canvasTexture(1024, 420, (g, w, h) => {
+  g.fillStyle = '#0d0d10'; g.fillRect(0, 0, w, h);
+  const rows = [14, 14, 14, 13, 12, 10], kh = h / 6.6;
+  rows.forEach((n, r) => {
+    const y = 8 + r * (kh + 4), kw = (w - 16 - (n - 1) * 6) / n;
+    for (let i = 0; i < n; i++) {
+      let x = 8 + i * (kw + 6), ww = kw;
+      if (r === 5 && i === 4) { ww = kw * 4; }
+      if (r === 5 && i > 4) { x += kw * 3 + 0; ww = kw * 0.62; x = 8 + 4 * (kw + 6) + kw * 4 + 6 + (i - 5) * (kw * 0.62 + 6); }
+      g.fillStyle = '#1c1c22'; g.beginPath(); g.roundRect(x, y, ww, kh, 6); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(x + 3, y + 2, ww - 6, 2);
+    }
+  });
+});
+function makeMacbook(screenTex) {
+  const { w, d, t, lh, lt } = MB, g = new THREE.Group(), silver = alu(0xc8cbd1, 0.3);
+  const base = new THREE.Mesh(extrudeRR(w, d, 0.09, t, 0.01).rotateX(-Math.PI / 2), silver);
+  base.position.set(0, -t / 2 - 0.01, d / 2); g.add(base);
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.84, d * 0.42).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: keysTex, roughness: 0.6 }));
+  kb.position.set(0, 0.002, d * 0.33); g.add(kb);
+  const pad = new THREE.Mesh(planeFromShape(roundedRect(w * 0.4, d * 0.3, 0.04), w * 0.4, d * 0.3).rotateX(-Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({ color: 0xb8bbc2, metalness: 0.6, roughness: 0.35, envMapIntensity: 0.8 }));
+  pad.position.set(0, 0.002, d * 0.76); g.add(pad);
+  // tampa
+  const lid = new THREE.Group(); g.add(lid); g.userData.lid = lid;
+  const shell = new THREE.Mesh(extrudeRR(w, lh, 0.09, lt, 0.008), silver); shell.position.set(0, lh / 2, -lt / 2 - 0.008); lid.add(shell);
+  const bez = new THREE.Mesh(planeFromShape(roundedRect(w - 0.02, lh - 0.02, 0.085), w - 0.02, lh - 0.02), new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.1, clearcoat: 1, envMapIntensity: 1.2 }));
+  bez.position.set(0, lh / 2, 0.003); lid.add(bez);
+  const sw = w - 0.12, sh = lh - 0.15;
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false, color: 0xe2e2e2 }));
+  disp.position.set(0, lh / 2 + 0.035, 0.005); lid.add(disp);
+  const notch = new THREE.Mesh(planeFromShape(roundedRect(0.2, 0.05, 0.02), 0.2, 0.05), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  notch.position.set(0, lh / 2 + 0.035 + sh / 2 - 0.02, 0.006); lid.add(notch);
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshPhysicalMaterial({ color: 0xeeeeF2, metalness: 1, roughness: 0.1, alphaMap: appleTex, transparent: true, envMapIntensity: 1.5 }));
+  logo.rotation.y = Math.PI; logo.position.set(0, lh / 2, -lt - 0.02); lid.add(logo);
+  g.userData.screenAspect = sw / sh;
+  return g;
+}
+
 /* ---------------- Estado animado (Motion escreve aqui) ---------------- */
-const st = { enter: 0, impact: 0, flash: 0, fx: 0, sweep: -1, xmas: 0, scroll: 0 };
+const st = { lid: 0, enter: 0, impact: 0, flash: 0, fx: 0, sweep: -1, xmas: 0, scroll: 0 };
 let phones = [], screens = [];
 const tags = [...document.querySelectorAll('.site-tag')], v3 = new THREE.Vector3();
 let t0 = 0;
@@ -449,20 +496,23 @@ let t0 = 0;
 async function init() {
   await document.fonts.ready;
   // telas: print da página inteira do site, rolando (repeat/offset no eixo v)
-  const [viva, bsi] = await Promise.all([loadImage('img/site-vivamariscal.webp'), loadImage('img/site-bsi.webp')]);
-  const siteTex = img => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
-    const vis = (img.width * (M.h - 0.04) / (M.w - 0.04)) / img.height; t.repeat.set(1, vis); t.offset.set(0, 1 - vis); t.userData.vis = vis; return t; };
-  screens = [siteTex(viva), siteTex(bsi)];
-  const S = 0.95;
-  // posição final [x,y,z], rotação final, de onde vem (de frente: telas visíveis)
-  const layout = [
-    { f: 'preto', tex: screens[0], p: [-0.5, 1.62 * S / 2 + 1.22, 0.1], r: [-0.03, 0.26, 0.05], from: [-5, 5.5, 1], hat: true },
-    { f: 'prata', tex: screens[1], p: [0.5, 1.62 * S / 2 + 1.14, -0.2], r: [-0.03, -0.26, -0.05], from: [5, 5, -1] },
+  const [viva, bsi] = await Promise.all([loadImage('img/site-vivamariscal-desktop.webp'), loadImage('img/site-bsi.webp')]);
+  const siteTex = (img, aspect) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+    const vis = (img.width / aspect) / img.height; t.repeat.set(1, vis); t.offset.set(0, 1 - vis); t.userData.vis = vis; return t; };
+  const mbAspect = (MB.w - 0.12) / (MB.lh - 0.15);
+  screens = [siteTex(viva, mbAspect), siteTex(bsi, (M.w - 0.04) / (M.h - 0.04))];
+  // posição final [x,y,z], rotação final, de onde vem; tag = ponto (local) onde fica a etiqueta
+  const layout = STORY ? [
+    { kind: 'mac', tex: screens[0], s: 0.84, p: [-0.3, 1.5, -0.7], r: [0.17, 0.3, 0], from: [-4.5, -1.5, 1], spin: 1.1, tag: [0, -0.12, MB.d + 0.05] },
+    { kind: 'phone', f: 'preto', tex: screens[1], s: 0.82, p: [0.86, 2.0, 0.7], r: [-0.03, -0.32, -0.04], from: [5, 5, -1], spin: 2 * Math.PI, hat: true, tag: [0, -M.h / 2 - 0.06, 0] },
+  ] : [
+    { kind: 'mac', tex: screens[0], s: 0.95, p: [0.2, 1.05, -0.75], r: [0.2, 0.3, 0], from: [-4.5, -1.5, 1], spin: 1.1, tag: [0, -0.12, MB.d + 0.05] },
+    { kind: 'phone', f: 'preto', tex: screens[1], s: 0.8, p: [1.55, 1.6, 0.6], r: [-0.03, -0.34, -0.04], from: [5, 5, -1], spin: 2 * Math.PI, hat: true, tag: [0, -M.h / 2 - 0.06, 0] },
   ];
   fillL.target.position.set(0, 1.8, 0);
   phones = layout.map((L, i) => {
-    const ph = makePhone(L.f, L.tex); ph.scale.setScalar(S);
-    ph.userData = { ...L, phase: i * 2.1 };
+    const ph = L.kind === 'mac' ? makeMacbook(L.tex) : makePhone(L.f, L.tex); ph.scale.setScalar(L.s);
+    ph.userData = { ...ph.userData, ...L, phase: i * 2.1 };
     if (L.hat) ph.add(santaHat(true));
     scene.add(ph); return ph;
   });
@@ -481,7 +531,8 @@ function choreograph() {
   animate(0, [0, 1, 0], { duration: 1.1, delay: 1.15, times: [0, 0.12, 1], ease: 'easeOut', onUpdate: set('flash') });
   animate(0, 1, { duration: 1.2, delay: 0.3, ease, onUpdate: set('fx') });
   animate(0, 1, { duration: 1.4, delay: 0.5, ease, onUpdate: set('xmas') });
-  animate(0, 1, { duration: 6.2, delay: 1.9, ease: 'easeInOut', onUpdate: set('scroll') });                // sites rolando nas telas                           // pisca-pisca e neve
+  animate(0, 1, { duration: 1.3, delay: 1.0, ease: [0.3, 0, 0.2, 1], onUpdate: set('lid') });                    // tampa do MacBook abre
+  animate(0, 1, { duration: 5.6, delay: 2.3, ease: 'easeInOut', onUpdate: set('scroll') });                // sites rolando nas telas                           // pisca-pisca e neve
   animate(-1, 2, { duration: 1.8, delay: 1.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut', onUpdate: set('sweep') }); // luz varrendo o metal
 
   animate('.brand', { opacity: [0, 1], y: [-20, 0] }, { delay: 0.3, duration: 0.7, ease });
@@ -510,7 +561,8 @@ function render() {
       THREE.MathUtils.lerp(d.from[0], d.p[0], e),
       THREE.MathUtils.lerp(d.from[1], d.p[1], e) + Math.sin(t * 0.8 + d.phase) * 0.05 * e,
       THREE.MathUtils.lerp(d.from[2], d.p[2], e));
-    ph.rotation.set(d.r[0] + Math.sin(t * 0.6 + d.phase) * 0.03, d.r[1] + (1 - e) * 2 * Math.PI + Math.sin(t * 0.4 + d.phase) * 0.08, d.r[2] + (1 - e) * 0.6);
+    ph.rotation.set(d.r[0] + Math.sin(t * 0.6 + d.phase) * 0.02, d.r[1] + (1 - e) * d.spin + Math.sin(t * 0.4 + d.phase) * (d.kind === 'mac' ? 0.04 : 0.08), d.r[2] + (1 - e) * 0.6);
+    if (d.lid) d.lid.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -0.22, st.lid);
   });
 
   camera.updateMatrixWorld();
@@ -519,7 +571,7 @@ function render() {
   // etiquetas HTML com o endereço, presas abaixo de cada aparelho
   phones.forEach((ph, i) => {
     if (!tags[i]) return;
-    v3.set(ph.position.x, ph.position.y - 1.62 * ph.scale.y / 2 + 0.02, ph.position.z).project(camera);
+    ph.updateMatrixWorld(); ph.localToWorld(v3.set(...ph.userData.tag)).project(camera);
     tags[i].style.transform = `translate(${(v3.x * 0.5 + 0.5) * W}px, ${(0.5 - v3.y * 0.5) * H}px) translate(-50%, 0)`;
   });
   // luz varrendo os aparelhos da esquerda para a direita
@@ -528,8 +580,8 @@ function render() {
 
   const fx = st.fx;
   halo.material.opacity = fx * (0.25 + Math.sin(t * 1.3) * 0.05) + st.flash * 0.4;
-  rings.forEach((m, i) => { m.material.opacity = fx * (0.22 - i * 0.08) + st.flash * 0.3; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
-  streaks.forEach((m, i) => { m.material.opacity = st.flash * (1 - i * 0.4) + Math.max(0, Math.sin(t * 0.9 + i * 2)) ** 8 * 0.25 * fx; m.scale.x = 0.6 + st.flash * 0.6; });
+  rings.forEach((m, i) => { m.material.opacity = fx * (0.12 - i * 0.05) + st.flash * 0.3; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
+  streaks.forEach((m, i) => { m.material.opacity = st.flash * (1 - i * 0.4) + Math.max(0, Math.sin(t * 0.9 + i * 2)) ** 8 * 0.06 * fx; m.scale.x = 0.6 + st.flash * 0.6; });
   particles.material.opacity = fx * 0.85;
 
   shock.scale.setScalar(0.3 + st.impact * 5);
@@ -554,7 +606,7 @@ function render() {
   pGeo.attributes.position.needsUpdate = true;
   // trenó cruzando o céu da direita para a esquerda (laço de 8 s), passando pela lua
   { const u = ((t - 1.11) % 8 + 8) % 8 / 8; sleigh.position.set(13 - u * 28, (STORY ? 3.85 : 3.45) + Math.sin(u * Math.PI) * 0.7 - u * 0.3 + Math.sin(t * 3) * 0.06, -14); sleigh.rotation.z = 0.06 + Math.cos(u * Math.PI) * 0.08; }
-  treeLights.forEach(b => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.userData.ph)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar(0.6 + k * 2.6); });
+  treeLights.forEach(b => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.userData.ph)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar(0.35 + k * 1.5); });
   trees.forEach((tr, i) => { tr.userData.star.rotation.y = Math.sin(t * 0.8 + i) * 0.5; });
 
   composer.render();
