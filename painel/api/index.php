@@ -14,6 +14,7 @@ try {
             $ip = $_SERVER['REMOTE_ADDR'] ?? '';
             if (!vm_limite($ip)) vm_erro('muitas tentativas, espere 15 minutos', 429);
             $b = vm_corpo();
+            if (!is_file(vm_dir() . '/config.php')) { require_once __DIR__ . '/_primeiro.php'; vm_primeiro_acesso((string)($b['senha'] ?? '')); }
             $hash = vm_config()['senha_hash'] ?? '';
             if (!$hash || !password_verify((string)($b['senha'] ?? ''), $hash)) { vm_falhou($ip); usleep(400000); vm_erro('senha incorreta', 401); }
             vm_sessao(!empty($b['lembrar']));
