@@ -96,6 +96,19 @@ try {
             foreach (vm_db()->query('SELECT slug FROM casas')->fetchAll() as $c) $out[$c['slug']] = vm_sync_airbnb($c['slug'], true);
             vm_json(['ok' => true, 'airbnb' => $out]);
 
+        case 'importar': // pacote dados.enc gerado pelo gerar.py, enviado pelo painel com a senha
+            vm_exigir_login();
+            $b = vm_corpo();
+            $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+            if (!vm_limite($ip)) vm_erro('muitas tentativas, espere 15 minutos', 429);
+            $senha = (string)($b['senha'] ?? '');
+            if (!password_verify($senha, vm_config()['senha_hash'] ?? '')) { vm_falhou($ip); vm_erro('senha incorreta', 401); }
+            require_once __DIR__ . '/_primeiro.php';
+            $dados = vm_ler_enc($senha, (string)($b['arquivo'] ?? ''));
+            if (!$dados) vm_erro('o arquivo não abriu com essa senha (precisa ser o dados.enc gerado para o painel)', 422);
+            $feitas = vm_importar($dados);
+            vm_json(['ok' => true, 'importadas' => $feitas]);
+
         case 'link_airbnb':
             vm_exigir_login();
             $b = vm_corpo();

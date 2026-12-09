@@ -67,7 +67,7 @@
     for (const k in MED) delete MED[k];
     const slug = est.modo === "geral" ? "*" : CASA && CASA.slug;
     CASA = null;
-    escolherCasa(slug === "*" || DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug, true);
+    montarCasas(slug === "*" || DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
     if (msg) toast(msg);
   }
 
@@ -889,6 +889,15 @@
         <p>Funciona por um script que roda na sua conta Google a cada 5 minutos. Para instalar: abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>, apague o conteúdo, cole o script copiado aqui, escolha a função <b>instalar</b> e clique em Executar. Ele cria uma agenda "Vivamariscal · ${esc(CASA.nome)}".</p>
         <div class="linha-form"><button class="btn-vidro mini" type="button" id="copiar-script">Copiar script do Google Agenda</button></div>
         <p class="nota-modal">${s.google ? `Última sincronização: ${ha(s.google.em)}.` : "Ainda não instalado."} O script leva uma chave secreta; não compartilhe.</p>
+      </div>
+      <div class="conexao">
+        <h4>4. Importar casas das planilhas</h4>
+        <p>Para incluir casas novas: escolha o arquivo <b>dados.enc</b> preparado para o painel e confirme com a senha do painel. Casas que já têm reservas não são alteradas.</p>
+        <form id="form-importar" class="form-reserva">
+          <label class="campo largo"><span>Arquivo</span><input type="file" name="arquivo" accept=".enc,application/json" required></label>
+          <label class="campo largo"><span>Senha do painel</span><input type="password" name="senha" autocomplete="current-password" required></label>
+          <div class="acoes-modal largo"><button class="btn-vidro mini" type="submit">Importar</button><span class="nota-modal" id="imp-msg"></span></div>
+        </form>
       </div>`;
     if (!$("#modal").open) $("#modal").showModal();
     $("#copiar-script").addEventListener("click", async () => {
@@ -896,6 +905,19 @@
         const txt = (await (await fetch("google-agenda.gs?v=3", { cache: "no-store" })).text()).replace("COLE_AQUI_O_LINK_DO_PAINEL", s.google_url || "");
         await navigator.clipboard.writeText(txt); toast("Script copiado");
       } catch { toast("Não foi possível copiar"); }
+    });
+    $("#form-importar").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = ev.target, msg = $("#imp-msg"), b = f.querySelector("button");
+      b.disabled = true; msg.textContent = "Importando…";
+      try {
+        const r = await api("importar", { arquivo: await f.arquivo.files[0].text(), senha: f.senha.value });
+        f.senha.value = "";
+        if (!r.importadas.length) { msg.textContent = "Nenhuma casa nova no arquivo."; b.disabled = false; return; }
+        $("#modal").close();
+        est.modo = "geral";
+        await recarregar(`${r.importadas.join(" e ")} ${r.importadas.length > 1 ? "importadas" : "importada"}`);
+      } catch (err) { msg.textContent = err.message; b.disabled = false; f.senha.value = ""; }
     });
     $("#form-airbnb").addEventListener("submit", async (ev) => {
       ev.preventDefault();
