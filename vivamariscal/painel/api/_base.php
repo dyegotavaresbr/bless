@@ -14,7 +14,7 @@ function vm_dir(): string {
 
 function vm_config(): array {
     static $c = null;
-    if ($c === null) {
+    if (!$c) {
         $f = vm_dir() . '/config.php';
         $c = is_file($f) ? (require $f) : [];
     }
