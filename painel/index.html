@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/painel/painel.css?v=3">
+<link rel="stylesheet" href="/painel/painel.css?v=4">
 </head>
 <body>
 <div class="fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -38,13 +38,20 @@
 <div id="app" hidden>
   <header class="barra">
     <a class="barra-marca" href="/" title="Site da Vivamariscal"><img data-logo="horizontal" src="/assets/img/logo-horizontal-escura.svg" alt="Vivamariscal" width="150" height="39"></a>
-    <nav class="barra-nav" id="nav">
+    <nav class="barra-nav nav-casa" id="nav">
       <a href="#visao" title="Visão geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="rot-longo">Visão geral</span><span class="rot-curto">Visão</span></a>
       <a href="#calendario" title="Calendário"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="rot-longo">Calendário</span><span class="rot-curto">Agenda</span></a>
       <a href="#livres" title="Datas livres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="rot-longo">Datas livres</span><span class="rot-curto">Livres</span></a>
       <a href="#financeiro" title="Financeiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="rot-longo">Financeiro</span><span class="rot-curto">Finanças</span></a>
       <a href="#clientes" title="Clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/></svg><span class="rot-longo">Clientes</span><span class="rot-curto">Clientes</span></a>
       <a href="#historico" title="Histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 7v5l3 2"/></svg><span class="rot-longo">Histórico</span><span class="rot-curto">Histórico</span></a>
+    </nav>
+    <nav class="barra-nav nav-geral" id="nav-geral">
+      <a href="#geral" title="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="rot-longo">Resumo</span><span class="rot-curto">Resumo</span></a>
+      <a href="#g-disp" title="Disponibilidade"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="rot-longo">Disponibilidade</span><span class="rot-curto">Livres</span></a>
+      <a href="#g-linha" title="Ocupação"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="rot-longo">Ocupação</span><span class="rot-curto">Agenda</span></a>
+      <a href="#g-chegadas" title="Chegadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="rot-longo">Chegadas</span><span class="rot-curto">Chegadas</span></a>
+      <a href="#g-fin" title="Financeiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="rot-longo">Financeiro</span><span class="rot-curto">Finanças</span></a>
     </nav>
     <div class="barra-acoes">
       <div class="casas" id="casas" role="tablist" aria-label="Casas"></div>
@@ -53,7 +60,76 @@
     </div>
   </header>
 
-  <main class="conteudo">
+  <main class="conteudo geral" id="geral-app">
+    <section id="geral" class="heroi heroi-geral">
+      <div class="heroi-foto mosaico" id="g-fotos"></div>
+      <div class="heroi-txt">
+        <p class="sobretitulo">Vivamariscal · Bombinhas/SC</p>
+        <h1>Todas as casas</h1>
+        <p class="heroi-sub" id="g-sub"></p>
+      </div>
+      <div class="filtro-casas" id="g-filtro" aria-label="Filtrar casas"></div>
+      <div class="kpis" id="g-kpis"></div>
+    </section>
+
+    <section id="g-casas" class="bloco">
+      <div class="bloco-topo"><div><h2>As casas</h2><p class="bloco-sub">Situação de cada uma e atalhos para o painel completo</p></div></div>
+      <div class="cartoes-casa" id="g-lista"></div>
+    </section>
+
+    <section id="g-disp" class="bloco">
+      <div class="bloco-topo">
+        <div><h2>Quem está livre?</h2><p class="bloco-sub">Escolha as datas e veja na hora quais casas podem receber, com o valor pela tabela</p></div>
+        <form class="controles datas-disp" id="g-datas">
+          <label class="campo mini"><span>Entrada</span><input type="date" name="entrada" required></label>
+          <label class="campo mini"><span>Saída</span><input type="date" name="saida" required></label>
+          <div class="segmento" id="g-atalhos">
+            <button type="button" data-a="fds">Próximo fim de semana</button>
+            <button type="button" data-a="ano">Réveillon</button>
+            <button type="button" data-a="carnaval">Carnaval</button>
+          </div>
+        </form>
+      </div>
+      <div class="disp" id="g-disp-lista"></div>
+    </section>
+
+    <section id="g-linha" class="bloco">
+      <div class="bloco-topo">
+        <div><h2>Ocupação lado a lado</h2><p class="bloco-sub" id="g-linha-sub"></p></div>
+        <div class="controles">
+          <div class="segmento" id="g-janela">
+            <button type="button" data-n="45">45 dias</button>
+            <button type="button" data-n="90" class="ativo">90 dias</button>
+            <button type="button" data-n="180">6 meses</button>
+          </div>
+          <button class="btn-vidro mini seta" id="g-ant" type="button" aria-label="Anterior">‹</button>
+          <button class="btn-vidro mini" id="g-hoje" type="button">Hoje</button>
+          <button class="btn-vidro mini seta" id="g-prox" type="button" aria-label="Próximo">›</button>
+        </div>
+      </div>
+      <div class="linha-tempo vidro" id="g-gantt"></div>
+    </section>
+
+    <section id="g-chegadas" class="bloco">
+      <div class="bloco-topo"><div><h2>Próximas chegadas</h2><p class="bloco-sub">Todas as casas, na ordem em que os hóspedes chegam</p></div></div>
+      <div class="chegadas" id="g-chegadas-lista"></div>
+    </section>
+
+    <section id="g-fin" class="bloco">
+      <div class="bloco-topo"><div><h2>Financeiro da temporada</h2><p class="bloco-sub" id="g-fin-sub"></p></div></div>
+      <div class="grade-2">
+        <article class="cartao vidro"><h3>Receita estimada por casa</h3><p class="cartao-sub">Diárias pela tabela + taxas, reservas da temporada atual</p><div class="barras-casa" id="g-receita"></div></article>
+        <article class="cartao vidro"><h3>Ocupação por mês</h3><p class="cartao-sub">Percentual de noites reservadas em cada casa</p><div class="tabela-rolo"><table class="tabela mapa-mini" id="g-ocup"></table></div></article>
+      </div>
+      <article class="cartao vidro">
+        <h3>Saldos a receber</h3>
+        <p class="cartao-sub">Estadas que ainda não terminaram</p>
+        <div class="tabela-rolo"><table class="tabela" id="g-pend"></table></div>
+      </article>
+    </section>
+  </main>
+
+  <main class="conteudo" id="casa-app">
     <section id="visao" class="heroi">
       <div class="heroi-foto" id="heroi-foto"></div>
       <div class="heroi-txt">
@@ -181,6 +257,6 @@
 <dialog class="modal vidro" id="modal"><div id="modal-corpo"></div><button class="btn-vidro mini fechar" type="button" data-fechar>Fechar</button></dialog>
 <div class="aviso-toast" id="toast" role="status"></div>
 
-<script src="/painel/painel.js?v=3"></script>
+<script src="/painel/painel.js?v=4"></script>
 </body>
 </html>

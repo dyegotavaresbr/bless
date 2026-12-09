@@ -64,9 +64,10 @@
 
   async function recarregar(msg) {
     DADOS = await api("dados");
-    const slug = CASA && CASA.slug;
+    for (const k in MED) delete MED[k];
+    const slug = est.modo === "geral" ? "*" : CASA && CASA.slug;
     CASA = null;
-    escolherCasa(DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug, true);
+    escolherCasa(slug === "*" || DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug, true);
     if (msg) toast(msg);
   }
 
@@ -84,7 +85,12 @@
   // ---------- estado
   let DADOS, CASA, M; // M = medidas calculadas da casa
   const HOJE = hojeLocal();
-  const est = { calModo: "ano", calInicio: null, livresF: "todas", cliF: "todos", cliBusca: "", cliOrdem: ["ultima", -1] };
+  const MED = {};
+  const medidas = (c) => (MED[c.slug] ||= medir(c));
+  const corCasa = (slug) => CORES[Math.max(0, DADOS.casas.findIndex((c) => c.slug === slug)) % CORES.length];
+  const curto = (n) => n.replace(/^(Casa|Mansão) /, "");
+  function contexto(slug) { const c = DADOS.casas.find((x) => x.slug === slug); if (c) { CASA = c; M = medidas(c); } return c; }
+  const est = { modo: "casa", gFiltro: null, gIni: null, gN: 90, gDatas: null, calModo: "ano", calInicio: null, livresF: "todas", cliF: "todos", cliBusca: "", cliOrdem: ["ultima", -1] };
 
   let entrou = false;
   function entrar(dados) {
@@ -95,24 +101,30 @@
     setTimeout(() => {
       $("#cadeado").hidden = true;
       $("#app").hidden = false;
-      const salvo = localStorage.getItem("vm-painel-casa");
-      montarCasas(salvo);
+      const pedida = new URLSearchParams(location.search).get("casa");
+      montarCasas(pedida || (DADOS.casas.length > 1 ? "*" : localStorage.getItem("vm-painel-casa")));
       efeitos();
     }, 380);
   }
 
   function montarCasas(slug) {
     const box = $("#casas");
-    box.innerHTML = DADOS.casas.map((c) => `<button type="button" role="tab" data-slug="${esc(c.slug)}"><span class="gema"></span>${esc(c.nome.replace(/^(Casa|Mansão) /, ""))}</button>`).join("");
-    box.onclick = (e) => { const b = e.target.closest("button"); if (b) escolherCasa(b.dataset.slug); };
-    escolherCasa(DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
+    box.innerHTML = (DADOS.casas.length > 1 ? `<button type="button" role="tab" data-slug="*"><span class="gema"></span>Todas</button>` : "") +
+      DADOS.casas.map((c) => `<button type="button" role="tab" data-slug="${esc(c.slug)}"><span class="gema" style="color:${corCasa(c.slug)}"></span>${esc(curto(c.nome))}</button>`).join("");
+    box.onclick = (e) => { const b = e.target.closest("button"); if (b) { escolherCasa(b.dataset.slug); scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" }); } };
+    escolherCasa(slug === "*" && DADOS.casas.length > 1 ? "*" : DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
   }
 
   function escolherCasa(slug, manterCal) {
+    $$("#casas button").forEach((b) => { b.classList.toggle("ativo", b.dataset.slug === slug); b.setAttribute("aria-selected", b.dataset.slug === slug); });
+    const url = slug === "*" ? "/painel/" : `/painel/?casa=${encodeURIComponent(slug)}`;
+    if (location.pathname + location.search !== url) history.replaceState(null, "", url);
+    document.body.classList.toggle("modo-geral", slug === "*");
+    if (slug === "*") { est.modo = "geral"; renderGeral(); return; }
+    est.modo = "casa";
     CASA = DADOS.casas.find((c) => c.slug === slug);
     localStorage.setItem("vm-painel-casa", slug);
-    $$("#casas button").forEach((b) => { b.classList.toggle("ativo", b.dataset.slug === slug); b.setAttribute("aria-selected", b.dataset.slug === slug); });
-    M = medir(CASA);
+    M = medidas(CASA);
     if (!manterCal || !est.calInicio) est.calInicio = inicioCal();
     renderTudo();
   }
@@ -601,11 +613,176 @@
       const t = M.tarifa(livre.dataset.d);
       return abrirFormulario(null, livre.dataset.d, soma(livre.dataset.d, t ? t.p.minimo : 2));
     }
+    const ir = e.target.closest("[data-ir]");
+    if (ir) { e.preventDefault(); escolherCasa(ir.dataset.ir); scrollTo({ top: 0 }); return; }
+    const rsv = e.target.closest("[data-reservar]");
+    if (rsv) { contexto(rsv.dataset.reservar); return abrirFormulario(null, rsv.dataset.e || undefined, rsv.dataset.s || undefined); }
     const el = e.target.closest("[data-r]");
     if (!el || el.dataset.r === "" || e.target.closest("a")) return;
+    if (el.dataset.casa) contexto(el.dataset.casa);
     if (el.closest("#app")) abrirReserva(+el.dataset.r);
   });
   $("#nova-reserva").addEventListener("click", () => abrirFormulario(null));
+
+  // ---------- todas as casas
+  const ocupM = (m, a, b) => { let n = 0; for (let d = a; d < b; d = soma(d, 1)) if (m.noite.has(d)) n++; return n; };
+  const casasFiltradas = () => DADOS.casas.filter((c) => !est.gFiltro || est.gFiltro.has(c.slug));
+  function resumoCasa(c) {
+    const m = medidas(c), t = temporadaDe(HOJE);
+    const rsTemp = m.reservas.filter((r) => r.temp === t);
+    const agora = m.reservas.find((r) => r.entrada <= HOJE && HOJE < r.saida);
+    const prox = m.reservas.find((r) => r.entrada > HOJE);
+    let livreAte = null;
+    if (!agora) livreAte = prox ? prox.entrada : null;
+    return {
+      c, m, agora, prox, livreAte,
+      oc90: ocupM(m, HOJE, soma(HOJE, 90)) / 90 * 100,
+      receita: rsTemp.reduce((a, r) => a + (r.estimado || 0), 0),
+      semTarifa: rsTemp.filter((r) => r.estimado == null).length,
+      saldo: m.reservas.filter((r) => r.saida >= HOJE).reduce((a, r) => a + (r.pendente || 0), 0),
+      futuras: m.reservas.filter((r) => r.entrada >= HOJE).length,
+    };
+  }
+  function renderGeral() {
+    est.gIni ||= HOJE;
+    if (!est.gDatas) { const f = proxFds(); est.gDatas = f; }
+    const todas = DADOS.casas, cs = casasFiltradas(), rs = cs.map(resumoCasa);
+    $("#g-fotos").innerHTML = todas.filter((c) => c.foto).map((c) => `<img src="${esc(c.foto)}" alt="">`).join("");
+    const nRes = todas.reduce((a, c) => a + c.reservas.length, 0);
+    $("#g-sub").textContent = `${plural(todas.length, "casa")} · ${plural(nRes, "reserva")} no histórico. Hoje é ${SEM[dsem(HOJE)]}, ${dma(HOJE)}.`;
+    $("#g-filtro").innerHTML = todas.map((c) => `<button type="button" class="chip ${!est.gFiltro || est.gFiltro.has(c.slug) ? "ativo" : ""}" data-filtro="${esc(c.slug)}" style="--cor:${corCasa(c.slug)}"><i></i>${esc(curto(c.nome))}</button>`).join("") +
+      `<a class="chip link" href="#g-casas">Ver detalhes ↓</a>`;
+    const t = temporadaDe(HOJE);
+    const ocupados = rs.filter((x) => x.agora).length;
+    const chegam7 = rs.reduce((a, x) => a + x.m.reservas.filter((r) => r.entrada >= HOJE && r.entrada <= soma(HOJE, 7)).length, 0);
+    const oc = rs.length ? rs.reduce((a, x) => a + x.oc90, 0) / rs.length : 0;
+    $("#g-kpis").innerHTML = [
+      kpi({ rot: "Ocupação 90 dias", valor: oc, fmt: "%", barra: oc, sub: `média de ${plural(rs.length, "casa")}` }),
+      kpi({ rot: "Com hóspedes agora", valor: ocupados, sub: `de ${plural(rs.length, "casa")} · ${plural(chegam7, "chegada")} nos próximos 7 dias` }),
+      kpi({ rot: `Receita ${rotTemp(t)}`, valor: rs.reduce((a, x) => a + x.receita, 0), fmt: "R", sub: "estimada pela tabela de tarifas" }),
+      kpi({ rot: "Saldo a receber", valor: rs.reduce((a, x) => a + x.saldo, 0), fmt: "R", sub: "estadas que ainda não terminaram" }),
+      kpi({ rot: "Reservas futuras", valor: rs.reduce((a, x) => a + x.futuras, 0), sub: rs.map((x) => `${esc(curto(x.c.nome))} ${x.futuras}`).join(" · ") }),
+    ].join("");
+    $("#g-lista").innerHTML = rs.map((x) => {
+      const st = x.agora ? `<span class="status ocupada">Com hóspedes · sai ${dm(x.agora.saida)}</span>` : `<span class="status livre">Livre${x.livreAte ? ` até ${dm(x.livreAte)}` : ""}</span>`;
+      return `<article class="cartao-casa vidro brilho" style="--cor:${corCasa(x.c.slug)}">
+        <a class="cc-foto" href="?casa=${esc(x.c.slug)}" data-ir="${esc(x.c.slug)}">${x.c.foto ? `<img src="${esc(x.c.foto)}" alt="" loading="lazy">` : ""}${st}</a>
+        <div class="cc-corpo">
+          <p class="sobretitulo">${esc(x.c.local || "")}</p>
+          <h3>${esc(x.c.nome)}</h3>
+          <dl class="cc-dados">
+            <div><dt>Ocupação 90 dias</dt><dd>${Math.round(x.oc90)}%</dd><div class="barrinha"><i data-w="${Math.min(100, x.oc90)}"></i></div></div>
+            <div><dt>Próxima chegada</dt><dd>${x.prox ? `${dm(x.prox.entrada)} <small>${esc(x.prox.nome.split(" ")[0])}</small>` : "—"}</dd></div>
+            <div><dt>Receita ${rotTemp(t)}</dt><dd>${Rk(x.receita)}</dd></div>
+            <div><dt>Saldo a receber</dt><dd>${Rk(x.saldo)}</dd></div>
+          </dl>
+          <div class="cc-acoes">
+            <a class="btn btn-ouro mini-ouro" href="?casa=${esc(x.c.slug)}" data-ir="${esc(x.c.slug)}"><span>Abrir painel</span></a>
+            <button class="btn-vidro mini" type="button" data-reservar="${esc(x.c.slug)}">+ Reservar</button>
+            <a class="btn-vidro mini" href="/casas/${esc(x.c.slug)}" target="_blank" rel="noopener">Página no site ↗</a>
+          </div>
+        </div>
+      </article>`;
+    }).join("") || `<p class="vazio-msg">Nenhuma casa selecionada no filtro.</p>`;
+    renderDisp(); renderGantt(); renderGChegadas(); renderGFin();
+    $("#gerado").textContent = `atualizado em ${new Date(DADOS.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
+    animarNumeros(); revelar();
+  }
+  function proxFds() { let d = HOJE; while (dsem(d) !== 5) d = soma(d, 1); return { e: d, s: soma(d, 2) }; }
+  function renderDisp() {
+    const f = $("#g-datas"), { e, s } = est.gDatas;
+    f.entrada.value = e; f.saida.value = s;
+    const box = $("#g-disp-lista");
+    if (!e || !s || s <= e) { box.innerHTML = `<p class="vazio-msg">Escolha uma saída depois da entrada.</p>`; return; }
+    const n = dif(e, s);
+    box.innerHTML = casasFiltradas().map((c) => {
+      const m = medidas(c), conf = new Map();
+      let total = 0, falta = false, minimo = 0;
+      for (let d = e; d < s; d = soma(d, 1)) {
+        const o = m.noite.get(d); if (o) conf.set(o.id, o);
+        const t = m.tarifa(d); if (t) { total += t.valor; minimo = Math.max(minimo, t.p.minimo || 0); } else falta = true;
+      }
+      const taxas = (m.taxas.limpeza || 0);
+      const livre = !conf.size;
+      return `<article class="disp-item vidro ${livre ? "ok" : "nao"}" style="--cor:${corCasa(c.slug)}">
+        <div><h3>${esc(c.nome)}</h3>
+        ${livre ? `<p class="status livre">Livre nas ${plural(n, "noite")}</p>` : `<p class="status ocupada">Ocupada</p>`}
+        ${livre ? `<p>${falta ? "Sem tarifa cadastrada para parte das datas" : `${R(total)} em diárias + ${R(taxas)} de limpeza = <b>${R(total + taxas)}</b>`}${minimo && n < minimo ? `<br><span class="etq ouro">mínimo de ${minimo} noites no período</span>` : ""}</p>`
+          : `<p>${[...conf.values()].map((o) => `<span class="lnk" data-r="${o.id}" data-casa="${esc(c.slug)}">${esc(o.nome)} · ${dm(o.entrada)} a ${dm(o.saida)}</span>`).join("<br>")}</p>`}</div>
+        ${livre ? `<button class="btn btn-ouro mini-ouro" type="button" data-reservar="${esc(c.slug)}" data-e="${e}" data-s="${s}"><span>Reservar</span></button>` : ""}
+      </article>`;
+    }).join("");
+  }
+  $("#g-datas").addEventListener("input", (ev) => { const f = ev.currentTarget; est.gDatas = { e: f.entrada.value, s: f.saida.value }; if (f.entrada.value && (!f.saida.value || f.saida.value <= f.entrada.value)) { est.gDatas.s = soma(f.entrada.value, 2); } renderDisp(); });
+  $("#g-atalhos").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const y = +HOJE.slice(0, 4), a = b.dataset.a;
+    if (a === "fds") est.gDatas = proxFds();
+    if (a === "ano") { const ano = HOJE > `${y}-12-31` ? y + 1 : y; est.gDatas = { e: `${ano}-12-28`, s: `${ano + 1}-01-02` }; }
+    if (a === "carnaval") { const ano = HOJE.slice(5) > "03-05" ? y + 1 : y; const p = pascoa(ano); est.gDatas = { e: soma(p, -51), s: soma(p, -46) }; }
+    renderDisp();
+  });
+  function pascoa(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1; return `${y}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`; }
+  function renderGantt() {
+    const ini = est.gIni, n = est.gN, fim = soma(ini, n), cs = casasFiltradas();
+    $("#g-linha-sub").textContent = `${dma(ini)} a ${dma(soma(fim, -1))} · clique numa reserva para ver os detalhes`;
+    const pct = (d) => (dif(ini, d) / n) * 100;
+    let meses = "", d = ini;
+    while (d < fim) { const prox = soma(`${d.slice(0, 7)}-01`, 32).slice(0, 7) + "-01"; const ate = prox < fim ? prox : fim; meses += `<span style="left:${pct(d)}%;width:${pct(ate) - pct(d)}%">${MESES[+d.slice(5, 7) - 1]}${pct(ate) - pct(d) > 12 ? " " + d.slice(0, 4) : ""}</span>`; d = ate; }
+    let fds = "";
+    for (let x = ini; x < fim; x = soma(x, 1)) if (dsem(x) === 5 || dsem(x) === 6) fds += `<i style="left:${pct(x)}%;width:${100 / n}%"></i>`;
+    const hoje = HOJE >= ini && HOJE < fim ? `<b class="g-hoje" style="left:${pct(HOJE)}%"></b>` : "";
+    const linhas = cs.map((c) => {
+      const m = medidas(c);
+      const barras = m.reservas.filter((r) => r.saida > ini && r.entrada < fim).map((r) => {
+        const a = r.entrada < ini ? ini : r.entrada, b = r.saida > fim ? fim : r.saida, w = pct(b) - pct(a);
+        return `<span class="g-barra ${r.origem === "airbnb" ? "abnb" : ""}" data-r="${r.id}" data-casa="${esc(c.slug)}" style="left:${pct(a)}%;width:${w}%" title="${esc(r.nome)} · ${dm(r.entrada)} a ${dm(r.saida)}">${w > 6 ? esc(r.nome.split(" ")[0]) : ""}</span>`;
+      }).join("");
+      const oc = Math.round(ocupM(m, ini, fim) / n * 100);
+      return `<div class="g-linha" style="--cor:${corCasa(c.slug)}"><a class="g-nome" href="?casa=${esc(c.slug)}" data-ir="${esc(c.slug)}">${esc(curto(c.nome))}<small>${oc}%</small></a><div class="g-trilho">${fds}${barras}${hoje}</div></div>`;
+    }).join("");
+    $("#g-gantt").innerHTML = `<div class="g-linha g-cab"><span></span><div class="g-meses">${meses}</div></div>${linhas}`;
+  }
+  $("#g-janela").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; est.gN = +b.dataset.n; $$("#g-janela button").forEach((x) => x.classList.toggle("ativo", x === b)); renderGantt(); });
+  $("#g-ant").addEventListener("click", () => { est.gIni = soma(est.gIni, -Math.round(est.gN / 2)); renderGantt(); });
+  $("#g-prox").addEventListener("click", () => { est.gIni = soma(est.gIni, Math.round(est.gN / 2)); renderGantt(); });
+  $("#g-hoje").addEventListener("click", () => { est.gIni = HOJE; renderGantt(); });
+  $("#g-filtro").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filtro]"); if (!b) return;
+    const todos = DADOS.casas.map((c) => c.slug);
+    const f = new Set(est.gFiltro || todos);
+    f.has(b.dataset.filtro) ? f.delete(b.dataset.filtro) : f.add(b.dataset.filtro);
+    est.gFiltro = f.size === todos.length ? null : f.size ? f : new Set([b.dataset.filtro]);
+    renderGeral();
+  });
+  function renderGChegadas() {
+    const lista = casasFiltradas().flatMap((c) => medidas(c).reservas.filter((r) => r.saida > HOJE).map((r) => [c, r])).sort((a, b) => (a[1].entrada < b[1].entrada ? -1 : 1)).slice(0, innerWidth < 700 ? 4 : 8);
+    $("#g-chegadas-lista").innerHTML = lista.length ? lista.map(([c, r]) => {
+      const n = dif(HOJE, r.entrada), agora = n <= 0;
+      return `<article class="chegada vidro brilho" data-r="${r.id}" data-casa="${esc(c.slug)}" style="--cor:${corCasa(c.slug)}">
+        <div class="quando"><span class="dia">${dm(r.entrada)}</span><span class="falta ${agora ? "agora" : ""}">${agora ? "hospedado agora" : n === 1 ? "amanhã" : n < 60 ? `em ${n} dias` : `em ${Math.round(n / 30)} meses`}</span></div>
+        <p class="casa-tag"><i></i>${esc(c.nome)}</p>
+        <h3>${esc(r.nome)}</h3>
+        <p>${SEM[dsem(r.entrada)]} ${r.hora_entrada ? esc(r.hora_entrada) : ""} → ${SEM[dsem(r.saida)]} ${dm(r.saida)} ${r.hora_saida ? esc(r.hora_saida) : ""} · ${plural(r.noites, "noite")}</p>
+        <div class="etiquetas">${etiquetas(r)}</div>
+      </article>`;
+    }).join("") : `<p class="vazio-msg">Nenhuma chegada prevista.</p>`;
+  }
+  function renderGFin() {
+    const t = temporadaDe(HOJE), ini = inicioTemporada(HOJE), rs = casasFiltradas().map(resumoCasa);
+    $("#g-fin-sub").textContent = `Temporada ${rotTemp(t)} (julho a junho). Valores estimados pela tabela de tarifas de cada casa.`;
+    const max = Math.max(1, ...rs.map((x) => x.receita));
+    $("#g-receita").innerHTML = rs.map((x) => `<div class="bc-linha" style="--cor:${corCasa(x.c.slug)}"><span>${esc(curto(x.c.nome))}</span><div class="bc-trilho"><i data-w="${x.receita / max * 100}" class="bc-barra"></i></div><b>${Rk(x.receita)}</b></div>`).join("") +
+      `<p class="cartao-sub" style="margin-top:1rem">Total: <b>${R(rs.reduce((a, x) => a + x.receita, 0))}</b>${rs.some((x) => x.semTarifa) ? ` · ${rs.reduce((a, x) => a + x.semTarifa, 0)} reservas sem tarifa ficaram fora` : ""}</p>`;
+    requestAnimationFrame(() => $$("#g-receita .bc-barra").forEach((i) => (i.style.width = i.dataset.w + "%")));
+    const meses = Array.from({ length: 12 }, (_, i) => soma(`${+ini.slice(0, 4) + Math.floor((6 + i) / 12)}-${String(((6 + i) % 12) + 1).padStart(2, "0")}-01`, 0));
+    $("#g-ocup").innerHTML = `<thead><tr><th></th>${meses.map((m) => `<th>${MES3[+m.slice(5, 7) - 1]}</th>`).join("")}</tr></thead><tbody>${rs.map((x) => `<tr><th>${esc(curto(x.c.nome))}</th>${meses.map((m) => {
+      const prox = soma(`${m.slice(0, 7)}-01`, 32).slice(0, 7) + "-01", dias = dif(m, prox), p = ocupM(x.m, m, prox) / dias;
+      return `<td style="background:${misturar(p)};color:${p > .55 ? "#0B1B2B" : "inherit"}" title="${Math.round(p * 100)}%">${Math.round(p * 100)}</td>`;
+    }).join("")}</tr>`).join("")}</tbody>`;
+    const pend = rs.flatMap((x) => x.m.reservas.filter((r) => r.saida >= HOJE && r.pendente > 0).map((r) => [x.c, r])).sort((a, b) => (a[1].entrada < b[1].entrada ? -1 : 1));
+    $("#g-pend").innerHTML = pend.length ? `<thead><tr><th>Casa</th><th>Hóspede</th><th>Estada</th><th class="num">Saldo</th></tr></thead><tbody>${pend.map(([c, r]) => `<tr data-r="${r.id}" data-casa="${esc(c.slug)}"><td><span class="ponto" style="--cor:${corCasa(c.slug)}"></span>${esc(curto(c.nome))}</td><td>${esc(r.nome)}</td><td>${dm(r.entrada)} a ${dm(r.saida)}</td><td class="num">${R(r.pendente)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td class="num">${R(pend.reduce((a, p) => a + p[1].pendente, 0))}</td></tr></tfoot>` : `<tbody><tr><td>Nenhum saldo em aberto.</td></tr></tbody>`;
+  }
 
   // ---------- formulário de reserva
   const ORIGENS = { painel: "Painel", planilha: "Planilha", airbnb: "Airbnb (sincronizado)", google: "Google Agenda" };
@@ -776,7 +953,7 @@
       const b = el.getBoundingClientRect();
       el.style.setProperty("--mx", `${e.clientX - b.left}px`); el.style.setProperty("--my", `${e.clientY - b.top}px`);
     }, { passive: true });
-    const links = $$("#nav a");
+    const links = $$(".barra-nav a");
     const nav = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
     $$("main section[id]").forEach((s) => nav.observe(s));
   }
