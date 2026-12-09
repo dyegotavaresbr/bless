@@ -17,7 +17,10 @@
           font-family: Inter, sans-serif; color: var(--branco); transform-origin: center;
           --top: 84px; --title: 262px; --bottom: 56px; --right: 56px; }
   #post.story { height: 1920px; --top: 150px; --title: 300px; --bottom: 300px; --right: 150px; }
-  #post.story .model { font-size: 96px; } #post.story .model em { font-size: 104px; }
+  #post.story .model { font-size: 92px; } #post.story .model em { font-size: 100px; }
+  #post.story .price { font-size: 230px; } #post.story .price small { font-size: 72px; margin-top: 26px; }
+  #post.story .parc { font-size: 40px; } #post.story .deal { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 24px; }
+  #post.story .por, #post.story .price, #post.story .parc { grid-column: 1; } #post.story .foot { grid-column: 2; grid-row: 3; margin: 0; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .ui { position: absolute; inset: 0; pointer-events: none; }
   .shade-top { position: absolute; inset: 0 0 auto 0; height: 34%; background: linear-gradient(#0a0816d0 0%, #0a081670 60%, #0a081600); }
@@ -74,13 +77,10 @@
     <div class="brand"><img class="logo" src="img/logo-bless-tecnologia.png" alt=""><div><b>Bless</b><small>TECNOLOGIA</small></div></div>
     <div class="stamp">
       <div class="seal">🎄 OFERTA DE NATAL</div>
-      <div class="seal-sub">SÓ EM DEZEMBRO</div>
     </div>
 
     <div class="title">
-      <div class="eyebrow">✦ NATAL BLESS TECNOLOGIA ✦</div>
       <div class="model"><span>Seu site no ar</span><em>neste Natal.</em></div>
-      <div class="gift">Site profissional, rápido e pronto para o celular.</div>
     </div>
 
     <span class="site-tag">vivamariscal.com.br</span>
@@ -89,14 +89,8 @@
     <div class="deal">
       <div class="por">Sites a partir de</div>
       <div class="price"><small>R$</small>497</div>
-      <div class="parc">com <b>hospedagem + domínio</b> inclusos por 1 ano</div>
-      <div class="badges">
-        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#D4FF3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>Domínio 1 ano</span>
-        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#D4FF3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7Z"/></svg>Hospedagem 1 ano</span>
-        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#D4FF3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Feito p/ celular</span>
-      </div>
+      <div class="parc"><b>Hospedagem + domínio</b><br>inclusos por 1 ano</div>
       <div class="foot">
-        <p class="nota">Nas telas: sites reais feitos pela Bless.</p>
         <span class="cta">Chama no direct</span>
       </div>
     </div>

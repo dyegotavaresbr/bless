@@ -47,7 +47,7 @@ scene.background = canvasTexture(W, H, (g, w, h) => {
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   // aurora
   g.save(); g.filter = 'blur(38px)'; g.lineCap = 'round';
-  [['rgba(139,92,246,0.55)', 90, 0.16], ['rgba(212,255,58,0.22)', 50, 0.2], ['rgba(167,139,250,0.35)', 70, 0.27]].forEach(([c, lw, y]) => {
+  [['rgba(139,92,246,0.25)', 90, 0.16]].forEach(([c, lw, y]) => {
     g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(-50, h * (y + 0.06));
     g.bezierCurveTo(w * 0.3, h * (y - 0.07), w * 0.6, h * (y + 0.1), w + 50, h * (y - 0.02)); g.stroke();
   });
@@ -92,7 +92,7 @@ scene.background = canvasTexture(W, H, (g, w, h) => {
   for (let i = 0; i < 18; i++) { const x = rnd() * w; pine(x, h2(x) + 10, 34 + rnd() * 34, '#1a1244'); }
   g.fillStyle = '#5a4aa0'; g.fillRect(0, hz0 + 6, w, h - hz0);
   // escurece o cenário para os aparelhos serem o destaque
-  g.fillStyle = 'rgba(4,2,16,0.5)'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(4,2,16,0.62)'; g.fillRect(0, 0, w, h);
   const vg = g.createRadialGradient(w / 2, h * 0.45, w * 0.3, w / 2, h * 0.45, h * 0.75); vg.addColorStop(0, 'rgba(4,2,16,0)'); vg.addColorStop(1, 'rgba(4,2,16,0.6)');
   g.fillStyle = vg; g.fillRect(0, 0, w, h);
 });
@@ -164,7 +164,7 @@ function xmasTree(x, z, hgt) {
   g.position.set(x, 0, z); scene.add(g); return g;
 }
 const trees = STORY
-  ? [[-1.72, -2.4, 3.3], [1.85, -2.9, 3.6], [-2.95, -6, 4.6], [3.1, -6.5, 4.8], [-1.0, -9, 2.6], [0.9, -10.5, 3.0], [-4.5, -10, 4.2]].map(a => xmasTree(...a))
+  ? [[-2.55, -4.5, 4.2], [2.75, -5, 4.4]].map(a => xmasTree(...a))
   : [[-2.4, -2.4, 3.3], [2.5, -3.2, 3.6], [-3.6, -6, 4.6], [3.8, -6.5, 4.8], [0.9, -10.5, 3.0]].map(a => xmasTree(...a));
 
 // Papai Noel no trenó puxado por renas, em silhueta, cruzando a lua
@@ -503,8 +503,8 @@ async function init() {
   screens = [siteTex(viva, mbAspect), siteTex(bsi, (M.w - 0.04) / (M.h - 0.04))];
   // posição final [x,y,z], rotação final, de onde vem; tag = ponto (local) onde fica a etiqueta
   const layout = STORY ? [
-    { kind: 'mac', tex: screens[0], s: 0.84, p: [-0.3, 1.5, -0.7], r: [0.17, 0.3, 0], from: [-4.5, -1.5, 1], spin: 1.1, tag: [0, -0.12, MB.d + 0.05] },
-    { kind: 'phone', f: 'preto', tex: screens[1], s: 0.82, p: [0.86, 2.0, 0.7], r: [-0.03, -0.32, -0.04], from: [5, 5, -1], spin: 2 * Math.PI, hat: true, tag: [0, -M.h / 2 - 0.06, 0] },
+    { kind: 'mac', tex: screens[0], s: 0.94, p: [-0.22, 1.62, -0.7], r: [0.17, 0.3, 0], from: [-4.5, -1.5, 1], spin: 1.1, tag: [0, -0.12, MB.d + 0.05] },
+    { kind: 'phone', f: 'preto', tex: screens[1], s: 0.9, p: [0.9, 2.16, 0.7], r: [-0.03, -0.32, -0.04], from: [5, 5, -1], spin: 2 * Math.PI, hat: true, tag: [0, -M.h / 2 - 0.06, 0] },
   ] : [
     { kind: 'mac', tex: screens[0], s: 0.95, p: [0.2, 1.05, -0.75], r: [0.2, 0.3, 0], from: [-4.5, -1.5, 1], spin: 1.1, tag: [0, -0.12, MB.d + 0.05] },
     { kind: 'phone', f: 'preto', tex: screens[1], s: 0.8, p: [1.55, 1.6, 0.6], r: [-0.03, -0.34, -0.04], from: [5, 5, -1], spin: 2 * Math.PI, hat: true, tag: [0, -M.h / 2 - 0.06, 0] },
@@ -542,7 +542,7 @@ function choreograph() {
   animate('.por', { opacity: [0, 1], y: [20, 0] }, { delay: 1.6, duration: 0.6, ease });
   animate('.price', { opacity: [0, 1], scale: [0.7, 1], y: [30, 0] }, { delay: 1.75, type: 'spring', stiffness: 220, damping: 13 });
   animate('.parc', { opacity: [0, 1], y: [20, 0] }, { delay: 2.1, duration: 0.6, ease });
-  animate('.badge', { opacity: [0, 1], y: [24, 0] }, { delay: stagger(0.1, { startDelay: 2.3 }), duration: 0.6, ease });
+  // animate('.badge', { opacity: [0, 1], y: [24, 0] }, { delay: stagger(0.1, { startDelay: 2.3 }), duration: 0.6, ease });
   animate('.foot > *', { opacity: [0, 1] }, { delay: stagger(0.15, { startDelay: 2.7 }), duration: 0.6 });
   animate('.cta', { scale: [0.85, 1] }, { delay: 2.85, type: 'spring', stiffness: 260, damping: 14 });
   animate('.price', { backgroundPosition: ['130% 0', '-30% 0'] }, { delay: 2.6, duration: 1.8, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' });
@@ -579,10 +579,10 @@ function render() {
   sweepLight.intensity = (st.sweep > -1 && st.sweep < 2 ? Math.sin(((st.sweep + 1) / 3) * Math.PI) : 0) * 18;
 
   const fx = st.fx;
-  halo.material.opacity = fx * (0.25 + Math.sin(t * 1.3) * 0.05) + st.flash * 0.4;
-  rings.forEach((m, i) => { m.material.opacity = fx * (0.12 - i * 0.05) + st.flash * 0.3; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
+  halo.material.opacity = fx * 0.12 + st.flash * 0.2;
+  rings.forEach((m, i) => { m.material.opacity = 0; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
   streaks.forEach((m, i) => { m.material.opacity = st.flash * (1 - i * 0.4) + Math.max(0, Math.sin(t * 0.9 + i * 2)) ** 8 * 0.06 * fx; m.scale.x = 0.6 + st.flash * 0.6; });
-  particles.material.opacity = fx * 0.85;
+  particles.material.opacity = 0;
 
   shock.scale.setScalar(0.3 + st.impact * 5);
   shock.material.opacity = st.impact > 0 && st.impact < 1 ? (1 - st.impact) * 0.7 : 0;
@@ -592,21 +592,21 @@ function render() {
     for (let i = 0; i < BURST; i++) { const v = bVel[i]; bPos.set([PH_X + v.x * k * 1.3, 0.2 + v.y * k * 1.4 - 2.2 * k * k, v.z * k], i * 3); }
     bGeo.attributes.position.needsUpdate = true;
   }
-  bloom.strength = 0.38 + st.flash * 0.5;
+  bloom.strength = 0.25 + st.flash * 0.3;
   rimR.intensity = 30 + st.flash * 40;
 
   for (let i = 0; i < PCOUNT; i++) pPos[i * 3 + 1] = (pPos[i * 3 + 1] + pSpd[i] / 60) % 7;
   // Natal: neve caindo, pisca-pisca, bolas flutuando
   for (let i = 0; i < SNOW; i++) { let y = sPos[i * 3 + 1] - sSpd[i] / 60; if (y < 0) y += 7; sPos[i * 3 + 1] = y; sPos[i * 3] += Math.sin(t * 1.3 + i) * 0.0015; }
   sGeo.attributes.position.needsUpdate = true;
-  snow.material.opacity = st.xmas * 0.9;
+  snow.material.opacity = st.xmas * 0.45;
   bulbs.forEach((b, i) => { const k = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.6 + i * 1.9)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar((0.4 + k * 2.4) * st.xmas); b.userData.glow.material.opacity = k * 0.55 * st.xmas; });
-  lights.forEach(l => { l.visible = st.xmas > 0.01; });
-  balls.forEach((b, i) => { const d = b.userData; b.position.set(d.p[0], d.p[1] + Math.sin(t * 0.9 + i) * 0.06 + (1 - st.xmas) * 3, d.p[2]); b.rotation.y = t * 0.4 + i; });
+  lights.forEach(l => { l.visible = false; }); // sem pisca-pisca: menos informação na tela
+  balls.forEach((b, i) => { const d = b.userData; b.visible = false; b.rotation.y = t * 0.4 + i; });
   pGeo.attributes.position.needsUpdate = true;
   // trenó cruzando o céu da direita para a esquerda (laço de 8 s), passando pela lua
   { const u = ((t - 1.11) % 8 + 8) % 8 / 8; sleigh.position.set(13 - u * 28, (STORY ? 3.85 : 3.45) + Math.sin(u * Math.PI) * 0.7 - u * 0.3 + Math.sin(t * 3) * 0.06, -14); sleigh.rotation.z = 0.06 + Math.cos(u * Math.PI) * 0.08; }
-  treeLights.forEach(b => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.userData.ph)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar(0.35 + k * 1.5); });
+  treeLights.forEach(b => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.userData.ph)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar(0.25 + k * 0.9); });
   trees.forEach((tr, i) => { tr.userData.star.rotation.y = Math.sin(t * 0.8 + i) * 0.5; });
 
   composer.render();
