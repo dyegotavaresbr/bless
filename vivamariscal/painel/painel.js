@@ -101,7 +101,7 @@
     setTimeout(() => {
       $("#cadeado").hidden = true;
       $("#app").hidden = false;
-      const pedida = new URLSearchParams(location.search).get("casa");
+      const pedida = casaDaUrl();
       montarCasas(pedida || (DADOS.casas.length > 1 ? "*" : localStorage.getItem("vm-painel-casa")));
       efeitos();
     }, 380);
@@ -115,10 +115,21 @@
     escolherCasa(slug === "*" && DADOS.casas.length > 1 ? "*" : DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
   }
 
+  let navegou = false;
+  const urlCasa = (slug) => (slug === "*" ? "/painel/" : `/painel/${encodeURIComponent(slug)}/`);
+  function casaDaUrl() {
+    const q = new URLSearchParams(location.search).get("casa");
+    if (q) return q;
+    const m = location.pathname.match(/^\/painel\/([a-z0-9-]+)\/?$/);
+    return m && m[1] !== "index.html" ? m[1] : null;
+  }
+  addEventListener("popstate", () => { if (DADOS) escolherCasa(casaDaUrl() || (DADOS.casas.length > 1 ? "*" : DADOS.casas[0].slug)); });
   function escolherCasa(slug, manterCal) {
     $$("#casas button").forEach((b) => { b.classList.toggle("ativo", b.dataset.slug === slug); b.setAttribute("aria-selected", b.dataset.slug === slug); });
-    const url = slug === "*" ? "/painel/" : `/painel/?casa=${encodeURIComponent(slug)}`;
-    if (location.pathname + location.search !== url) history.replaceState(null, "", url);
+    const url = urlCasa(slug);
+    if (location.pathname + location.search !== url) history[location.search || !navegou ? "replaceState" : "pushState"]({ slug }, "", url);
+    navegou = true;
+    document.title = slug === "*" ? "Painel · Vivamariscal" : `${curto(DADOS.casas.find((c) => c.slug === slug)?.nome || "")} · Painel Vivamariscal`;
     document.body.classList.toggle("modo-geral", slug === "*");
     if (slug === "*") { est.modo = "geral"; renderGeral(); return; }
     est.modo = "casa";
@@ -666,7 +677,7 @@
     $("#g-lista").innerHTML = rs.map((x) => {
       const st = x.agora ? `<span class="status ocupada">Com hóspedes · sai ${dm(x.agora.saida)}</span>` : `<span class="status livre">Livre${x.livreAte ? ` até ${dm(x.livreAte)}` : ""}</span>`;
       return `<article class="cartao-casa vidro brilho" style="--cor:${corCasa(x.c.slug)}">
-        <a class="cc-foto" href="?casa=${esc(x.c.slug)}" data-ir="${esc(x.c.slug)}">${x.c.foto ? `<img src="${esc(x.c.foto)}" alt="" loading="lazy">` : ""}${st}</a>
+        <a class="cc-foto" href="/painel/${esc(x.c.slug)}/" data-ir="${esc(x.c.slug)}">${x.c.foto ? `<img src="${esc(x.c.foto)}" alt="" loading="lazy">` : ""}${st}</a>
         <div class="cc-corpo">
           <p class="sobretitulo">${esc(x.c.local || "")}</p>
           <h3>${esc(x.c.nome)}</h3>
@@ -677,7 +688,7 @@
             <div><dt>Saldo a receber</dt><dd>${Rk(x.saldo)}</dd></div>
           </dl>
           <div class="cc-acoes">
-            <a class="btn btn-ouro mini-ouro" href="?casa=${esc(x.c.slug)}" data-ir="${esc(x.c.slug)}"><span>Abrir painel</span></a>
+            <a class="btn btn-ouro mini-ouro" href="/painel/${esc(x.c.slug)}/" data-ir="${esc(x.c.slug)}"><span>Abrir painel</span></a>
             <button class="btn-vidro mini" type="button" data-reservar="${esc(x.c.slug)}">+ Reservar</button>
             <a class="btn-vidro mini" href="/casas/${esc(x.c.slug)}" target="_blank" rel="noopener">Página no site ↗</a>
           </div>
@@ -739,7 +750,7 @@
         return `<span class="g-barra ${r.origem === "airbnb" ? "abnb" : ""}" data-r="${r.id}" data-casa="${esc(c.slug)}" style="left:${pct(a)}%;width:${w}%" title="${esc(r.nome)} · ${dm(r.entrada)} a ${dm(r.saida)}">${w > 6 ? esc(r.nome.split(" ")[0]) : ""}</span>`;
       }).join("");
       const oc = Math.round(ocupM(m, ini, fim) / n * 100);
-      return `<div class="g-linha" style="--cor:${corCasa(c.slug)}"><a class="g-nome" href="?casa=${esc(c.slug)}" data-ir="${esc(c.slug)}">${esc(curto(c.nome))}<small>${oc}%</small></a><div class="g-trilho">${fds}${barras}${hoje}</div></div>`;
+      return `<div class="g-linha" style="--cor:${corCasa(c.slug)}"><a class="g-nome" href="/painel/${esc(c.slug)}/" data-ir="${esc(c.slug)}">${esc(curto(c.nome))}<small>${oc}%</small></a><div class="g-trilho">${fds}${barras}${hoje}</div></div>`;
     }).join("");
     $("#g-gantt").innerHTML = `<div class="g-linha g-cab"><span></span><div class="g-meses">${meses}</div></div>${linhas}`;
   }
@@ -902,7 +913,7 @@
     if (!$("#modal").open) $("#modal").showModal();
     $("#copiar-script").addEventListener("click", async () => {
       try {
-        const txt = (await (await fetch("google-agenda.gs?v=3", { cache: "no-store" })).text()).replace("COLE_AQUI_O_LINK_DO_PAINEL", s.google_url || "");
+        const txt = (await (await fetch("/painel/google-agenda.gs?v=3", { cache: "no-store" })).text()).replace("COLE_AQUI_O_LINK_DO_PAINEL", s.google_url || "");
         await navigator.clipboard.writeText(txt); toast("Script copiado");
       } catch { toast("Não foi possível copiar"); }
     });
