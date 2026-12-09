@@ -6,7 +6,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const { animate, stagger } = window.Motion;
 const params = new URLSearchParams(location.search);
@@ -39,12 +38,60 @@ const camera = new THREE.PerspectiveCamera(FRAME.fov, W / H, 0.1, 100);
 const camBase = new THREE.Vector3(...FRAME.cam);
 const camTarget = new THREE.Vector3(...FRAME.target);
 
-scene.background = canvasTexture(64, 512, (g, w, h) => {
-  const gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, '#05040c'); gr.addColorStop(0.4, '#140e2e'); gr.addColorStop(0.62, '#1b1340'); gr.addColorStop(1, '#0e0a20');
+// céu natalino pintado: estrelas, aurora, lua e vila com neve no horizonte (y≈870 no story)
+const HZ = STORY ? 0.455 : 0.47; // altura do horizonte (fração da tela)
+scene.background = canvasTexture(W, H, (g, w, h) => {
+  const hz = h * HZ;
+  const gr = g.createLinearGradient(0, 0, 0, hz + 60);
+  gr.addColorStop(0, '#04021a'); gr.addColorStop(0.45, '#140b3c'); gr.addColorStop(0.8, '#2d1d68'); gr.addColorStop(1, '#4a3592');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  // aurora
+  g.save(); g.filter = 'blur(38px)'; g.lineCap = 'round';
+  [['rgba(139,92,246,0.55)', 90, 0.16], ['rgba(212,255,58,0.22)', 50, 0.2], ['rgba(167,139,250,0.35)', 70, 0.27]].forEach(([c, lw, y]) => {
+    g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(-50, h * (y + 0.06));
+    g.bezierCurveTo(w * 0.3, h * (y - 0.07), w * 0.6, h * (y + 0.1), w + 50, h * (y - 0.02)); g.stroke();
+  });
+  g.restore();
+  // estrelas
+  for (let i = 0; i < 420; i++) {
+    const x = rnd() * w, y = rnd() ** 1.3 * hz * 0.95, r = 0.5 + rnd() ** 3 * 2.2;
+    g.fillStyle = `rgba(255,255,255,${0.35 + rnd() * 0.65})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // lua
+  const mx = w * 0.8, my = h * (STORY ? 0.245 : 0.27), mr = w * 0.105;
+  let rg = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 3.4);
+  rg.addColorStop(0, 'rgba(255,246,214,0.45)'); rg.addColorStop(0.35, 'rgba(200,180,255,0.14)'); rg.addColorStop(1, 'rgba(200,180,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  rg = g.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr);
+  rg.addColorStop(0, '#fffdf2'); rg.addColorStop(0.7, '#f3ead0'); rg.addColorStop(1, '#ddd0ad');
+  g.fillStyle = rg; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
+  g.fillStyle = 'rgba(170,150,120,0.22)';
+  [[0.3, -0.2, 0.18], [-0.35, 0.25, 0.12], [0.1, 0.4, 0.09], [-0.2, -0.4, 0.07]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(mx + dx * mr, my + dy * mr, r * mr, 0, 7); g.fill(); });
+  // morros com neve + pinheiros e casinhas iluminadas
+  const hill = (base, amp, col, edge, k) => {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 8) g.lineTo(x, base - amp * (0.55 + 0.45 * Math.sin(x / w * 5.3 + k) * Math.sin(x / w * 2.1 + k * 2)));
+    g.lineTo(w, h); g.fill();
+    g.strokeStyle = edge; g.lineWidth = 3; g.beginPath();
+    for (let x = 0; x <= w; x += 8) g.lineTo(x, base - amp * (0.55 + 0.45 * Math.sin(x / w * 5.3 + k) * Math.sin(x / w * 2.1 + k * 2)));
+    g.stroke();
+    return x => base - amp * (0.55 + 0.45 * Math.sin(x / w * 5.3 + k) * Math.sin(x / w * 2.1 + k * 2));
+  };
+  const pine = (x, y, s, col) => { g.fillStyle = col; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x, y - s * (1 - i * 0.28)); g.lineTo(x - s * (0.22 + i * 0.07), y - s * (0.45 - i * 0.22)); g.lineTo(x + s * (0.22 + i * 0.07), y - s * (0.45 - i * 0.22)); g.fill(); } };
+  const house = (x, y, s) => {
+    g.fillStyle = '#20174a'; g.fillRect(x - s / 2, y - s * 0.7, s, s * 0.7);
+    g.fillStyle = '#e9e6ff'; g.beginPath(); g.moveTo(x - s * 0.62, y - s * 0.66); g.lineTo(x, y - s * 1.15); g.lineTo(x + s * 0.62, y - s * 0.66); g.fill();
+    g.fillStyle = '#ffc95e'; g.shadowColor = '#ffb347'; g.shadowBlur = s * 0.6;
+    g.fillRect(x - s * 0.3, y - s * 0.5, s * 0.18, s * 0.2); g.fillRect(x + s * 0.1, y - s * 0.5, s * 0.18, s * 0.2); g.shadowBlur = 0;
+  };
+  const hz0 = hz + 10;
+  const h1 = hill(hz0 - 40, 120, '#24195a', 'rgba(200,190,255,0.5)', 1.2);
+  for (let i = 0; i < 26; i++) { const x = rnd() * w; pine(x, h1(x) + 6, 26 + rnd() * 30, '#150e38'); }
+  const h2 = hill(hz0 + 6, 70, '#3a2c7c', 'rgba(235,230,255,0.8)', 3.1);
+  [0.12, 0.2, 0.33, 0.58, 0.69, 0.83, 0.92].forEach((u, i) => { const x = u * w; house(x, h2(x) + 12, 34 + (i % 3) * 8); });
+  for (let i = 0; i < 18; i++) { const x = rnd() * w; pine(x, h2(x) + 10, 34 + rnd() * 34, '#1a1244'); }
+  g.fillStyle = '#5a4aa0'; g.fillRect(0, hz0 + 6, w, h - hz0);
 });
-
 /* ---------------- Estúdio de reflexo (softboxes) ---------------- */
 {
   const env = new THREE.Scene();
@@ -74,20 +121,99 @@ const rimW = new THREE.PointLight(0xffffff, 34, 8); rimW.position.set(-2.8, 3.2,
 const sweepLight = new THREE.PointLight(0xffffff, 0, 5); scene.add(sweepLight);
 const fillL = new THREE.SpotLight(0xffffff, 30, 12, 0.45, 0.7); fillL.position.set(-3.5, 3.5, 3); scene.add(fillL); scene.add(fillL.target);
 
-/* ---------------- Chão espelhado ---------------- */
-const mirror = new Reflector(new THREE.CircleGeometry(30, 64), { textureWidth: W * 0.5, textureHeight: H * 0.5, color: 0x3a2a30 });
-mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
-const veil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({
-  transparent: true, depthWrite: false,
-  map: canvasTexture(1024, 1024, (g, w, h) => {
-    g.strokeStyle = 'rgba(139,92,246,0.45)'; g.lineWidth = 1.1;
-    for (let i = 0; i <= 80; i++) { const p = (i / 80) * w; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
-    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    r.addColorStop(0, 'rgba(10,8,22,0.1)'); r.addColorStop(0.15, 'rgba(10,8,22,0.45)'); r.addColorStop(0.3, 'rgba(14,10,32,0.93)'); r.addColorStop(1, 'rgba(14,10,32,1)');
-    g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }),
-}));
-veil.rotation.x = -Math.PI / 2; veil.position.y = 0.004; scene.add(veil);
+/* ---------------- Chão de neve + pinheiros decorados ---------------- */
+scene.fog = new THREE.Fog(0x2e2366, 11, 30);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xa9a8de, roughness: 0.95 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+// montinhos de neve
+for (let i = 0; i < 14; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), ground.material);
+  const side = i % 2 ? 1 : -1; m.position.set(side * (1.2 + rnd() * 2.5), -0.05, -1 - rnd() * 8); m.scale.set(0.8 + rnd() * 1.4, 0.15 + rnd() * 0.25, 0.6 + rnd()); scene.add(m);
+}
+const treeLights = [];
+function xmasTree(x, z, hgt) {
+  const g = new THREE.Group(), green = new THREE.MeshStandardMaterial({ color: 0x16603f, roughness: 0.75 });
+  const snowM = new THREE.MeshStandardMaterial({ color: 0xd8dbf5, roughness: 0.9 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * hgt / 3, 0.1 * hgt / 3, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0x3a2416 }));
+  trunk.position.y = 0.17; g.add(trunk);
+  const tiers = 5;
+  for (let i = 0; i < tiers; i++) {
+    const u = i / tiers, r = hgt * 0.3 * (1 - u * 0.78), th = hgt * 0.32, y = 0.3 + u * hgt * 0.72 + th / 2;
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r, th, 28, 1, true), green); c.position.y = y; g.add(c);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.3, th * 0.28, 28), snowM); cap.position.y = y + th * 0.36; g.add(cap);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, 0.014 * hgt / 3, 6, 40).rotateX(Math.PI / 2), snowM); rim.position.y = y - th / 2 + 0.01; g.add(rim);
+  }
+  // luzinhas em espiral
+  const cols = [0xffc23d, 0xffe6a8, 0xff3048, 0xffc23d, 0xd4ff3a, 0x8b5cf6];
+  const n = Math.round(hgt * 16);
+  for (let i = 0; i < n; i++) {
+    const u = i / n, y = 0.4 + u * hgt * 0.92, r = hgt * 0.3 * (1 - (y - 0.3) / (hgt * 1.05)) * 0.92 + 0.02, a = u * Math.PI * 2 * 5.5;
+    const c = new THREE.Color(cols[i % cols.length]);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.028 * Math.max(1, hgt / 3.5), 8, 6), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
+    b.position.set(Math.cos(a) * r, y, Math.sin(a) * r); b.userData = { c, ph: rnd() * 6.28 }; g.add(b); treeLights.push(b);
+  }
+  // estrela no topo
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.07 : 0.17; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd36a).multiplyScalar(2.2), toneMapped: false }));
+  star.scale.setScalar(hgt / 3.2); star.position.y = 0.3 + hgt * 1.02; g.add(star); g.userData.star = star;
+  g.position.set(x, 0, z); scene.add(g); return g;
+}
+const trees = STORY
+  ? [[-1.72, -2.4, 3.3], [1.85, -2.9, 3.6], [-2.95, -6, 4.6], [3.1, -6.5, 4.8], [-1.0, -9, 2.6], [0.9, -10.5, 3.0], [-4.5, -10, 4.2]].map(a => xmasTree(...a))
+  : [[-2.4, -2.4, 3.3], [2.5, -3.2, 3.6], [-3.6, -6, 4.6], [3.8, -6.5, 4.8], [0.9, -10.5, 3.0]].map(a => xmasTree(...a));
+
+// Papai Noel no trenó puxado por renas, em silhueta, cruzando a lua
+const sleighTex = canvasTexture(1600, 420, (g, w, h) => {
+  // rastro de brilho dourado atrás do trenó
+  for (let i = 0; i < 260; i++) {
+    const u = rnd(), x = 1060 + u * 520, y = 250 + Math.sin(u * 5) * 30 + (rnd() - 0.5) * (20 + u * 70), r = (1 - u) * 4 + 0.6;
+    g.fillStyle = `rgba(255,${200 + rnd() * 50 | 0},${110 + rnd() * 80 | 0},${(1 - u) * 0.9})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  const ink = '#0a0720';
+  g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round'; g.lineJoin = 'round';
+  // trenó
+  g.lineWidth = 7; g.beginPath(); g.moveTo(1080, 300); g.lineTo(880, 300); g.quadraticCurveTo(840, 300, 845, 272); g.quadraticCurveTo(850, 255, 868, 262); g.stroke();
+  g.lineWidth = 5; [[910, 300, 920, 270], [1040, 300, 1030, 270]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+  g.beginPath(); g.moveTo(890, 272); g.lineTo(1065, 272); g.quadraticCurveTo(1100, 260, 1095, 200); g.quadraticCurveTo(1090, 170, 1060, 175);
+  g.lineTo(1050, 215); g.lineTo(930, 222); g.quadraticCurveTo(895, 225, 890, 250); g.closePath(); g.fill();
+  // saco de presentes
+  g.beginPath(); g.ellipse(1040, 175, 42, 50, -0.2, 0, 7); g.fill(); g.beginPath(); g.moveTo(1030, 128); g.lineTo(1045, 112); g.lineTo(1058, 130); g.fill();
+  // Papai Noel
+  g.beginPath(); g.ellipse(975, 192, 40, 42, 0, 0, 7); g.fill();
+  g.beginPath(); g.arc(962, 140, 21, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(944, 132); g.quadraticCurveTo(965, 85, 1000, 98); g.lineTo(986, 124); g.closePath(); g.fill(); g.beginPath(); g.arc(1003, 100, 8, 0, 7); g.fill();
+  g.lineWidth = 12; g.beginPath(); g.moveTo(950, 180); g.quadraticCurveTo(915, 190, 890, 200); g.stroke(); // braço com as rédeas
+  // renas (4, em diagonal subindo para a esquerda)
+  const deer = (x, y, s, p) => {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.beginPath(); g.ellipse(0, 0, 50, 17, -0.08, 0, 7); g.fill();               // corpo
+    g.beginPath(); g.moveTo(-38, -6); g.quadraticCurveTo(-58, -30, -62, -48); g.lineTo(-48, -52); g.quadraticCurveTo(-40, -28, -22, -10); g.fill(); // pescoço
+    g.beginPath(); g.ellipse(-66, -52, 17, 9, -0.35, 0, 7); g.fill();           // cabeça
+    g.beginPath(); g.moveTo(-50, -58); g.lineTo(-44, -66); g.lineTo(-54, -60); g.fill(); // orelha
+    g.lineWidth = 3.5;                                                           // galhada
+    [[-56, -60, -50, -92, [[-52, -76, -38, -84], [-51, -86, -60, -98]]], [-62, -60, -66, -92, [[-64, -76, -76, -82], [-65, -86, -56, -100]]]].forEach(([a, b, c, d, br]) => {
+      g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo(a - 2, (b + d) / 2, c, d); g.stroke();
+      br.forEach(([e, f, k, l]) => { g.beginPath(); g.moveTo(e, f); g.lineTo(k, l); g.stroke(); });
+    });
+    g.lineWidth = 7;                                                             // pernas em galope
+    const sw = Math.sin(p) * 0.25;
+    [[-32, 6, -72, 10 + sw * 40, -88, 26], [-24, 8, -62, 24 - sw * 30, -66, 44], [34, 6, 70, 20 + sw * 30, 92, 26], [26, 8, 56, 30 - sw * 30, 70, 46]].forEach(([a, b, c, d, e, f]) => {
+      g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.lineTo(e, f); g.stroke();
+    });
+    g.beginPath(); g.moveTo(48, -6); g.lineTo(62, -16); g.lineTo(54, 0); g.fill(); // rabo
+    g.restore();
+  };
+  const D = [[720, 250], [530, 205], [340, 160], [150, 115]];
+  g.lineWidth = 2.5; g.beginPath(); g.moveTo(890, 200); D.forEach(([x, y]) => g.lineTo(x - 30, y - 10)); g.stroke(); // rédeas
+  D.forEach(([x, y], i) => deer(x, y, 0.95, i * 1.3));
+  // nariz luminoso na rena da frente
+  const nx = 150 - 0.95 * 82, ny = 115 - 0.95 * 48;
+  const ng = g.createRadialGradient(nx, ny, 0, nx, ny, 26); ng.addColorStop(0, 'rgba(255,80,80,1)'); ng.addColorStop(0.3, 'rgba(255,60,60,0.6)'); ng.addColorStop(1, 'rgba(255,60,60,0)');
+  g.fillStyle = ng; g.fillRect(nx - 30, ny - 30, 60, 60);
+});
+const sleigh = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.52), new THREE.MeshBasicMaterial({ map: sleighTex, transparent: true, depthWrite: false, fog: false }));
+sleigh.position.set(12, 4.8, -14); scene.add(sleigh);
 
 /* ---------------- Efeitos: halo, anéis de luz, feixes, faíscas ---------------- */
 const PH_X = 0; // centro do grupo de aparelhos
@@ -401,8 +527,8 @@ function render() {
   sweepLight.intensity = (st.sweep > -1 && st.sweep < 2 ? Math.sin(((st.sweep + 1) / 3) * Math.PI) : 0) * 18;
 
   const fx = st.fx;
-  halo.material.opacity = fx * (0.65 + Math.sin(t * 1.3) * 0.1) + st.flash * 0.4;
-  rings.forEach((m, i) => { m.material.opacity = fx * (0.5 - i * 0.15) + st.flash * 0.3; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
+  halo.material.opacity = fx * (0.25 + Math.sin(t * 1.3) * 0.05) + st.flash * 0.4;
+  rings.forEach((m, i) => { m.material.opacity = fx * (0.22 - i * 0.08) + st.flash * 0.3; m.rotation.z = t * (i ? -0.35 : 0.22); m.scale.setScalar(0.85 + fx * 0.15); });
   streaks.forEach((m, i) => { m.material.opacity = st.flash * (1 - i * 0.4) + Math.max(0, Math.sin(t * 0.9 + i * 2)) ** 8 * 0.25 * fx; m.scale.x = 0.6 + st.flash * 0.6; });
   particles.material.opacity = fx * 0.85;
 
@@ -414,7 +540,7 @@ function render() {
     for (let i = 0; i < BURST; i++) { const v = bVel[i]; bPos.set([PH_X + v.x * k * 1.3, 0.2 + v.y * k * 1.4 - 2.2 * k * k, v.z * k], i * 3); }
     bGeo.attributes.position.needsUpdate = true;
   }
-  bloom.strength = 0.45 + st.flash * 0.5;
+  bloom.strength = 0.38 + st.flash * 0.5;
   rimR.intensity = 30 + st.flash * 40;
 
   for (let i = 0; i < PCOUNT; i++) pPos[i * 3 + 1] = (pPos[i * 3 + 1] + pSpd[i] / 60) % 7;
@@ -426,6 +552,10 @@ function render() {
   lights.forEach(l => { l.visible = st.xmas > 0.01; });
   balls.forEach((b, i) => { const d = b.userData; b.position.set(d.p[0], d.p[1] + Math.sin(t * 0.9 + i) * 0.06 + (1 - st.xmas) * 3, d.p[2]); b.rotation.y = t * 0.4 + i; });
   pGeo.attributes.position.needsUpdate = true;
+  // trenó cruzando o céu da direita para a esquerda (laço de 8 s), passando pela lua
+  { const u = ((t - 1.11) % 8 + 8) % 8 / 8; sleigh.position.set(13 - u * 28, (STORY ? 3.85 : 3.45) + Math.sin(u * Math.PI) * 0.7 - u * 0.3 + Math.sin(t * 3) * 0.06, -14); sleigh.rotation.z = 0.06 + Math.cos(u * Math.PI) * 0.08; }
+  treeLights.forEach(b => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.userData.ph)) ** 2; b.material.color.copy(b.userData.c).multiplyScalar(0.6 + k * 2.6); });
+  trees.forEach((tr, i) => { tr.userData.star.rotation.y = Math.sin(t * 0.8 + i) * 0.5; });
 
   composer.render();
 }

@@ -1,6 +1,6 @@
 # Reel "Oferta de Natal" — Bless Tecnologia
 
-Reel 9:16 (1080×1920, 8 s, 30 fps) com dois iPhones em 3D (Three.js + Motion) rolando sites reais feitos pela Bless:
+Reel 9:16 (1080×1920, 8 s, 30 fps) num cenário de Natal em 3D (pinheiros com luzes, lua, vila com neve e o Papai Noel no trenó com renas cruzando o céu), com dois iPhones em 3D (Three.js + Motion) rolando sites reais feitos pela Bless:
 Vivamariscal (esquerda) e BSI Serviços (direita). Oferta: sites a partir de R$ 497, com hospedagem e domínio inclusos por 1 ano.
 
 - `saida/promo-sites-reel.mp4`: o reel
