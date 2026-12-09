@@ -29,40 +29,46 @@
   const wa = (t) => (t ? `https://wa.me/${t.length <= 11 ? "55" + t : t}` : null);
   const fmtTel = (t) => (!t ? "" : t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t);
 
-  // ---------- acesso
-  const CHAVE = "vm-painel";
-  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  async function abrir(senha) {
-    const env = await (await fetch("/painel/dados.enc", { cache: "no-store" })).json();
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
-    const chave = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(env.sal), iterations: env.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(env.iv) }, chave, b64(env.dados));
-    return JSON.parse(new TextDecoder().decode(claro));
+  // ---------- acesso (API no servidor, sessão por cookie)
+  const API = "/painel/api/index.php";
+  let CSRF = null;
+  async function api(acao, corpo) {
+    const op = corpo === undefined ? { cache: "no-store", credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Painel": CSRF || "" }, body: JSON.stringify(corpo) };
+    const r = await fetch(`${API}?acao=${acao}`, op);
+    const j = await r.json().catch(() => ({ erro: "resposta inválida do servidor" }));
+    if (!r.ok) { const e = new Error(j.erro || `erro ${r.status}`); e.status = r.status; e.dados = j; throw e; }
+    return j;
   }
 
   const form = $("#form-senha");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const senha = $("#senha").value;
     const btn = form.querySelector("button");
     btn.disabled = true; btn.firstElementChild.textContent = "Abrindo…";
     try {
-      const dados = await abrir(senha);
-      ($("#lembrar").checked ? localStorage : sessionStorage).setItem(CHAVE, senha);
-      entrar(dados);
+      const r = await api("login", { senha: $("#senha").value, lembrar: $("#lembrar").checked });
+      CSRF = r.csrf;
+      entrar(await api("dados"));
     } catch (err) {
       $("#erro-senha").hidden = false;
-      $("#erro-senha").textContent = err instanceof SyntaxError || err.name === "TypeError" && !crypto.subtle ? "Não foi possível carregar os dados." : "Senha incorreta.";
+      $("#erro-senha").textContent = err.status === 401 ? "Senha incorreta." : err.message;
       form.classList.remove("treme"); void form.offsetWidth; form.classList.add("treme");
       $("#senha").select();
     } finally {
       btn.disabled = false; btn.firstElementChild.textContent = "Entrar";
     }
   });
-  $("#sair").addEventListener("click", () => { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); location.reload(); });
+  $("#sair").addEventListener("click", async () => { try { await api("sair", {}); } catch {} location.reload(); });
 
-  const guardada = sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE);
-  if (guardada) abrir(guardada).then(entrar).catch(() => { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); });
+  api("sessao").then(async (s) => { if (s.ok) { CSRF = s.csrf; entrar(await api("dados")); } }).catch(() => {});
+
+  async function recarregar(msg) {
+    DADOS = await api("dados");
+    const slug = CASA && CASA.slug;
+    CASA = null;
+    escolherCasa(DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug, true);
+    if (msg) toast(msg);
+  }
 
   // ---------- tema
   function aplicarTema(t) {
@@ -80,8 +86,11 @@
   const HOJE = hojeLocal();
   const est = { calModo: "ano", calInicio: null, livresF: "todas", cliF: "todos", cliBusca: "", cliOrdem: ["ultima", -1] };
 
+  let entrou = false;
   function entrar(dados) {
     DADOS = dados;
+    if (entrou) return;
+    entrou = true;
     $("#cadeado").classList.add("abrindo");
     setTimeout(() => {
       $("#cadeado").hidden = true;
@@ -99,12 +108,12 @@
     escolherCasa(DADOS.casas.some((c) => c.slug === slug) ? slug : DADOS.casas[0].slug);
   }
 
-  function escolherCasa(slug) {
+  function escolherCasa(slug, manterCal) {
     CASA = DADOS.casas.find((c) => c.slug === slug);
     localStorage.setItem("vm-painel-casa", slug);
     $$("#casas button").forEach((b) => { b.classList.toggle("ativo", b.dataset.slug === slug); b.setAttribute("aria-selected", b.dataset.slug === slug); });
     M = medir(CASA);
-    est.calInicio = inicioCal();
+    if (!manterCal || !est.calInicio) est.calInicio = inicioCal();
     renderTudo();
   }
 
@@ -114,7 +123,8 @@
 
   // ---------- cálculos
   function medir(casa) {
-    const reservas = casa.reservas.map((r, i) => ({ ...r, id: i }));
+    const reservas = casa.reservas.map((r) => ({ ...r }));
+    const porId = new Map(reservas.map((r) => [r.id, r]));
     const noite = new Map(), saida = new Map();
     for (const r of reservas) {
       for (let d = r.entrada; d < r.saida; d = soma(d, 1)) if (!noite.has(d)) noite.set(d, r);
@@ -138,7 +148,7 @@
       r.estimado = ok ? total + (taxas.limpeza || 0) + (r.roupas ? taxas.roupas || 0 : 0) : null;
       r.temp = temporadaDe(r.entrada);
     }
-    return { reservas, noite, saida, tarifa, hIni, hFim, taxas, periodos };
+    return { reservas, porId, noite, saida, tarifa, hIni, hFim, taxas, periodos };
   }
 
   const ocupadas = (a, b) => { let n = 0; for (let d = a; d < b; d = soma(d, 1)) if (M.noite.has(d)) n++; return n; };
@@ -151,8 +161,8 @@
     const temps = [...new Set(M.reservas.map((r) => r.temp))];
     $("#casa-sub").textContent = `${plural(M.reservas.length, "reserva")} registradas desde ${MESES[+M.reservas[0].entrada.slice(5, 7) - 1]} de ${M.reservas[0].entrada.slice(0, 4)}, em ${temps.length} temporadas. Hoje é ${SEM[dsem(HOJE)]}, ${dma(HOJE)}.`;
     $("#heroi-foto").innerHTML = c.foto ? `<img src="${esc(c.foto)}" alt="">` : "";
-    $("#gerado").textContent = `dados de ${new Date(DADOS.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
-    renderKpis(); renderChegadas(); renderCal(); renderLivres(); renderFin(); renderClientes(); renderHistorico();
+    $("#gerado").textContent = `atualizado em ${new Date(DADOS.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
+    renderKpis(); renderChegadas(); renderSync(); renderCal(); renderLivres(); renderFin(); renderClientes(); renderHistorico();
     animarNumeros(); revelar();
   }
 
@@ -193,6 +203,7 @@
     if (r.tipo) e.push(`<span class="etq">${r.tipo}</span>`);
     if (r.pendente > 0) e.push(`<span class="etq ouro">saldo ${Rk(r.pendente)}</span>`);
     if (r.alerta) e.push(`<span class="etq alerta">alerta</span>`);
+    if (r.origem === "airbnb" || r.origem === "google") e.push(`<span class="etq">${r.origem === "airbnb" ? "via Airbnb" : "via Google"}</span>`);
     return e.join("");
   }
 
@@ -549,7 +560,7 @@
 
   // ---------- detalhes (modal)
   function abrirReserva(id) {
-    const r = M.reservas[id]; if (!r) return;
+    const r = M.porId.get(id); if (!r) return;
     const cli = (M.clientes || []).find((c) => c.reservas.includes(r));
     $("#modal-corpo").innerHTML = `<p class="sobretitulo">${r.entrada <= HOJE && HOJE < r.saida ? "Hospedado agora" : r.entrada > HOJE ? "Reserva futura" : "Estada concluída"} · temporada ${rotTemp(r.temp)}</p>
       <h3>${esc(r.nome)}</h3>
@@ -564,14 +575,160 @@
         <dt>Estimado</dt><dd>${r.estimado != null ? `${R(r.estimado)} <span style="color:var(--txt-3)">(${R(r.diarias)} em diárias + taxas)</span>` : "sem tarifa para essas datas"}</dd>
         ${r.obs ? `<dt>Observações</dt><dd>${esc(r.obs)}</dd>` : ""}
         ${cli && cli.n > 1 ? `<dt>Histórico</dt><dd>${cli.n} estadas: ${cli.reservas.map((x) => dma(x.entrada)).join(", ")}</dd>` : ""}
-      </dl>`;
+        <dt>Origem</dt><dd>${esc(ORIGENS[r.origem] || r.origem || "—")}</dd>
+      </dl>
+      <div class="acoes-modal">
+        <button class="btn-vidro mini" type="button" data-editar="${r.id}">Editar</button>
+        ${r.origem !== "airbnb" ? `<button class="btn-vidro mini perigo" type="button" data-cancelar="${r.id}">Cancelar reserva</button>` : `<span class="nota-modal">Datas e cancelamento são feitos no Airbnb.</span>`}
+      </div>`;
     $("#modal").showModal();
   }
-  $("#modal").addEventListener("click", (e) => { if (e.target.matches("[data-fechar]") || e.target === $("#modal")) $("#modal").close(); });
+  $("#modal").addEventListener("click", async (e) => {
+    if (e.target.matches("[data-fechar]") || e.target === $("#modal")) return $("#modal").close();
+    const ed = e.target.closest("[data-editar]");
+    if (ed) return abrirFormulario(M.porId.get(+ed.dataset.editar));
+    const cn = e.target.closest("[data-cancelar]");
+    if (cn) {
+      const r = M.porId.get(+cn.dataset.cancelar);
+      if (cn.dataset.confirmar !== "1") { cn.dataset.confirmar = "1"; cn.textContent = "Confirmar cancelamento"; return; }
+      try { await api("cancelar", { id: r.id }); $("#modal").close(); await recarregar(`Reserva de ${r.nome.split(" ")[0]} cancelada`); }
+      catch (err) { toast(err.message); }
+    }
+  });
   document.addEventListener("click", (e) => {
+    const livre = e.target.closest("#cal .d[data-d]");
+    if (livre && livre.dataset.r === "" && !livre.classList.contains("vazio") && livre.dataset.d >= HOJE) {
+      const t = M.tarifa(livre.dataset.d);
+      return abrirFormulario(null, livre.dataset.d, soma(livre.dataset.d, t ? t.p.minimo : 2));
+    }
     const el = e.target.closest("[data-r]");
     if (!el || el.dataset.r === "" || e.target.closest("a")) return;
     if (el.closest("#app")) abrirReserva(+el.dataset.r);
+  });
+  $("#nova-reserva").addEventListener("click", () => abrirFormulario(null));
+
+  // ---------- formulário de reserva
+  const ORIGENS = { painel: "Painel", planilha: "Planilha", airbnb: "Airbnb (sincronizado)", google: "Google Agenda" };
+  const CANAIS_FORM = ["Cliente direto", "Instagram", "Airbnb", "Booking", "Facebook", "Site", "WhatsApp", "VRBO", "Indicação", "Outro"];
+  function abrirFormulario(r, entrada, saida) {
+    const novo = !r;
+    r = r || { entrada: entrada || "", saida: saida || "", canal: "Cliente direto", roupas: false };
+    const airbnb = r.origem === "airbnb";
+    const v = (k) => esc(r[k] ?? "");
+    $("#modal-corpo").innerHTML = `<p class="sobretitulo">${novo ? "Nova reserva" : "Editar reserva"} · ${esc(CASA.nome)}</p>
+      <h3>${novo ? "Reservar datas" : esc(r.nome)}</h3>
+      <form id="form-reserva" class="form-reserva" novalidate>
+        <label class="campo largo"><span>Nome do hóspede *</span><input name="nome" required value="${v("nome")}" autocomplete="off"></label>
+        <label class="campo"><span>Entrada *</span><input type="date" name="entrada" required value="${v("entrada")}" ${airbnb ? "disabled" : ""}></label>
+        <label class="campo"><span>Saída *</span><input type="date" name="saida" required value="${v("saida")}" ${airbnb ? "disabled" : ""}></label>
+        <label class="campo"><span>Hora de entrada</span><input name="hora_entrada" placeholder="16h" value="${v("hora_entrada")}"></label>
+        <label class="campo"><span>Hora de saída</span><input name="hora_saida" placeholder="10h" value="${v("hora_saida")}"></label>
+        <label class="campo"><span>Telefone</span><input name="telefone" inputmode="tel" placeholder="(47) 99999-9999" value="${esc(fmtTel(r.telefone || ""))}"></label>
+        <label class="campo"><span>Pessoas</span><input type="number" min="1" name="pax" value="${v("pax")}"></label>
+        <label class="campo"><span>Canal</span><select name="canal">${[...new Set([...(r.canal ? [r.canal] : []), ...CANAIS_FORM])].map((c) => `<option ${c === r.canal ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+        <label class="campo"><span>PF / PJ</span><select name="tipo"><option value="">—</option><option ${r.tipo === "PF" ? "selected" : ""}>PF</option><option ${r.tipo === "PJ" ? "selected" : ""}>PJ</option></select></label>
+        <label class="campo"><span>Caução (R$)</span><input type="number" min="0" step="50" name="caucao" value="${v("caucao")}"></label>
+        <label class="campo"><span>Saldo a receber (R$)</span><input type="number" min="0" step="50" name="pendente" value="${v("pendente")}"></label>
+        <label class="lembrar largo"><input type="checkbox" name="roupas" ${r.roupas ? "checked" : ""}> Com roupas de cama e banho</label>
+        <label class="campo largo"><span>Observações</span><textarea name="obs" rows="2">${v("obs")}</textarea></label>
+        <div class="resumo-form largo" id="resumo-form"></div>
+        <div class="acoes-modal largo">
+          <button class="btn btn-ouro" type="submit"><span>${novo ? "Reservar" : "Salvar"}</span></button>
+          <button class="btn-vidro mini" type="button" data-fechar>Voltar</button>
+        </div>
+      </form>`;
+    const f = $("#form-reserva");
+    const resumo = () => {
+      const e = f.entrada.value, s = f.saida.value, box = $("#resumo-form");
+      if (!e || !s || s <= e) { box.innerHTML = e && s ? `<span class="etq alerta">A saída precisa ser depois da entrada</span>` : ""; return; }
+      const n = dif(e, s);
+      let total = 0, falta = false, minimo = 0, conflito = null;
+      for (let d = e; d < s; d = soma(d, 1)) {
+        const t = M.tarifa(d); if (t) { total += t.valor; minimo = Math.max(minimo, t.p.minimo); } else falta = true;
+        const o = M.noite.get(d); if (o && o.id !== r.id && !conflito) conflito = o;
+      }
+      const taxas = (M.taxas.limpeza || 0) + (f.roupas.checked ? M.taxas.roupas || 0 : 0);
+      box.innerHTML = `<b>${plural(n, "noite")}</b> · ${falta ? "sem tarifa cadastrada para parte das datas" : `${R(total)} em diárias + ${R(taxas)} de taxas = <b>${R(total + taxas)}</b>`}
+        ${minimo && n < minimo ? `<br><span class="etq ouro">Abaixo da estada mínima de ${minimo} noites para o período</span>` : ""}
+        ${conflito ? `<br><span class="etq alerta">Conflito com ${esc(conflito.nome)} (${dm(conflito.entrada)} a ${dm(conflito.saida)})</span>` : ""}`;
+      f.querySelector("[type=submit]").disabled = !!conflito;
+    };
+    f.addEventListener("input", resumo); resumo();
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const dados = Object.fromEntries(new FormData(f));
+      dados.roupas = f.roupas.checked;
+      if (airbnb) { delete dados.entrada; delete dados.saida; }
+      const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+      try {
+        await api("salvar", { casa: CASA.slug, id: r.id, reserva: dados });
+        $("#modal").close();
+        await recarregar(novo ? `Reserva de ${dados.nome.split(" ")[0]} criada` : "Reserva atualizada");
+      } catch (err) {
+        const c = err.dados && err.dados.conflitos;
+        $("#resumo-form").innerHTML = `<span class="etq alerta">${esc(err.message)}${c ? " " + c.map((x) => `${esc(x.nome)} (${dm(x.entrada)} a ${dm(x.saida)})`).join(", ") : ""}</span>`;
+        btn.disabled = false;
+      }
+    });
+    if (!$("#modal").open) $("#modal").showModal();
+    setTimeout(() => f.nome.focus(), 50);
+  }
+
+  // ---------- sincronização
+  const ha = (iso) => { if (!iso) return "nunca"; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "agora" : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
+  function renderSync() {
+    const s = CASA.sync || {}, a = s.airbnb || {}, g = s.google;
+    const conf = (a.conflitos || []);
+    const stA = !s.tem_link_airbnb ? `<span class="etq">Airbnb não conectado</span>` : a.status === "erro" ? `<span class="etq alerta">Airbnb: falha na leitura ${ha(a.em)}</span>` : `<span class="etq agua">Airbnb sincronizado ${ha(a.ok_em || a.em)}</span>`;
+    const stG = g ? `<span class="etq agua">Google Agenda ${ha(g.em)}</span>` : `<span class="etq">Google Agenda não conectado</span>`;
+    $("#sync").innerHTML = `${stA}${stG}${conf.length ? `<span class="etq alerta">${plural(conf.length, "conflito")} com o Airbnb</span>` : ""}
+      <button class="btn-vidro mini" type="button" id="sync-agora">Sincronizar agora</button>
+      <button class="btn-vidro mini" type="button" id="sync-config">Conexões</button>`;
+  }
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("#sync-agora")) {
+      const b = e.target.closest("#sync-agora"); b.disabled = true; b.textContent = "Sincronizando…";
+      try { await api("sincronizar", {}); await recarregar("Calendários sincronizados"); } catch (err) { toast(err.message); b.disabled = false; }
+    }
+    if (e.target.closest("#sync-config")) abrirConexoes();
+  });
+  function abrirConexoes() {
+    const s = CASA.sync || {};
+    $("#modal-corpo").innerHTML = `<p class="sobretitulo">Conexões · ${esc(CASA.nome)}</p><h3>Calendários sincronizados</h3>
+      <div class="conexao">
+        <h4>1. Airbnb → painel</h4>
+        <p>No Airbnb: Agenda › Disponibilidade › Conectar calendários › Exportar calendário. Cole o link aqui:</p>
+        <form id="form-airbnb" class="linha-form"><input name="url" placeholder="https://www.airbnb.com.br/calendar/ical/..." value="">
+        <button class="btn-vidro mini" type="submit">${s.tem_link_airbnb ? "Trocar link" : "Conectar"}</button></form>
+        ${s.tem_link_airbnb ? `<p class="nota-modal">Conectado. O painel lê o Airbnb a cada 10 minutos de uso e a cada sincronização do Google.</p>` : ""}
+      </div>
+      <div class="conexao">
+        <h4>2. Painel → Airbnb</h4>
+        <p>No Airbnb: Conectar calendários › Importar calendário, com este link (só mostra "Reservado", sem dados de hóspedes):</p>
+        <div class="linha-form"><input readonly value="${esc(s.ical?.url || "")}"><button class="btn-vidro mini" type="button" data-copiar="${esc(s.ical?.url || "")}">Copiar</button></div>
+      </div>
+      <div class="conexao">
+        <h4>3. Google Agenda (nos dois sentidos)</h4>
+        <p>Funciona por um script que roda na sua conta Google a cada 5 minutos. Para instalar: abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>, apague o conteúdo, cole o script copiado aqui, escolha a função <b>instalar</b> e clique em Executar. Ele cria uma agenda "Vivamariscal · ${esc(CASA.nome)}".</p>
+        <div class="linha-form"><button class="btn-vidro mini" type="button" id="copiar-script">Copiar script do Google Agenda</button></div>
+        <p class="nota-modal">${s.google ? `Última sincronização: ${ha(s.google.em)}.` : "Ainda não instalado."} O script leva uma chave secreta; não compartilhe.</p>
+      </div>`;
+    if (!$("#modal").open) $("#modal").showModal();
+    $("#copiar-script").addEventListener("click", async () => {
+      try {
+        const txt = (await (await fetch("google-agenda.gs?v=3", { cache: "no-store" })).text()).replace("COLE_AQUI_O_LINK_DO_PAINEL", s.google_url || "");
+        await navigator.clipboard.writeText(txt); toast("Script copiado");
+      } catch { toast("Não foi possível copiar"); }
+    });
+    $("#form-airbnb").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      try { await api("link_airbnb", { casa: CASA.slug, url: ev.target.url.value }); $("#modal").close(); await recarregar("Airbnb conectado"); }
+      catch (err) { toast(err.message); }
+    });
+  }
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-copiar]"); if (!c) return;
+    try { await navigator.clipboard.writeText(c.dataset.copiar); toast("Link copiado"); } catch { toast("Não foi possível copiar"); }
   });
 
   // ---------- dicas
@@ -585,7 +742,7 @@
       const dt = `${SEM[dsem(d)]}, ${dma(d)}`;
       if (r) h = `<b>${esc(r.nome)}</b><br>${dt} · ${dm(r.entrada)} → ${dm(r.saida)}${r.pax ? ` · ${r.pax} pessoas` : ""}${s && s !== r ? `<br>sai ${esc(s.nome)} pela manhã` : ""}`;
       else if (s) h = `<b>Livre a partir de ${esc(s.hora_saida || "hoje")}</b><br>${dt} · sai ${esc(s.nome)}${t ? `<br>${esc(t.p.nome)} · ${R(t.valor)}/noite` : ""}`;
-      else h = `<b>Livre</b><br>${dt}${t ? `<br>${esc(t.p.nome)} · ${R(t.valor)}/noite · mín. ${t.p.minimo}` : ""}`;
+      else h = `<b>Livre</b><br>${dt}${t ? `<br>${esc(t.p.nome)} · ${R(t.valor)}/noite · mín. ${t.p.minimo}` : ""}${d >= HOJE ? "<br><i>clique para reservar</i>" : ""}`;
     }
     dica.innerHTML = h; dica.hidden = false;
     const b = el.getBoundingClientRect();

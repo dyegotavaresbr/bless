@@ -6,3 +6,6 @@ assets/fonts/
 painel/fonte/
 *.xlsx
 painel-aberto*.json
+painel-dados/
+*.sqlite
+*.sqlite-*
