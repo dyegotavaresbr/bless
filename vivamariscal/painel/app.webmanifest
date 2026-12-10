@@ -1,0 +1,120 @@
+{
+  "id": "/painel/",
+  "name": "Painel Vivamariscal",
+  "short_name": "Painel VM",
+  "description": "Painel interno das casas: calendário, reservas e financeiro.",
+  "start_url": "/painel/",
+  "scope": "/painel/",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#071E33",
+  "theme_color": "#071E33",
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Todas as casas",
+      "short_name": "Todas",
+      "url": "/painel/",
+      "icons": [
+        {
+          "src": "/assets/img/atalho-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Casa Diamante",
+      "short_name": "Diamante",
+      "url": "/painel/mansao-diamante/",
+      "icons": [
+        {
+          "src": "/assets/img/atalho-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Casa Água Marinha",
+      "short_name": "Água Marinha",
+      "url": "/painel/casa-agua-marinha/",
+      "icons": [
+        {
+          "src": "/assets/img/atalho-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Casa Cristal",
+      "short_name": "Cristal",
+      "url": "/painel/casa-cristal/",
+      "icons": [
+        {
+          "src": "/assets/img/atalho-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

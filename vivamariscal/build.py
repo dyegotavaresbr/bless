@@ -67,25 +67,63 @@ WAVES = """<svg class="ondas" viewBox="0 0 1440 120" preserveAspectRatio="none" 
 </svg>"""
 
 
-SITE = os.environ.get("SITE", "https://vivamariscal.vercel.app")
+SITE = os.environ.get("SITE", "https://vivamariscal.com.br").rstrip("/")
+NEGOCIO_ID = f"{SITE}/#vivamariscal"
+
+# coordenadas aproximadas das praias (OpenStreetMap), usadas no schema.org e nas metas de localização
+PRAIAS = {
+    "Canto Grande": (-27.193, -48.502),
+    "Bombas": (-27.139, -48.509),
+    "Mariscal": (-27.177, -48.500),
+}
+BOMBINHAS = (-27.138, -48.515)
 
 
-def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Vivamariscal, casas de temporada em Bombinhas, SC"):
+def ld(obj):
+    """Bloco JSON-LD (schema.org)."""
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
+def icones_head(prefix):
+    """Favicon e ícones de app para todos os aparelhos (também usados no /painel)."""
+    v = f"?v={VER}"
+    return f"""<link rel="icon" href="{prefix}favicon.ico{v}" sizes="48x48">
+<link rel="icon" href="{prefix}assets/img/favicon.svg{v}" type="image/svg+xml">
+<link rel="icon" href="{prefix}assets/img/favicon-32.png{v}" type="image/png" sizes="32x32">
+<link rel="icon" href="{prefix}assets/img/favicon-16.png{v}" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png{v}" sizes="180x180">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="msapplication-TileColor" content="#0B2238">
+<meta name="msapplication-TileImage" content="{prefix}assets/img/mstile-150.png{v}">"""
+
+
+def head(title, desc, prefix, path="", og="og.jpg", alt="Vivamariscal, casas de temporada em Bombinhas, SC",
+         dados=(), geo=BOMBINHAS):
     url = f"{SITE}/{path}"
-    img = f"{SITE}/assets/img/{og}?v={VER}"
-    meta = ('<meta name="claude:search" content="Site de divulgação de casas de temporada em Bombinhas, SC, com vídeos de fundo, '
-            'cards de casas com fotos, páginas internas com galeria e reserva direta pelo WhatsApp ou pelo Airbnb. '
-            'Visual azul-mar com tipografia The Seasons e Urbanist, menu vertical, trilho de navegação com boia e transições.">') if busca else ""
+    img = f"{SITE}/assets/img/{og}"
+    lat, lon = geo
+    blocos = "\n".join(ld(d) for d in dados)
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-{meta}
 <meta name="description" content="{e(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Vivamariscal">
 <meta name="theme-color" content="#071E33">
+<meta name="application-name" content="Vivamariscal">
+<meta name="apple-mobile-web-app-title" content="Vivamariscal">
 <link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="pt-BR" href="{url}">
+<link rel="alternate" hreflang="x-default" href="{url}">
+<meta name="geo.region" content="BR-SC">
+<meta name="geo.placename" content="Bombinhas, Santa Catarina, Brasil">
+<meta name="geo.position" content="{lat};{lon}">
+<meta name="ICBM" content="{lat}, {lon}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vivamariscal">
 <meta property="og:locale" content="pt_BR">
@@ -93,6 +131,7 @@ def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Vivamarisc
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:secure_url" content="{img}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -101,19 +140,166 @@ def head(title, desc, prefix, busca=False, path="", og="og.jpg", alt="Vivamarisc
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{img}">
-<link rel="icon" href="{prefix}favicon.ico?v={VER}" sizes="48x48">
-<link rel="icon" href="{prefix}assets/img/favicon.svg?v={VER}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{prefix}assets/img/apple-touch-icon.png?v={VER}">
+<meta name="twitter:image:alt" content="{e(alt)}">
+{icones_head(prefix)}
 <link rel="manifest" href="{prefix}site.webmanifest">
+<link rel="alternate" type="text/plain" title="Resumo para IAs" href="{prefix}llms.txt">
 <link rel="preload" href="{prefix}assets/fonts/the-seasons-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{prefix}assets/css/style.css?v={VER}">
+{blocos}
 </head>"""
 
 
-SECOES_HOME = [("inicio", "Início"), ("casas", "Casas"), ("por-dentro", "Por dentro"), ("airbnb", "Avaliações"), ("bombinhas", "Bombinhas"), ("contato", "Contato")]
+def num(x):
+    return float(str(x).replace(",", "."))
+
+
+def abs_url(u):
+    return f"{SITE}/{u.lstrip('/')}"
+
+
+TEM_AQUECIDA = [c["nome"] for c in CASAS if any("aquecida" in x.lower() for x in c["comodidades"])]
+
+FAQ = [
+    ("Onde ficam as casas da Vivamariscal?",
+     "Em Bombinhas, no litoral norte de Santa Catarina. São seis casas nas praias de Canto Grande (Casa Cristal e Mansão Diamante), "
+     "Bombas (Casa Água Marinha, Casa Gaivota e Casa Corrupião) e Mariscal (Casa Topázio), entre 50 e 400 metros do mar."),
+    ("Como faço para reservar?",
+     f"Você pode reservar direto com a gente pelo WhatsApp {WHATSAPP_FMT}, sem taxa de plataforma, ou pelo Airbnb, "
+     "onde somos Superhost. No site, o botão Reservar monta o pedido com casa, datas e número de hóspedes."),
+    ("Qual casa recebe o maior grupo?",
+     "A Mansão Diamante, com 8 suítes e até 34 hóspedes, a 50 metros da Praia de Canto Grande. A Casa Água Marinha recebe até 30 pessoas "
+     "em duas casas no mesmo terreno e a Casa Cristal, até 22."),
+    ("As piscinas são aquecidas?",
+     f"Sim. {', '.join(TEM_AQUECIDA[:-1])} e {TEM_AQUECIDA[-1]} têm piscina aquecida o ano todo. A Casa Topázio tem piscina sem aquecimento."),
+    ("Alguma casa tem acessibilidade?",
+     "Sim. A Casa Cristal tem acessibilidade para pessoas com mobilidade reduzida e recebe até 20 hóspedes quando há pessoas com deficiência no grupo."),
+    ("Posso fazer festa ou casamento?",
+     "A Mansão Diamante recebe festas e casamentos na área de lazer, com valor sob consulta pelo WhatsApp."),
+    ("Vocês aceitam pets?",
+     "A Casa Safira, com 4 suítes para 12 pessoas, aceita pet e é reservada só direto com a gente. Para as outras casas, consulte pelo WhatsApp."),
+    ("Há quanto tempo a Vivamariscal hospeda?",
+     f"Há {HOST['years']} anos, com mais de 14.000 hóspedes recebidos. No Airbnb, a nota média é {HOST['rating']} em {HOST['reviews']} avaliações."),
+    ("Em que idiomas vocês atendem?", "Em português, espanhol e inglês."),
+]
+
+
+def negocio():
+    lat, lon = BOMBINHAS
+    return {
+        "@type": "LodgingBusiness",
+        "@id": NEGOCIO_ID,
+        "name": "Vivamariscal",
+        "alternateName": "Vivamariscal Temporada",
+        "description": "Casas de temporada com piscina em Bombinhas, SC, nas praias de Canto Grande, Bombas e Mariscal, "
+                       "com reserva direta pelo WhatsApp ou pelo Airbnb.",
+        "url": f"{SITE}/",
+        "logo": abs_url("assets/img/icon-512.png"),
+        "image": abs_url("assets/img/og.jpg"),
+        "telephone": "+" + WHATSAPP,
+        "email": EMAIL,
+        "address": {"@type": "PostalAddress", "addressLocality": "Bombinhas", "addressRegion": "SC",
+                    "postalCode": "88215-000", "addressCountry": "BR"},
+        "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+        "areaServed": {"@type": "City", "name": "Bombinhas"},
+        "knowsLanguage": ["pt-BR", "es", "en"],
+        "sameAs": [INSTAGRAM, AIRBNB_PROFILE],
+        "contactPoint": {"@type": "ContactPoint", "contactType": "reservations", "telephone": "+" + WHATSAPP,
+                         "email": EMAIL, "availableLanguage": ["Portuguese", "Spanish", "English"]},
+        "aggregateRating": {"@type": "AggregateRating", "ratingValue": num(HOST["rating"]), "bestRating": 5,
+                            "reviewCount": HOST["reviews"]},
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Piscina aquecida", "value": True}],
+    }
+
+
+def site_ld():
+    return {"@type": "WebSite", "@id": f"{SITE}/#site", "url": f"{SITE}/", "name": "Vivamariscal",
+            "inLanguage": "pt-BR", "publisher": {"@id": NEGOCIO_ID}}
+
+
+def faq_ld():
+    return {"@type": "FAQPage", "@id": f"{SITE}/#perguntas",
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in FAQ]}
+
+
+def casa_ld(c):
+    lat, lon = PRAIAS[c["praia"]]
+    url = f"{SITE}/casas/{c['slug']}"
+    n_quartos = int(c["quartos"].split()[0])
+    aloj = {
+        "@type": "Accommodation",
+        "additionalType": "EntirePlace",
+        "name": c["nome"],
+        "numberOfBedrooms": n_quartos,
+        "numberOfRooms": n_quartos,
+        "numberOfBathroomsTotal": c["banheiros"],
+        "occupancy": {"@type": "QuantitativeValue", "maxValue": c["hospedes"]},
+        "bed": {"@type": "BedDetails", "numberOfBeds": c["camas"]},
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": x, "value": True} for x in c["comodidades"]],
+    }
+    return {
+        "@type": "VacationRental",
+        "@id": url + "#casa",
+        "identifier": c["slug"],
+        "name": c["nome"],
+        "url": url,
+        "description": " ".join(c["descricao"]),
+        "image": [abs_url(u) for u in fotos(c)[:12]],
+        "address": {"@type": "PostalAddress", "addressLocality": "Bombinhas", "addressRegion": "SC",
+                    "postalCode": "88215-000", "addressCountry": "BR",
+                    "streetAddress": f"Praia de {c['praia']}" if c["praia"] != "Mariscal" else "Praia do Mariscal"},
+        "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+        "latitude": lat,
+        "longitude": lon,
+        "containsPlace": aloj,
+        "aggregateRating": {"@type": "AggregateRating", "ratingValue": num(c["rating"]), "bestRating": 5,
+                            "ratingCount": c["reviews"], "reviewCount": c["reviews"]},
+        "brand": {"@id": NEGOCIO_ID},
+        "containedInPlace": {"@type": "City", "name": "Bombinhas"},
+        "sameAs": [airbnb_url(c)],
+        "knowsLanguage": ["pt-BR", "es", "en"],
+    }
+
+
+def desc_casa(c):
+    """Meta description com os fatos que mais buscam: praia, distância do mar, capacidade e quartos."""
+    praia = f"{'do' if c['praia'] == 'Mariscal' else 'de'} {c['praia']}"
+    destaque = c["comodidades"][0]
+    if len(destaque) < 12:  # "Piscina" sozinha diz pouco
+        destaque += ", " + c["comodidades"][2].lower()
+    return (f"{c['nome']} em Bombinhas, SC: {c['quartos']} para até {c['hospedes']} pessoas, a {c['mar']} na Praia {praia}. "
+            f"{destaque}. Reserve direto ou pelo Airbnb.")
+
+
+def migalhas(c):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Vivamariscal", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Casas", "item": f"{SITE}/#casas"},
+        {"@type": "ListItem", "position": 3, "name": c["nome"], "item": f"{SITE}/casas/{c['slug']}"},
+    ]}
+
+
+def grafo(*itens):
+    return {"@context": "https://schema.org", "@graph": list(itens)}
+
+
+def faq_html():
+    itens = "\n".join(f"""<details class="pergunta">
+  <summary><h3>{e(q)}</h3></summary>
+  <p>{e(r)}</p>
+</details>""" for q, r in FAQ)
+    return f"""<section class="secao perguntas" id="perguntas" aria-labelledby="perguntas-titulo">
+  <div class="secao-topo"><h2 id="perguntas-titulo">Perguntas frequentes</h2></div>
+  <div class="perguntas-lista">
+{itens}
+  </div>
+</section>"""
+
+
+SECOES_HOME = [("inicio", "Início"), ("casas", "Casas"), ("por-dentro", "Por dentro"), ("airbnb", "Avaliações"), ("bombinhas", "Bombinhas"), ("perguntas", "Perguntas"), ("contato", "Contato")]
 SECOES_CASA = [("inicio", "Início"), ("a-casa", "A casa"), ("fotos", "Fotos"), ("outras", "Outras casas"), ("contato", "Contato")]
 
 def linhas_mar():
@@ -156,12 +342,12 @@ ONDA_BORDA = """<svg class="menu-onda" viewBox="0 0 1440 80" preserveAspectRatio
 
 
 def header(prefix, home):
-    base = "" if home else prefix + "index.html"
+    base = "" if home else (prefix or "./")
     secoes = SECOES_HOME if home else SECOES_CASA
     links_menu = "".join(
         f'<li><a href="{base}#{i}" data-menu-link>{e(n)}</a></li>' for i, n in SECOES_HOME if i != "inicio")
     casas_menu = "".join(
-        f'<li><a href="{prefix}casas/{c["slug"]}.html" data-menu-casa="{prefix}{media(capa(c))}" data-menu-link>'
+        f'<li><a href="{prefix}casas/{c["slug"]}" data-menu-casa="{prefix}{media(capa(c))}" data-menu-link>'
         f'<span class="mc-nome">{e(c["nome"])}</span><span class="mc-info">{e(c["praia"])}, até {c["hospedes"]} pessoas</span></a></li>'
         for c in CASAS)
     trilho = "".join(
@@ -169,7 +355,7 @@ def header(prefix, home):
         for i, n in secoes)
     return f"""<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo" data-topo>
-  <a class="marca" href="{prefix}index.html" aria-label="Vivamariscal, página inicial">
+  <a class="marca" href="{prefix or './'}" aria-label="Vivamariscal, página inicial">
     <img src="{prefix}assets/img/logo-horizontal-escura.svg?v={VER}" alt="Vivamariscal" width="190" height="50">
   </a>
   <button class="btn-menu" type="button" aria-expanded="false" aria-controls="menu-mar" data-menu-abrir>
@@ -240,8 +426,8 @@ def drawer(prefix):
 
 
 def footer(prefix):
-    nav_links = "".join(f'<li><a href="{prefix}index.html#{i}">{e(n)}</a></li>' for i, n in SECOES_HOME if i not in ("inicio", "contato"))
-    casas_links = "".join(f'<li><a href="{prefix}casas/{c["slug"]}.html">{e(c["nome"])}</a> <span>{e(c["praia"])}</span></li>' for c in CASAS)
+    nav_links = "".join(f'<li><a href="{prefix or './'}#{i}">{e(n)}</a></li>' for i, n in SECOES_HOME if i not in ("inicio", "contato"))
+    casas_links = "".join(f'<li><a href="{prefix}casas/{c["slug"]}">{e(c["nome"])}</a> <span>{e(c["praia"])}</span></li>' for c in CASAS)
     return f"""<footer class="rodape" id="contato" data-tom="escuro">
   <div class="rodape-cta">
     <h2>Reserve direto com quem conhece cada casa</h2>
@@ -299,7 +485,7 @@ def script(prefix):
 
 def card(c, prefix, cls=""):
     pref = '<span class="card-pref">Preferido dos hóspedes</span>' if c["preferido"] else ""
-    return f"""<a class="card {cls}" href="{prefix}casas/{c['slug']}.html" data-praia="{e(c['praia'])}" data-revela>
+    return f"""<a class="card {cls}" href="{prefix}casas/{c['slug']}" data-praia="{e(c['praia'])}" data-revela>
   <span class="card-midia" style="view-transition-name: midia-{c['slug']}">
     <img class="card-a" {ss(prefix, capa(c, 0), "(max-width: 760px) 60vw, 45vw")} alt="" loading="lazy">
     <img class="card-b" {ss(prefix, capa(c, 1), "(max-width: 760px) 60vw, 45vw")} alt="" loading="lazy">
@@ -345,7 +531,7 @@ def home():
     cards = "\n".join(card(porslug[s], p, t) for s, t in zip(ordem, tam))
     ids = {"Canto Grande": "canto-grande", "Bombas": "bombas", "Mariscal": "mariscal"}
     por_praia = {v: [c for c in CASAS if c["praia"] == k] for k, v in ids.items()}
-    link_casa_home = lambda c: f'<a href="casas/{c["slug"]}.html">{e(c["nome"])}</a>'
+    link_casa_home = lambda c: f'<a href="casas/{c["slug"]}">{e(c["nome"])}</a>'
 
 
     tour = []
@@ -356,7 +542,7 @@ def home():
     meio = len(tour) // 2
 
     def faixa(itens):
-        figs = "".join(f'<a class="fita-item" href="casas/{c["slug"]}.html" tabindex="-1"><img src="{mini(f)}" alt="" loading="lazy"><span>{e(c["nome"])}</span></a>' for c, f in itens)
+        figs = "".join(f'<a class="fita-item" href="casas/{c["slug"]}" tabindex="-1"><img src="{mini(f)}" alt="" loading="lazy"><span>{e(c["nome"])}</span></a>' for c, f in itens)
         return figs + figs  # duplicado para o loop contínuo
 
     revs = "\n".join(f"""<figure class="aval">
@@ -371,7 +557,11 @@ def home():
   <span class="rk-nota">{I['star']}{c['rating']}<small>{c['reviews']} avaliações</small></span>
 </a></li>""" for c in sorted(CASAS, key=lambda c: (-float(c['rating'].replace(',', '.')), -c['reviews'])))
 
-    html = f"""{head('Vivamariscal · Casas de temporada em Bombinhas, SC', 'Seis casas com piscina, perto do mar, em Canto Grande, Bombas e Mariscal. Reserve direto ou pelo Airbnb com um Superhost há 14 anos.', p, True)}
+    lista_ld = grafo(negocio(), site_ld(), faq_ld(), {
+        "@type": "ItemList", "name": "Casas de temporada da Vivamariscal em Bombinhas",
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/casas/{c['slug']}", "name": c["nome"]}
+                            for i, c in enumerate(CASAS)]})
+    html = f"""{head('Vivamariscal · Casas de temporada em Bombinhas, SC', 'Seis casas com piscina, perto do mar, em Canto Grande, Bombas e Mariscal. Reserve direto ou pelo Airbnb com um Superhost há 14 anos.', p, dados=[lista_ld])}
 <body class="pg-home">
 {header(p, True)}
 <main id="conteudo">
@@ -465,6 +655,8 @@ def home():
 <section class="bombinhas" id="bombinhas" data-tom="escuro">
 {mapa(por_praia, link_casa_home)}
 </section>
+
+{faq_html()}
 </main>
 {footer(p)}
 {drawer(p)}
@@ -481,7 +673,7 @@ def pagina_casa(c):
     p = "../"
     fs = fotos(c)
     gal = "\n".join(
-        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 50vw, 34vw")} alt="{e(c["nome"])}, foto {i + 1}" loading="lazy"></button>'
+        f'<button type="button" class="gal-item" data-foto="{p}{u}" data-revela aria-label="Ampliar foto {i + 1} de {len(fs)}"><img {ss(p, u, "(max-width: 760px) 50vw, 34vw")} alt="{e(c["nome"])} em Bombinhas, foto {i + 1} de {len(fs)}" loading="lazy"></button>'
         for i, u in enumerate(fs))
     com = "\n".join(f"<li>{icone(x)}{e(x)}</li>" for x in c["comodidades"])
     lead, *resto = c["descricao"]
@@ -490,7 +682,7 @@ def pagina_casa(c):
     pref = ', preferido dos hóspedes.' if c["preferido"] else "."
     outras = "\n".join(card(o, p, "card-mini") for o in CASAS if o["slug"] != c["slug"])
 
-    html = f"""{head(f"{c['nome']} · Vivamariscal, Bombinhas", c['resumo'], p, path=f"casas/{c['slug']}", og=f"og-{c['slug']}.jpg", alt=f"{c['nome']}, Vivamariscal em Bombinhas")}
+    html = f"""{head(f"{c['nome']} em {c['praia']}, Bombinhas · Vivamariscal", desc_casa(c), p, path=f"casas/{c['slug']}", og=f"og-{c['slug']}.jpg", alt=f"{c['nome']}, Vivamariscal em Bombinhas", dados=[grafo(casa_ld(c), migalhas(c), {"@type": "LodgingBusiness", "@id": NEGOCIO_ID, "name": "Vivamariscal", "url": f"{SITE}/"})], geo=PRAIAS[c['praia']])}
 <body class="pg-casa">
 {header(p, False)}
 <main id="conteudo">
@@ -498,7 +690,7 @@ def pagina_casa(c):
   <div class="heroi-midia" style="view-transition-name: midia-{c['slug']}">{video(c, p)}</div>
   <div class="heroi-veu"></div>
   <div class="heroi-txt" data-paralaxe>
-    <a class="voltar" href="../index.html#casas" data-entra style="--d:.1s">‹ Todas as casas</a>
+    <a class="voltar" href="../#casas" data-entra style="--d:.1s">‹ Todas as casas</a>
     <h1 class="titulo-casa" style="view-transition-name: nome-{c['slug']}">{e(c['nome'])}</h1>
     <p class="heroi-sobre" data-entra style="--d:.35s">Praia de {e(c['praia'])}, a {e(c['mar'].replace(' do mar', ''))} da areia. <span class="nota">{I["star"]}{c["rating"]}</span> em {c["reviews"]} avaliações{pref}</p>
     <div class="acoes" data-entra style="--d:.75s">
@@ -574,8 +766,132 @@ def pagina_casa(c):
         f.write(html)
 
 
+# ---------------------------------------------------------------- SEO, GEO e app
+
+def escrever(rel, texto):
+    with open(os.path.join(ROOT, rel), "w", encoding="utf-8") as f:
+        f.write(texto)
+
+
+def robots():
+    escrever("robots.txt", f"""# Vivamariscal: buscadores e assistentes de IA são bem-vindos no site público.
+User-agent: *
+Allow: /
+Disallow: /painel/
+
+Sitemap: {SITE}/sitemap.xml
+""")
+
+
+def sitemap():
+    hoje = _t.strftime("%Y-%m-%d")
+    def url(loc, imgs, prio):
+        im = "".join(f"<image:image><image:loc>{abs_url(u)}</image:loc></image:image>" for u in imgs)
+        return f"<url><loc>{loc}</loc><lastmod>{hoje}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority>{im}</url>"
+    urls = [url(f"{SITE}/", ["assets/img/og.jpg"] + [capa(c) for c in CASAS], "1.0")]
+    urls += [url(f"{SITE}/casas/{c['slug']}", fotos(c)[:10], "0.8") for c in CASAS]
+    escrever("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+             + "\n".join(urls) + "\n</urlset>\n")
+
+
+def llms():
+    """Resumo em texto para assistentes de IA (llmstxt.org)."""
+    casas = "\n".join(
+        f"- [{c['nome']}]({SITE}/casas/{c['slug']}): Praia {'do' if c['praia'] == 'Mariscal' else 'de'} {c['praia']}, "
+        f"a {c['mar']}. {c['quartos']}, {c['banheiros']} banheiros, até {c['hospedes']} hóspedes"
+        f"{', garagem para ' + str(c['garagem']) + ' carros' if c['garagem'] else ''}. "
+        f"Nota {c['rating']} no Airbnb ({c['reviews']} avaliações). Destaques: {'; '.join(c['comodidades'][:5])}."
+        for c in CASAS)
+    faq = "\n\n".join(f"### {q}\n{r}" for q, r in FAQ)
+    escrever("llms.txt", f"""# Vivamariscal
+
+> Casas de temporada com piscina em Bombinhas, Santa Catarina, Brasil. Seis casas inteiras nas praias de Canto Grande, Bombas e Mariscal, de 14 a 34 hóspedes, entre 50 e 400 metros do mar. Reserva direta pelo WhatsApp {WHATSAPP_FMT} ou pelo Airbnb (Superhost, nota {HOST['rating']} em {HOST['reviews']} avaliações). Hospedando há {HOST['years']} anos, com mais de 14.000 hóspedes.
+
+Grafia correta: "Vivamariscal", numa palavra só.
+
+## Casas
+{casas}
+
+Também há a Casa Safira (4 suítes, 12 pessoas, aceita pet) e a Casa Esmeralda (4 quartos, 16 pessoas, a 350 m de Canto Grande), só na reserva direta.
+
+## Localização
+- Bombinhas, no litoral norte de Santa Catarina, Brasil.
+- Canto Grande: península entre o mar aberto e o Mar de Dentro, de águas calmas; trapiche com pôr do sol.
+- Bombas: praia urbana com calçadão, lojas, restaurantes e mercados.
+- Mariscal: a praia mais badalada de Bombinhas, com selo Bandeira Azul e areia branca.
+
+## Reservas e contato
+- WhatsApp: {WHATSAPP_FMT} (https://wa.me/{WHATSAPP})
+- E-mail: {EMAIL}
+- Instagram: {INSTAGRAM}
+- Airbnb: {AIRBNB_PROFILE}
+- Atendimento em português, espanhol e inglês.
+
+## Perguntas frequentes
+{faq}
+
+## Páginas
+- [Início]({SITE}/): todas as casas, avaliações, mapa das praias e perguntas frequentes
+- [Sitemap]({SITE}/sitemap.xml)
+""")
+
+
+def manifestos():
+    icones = [
+        {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+        {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "/assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    ]
+    atalho_ic = [{"src": "/assets/img/atalho-96.png", "sizes": "96x96", "type": "image/png"},
+                 {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    porslug = {c["slug"]: c for c in CASAS}
+    atalhos = [{"name": "Reservar", "short_name": "Reservar", "description": "Escolher casa e datas", "url": "/?reservar", "icons": atalho_ic},
+               {"name": "Nossas casas", "short_name": "Casas", "description": "Todas as casas em Bombinhas", "url": "/#casas", "icons": atalho_ic}]
+    atalhos += [{"name": porslug[s]["nome"], "short_name": porslug[s]["nome"].replace("Casa ", ""),
+                 "description": f"{porslug[s]['quartos']}, até {porslug[s]['hospedes']} pessoas", "url": f"/casas/{s}", "icons": atalho_ic}
+                for s in ("mansao-diamante", "casa-cristal")]
+    base = {"lang": "pt-BR", "dir": "ltr", "display": "standalone", "display_override": ["standalone", "minimal-ui"],
+            "orientation": "portrait", "background_color": "#071E33", "theme_color": "#071E33", "icons": icones}
+    site = {"id": "/", "name": "Vivamariscal · Casas de temporada em Bombinhas", "short_name": "Vivamariscal",
+            "description": "Casas de temporada com piscina em Bombinhas, SC. Reserve direto ou pelo Airbnb.",
+            "start_url": "/", "scope": "/", "categories": ["travel", "lifestyle"], **base, "shortcuts": atalhos}
+    escrever("site.webmanifest", json.dumps(site, ensure_ascii=False, indent=2) + "\n")
+    # app do painel: instala separado, abre direto no painel, atalhos para cada casa
+    casas_painel = json.load(open(os.path.join(ROOT, "painel", "casas.json"), encoding="utf-8"))["casas"]
+    painel = {"id": "/painel/", "name": "Painel Vivamariscal", "short_name": "Painel VM",
+              "description": "Painel interno das casas: calendário, reservas e financeiro.",
+              "start_url": "/painel/", "scope": "/painel/", **base,
+              "shortcuts": [{"name": "Todas as casas", "short_name": "Todas", "url": "/painel/", "icons": atalho_ic}] +
+                           [{"name": c["nome"], "short_name": c["nome"].replace("Casa ", ""), "url": f"/painel/{c['slug']}/", "icons": atalho_ic}
+                            for c in casas_painel][:3]}
+    escrever("painel/app.webmanifest", json.dumps(painel, ensure_ascii=False, indent=2) + "\n")
+
+
+def painel_head():
+    """Mesmo favicon e ícones do site no /painel, com manifesto próprio. Mantém noindex."""
+    caminho = os.path.join(ROOT, "painel", "index.html")
+    html = open(caminho, encoding="utf-8").read()
+    ini, fim = "<!-- icones:inicio -->", "<!-- icones:fim -->"
+    bloco = f'{ini}\n{icones_head("/")}\n<link rel="manifest" href="/painel/app.webmanifest">\n{fim}'
+    if ini in html:
+        html = html[:html.index(ini)] + bloco + html[html.index(fim) + len(fim):]
+    else:
+        html = html.replace('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">', bloco)
+    html = html.replace('<meta name="apple-mobile-web-app-title" content="Painel VM">\n', "")
+    html = html.replace(ini, '<meta name="apple-mobile-web-app-title" content="Painel VM">\n' + ini, 1)
+    escrever("painel/index.html", html)
+
+
 if __name__ == "__main__":
     home()
     for c in CASAS:
         pagina_casa(c)
+    robots()
+    sitemap()
+    llms()
+    manifestos()
+    painel_head()
     print("ok:", 1 + len(CASAS), "páginas")
