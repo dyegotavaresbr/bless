@@ -45,20 +45,20 @@ def salvar(im, nome):
 
 
 def favicon_svg():
-    """SVG com o símbolo em PNG embutido, centrado num quadrado arredondado."""
-    s = SIMBOLO
-    buf = io.BytesIO()
-    s.save(buf, "PNG", optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode()
+    """SVG leve: reaproveita o WebP do símbolo, centrado num quadrado arredondado."""
+    svg = open(os.path.join(IMG, "simbolo-escura.svg"), encoding="utf-8").read()
+    dados = re.search(r'base64,([^"]+)', svg).group(1)
+    s = SIMBOLO_ORIG
     w = 0.80 * 512
     h = w * s.height / s.width
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
             f'<rect width="512" height="512" rx="112" fill="#0B2238"/>'
             f'<image x="{(512 - w) / 2:.1f}" y="{(512 - h) / 2:.1f}" width="{w:.1f}" height="{h:.1f}" '
-            f'href="data:image/png;base64,{b64}"/></svg>')
+            f'href="data:image/webp;base64,{dados}"/></svg>')
 
 
 SIMBOLO = simbolo()
+SIMBOLO_ORIG = Image.open(io.BytesIO(base64.b64decode(re.search(r'base64,([^"]+)', open(os.path.join(IMG, "simbolo-escura.svg"), encoding="utf-8").read()).group(1))))
 
 if __name__ == "__main__":
     # navegador (aba): símbolo grande para continuar legível em 16 px
