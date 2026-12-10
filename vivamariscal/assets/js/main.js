@@ -400,6 +400,8 @@
     if (ultimoFoco) ultimoFoco.focus();
   }
   $$("[data-reservar]").forEach((b) => b.addEventListener("click", () => abrir(b.dataset.reservar)));
+  // atalho do app / link direto: /?reservar ou #reservar abre a gaveta de reserva
+  if (location.hash === "#reservar" || new URLSearchParams(location.search).has("reservar")) setTimeout(() => abrir(), 400);
   $("[data-fechar]").addEventListener("click", fechar);
   veu.addEventListener("click", fechar);
   addEventListener("keydown", (ev) => {

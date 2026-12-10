@@ -1,0 +1,6 @@
+# Vivamariscal: buscadores e assistentes de IA são bem-vindos no site público.
+User-agent: *
+Allow: /
+Disallow: /painel/
+
+Sitemap: https://vivamariscal.com.br/sitemap.xml

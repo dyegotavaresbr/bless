@@ -2,3 +2,11 @@ __pycache__/
 *.zip
 # fonte comercial: não versionar em repositório público
 assets/fonts/
+# painel: planilhas e JSON aberto com dados de clientes nunca entram no repositório (público)
+painel/fonte/
+*.xlsx
+painel-aberto*.json
+painel-dados/
+*.sqlite
+*.sqlite-*
+painel/dados.enc
