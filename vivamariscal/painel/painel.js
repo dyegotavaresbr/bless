@@ -155,10 +155,11 @@
     }
     const tf = casa.tarifas;
     const periodos = tf ? tf.periodos : [];
+    const pad = (tf && tf.padrao) || {};
     const tarifa = (d) => {
       const p = periodos.find((p) => p.inicio <= d && d < p.fim) || periodos.find((p) => p.inicio <= d && d <= p.fim);
-      if (!p) return null;
       const fds = [5, 6].includes(dsem(d));
+      if (!p) { const v = fds ? pad.fds || pad.semana : pad.semana || pad.fds; return v ? { p: { nome: "Fora da tabela", minimo: 0 }, valor: v, fds, padrao: true } : null; }
       return { p, valor: fds ? p.fds : p.semana, fds };
     };
     const hIni = periodos.length ? periodos[0].inicio : null;
@@ -168,7 +169,8 @@
       let total = 0, ok = r.noites > 0;
       for (let d = r.entrada; d < r.saida; d = soma(d, 1)) { const t = tarifa(d); if (!t) { ok = false; break; } total += t.valor; }
       r.diarias = ok ? total : null;
-      r.estimado = ok ? total + (taxas.limpeza || 0) + (r.roupas ? taxas.roupas || 0 : 0) : null;
+      r.padrao = ok ? total + (taxas.limpeza || 0) + (r.roupas ? taxas.roupas || 0 : 0) : null;
+      r.estimado = r.valor != null ? r.valor : r.padrao; // valor do contrato manda; sem ele, a tabela
       r.temp = temporadaDe(r.entrada);
     }
     return { reservas, porId, noite, saida, tarifa, hIni, hFim, taxas, periodos };
@@ -398,7 +400,7 @@
         const t = M.tarifa(x); if (!t) continue;
         if (M.noite.has(x)) res += t.valor; else if (x >= HOJE) pot += t.valor;
       }
-      for (const r of M.reservas) if (r.entrada >= d && r.entrada < prox && r.estimado != null) res += r.estimado - r.diarias;
+      for (const r of M.reservas) if (r.entrada >= d && r.entrada < prox && r.estimado != null) res += r.estimado - (r.diarias || 0);
       meses.push({ rot: `${MES3[m - 1]}${m === 1 || meses.length === 0 ? "/" + String(y).slice(2) : ""}`, res, pot, chave: d });
       d = prox;
     }
@@ -595,7 +597,7 @@
         <dt>Contato</dt><dd>${r.telefone ? `<a href="${wa(r.telefone)}" target="_blank" rel="noopener" style="color:var(--agua)">${fmtTel(r.telefone)}</a>` : esc(r.pais || "—")}</dd>
         <dt>Caução</dt><dd>${R(r.caucao)}</dd>
         <dt>Saldo</dt><dd>${r.pendente === 0 ? "quitado" : R(r.pendente)}</dd>
-        <dt>Estimado</dt><dd>${r.estimado != null ? `${R(r.estimado)} <span style="color:var(--txt-3)">(${R(r.diarias)} em diárias + taxas)</span>` : "sem tarifa para essas datas"}</dd>
+        <dt>${r.valor != null ? "Contrato" : "Estimado"}</dt><dd>${r.valor != null ? `${R(r.valor)}${r.padrao != null && Math.round(r.padrao) !== Math.round(r.valor) ? ` <span style="color:var(--txt-3)">(padrão ${R(r.padrao)}, ${r.valor < r.padrao ? "desconto" : "acréscimo"} de ${R(Math.abs(r.valor - r.padrao))})</span>` : ` <span style="color:var(--txt-3)">(igual ao padrão)</span>`}` : r.padrao != null ? `${R(r.padrao)} <span style="color:var(--txt-3)">(${R(r.diarias)} em diárias + taxas, pela tabela)</span>` : "sem tarifa para essas datas"}</dd>
         ${r.obs ? `<dt>Observações</dt><dd>${esc(r.obs)}</dd>` : ""}
         ${cli && cli.n > 1 ? `<dt>Histórico</dt><dd>${cli.n} estadas: ${cli.reservas.map((x) => dma(x.entrada)).join(", ")}</dd>` : ""}
         <dt>Origem</dt><dd>${esc(ORIGENS[r.origem] || r.origem || "—")}</dd>
@@ -818,6 +820,10 @@
         <label class="campo"><span>Caução (R$)</span><input type="number" min="0" step="50" name="caucao" value="${v("caucao")}"></label>
         <label class="campo"><span>Saldo a receber (R$)</span><input type="number" min="0" step="50" name="pendente" value="${v("pendente")}"></label>
         <label class="lembrar largo"><input type="checkbox" name="roupas" ${r.roupas ? "checked" : ""}> Com roupas de cama e banho</label>
+        <label class="campo largo valor-contrato"><span>Valor do contrato (R$)</span>
+          <span class="linha-form"><input type="number" min="0" step="10" name="valor" inputmode="decimal" value="${r.valor != null ? r.valor : ""}">
+          <button class="btn-vidro mini" type="button" id="valor-padrao">Usar padrão</button></span>
+          <small id="valor-nota"></small></label>
         <label class="campo largo"><span>Observações</span><textarea name="obs" rows="2">${v("obs")}</textarea></label>
         <div class="resumo-form largo" id="resumo-form"></div>
         <div class="acoes-modal largo">
@@ -836,16 +842,28 @@
         const o = M.noite.get(d); if (o && o.id !== r.id && !conflito) conflito = o;
       }
       const taxas = (M.taxas.limpeza || 0) + (f.roupas.checked ? M.taxas.roupas || 0 : 0);
-      box.innerHTML = `<b>${plural(n, "noite")}</b> · ${falta ? "sem tarifa cadastrada para parte das datas" : `${R(total)} em diárias + ${R(taxas)} de taxas = <b>${R(total + taxas)}</b>`}
+      padrao = falta ? null : total + taxas;
+      if (!manual) f.valor.value = padrao != null ? padrao : "";
+      const v = f.valor.value === "" ? null : +f.valor.value;
+      $("#valor-nota").innerHTML = padrao == null ? "Sem tarifa para parte das datas: informe o valor combinado."
+        : !manual || v === padrao ? `Valor padrão pela tabela da casa. Altere se o contrato tiver outro valor.`
+        : v == null ? `Em branco: vale o padrão de ${R(padrao)}.`
+        : `Personalizado: ${v < padrao ? "desconto" : "acréscimo"} de <b>${R(Math.abs(v - padrao))}</b> sobre o padrão de ${R(padrao)}.`;
+      box.innerHTML = `<b>${plural(n, "noite")}</b> · ${falta ? "sem tarifa cadastrada para parte das datas" : `padrão: ${R(total)} em diárias + ${R(taxas)} de taxas = <b>${R(total + taxas)}</b>`}${v != null ? ` · contrato: <b>${R(v)}</b>` : ""}
         ${minimo && n < minimo ? `<br><span class="etq ouro">Abaixo da estada mínima de ${minimo} noites para o período</span>` : ""}
         ${conflito ? `<br><span class="etq alerta">Conflito com ${esc(conflito.nome)} (${dm(conflito.entrada)} a ${dm(conflito.saida)})</span>` : ""}`;
       f.querySelector("[type=submit]").disabled = !!conflito;
     };
-    f.addEventListener("input", resumo); resumo();
+    let padrao = null, manual = r.valor != null;
+    f.addEventListener("input", (ev) => { if (ev.target.name === "valor") manual = true; resumo(); });
+    f.addEventListener("change", (ev) => { if (ev.target.name === "roupas") resumo(); });
+    $("#valor-padrao").addEventListener("click", () => { manual = false; resumo(); });
+    resumo();
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const dados = Object.fromEntries(new FormData(f));
       dados.roupas = f.roupas.checked;
+      dados.valor = f.valor.value === "" ? null : +f.valor.value;
       if (airbnb) { delete dados.entrada; delete dados.saida; }
       const btn = f.querySelector("[type=submit]"); btn.disabled = true;
       try {
@@ -871,7 +889,8 @@
     const stG = g ? `<span class="etq agua">Google Agenda ${ha(g.em)}</span>` : `<span class="etq">Google Agenda não conectado</span>`;
     $("#sync").innerHTML = `${stA}${stG}${conf.length ? `<span class="etq alerta">${plural(conf.length, "conflito")} com o Airbnb</span>` : ""}
       <button class="btn-vidro mini" type="button" id="sync-agora">Sincronizar agora</button>
-      <button class="btn-vidro mini" type="button" id="sync-config">Conexões</button>`;
+      <button class="btn-vidro mini" type="button" id="sync-config">Conexões</button>
+      <button class="btn-vidro mini" type="button" id="valores-config">Valores padrão</button>`;
   }
   document.addEventListener("click", async (e) => {
     if (e.target.closest("#sync-agora")) {
@@ -879,7 +898,37 @@
       try { await api("sincronizar", {}); await recarregar("Calendários sincronizados"); } catch (err) { toast(err.message); b.disabled = false; }
     }
     if (e.target.closest("#sync-config")) abrirConexoes();
+    if (e.target.closest("#valores-config")) abrirValores();
   });
+  function abrirValores() {
+    const tf = CASA.tarifas || {}, tx = tf.taxas || {}, pad = tf.padrao || {};
+    const per = (tf.periodos || []).map((p, i) => ({ ...p, i })).filter((p) => p.fim >= HOJE);
+    const n = (v) => (v == null ? "" : v);
+    $("#modal-corpo").innerHTML = `<p class="sobretitulo">Valores padrão · ${esc(CASA.nome)}</p><h3>Tabela da casa</h3>
+      <p class="cartao-sub">Estes valores calculam o padrão de cada reserva. Cada contrato pode ter o próprio valor no formulário da reserva; contratos já com valor próprio não mudam.</p>
+      <form id="form-valores" class="form-reserva" novalidate>
+        <label class="campo"><span>Limpeza (R$)</span><input type="number" min="0" step="10" name="limpeza" value="${n(tx.limpeza)}"></label>
+        <label class="campo"><span>Roupas de cama e banho (R$)</span><input type="number" min="0" step="10" name="roupas" value="${n(tx.roupas)}"></label>
+        <label class="campo"><span>Diária fora da tabela, semana (R$)</span><input type="number" min="0" step="10" name="pad_semana" value="${n(pad.semana)}" placeholder="sem valor"></label>
+        <label class="campo"><span>Diária fora da tabela, sex e sáb (R$)</span><input type="number" min="0" step="10" name="pad_fds" value="${n(pad.fds)}" placeholder="sem valor"></label>
+        <div class="largo tabela-rolagem"><table class="tabela-valores"><thead><tr><th>Período</th><th class="num">Semana</th><th class="num">Sex e sáb</th><th class="num">Mín. noites</th></tr></thead><tbody>
+          ${per.length ? per.map((p) => `<tr data-i="${p.i}"><td>${esc(p.nome || "—")}<small>${dm(p.inicio)} a ${dm(p.fim)}</small></td>
+            <td><input type="number" min="0" step="10" name="semana" value="${n(p.semana)}"></td><td><input type="number" min="0" step="10" name="fds" value="${n(p.fds)}"></td><td><input type="number" min="0" step="1" name="minimo" value="${n(p.minimo)}"></td></tr>`).join("") : `<tr><td colspan="4">Sem períodos vigentes na tabela.</td></tr>`}
+        </tbody></table></div>
+        <div class="acoes-modal largo"><button class="btn btn-ouro" type="submit"><span>Salvar valores</span></button><button class="btn-vidro mini" type="button" data-fechar>Voltar</button><span class="nota-modal" id="val-msg"></span></div>
+      </form>`;
+    if (!$("#modal").open) $("#modal").showModal();
+    $("#form-valores").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = ev.target, b = f.querySelector("[type=submit]"), periodos = {};
+      f.querySelectorAll("tr[data-i]").forEach((tr) => { periodos[tr.dataset.i] = { semana: tr.querySelector("[name=semana]").value, fds: tr.querySelector("[name=fds]").value, minimo: tr.querySelector("[name=minimo]").value }; });
+      b.disabled = true;
+      try {
+        await api("valores", { casa: CASA.slug, taxas: { limpeza: f.limpeza.value, roupas: f.roupas.value }, padrao: { semana: f.pad_semana.value, fds: f.pad_fds.value }, periodos });
+        $("#modal").close(); await recarregar("Valores padrão atualizados");
+      } catch (err) { $("#val-msg").textContent = err.message; b.disabled = false; }
+    });
+  }
   function abrirConexoes() {
     const s = CASA.sync || {};
     $("#modal-corpo").innerHTML = `<p class="sobretitulo">Conexões · ${esc(CASA.nome)}</p><h3>Calendários sincronizados</h3>

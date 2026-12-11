@@ -29,6 +29,9 @@ function vm_db(): PDO {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
     $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
+    // migrações leves (bancos criados antes da coluna existir)
+    $cols = array_column($pdo->query('PRAGMA table_info(reservas)')->fetchAll(), 'name');
+    if (!in_array('valor', $cols, true)) $pdo->exec('ALTER TABLE reservas ADD COLUMN valor REAL');
     return $pdo;
 }
 
@@ -114,7 +117,7 @@ class VmConflito extends RuntimeException {
     public array $conflitos;
     public function __construct(array $conflitos) { parent::__construct('conflito de datas'); $this->conflitos = $conflitos; }
 }
-const VM_CAMPOS = ['nome', 'telefone', 'pais', 'entrada', 'saida', 'hora_entrada', 'hora_saida', 'caucao', 'pendente', 'pax', 'canal', 'tipo', 'roupas', 'alerta', 'obs'];
+const VM_CAMPOS = ['nome', 'telefone', 'pais', 'entrada', 'saida', 'hora_entrada', 'hora_saida', 'caucao', 'pendente', 'valor', 'pax', 'canal', 'tipo', 'roupas', 'alerta', 'obs'];
 
 function vm_casa(string $slug): ?array {
     $s = vm_db()->prepare('SELECT * FROM casas WHERE slug = ?');
@@ -137,7 +140,7 @@ function vm_normalizar(array $r): array {
         $v = $r[$k];
         if (is_string($v)) $v = trim($v);
         if ($v === '') $v = null;
-        if (in_array($k, ['caucao', 'pendente'], true) && $v !== null) $v = (float)$v;
+        if (in_array($k, ['caucao', 'pendente', 'valor'], true) && $v !== null) $v = max(0.0, (float)$v);
         if ($k === 'pax' && $v !== null) $v = (int)$v;
         if (in_array($k, ['roupas', 'alerta'], true)) $v = $v ? 1 : 0;
         if ($k === 'telefone' && $v !== null) $v = preg_replace('/\D/', '', (string)$v) ?: null;
@@ -194,7 +197,7 @@ function vm_reserva(int $id): array {
 
 function vm_formatar(array $r): array {
     foreach (['id', 'pax', 'roupas', 'alerta', 'cancelada'] as $k) if ($r[$k] !== null) $r[$k] = (int)$r[$k];
-    foreach (['caucao', 'pendente'] as $k) if ($r[$k] !== null) $r[$k] = (float)$r[$k];
+    foreach (['caucao', 'pendente', 'valor'] as $k) if (($r[$k] ?? null) !== null) $r[$k] = (float)$r[$k];
     $r['roupas'] = (bool)$r['roupas'];
     $r['alerta'] = (bool)$r['alerta'];
     $r['noites'] = (int)((strtotime($r['saida']) - strtotime($r['entrada'])) / 86400);
