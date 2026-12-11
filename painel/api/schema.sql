@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS reservas (
   telefone TEXT, pais TEXT,
   entrada TEXT NOT NULL, saida TEXT NOT NULL,
   hora_entrada TEXT, hora_saida TEXT,
-  caucao REAL, pendente REAL, pax INTEGER,
+  caucao REAL, pendente REAL, valor REAL, pax INTEGER,
   canal TEXT, tipo TEXT,
   roupas INTEGER DEFAULT 0, alerta INTEGER DEFAULT 0,
   obs TEXT,

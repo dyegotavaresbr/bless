@@ -472,3 +472,19 @@ body:not(.modo-geral) #geral-app, body:not(.modo-geral) .nav-geral, body.modo-ge
   .barra-marca { margin-right: auto; }
   .casas { order: 5; flex-basis: 100%; max-width: none; overflow-x: auto; padding-bottom: .1rem; }
 }
+
+/* valor do contrato e valores padrão */
+.valor-contrato small { color: var(--txt-3); font-size: .8rem; letter-spacing: 0; line-height: 1.4; }
+.valor-contrato small b { color: var(--ouro-claro); }
+.valor-contrato .linha-form input { font-weight: 600; color: var(--ouro-claro); }
+.tabela-rolagem { overflow-x: auto; }
+.tabela-valores { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.tabela-valores th { text-align: left; font-weight: 500; color: var(--txt-3); padding: .4rem .4rem; border-bottom: 1px solid rgba(255,255,255,.1); white-space: nowrap; }
+.tabela-valores th.num { text-align: right; }
+.tabela-valores td { padding: .35rem .4rem; border-bottom: 1px solid rgba(255,255,255,.06); white-space: nowrap; }
+.tabela-valores input { width: 6.5rem; padding: .5em .6em; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.22); color: var(--txt); font: 500 .9rem var(--sans); text-align: right; }
+.tabela-valores input[name=minimo] { width: 4rem; }
+[data-tema="claro"] .tabela-valores input { background: rgba(255,255,255,.7); border-color: rgba(14,34,54,.14); }
+[data-tema="claro"] .tabela-valores th, [data-tema="claro"] .tabela-valores td { border-color: rgba(14,34,54,.1); }
+.tabela-valores td small { display: block; color: var(--txt-3); font-size: .75rem; }
+@media (max-width: 640px) { .tabela-valores { font-size: .78rem; } .tabela-valores input { width: 3.9rem; font-size: .82rem; padding: .45em .4em; } .tabela-valores input[name=minimo] { width: 2.6rem; } .tabela-valores td, .tabela-valores th { padding: .3rem .2rem; } }

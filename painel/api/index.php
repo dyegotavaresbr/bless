@@ -109,6 +109,29 @@ try {
             $feitas = vm_importar($dados);
             vm_json(['ok' => true, 'importadas' => $feitas]);
 
+        case 'valores': // valores padrão da casa: taxas, diária fora da tabela e tarifas de cada período
+            vm_exigir_login();
+            $b = vm_corpo();
+            $c = vm_casa((string)($b['casa'] ?? ''));
+            if (!$c) vm_erro('casa inexistente');
+            $num = function ($v): ?float {
+                if ($v === null || $v === '') return null;
+                if (!is_numeric($v) || $v < 0 || $v > 1000000) throw new InvalidArgumentException('valor inválido: use números entre 0 e 1.000.000');
+                return round((float)$v, 2);
+            };
+            $tf = $c['tarifas'] ? json_decode($c['tarifas'], true) : [];
+            $tf['periodos'] = $tf['periodos'] ?? [];
+            foreach (['limpeza', 'roupas'] as $k) if (array_key_exists($k, $b['taxas'] ?? [])) $tf['taxas'][$k] = $num($b['taxas'][$k]) ?? 0;
+            if (isset($b['padrao']) && is_array($b['padrao'])) $tf['padrao'] = ['semana' => $num($b['padrao']['semana'] ?? null), 'fds' => $num($b['padrao']['fds'] ?? null)];
+            foreach ((array)($b['periodos'] ?? []) as $i => $p) {
+                if (!isset($tf['periodos'][$i]) || !is_array($p)) continue;
+                foreach (['semana', 'fds'] as $k) if (array_key_exists($k, $p)) $tf['periodos'][$i][$k] = $num($p[$k]) ?? 0;
+                if (array_key_exists('minimo', $p)) $tf['periodos'][$i]['minimo'] = (int)($num($p['minimo']) ?? 0);
+            }
+            vm_db()->prepare('UPDATE casas SET tarifas = ? WHERE slug = ?')->execute([json_encode($tf, JSON_UNESCAPED_UNICODE), $c['slug']]);
+            vm_log($c['slug'], 'painel', 'alterou os valores padrão');
+            vm_json(['ok' => true, 'tarifas' => $tf]);
+
         case 'link_airbnb':
             vm_exigir_login();
             $b = vm_corpo();
