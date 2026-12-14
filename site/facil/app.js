@@ -27,8 +27,13 @@
       .map(([k, [n]]) => `<option value="${k}"${k === 'RN' ? ' selected' : ''}>${n}</option>`).join('');
   }
 
+  // RN é o único estado com isenção de IPVA vitalícia; nas contas, estimamos 10 anos
+  const VITALICIO = uf => uf === 'RN';
+  const anosPadrao = uf => VITALICIO(uf) ? 10 : 4;
+  const rotAnos = (uf, anos) => VITALICIO(uf) ? 'vitalício' : `${anos} ${anos > 1 ? 'anos' : 'ano'}`;
+
   /* Cálculo central, usado pelo funil, pelo simulador e pela IA local */
-  function calcula({ valor, uf = 'RN', perfil = 'pcd', motor = 'flex', anos = 4, financia = false, entrada = 40, iof = true, icms = true }) {
+  function calcula({ valor, uf = 'RN', perfil = 'pcd', motor = 'flex', anos = anosPadrao(uf), financia = false, entrada = 40, iof = true, icms = true }) {
     const ipi = (perfil === 'taxi' || valor <= TETO_IPI) ? valor * IPI[motor] : 0;
     let icmsV = 0;
     if (icms) {
@@ -159,7 +164,7 @@
     const itens = [
       { k: 'IPI', ok: taxi || valor <= TETO_IPI, d: taxi ? 'federal, sem teto' : 'federal, até R$ 200 mil' },
       { k: 'ICMS', ok: valor <= ICMS_PARC && resp.condicao !== 'auditiva', d: resp.condicao === 'auditiva' ? 'depende do estado' : valor <= ICMS_TOTAL ? 'total, até R$ 70 mil' : valor <= ICMS_PARC ? 'parcial, até R$ 120 mil' : 'acima do teto' },
-      { k: 'IPVA', ok: true, d: 'anual, regra de ' + uf },
+      { k: 'IPVA', ok: true, d: VITALICIO(uf) ? 'vitalício no RN' : 'anual, regra de ' + uf },
       { k: 'IOF', ok: fin && (taxi || (condutor && fisica)), d: !fin ? 'só em financiamento' : (taxi || (condutor && fisica)) ? 'no financiamento' : 'só condutor c/ def. física' }
     ];
     if (uf === 'SP') itens.push({ k: 'Rodízio', ok: true, d: 'dispensa em SP capital' });
@@ -176,7 +181,7 @@
     if (resp.condutor && resp.quem !== 'taxi') l.push(`• Quem dirige: ${ROT.condutor[resp.condutor]}`);
     l.push(`• Valor do carro: ${brl(valor)} (${resp.pag === 'fin' ? 'financiado' : 'à vista'}) · ${UFS[uf][0]}`);
     if (resp.fase) l.push(`• Fase: ${ROT.fase[resp.fase]}`);
-    l.push(`• Economia estimada: ${brl(c.total)} em 4 anos`);
+    l.push(`• Economia estimada: ${brl(c.total)} ${VITALICIO(uf) ? 'com IPVA vitalício (estimativa de 10 anos)' : 'em 4 anos'}`);
     l.push('Quero seguir com a análise gratuita!');
     return l.join('\n');
   }
@@ -255,11 +260,27 @@
     const on = sFin.getAttribute('aria-checked') !== 'true';
     sFin.setAttribute('aria-checked', on); $('#s-fin-box').hidden = !on; sim();
   });
-  [sValor, sEnt, $('#s-uf'), $('#s-anos')].forEach(el => el.addEventListener('input', sim));
+  [sValor, sEnt, $('#s-anos')].forEach(el => el.addEventListener('input', sim));
+  // No RN o IPVA é vitalício: trava o campo de anos
+  const sAnos = $('#s-anos'), sUf = $('#s-uf');
+  let anosAntes = sAnos.value;
+  function travaAnos() {
+    let vit = sAnos.querySelector('option[value="10"]');
+    if (VITALICIO(sUf.value)) {
+      if (!vit) { anosAntes = sAnos.value; vit = new Option('Vitalício', '10'); sAnos.add(vit); }
+      sAnos.value = '10'; sAnos.disabled = true;
+      sAnos.title = 'No Rio Grande do Norte a isenção de IPVA é vitalícia';
+    } else if (vit) {
+      vit.remove(); sAnos.disabled = false; sAnos.value = anosAntes; sAnos.title = '';
+    }
+    $('#s-anos-nota').hidden = !VITALICIO(sUf.value);
+  }
+  sUf.addEventListener('input', () => { travaAnos(); sim(); });
 
   const CORES = { ipi: '#1dd1cd', icms: '#13aab9', ipva: '#ee6a53', iof: '#c24c56' };
   let anim = null, mostrado = 0;
   function sim() {
+    travaAnos();
     const valor = +sValor.value, anos = +$('#s-anos').value, uf = $('#s-uf').value, fin = sFin.getAttribute('aria-checked') === 'true';
     $('#s-valor-txt').textContent = brl(valor);
     $('#s-ent-txt').textContent = sEnt.value + '%';
@@ -267,7 +288,7 @@
     const linhas = [
       ['ipi', 'IPI', c.ipi, estado.perfil === 'pcd' && valor > TETO_IPI ? 'acima do teto de R$ 200 mil' : 'na nota da concessionária'],
       ['icms', 'ICMS', c.icms, valor <= ICMS_TOTAL ? 'isenção total' : valor <= ICMS_PARC ? 'isenção parcial' : 'acima de R$ 120 mil'],
-      ['ipva', `IPVA (${anos} ${anos > 1 ? 'anos' : 'ano'})`, c.ipva, `${UFS[uf][1].toLocaleString('pt-BR')}% em ${uf}`],
+      ['ipva', `IPVA (${rotAnos(uf, anos)})`, c.ipva, VITALICIO(uf) ? 'isento por toda a vida · estimativa de 10 anos' : `${UFS[uf][1].toLocaleString('pt-BR')}% em ${uf}`],
       ['iof', 'IOF', c.iof, fin ? 'sobre o financiado' : 'só se financiar']
     ];
     $('#s-linhas').innerHTML = linhas.map(([k, n, v, d]) => `<li class="${v ? '' : 'zero'}"><i style="background:${CORES[k]}"></i><span>${n}<br><small>${d}</small></span><b>${brl(v)}</b></li>`).join('');
@@ -356,7 +377,7 @@
   function conversaPosFunil() {
     const { c, valor, uf } = analise();
     const n = resp.nome ? resp.nome.split(' ')[0] : '';
-    const t = `${n ? n + ', vi' : 'Vi'} sua análise: carro de ${brl(valor)} em ${UFS[uf][0]}, com economia estimada de ${brl(c.total)} em 4 anos. Quer que eu explique os próximos passos ou os documentos que você vai precisar?`;
+    const t = `${n ? n + ', vi' : 'Vi'} sua análise: carro de ${brl(valor)} em ${UFS[uf][0]}, com economia estimada de ${brl(c.total)} ${VITALICIO(uf) ? 'com o IPVA vitalício do RN' : 'em 4 anos'}. Quer que eu explique os próximos passos ou os documentos que você vai precisar?`;
     if (iaOn) bolha('bot', t); else bolha('bot', 'Recebemos sua análise! Toque abaixo para enviá-la ao especialista.', { humano: true, link: { href: waLink(resumoTexto()), txt: 'Enviar análise no WhatsApp' } });
     sug.innerHTML = '';
     ['Quais documentos preciso?', 'Quais os próximos passos?', 'Falar com atendente'].forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => envia(s)); sug.appendChild(b); });
@@ -443,7 +464,7 @@
       if (v >= 30000 && v <= 400000) {
         const uf = resp.uf || $('#s-uf').value || 'RN';
         const c = calcula({ valor: v, uf, perfil: resp.quem === 'taxi' ? 'taxi' : 'pcd' });
-        return `Num carro de ${brl(v)} em ${UFS[uf][0]}, a estimativa é:\n• IPI: ${brl(c.ipi)}\n• ICMS: ${brl(c.icms)}\n• IPVA (4 anos): ${brl(c.ipva)}\nTotal: ${brl(c.total)} a menos. O carro sairia por cerca de ${brl(c.com)}.\nValores aproximados; o especialista confirma pelo modelo exato.`;
+        return `Num carro de ${brl(v)} em ${UFS[uf][0]}, a estimativa é:\n• IPI: ${brl(c.ipi)}\n• ICMS: ${brl(c.icms)}\n• IPVA (${VITALICIO(uf) ? 'vitalício, estimativa de 10 anos' : '4 anos'}): ${brl(c.ipva)}\nTotal: ${brl(c.total)} a menos. O carro sairia por cerca de ${brl(c.com)}.\nValores aproximados; o especialista confirma pelo modelo exato.`;
       }
     }
     if (/(econom|simul|quanto (eu )?(vou )?economiz)/.test(t)) return 'Me diz o valor do carro (ex.: "carro de 120 mil") que eu calculo na hora. Ou use o simulador logo abaixo do topo do site.';
@@ -533,6 +554,14 @@
   }
 
   /* fotos dos posts: se a imagem não existir, o card fica só com o texto */
+  /* Voltar ao topo */
+  const topoBtn = $('#topo-btn');
+  if (topoBtn) {
+    const mostra = () => topoBtn.classList.toggle('on', scrollY > 700);
+    addEventListener('scroll', mostra, { passive: true }); mostra();
+    topoBtn.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduz ? 'auto' : 'smooth' }); });
+  }
+
   $$('.post .foto').forEach((img) => {
     const semFoto = () => { img.closest('.post').classList.add('sem-foto'); img.hidden = true; };
     if (img.complete && !img.naturalWidth) semFoto(); else img.addEventListener('error', semFoto);
