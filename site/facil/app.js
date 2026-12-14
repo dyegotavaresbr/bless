@@ -55,7 +55,7 @@
     if (!e.isIntersecting) return;
     e.target.classList.add('vis'); io.unobserve(e.target);
   }), { threshold: .12 });
-  $$('.rv:not(.vis)').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
+  $$('.rv:not(.vis)').forEach(el => io.observe(el));
 
   $$('[data-conta]').forEach(el => {
     const alvo = +el.dataset.conta, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
@@ -93,7 +93,7 @@
     $('#f-voltar').style.visibility = (p === 1 || p === 7) ? 'hidden' : 'visible';
     const prox = $('#f-prox');
     prox.hidden = p === 7;
-    prox.textContent = p === 6 ? 'Ver minha análise ✨' : 'Continuar →';
+    prox.textContent = p === 6 ? 'Ver minha análise' : 'Continuar';
     const temOpcoes = $('.opcoes', alvo);
     prox.style.display = temOpcoes ? 'none' : '';
     if (p === 7) $('.passo-n', funil).textContent = 'Pronto!';
@@ -184,14 +184,14 @@
     const atencao = resp.quem === 'duvida' && !resp.condicao;
     const box = $('.resultado', funil);
     box.innerHTML = `
-      <div class="ok${atencao ? ' atencao' : ''}"><b>${atencao ? '👀' : '🎉'}</b><span>${resp.nome ? resp.nome.split(' ')[0] + ', ' : ''}${atencao ? 'vamos confirmar seu caso juntos.' : 'pelo que você contou, há direito a isenção!'}</span></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">Economia estimada em 4 anos</p>
+      <div class="ok${atencao ? ' atencao' : ''}">${resp.nome ? resp.nome.split(' ')[0] + ', ' : ''}${atencao ? 'vamos confirmar seu caso juntos.' : 'pelo que você contou, você tem direito.'}</div>
+      <p style="margin:0;color:var(--muted);font-size:14px;font-weight:700">Economia estimada em 4 anos</p>
       <div class="eco-grande" data-alvo="${Math.round(c.total)}">R$ 0</div>
       <p style="font-size:14px;color:var(--muted)">Só na compra: <b style="color:var(--ink)">${brl(c.compra)}</b> a menos (carro de ${brl(valor)} sai por ~${brl(c.com)})</p>
       <ul class="lista-imp">${itens.map(i => `<li class="${i.ok ? '' : 'nao'}"><b>${i.ok ? '✓' : '–'} ${i.k}</b>${i.d}</li>`).join('')}</ul>
       <div class="acoes-r">
         <a class="btn btn-zap" href="${waLink(resumoTexto())}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Enviar análise no WhatsApp</a>
-        <button type="button" class="btn btn-ghost" id="r-chat" style="color:var(--azul)">Tirar dúvidas agora</button>
+        <button type="button" class="btn btn-linha" id="r-chat">Tirar dúvidas agora</button>
       </div>
       <button type="button" class="voltar" id="r-refaz" style="margin-top:6px">↺ Refazer</button>`;
     contaAte($('.eco-grande', box), c.total);
@@ -219,7 +219,7 @@
   function confete() {
     if (reduz) return;
     const c = $('.confete', funil); c.innerHTML = '';
-    const cores = ['#ffc21a', '#1b5cf0', '#18b26b', '#7b5cff', '#ff6b6b'];
+    const cores = ['#1dd1cd', '#13aab9', '#166c91', '#ee6a53', '#c24c56'];
     for (let i = 0; i < 40; i++) {
       const s = document.createElement('i');
       s.style.left = Math.random() * 100 + '%';
@@ -255,7 +255,7 @@
   });
   [sValor, sEnt, $('#s-uf'), $('#s-anos')].forEach(el => el.addEventListener('input', sim));
 
-  const CORES = { ipi: '#ffc21a', icms: '#5b8cff', ipva: '#18b26b', iof: '#c9a8ff' };
+  const CORES = { ipi: '#1dd1cd', icms: '#13aab9', ipva: '#ee6a53', iof: '#c24c56' };
   let anim = null, mostrado = 0;
   function sim() {
     const valor = +sValor.value, anos = +$('#s-anos').value, uf = $('#s-uf').value, fin = sFin.getAttribute('aria-checked') === 'true';
@@ -268,7 +268,7 @@
       ['ipva', `IPVA (${anos} ${anos > 1 ? 'anos' : 'ano'})`, c.ipva, `${UFS[uf][1].toLocaleString('pt-BR')}% em ${uf}`],
       ['iof', 'IOF', c.iof, fin ? 'sobre o financiado' : 'só se financiar']
     ];
-    $('#s-linhas').innerHTML = linhas.map(([k, n, v, d]) => `<li class="${v ? '' : 'zero'}"><i style="background:${CORES[k]}"></i><span>${n}<br><small style="color:#b8c6ee">${d}</small></span><b>${brl(v)}</b></li>`).join('');
+    $('#s-linhas').innerHTML = linhas.map(([k, n, v, d]) => `<li class="${v ? '' : 'zero'}"><i style="background:${CORES[k]}"></i><span>${n}<br><small>${d}</small></span><b>${brl(v)}</b></li>`).join('');
     $('#s-pilha').innerHTML = linhas.map(([k, , v]) => `<span style="width:${c.total ? v / c.total * 100 : 0}%;background:${CORES[k]}"></span>`).join('');
     $('#s-pct').textContent = `${Math.round(c.pct * 100)}% de desconto na compra + IPVA`;
     $('#s-sem').textContent = brl(valor);
@@ -291,15 +291,15 @@
 
   function aplicaIA() {
     $$('[data-ia-toggle]').forEach(b => b.setAttribute('aria-checked', iaOn));
-    $('#chat-nome').textContent = iaOn ? 'Fácil, assistente virtual' : 'Equipe Fácil Isenções';
-    $('#chat-status').textContent = iaOn ? 'IA ligada · responde na hora' : 'IA desligada · atendimento humano';
-    $('#chat-rod').textContent = iaOn ? 'Respostas da IA são orientações gerais. Um especialista confirma seu caso.' : 'Sua mensagem vai para um especialista pelo WhatsApp.';
-    txt.placeholder = iaOn ? 'Escreva sua dúvida…' : 'Escreva sua mensagem para a equipe…';
+    $('#chat-nome').textContent = iaOn ? 'Assistente Fácil' : 'Equipe Fácil';
+    $('#chat-status').textContent = iaOn ? 'Responde na hora' : 'Atendimento com a equipe';
+    $('#chat-rod').textContent = iaOn ? 'Orientação geral. A equipe confirma os detalhes do seu caso.' : 'Sua mensagem segue para a equipe pelo WhatsApp.';
+    txt.placeholder = iaOn ? 'Escreva sua dúvida' : 'Escreva sua mensagem';
   }
   $$('[data-ia-toggle]').forEach(b => b.addEventListener('click', () => {
     iaOn = !iaOn; localStorage.setItem('facil-ia', iaOn ? 'on' : 'off'); aplicaIA();
     if (!chat.hidden || msgs.children.length) {
-      bolha('sis', iaOn ? '✨ Atendimento automático por IA ligado' : '👤 IA desligada. Você fala direto com a equipe.');
+      bolha('sis', iaOn ? 'Respostas automáticas ligadas' : 'Respostas automáticas desligadas. Agora você fala com a equipe.');
       sugestoes();
     }
   }));
@@ -320,7 +320,7 @@
     d.className = 'm ' + tipo + (opts.humano ? ' humano' : '');
     if (tipo === 'bot') {
       const t = document.createElement('span'); t.className = 'tag';
-      t.textContent = opts.humano ? '● Equipe Fácil' : '✦ Resposta da IA';
+      t.textContent = opts.humano ? 'Equipe Fácil' : 'Assistente Fácil';
       d.appendChild(t); d.appendChild(document.createElement('br'));
     }
     d.appendChild(document.createTextNode(texto));
@@ -347,8 +347,8 @@
     lista.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => envia(s)); sug.appendChild(b); });
   }
   function boasVindas() {
-    if (iaOn) bolha('bot', 'Oi! Eu sou a assistente virtual da Fácil Isenções 💙\nPosso explicar quem tem direito, simular sua economia e te passar para um especialista quando quiser. Como posso ajudar?');
-    else bolha('bot', 'Olá! Aqui é a equipe da Fácil Isenções 💙\nEscreva sua mensagem e ela segue direto para um especialista no WhatsApp.', { humano: true });
+    if (iaOn) bolha('bot', 'Oi! Sou a assistente da Fácil. Posso explicar quem tem direito, fazer a conta da sua economia ou chamar alguém da equipe. Por onde começamos?');
+    else bolha('bot', 'Oi! Aqui é a equipe da Fácil. Escreva sua mensagem e ela segue para a gente no WhatsApp.', { humano: true });
     sugestoes();
   }
   function conversaPosFunil() {
@@ -430,7 +430,7 @@
     [/(ipva)/, 'A isenção de IPVA é estadual e vale todo ano, inclusive para usados em muitos estados. Cada estado tem sua regra e teto.'],
     [/(icms)/, 'O ICMS é isento para carros até R$ 70 mil e parcialmente até R$ 120 mil, pela SEFAZ do seu estado, depois que o IPI é aprovado.'],
     [/(ipi)/, 'O IPI é federal e pedido à Receita Federal. Vale para carros 0km até R$ 200 mil (PcD) e sai em poucos dias após o laudo.'],
-    [/(oi|ola|bom dia|boa tarde|boa noite)\b/, 'Olá! 💙 Me conta: o carro seria para você, para alguém da família ou você é taxista?']
+    [/(oi|ola|bom dia|boa tarde|boa noite)\b/, 'Oi! Me conta: o carro seria para você, para alguém da família ou você é taxista?']
   ];
   function iaLocal(texto) {
     const t = norm(texto);
@@ -448,5 +448,31 @@
     if (/(proximo|passo|como funciona|comecar|processo)/.test(t)) return 'Os passos são: 1) análise gratuita; 2) laudo médico; 3) DETRAN (CNH especial ou laudo de não condutor); 4) IPI na Receita Federal; 5) ICMS na SEFAZ; 6) compra com desconto na nota e pedido do IPVA. A gente cuida de toda a papelada.';
     for (const [re, r] of KB) if (re.test(t)) return r;
     return 'Boa pergunta! Para não te passar nada errado, o ideal é um especialista olhar seu caso. Quer continuar pelo WhatsApp? A análise é gratuita.';
+  }
+  /* ---------- etapas acompanham a rolagem ---------- */
+  const trilha = $('#trilha');
+  if (trilha) {
+    const itens = $$('.etapas li', trilha);
+    const linha = $('.trilha-linha', trilha);
+    let pedido = false;
+    const atualiza = () => {
+      pedido = false;
+      const r = trilha.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+      linha.style.setProperty('--prog', (p * 100) + '%');
+      itens.forEach((li, i) => li.classList.toggle('ativa', p >= i / (itens.length - 1) - .02));
+    };
+    addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(atualiza); } }, { passive: true });
+    atualiza();
+  }
+
+  /* ---------- anéis do topo seguem o mouse ---------- */
+  const aneis = $('#aneis svg'), hero = $('.hero');
+  if (aneis && !reduz && matchMedia('(pointer:fine)').matches) {
+    hero.addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      aneis.style.transform = `translate(${x * -24}px, ${y * -18}px) rotate(${x * 6}deg)`;
+    });
+    hero.addEventListener('pointerleave', () => { aneis.style.transform = ''; });
   }
 })();
