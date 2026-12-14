@@ -115,7 +115,6 @@
       b.addEventListener('click', () => {
         resp[campo] = b.dataset.v;
         $$('.op', g).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-        if (campo === 'condicao' && ['tea', 'intelectual'].includes(b.dataset.v) && !resp.condutor) resp.condutor = 'nao-condutor';
         salva();
         setTimeout(avanca, 220);
       });
@@ -436,8 +435,8 @@
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const KB = [
     [/(autis|tea\b|espectro)/, 'Sim! Pessoas com autismo (TEA), em qualquer nível de suporte, têm direito à isenção de IPI e, na maioria dos estados, de ICMS e IPVA. Se a pessoa não for dirigir, até 3 condutores podem ser indicados. Precisa de laudo médico com o CID. Quer que um especialista analise o caso pelo WhatsApp?'],
-    [/(down|intelectual|mental)/, 'Pessoas com deficiência intelectual ou Síndrome de Down têm direito à compra com isenção como não condutoras: um familiar ou cuidador dirige. Vale IPI, ICMS e IPVA conforme o estado.'],
-    [/(nao condutor|nao dirig|nao sabe dirigir|quem vai dirigir|crianca|idoso)/, 'Não condutor também tem direito! Crianças, idosos e pessoas que não dirigem podem comprar o carro com isenção. São indicados até 3 condutores autorizados.'],
+    [/(down|intelectual|mental)/, 'Pessoas com deficiência intelectual ou Síndrome de Down têm direito à compra com isenção de IPI, ICMS e IPVA, conforme o estado. Se a pessoa não for dirigir, até 3 condutores podem ser indicados.'],
+    [/(nao condutor|nao dirig|nao sabe dirigir|quem vai dirigir|crianca|idoso)/, 'Quem não dirige também tem direito! Pessoas com deficiência de qualquer idade, inclusive crianças, podem comprar o carro com isenção mesmo sem dirigir. São indicados até 3 condutores autorizados.'],
     [/(document|papel|preciso levar|o que precisa)/, 'Em geral: RG e CPF da pessoa com deficiência (e do responsável, se for menor), comprovante de residência, laudo médico com CID, CNH (se for condutor) e comprovante de renda/capacidade de compra de quem paga. A lista exata depende do estado e a gente passa tudo certinho no WhatsApp.'],
     [/(quanto tempo|demora|prazo|dias)/, 'Do laudo até a compra, costuma levar de 60 a 120 dias. O IPI sai primeiro (Receita Federal) e o ICMS na SEFAZ costuma levar de 60 a 90 dias. No RN, o ICMS sai em 1 a 2 semanas. Quem já tem laudo ganha tempo.'],
     [/(usado|seminovo)/, 'IPI e ICMS valem só para carro 0km. A isenção de IPVA pode valer para usado, conforme as regras do seu estado.'],
@@ -449,7 +448,7 @@
     [/(iof|financ)/, 'O IOF é isento no financiamento para condutores com deficiência física e para taxistas. O IPI e o ICMS já saem direto na nota, então você financia um valor menor.'],
     [/(teto|limite|valor maximo|ate quanto)/, 'Tetos atuais: IPI para carros até R$ 200 mil; ICMS total até R$ 70 mil e parcial até R$ 120 mil; IPVA conforme o estado. Use o simulador do site para ver sua economia.'],
     [/(onde|cidade|estado|atende|mossoro|natal|rn\b)/, 'Nossa sede é em Mossoró/RN e atendemos todo o Brasil, de forma online, pelo WhatsApp.'],
-    [/(direito|quem pode|tenho direito|elegiv)/, 'Têm direito: pessoas com deficiência física, visual, auditiva, intelectual ou mental, autistas, pessoas com doenças que deixam sequela (AVC, câncer, Parkinson, hérnia de disco…), condutoras ou não, além de taxistas. Faça o teste de 1 minuto no topo do site para ver o seu caso.'],
+    [/(direito|quem pode|tenho direito|elegiv)/, 'Têm direito: pessoas com deficiência física, visual, auditiva, intelectual ou mental, autistas, pessoas com doenças que deixam sequela (AVC, câncer, Parkinson…), conforme o laudo, condutoras ou não, além de taxistas. Faça o teste de 1 minuto no topo do site para ver o seu caso.'],
     [/(ipva)/, 'A isenção de IPVA é estadual e vale todo ano, inclusive para usados em muitos estados. Cada estado tem sua regra e teto.'],
     [/(icms)/, 'O ICMS é isento para carros até R$ 70 mil e parcialmente até R$ 120 mil, pela SEFAZ do seu estado, depois que o IPI é aprovado.'],
     [/(ipi)/, 'O IPI é federal e pedido à Receita Federal. Vale para carros 0km até R$ 200 mil (PcD) e sai em poucos dias após o laudo.'],
