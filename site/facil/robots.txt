@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://facilisencoes.vercel.app/sitemap.xml
+Sitemap: https://facilisencoes.com/sitemap.xml

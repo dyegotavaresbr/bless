@@ -6,6 +6,8 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
   const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
+  // No domínio próprio (Hostinger, estático) a IA roda na função da Vercel
+  const API_IA = /facilisencoes\.com/.test(location.hostname) ? 'https://facilisencoes.vercel.app/api/facil-ia' : '/api/facil-ia';
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- dados ---------- */
@@ -385,7 +387,7 @@
     let resposta = null;
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
-      const r = await fetch('/api/facil-ia', {
+      const r = await fetch(API_IA, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
         body: JSON.stringify({ mensagens: conversa.slice(-10), contexto: contextoLead() })
       });

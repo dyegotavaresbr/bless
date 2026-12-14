@@ -22,7 +22,18 @@ Fatos de referência (2026):
 - Também cuidam de dispensa de rodízio (SP capital), cartão de vaga e renovação.
 - Economia típica: IPI cerca de 5% a 9% do preço conforme o motor; ICMS cerca de 12%; IPVA de 2% a 4% ao ano conforme o estado.`;
 
+const ORIGENS = ['https://facilisencoes.com', 'https://www.facilisencoes.com', 'https://facilisencoes.com.br', 'https://www.facilisencoes.com.br'];
+
 module.exports = async function handler(req, res) {
+  const origem = req.headers.origin;
+  if (origem && ORIGENS.includes(origem)) {
+    res.setHeader('Access-Control-Allow-Origin', origem);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ erro: 'método' });
   const chave = process.env.ANTHROPIC_API_KEY;
   if (!chave) return res.status(503).json({ erro: 'IA não configurada' });
