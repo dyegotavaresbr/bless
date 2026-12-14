@@ -86,15 +86,16 @@ img{display:block;max-width:100%}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.stage{aspect-ratio:auto;display:flex;flex-direction:column;margin-top:6px}#cake3d{position:relative;inset:auto;aspect-ratio:1/0.82}.fallback{position:relative;inset:auto;width:76%;margin:10% auto 4%}#cake3d.on~.fallback{display:none}.pick{position:static;margin:0 12px 12px}.facts{gap:18px}}
 
 /* carrossel 3D */
-.feat{background:var(--choc);color:#fff;border-radius:clamp(24px,4vw,48px);margin:0 max(2vw,8px);padding:clamp(36px,5vw,64px) 0 clamp(28px,4vw,48px);overflow:hidden;position:relative}
+.feat{background:var(--choc);color:#fff;border-radius:clamp(24px,4vw,48px);margin:0 max(2vw,16px);padding:clamp(36px,5vw,64px) 0 clamp(28px,4vw,48px);overflow:hidden;position:relative}
 .feat::after{content:'';position:absolute;inset:auto 0 0;height:60%;background:radial-gradient(60% 80% at 50% 100%,rgba(226,69,127,.35),transparent);pointer-events:none}
 .feat h2{font-size:clamp(30px,4vw,52px);text-align:center}
+.feat h2,.feat .sub{padding:0 24px}
 .feat h2 em.s{color:var(--pink2)}
 .feat .sub{text-align:center;color:#d9bfb4;margin-top:8px}
 .ring{position:relative;height:clamp(280px,38vw,400px);margin-top:26px;perspective:1100px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;z-index:1}
 .slide{position:absolute;left:50%;top:50%;width:clamp(190px,26vw,300px);margin:0;translate:-50% -50%;transform-style:preserve-3d;will-change:transform}
 .slide button{display:block;width:100%;border-radius:26px;overflow:hidden;box-shadow:0 30px 50px -20px rgba(0,0,0,.65)}
-.slide img{width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.slide img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;pointer-events:none}
 .slide figcaption{display:none}
 .slide:not(.cur) button{filter:brightness(.6) saturate(.8)}
 .feat-ft{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);margin-top:18px;flex-wrap:wrap;padding:0 16px}
@@ -104,6 +105,7 @@ img{display:block;max-width:100%}
 .feat-cur b{display:block;font:700 20px/1.2 'Bricolage Grotesque'}
 .feat-cur span{color:var(--pink2);font-weight:600}
 .feat-cur .btn{height:42px;margin-top:10px;font-size:14px}
+@media(max-width:560px){.ring{height:300px;margin-top:18px}.slide{width:64vw}.feat-ft{flex-wrap:nowrap;gap:8px}.feat-cur{min-width:0;flex:1}.feat-cur b{font-size:17px}.feat-ft .arr{flex:none;width:44px;height:44px}}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:16px;position:relative;z-index:1}
 .dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);transition:width .3s var(--ease),background .3s}
 .dots i.on{width:22px;background:var(--pink2)}
