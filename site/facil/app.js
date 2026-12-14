@@ -476,6 +476,60 @@
     hero.addEventListener('pointerleave', () => { aneis.style.transform = ''; });
   }
 
+  /* carrinho anda com o scroll */
+  const veiculo = $('#veiculo'), estrada = $('.estrada'), balao = $('#balao');
+  if (veiculo && estrada && !reduz) {
+    const frases = ['Até 30% mais barato', 'IPI, ICMS e IPVA a menos', 'Bora simular? ↓'];
+    let atual = 0, alvo = 0, ultimo = 0, vel = 0, giro = 0, fraseI = 0, rodando = false;
+    const calcAlvo = () => {
+      const r = estrada.getBoundingClientRect();
+      const base = Math.min(innerHeight, r.bottom + scrollY);       // onde a estrada termina no início
+      const p = Math.min(1, Math.max(0, (base - r.bottom) / base)); // 0 parado, 1 quando a estrada sai da tela
+      const pista = estrada.clientWidth - veiculo.offsetWidth - veiculo.offsetLeft * 2;
+      return { x: p * Math.max(0, pista), p };
+    };
+    const passo = () => {
+      const { x, p } = calcAlvo();
+      alvo = x;
+      atual += (alvo - atual) * 0.12;
+      const dx = atual - ultimo; ultimo = atual;
+      vel = vel * 0.8 + dx * 0.2;
+      const raio = veiculo.offsetWidth * 18 / 250;                 // raio da roda em px
+      giro += (dx / raio) * 57.3;
+      veiculo.style.setProperty('--x', atual.toFixed(1) + 'px');
+      veiculo.style.setProperty('--rot', giro.toFixed(1) + 'deg');
+      veiculo.style.setProperty('--tilt', Math.max(-3, Math.min(3, -vel * 0.6)).toFixed(2) + 'deg');
+      veiculo.style.setProperty('--vel', Math.min(1, Math.abs(vel) / 4).toFixed(2));
+      estrada.style.setProperty('--dx', (-atual * 0.35).toFixed(1) + 'px');
+      const f = p > 0.66 ? 2 : p > 0.3 ? 1 : 0;
+      if (balao) balao.classList.toggle('esq', p > 0.5);
+      if (f !== fraseI && balao) { fraseI = f; balao.textContent = frases[f]; balao.classList.add('troca'); }
+      if (Math.abs(alvo - atual) > 0.2 || Math.abs(vel) > 0.05) requestAnimationFrame(passo);
+      else { rodando = false; veiculo.style.setProperty('--vel', 0); veiculo.style.setProperty('--tilt', '0deg'); }
+    };
+    const acorda = () => { if (!rodando) { rodando = true; requestAnimationFrame(passo); } };
+    addEventListener('scroll', acorda, { passive: true });
+    addEventListener('resize', acorda);
+  }
+
+  /* menu mobile */
+  const burger = $('#burger'), menuMob = $('#menu-mob');
+  if (burger && menuMob) {
+    const abreMenu = (abrir) => {
+      menuMob.classList.toggle('aberto', abrir);
+      document.body.classList.toggle('menu-on', abrir);
+      burger.setAttribute('aria-expanded', String(abrir));
+      burger.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+      if (abrir) setTimeout(() => $('a', menuMob).focus({ preventScroll: true }), 300);
+    };
+    burger.addEventListener('click', () => abreMenu(!menuMob.classList.contains('aberto')));
+    $$('a', menuMob).forEach(a => a.addEventListener('click', () => abreMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menuMob.classList.contains('aberto')) { abreMenu(false); burger.focus(); }
+    });
+    matchMedia('(min-width:981px)').addEventListener('change', e => { if (e.matches) abreMenu(false); });
+  }
+
   /* fotos dos posts: se a imagem não existir, o card fica só com o texto */
   $$('.post .foto').forEach((img) => {
     const semFoto = () => { img.closest('.post').classList.add('sem-foto'); img.hidden = true; };
