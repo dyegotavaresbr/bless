@@ -5,7 +5,7 @@
 ## Produtos Bless (assinatura mensal, a partir de R$ 47/mês, sem fidelidade)
 - Bless Atende IA: atendente com IA no WhatsApp que responde, informa preços e agenda.
 - Bless Agenda: agendamento online para barbearias, salões, clínicas e estúdios, com lembrete no WhatsApp.
-- Bless Cardápio: cardápio digital com pedido direto, sem comissão de aplicativo.
+- Bless Cardápio (Bless Deli, a partir de R$ 97/mês): cardápio interativo com fotos, produto em 3D e pedido direto no WhatsApp, sem comissão de aplicativo. Página e demonstração em https://blesstecnologia.com.br/deli
 - Bless Bio: mini site para a bio do Instagram.
 - Bless Google: gestão do perfil da empresa no Google Maps.
 - Loja+ (a partir de R$ 149/mês): gestão para lojas de celulares, com PDV com Pix e IMEI, estoque, assistência técnica, trade-in e loja online. Conta demo em https://loja.blesstecnologia.com
