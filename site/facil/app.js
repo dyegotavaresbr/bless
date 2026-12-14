@@ -6,8 +6,8 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
   const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
-  // No domínio próprio (Hostinger, estático) a IA roda na função da Vercel
-  const API_IA = /facilisencoes\.com/.test(location.hostname) ? 'https://facilisencoes.vercel.app/api/facil-ia' : '/api/facil-ia';
+  // No domínio próprio a IA roda em PHP na Hostinger; na Vercel, na função Node
+  const API_IA = /facilisencoes\.com/.test(location.hostname) ? '/api/facil-ia.php' : '/api/facil-ia';
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- dados ---------- */

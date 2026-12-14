@@ -1,0 +1,95 @@
+<?php
+// Atendimento por IA da Fácil Isenções (Hostinger, PHP).
+// A chave fica em privado/chave-ia.php (pasta bloqueada para a web).
+// Sem chave, responde 503 e o site usa a base de respostas local.
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function sai($codigo, $dados) { http_response_code($codigo); echo json_encode($dados, JSON_UNESCAPED_UNICODE); exit; }
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') sai(405, ['erro' => 'método']);
+
+$chave = getenv('ANTHROPIC_API_KEY');
+if (!$chave) {
+  $arquivo = __DIR__ . '/../privado/chave-ia.php';
+  $chave = is_file($arquivo) ? trim((string) (include $arquivo)) : '';
+}
+if (!$chave) sai(503, ['erro' => 'IA não configurada']);
+
+// Limite simples por IP: 30 mensagens a cada 10 minutos
+$ip = preg_replace('/[^0-9a-f:.]/i', '', $_SERVER['REMOTE_ADDR'] ?? 'x');
+$cont = sys_get_temp_dir() . '/facil-ia-' . md5($ip);
+$agora = time(); $hist = [];
+if (is_file($cont)) $hist = array_filter(array_map('intval', explode(',', (string) file_get_contents($cont))), fn($t) => $t > $agora - 600);
+if (count($hist) >= 30) sai(429, ['erro' => 'muitas mensagens']);
+$hist[] = $agora; @file_put_contents($cont, implode(',', $hist));
+
+$entrada = file_get_contents('php://input', false, null, 0, 20000);
+$corpo = json_decode($entrada ?: '{}', true) ?: [];
+$mensagens = is_array($corpo['mensagens'] ?? null) ? array_slice($corpo['mensagens'], -10) : [];
+$limpas = [];
+foreach ($mensagens as $m) {
+  if (is_array($m) && in_array($m['role'] ?? '', ['user', 'assistant'], true) && is_string($m['content'] ?? null)) {
+    $limpas[] = ['role' => $m['role'], 'content' => mb_substr($m['content'], 0, 800)];
+  }
+}
+while ($limpas && $limpas[0]['role'] !== 'user') array_shift($limpas);
+if (!$limpas || end($limpas)['role'] !== 'user') sai(400, ['erro' => 'mensagem']);
+
+$sistema = <<<'TXT'
+Você é a assistente virtual da Fácil Isenções, assessoria de Mossoró/RN que atende todo o Brasil, online, para a compra de veículos 0km com isenção de impostos por pessoas com deficiência (PcD), autistas, não condutores e taxistas. WhatsApp da equipe: (84) 98748-3487. Instagram: @facilisencoes.
+
+Como responder:
+- Português do Brasil, tom acolhedor e simples, sem juridiquês. No máximo 4 frases curtas ou uma lista curta. Sem markdown, sem asteriscos.
+- Dê orientação geral; nunca garanta aprovação nem prazos exatos. Para confirmar o caso, convide para a análise gratuita com um especialista pelo WhatsApp.
+- Se perguntarem preço da assessoria: a análise inicial é gratuita e os honorários são informados antes de começar.
+- Se não souber ou for fora do assunto, diga com gentileza e ofereça o especialista.
+- Nunca peça documentos, CPF ou dados de saúde pelo chat.
+
+Fatos de referência (2026):
+- IPI (federal, Lei 8.989/95, Receita Federal/SISEN): PcD física, visual, auditiva, mental/intelectual e TEA, condutor ou não; carro 0km até R$ 200 mil; taxistas sem esse teto. Nova isenção após 3 anos para PcD (2 anos para taxistas).
+- ICMS (estadual, convênio nacional): isenção total para carros até R$ 70 mil e parcial até R$ 120 mil; pedido na SEFAZ depois do IPI; costuma ser a etapa mais longa (até 90 dias).
+- IPVA: regra e teto de cada estado; em muitos estados vale para usados.
+- IOF: isento no financiamento para condutor com deficiência física e para taxistas.
+- Não condutor: até 3 condutores autorizados. Condutor PcD precisa de CNH especial (DETRAN).
+- Doenças com sequela (AVC, câncer de mama, Parkinson, hérnia de disco, artrose, LER/DORT) podem dar direito conforme o laudo.
+- Etapas: análise gratuita, laudo médico, DETRAN, IPI, ICMS, compra com desconto na nota e IPVA. Em média 60 a 120 dias.
+- Também cuidam de dispensa de rodízio (SP capital), cartão de vaga e renovação.
+- Economia típica: IPI cerca de 5% a 9% do preço conforme o motor; ICMS cerca de 12%; IPVA de 2% a 4% ao ano conforme o estado.
+TXT;
+if (isset($corpo['contexto']) && is_array($corpo['contexto'])) {
+  $sistema .= "\n\nDados que a pessoa informou no teste do site (use para personalizar, sem repetir tudo): " . mb_substr(json_encode($corpo['contexto'], JSON_UNESCAPED_UNICODE), 0, 600);
+}
+
+$ch = curl_init('https://api.anthropic.com/v1/messages');
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_TIMEOUT => 60,
+  CURLOPT_HTTPHEADER => [
+    'content-type: application/json',
+    'x-api-key: ' . $chave,
+    'anthropic-version: 2023-06-01',
+    'anthropic-beta: server-side-fallback-2026-07-01',
+  ],
+  CURLOPT_POSTFIELDS => json_encode([
+    'model' => 'claude-opus-5-5',
+    'max_tokens' => 1024,
+    'output_config' => ['effort' => 'low'],
+    'fallbacks' => 'default',
+    'system' => $sistema,
+    'messages' => $limpas,
+  ], JSON_UNESCAPED_UNICODE),
+]);
+$resp = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+if ($resp === false || $status !== 200) sai(502, ['erro' => 'IA indisponível']);
+
+$j = json_decode($resp, true) ?: [];
+if (($j['stop_reason'] ?? '') === 'refusal') sai(200, ['resposta' => 'Essa eu prefiro deixar com um especialista da equipe. Quer continuar pelo WhatsApp?']);
+$texto = '';
+foreach ($j['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $texto .= $b['text'];
+$texto = trim($texto);
+if ($texto === '') sai(502, ['erro' => 'vazio']);
+sai(200, ['resposta' => $texto]);
