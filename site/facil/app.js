@@ -435,11 +435,11 @@
   /* Base de conhecimento local: usada quando o servidor de IA não está disponível */
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const KB = [
-    [/(autis|tea\b|espectro)/, 'Sim! Pessoas com autismo (TEA), em qualquer nível de suporte, têm direito à isenção de IPI e, na maioria dos estados, de ICMS e IPVA. Como geralmente são não condutoras, até 3 pessoas da família podem ser indicadas para dirigir. Precisa de laudo médico com o CID. Quer que um especialista analise o caso pelo WhatsApp?'],
+    [/(autis|tea\b|espectro)/, 'Sim! Pessoas com autismo (TEA), em qualquer nível de suporte, têm direito à isenção de IPI e, na maioria dos estados, de ICMS e IPVA. Se a pessoa não for dirigir, até 3 condutores podem ser indicados. Precisa de laudo médico com o CID. Quer que um especialista analise o caso pelo WhatsApp?'],
     [/(down|intelectual|mental)/, 'Pessoas com deficiência intelectual ou Síndrome de Down têm direito à compra com isenção como não condutoras: um familiar ou cuidador dirige. Vale IPI, ICMS e IPVA conforme o estado.'],
     [/(nao condutor|nao dirig|nao sabe dirigir|quem vai dirigir|crianca|idoso)/, 'Não condutor também tem direito! Crianças, idosos e pessoas que não dirigem podem comprar o carro com isenção. São indicados até 3 condutores autorizados.'],
     [/(document|papel|preciso levar|o que precisa)/, 'Em geral: RG e CPF da pessoa com deficiência (e do responsável, se for menor), comprovante de residência, laudo médico com CID, CNH (se for condutor) e comprovante de renda/capacidade de compra de quem paga. A lista exata depende do estado e a gente passa tudo certinho no WhatsApp.'],
-    [/(quanto tempo|demora|prazo|dias)/, 'Do laudo até a compra, costuma levar de 60 a 120 dias. O IPI sai primeiro (Receita Federal) e o ICMS na SEFAZ é a etapa mais longa, até 90 dias. Quem já tem laudo ganha tempo.'],
+    [/(quanto tempo|demora|prazo|dias)/, 'Do laudo até a compra, costuma levar de 60 a 120 dias. O IPI sai primeiro (Receita Federal) e o ICMS na SEFAZ costuma levar de 60 a 90 dias. No RN, o ICMS sai em 1 a 2 semanas. Quem já tem laudo ganha tempo.'],
     [/(usado|seminovo)/, 'IPI e ICMS valem só para carro 0km. A isenção de IPVA pode valer para usado, conforme as regras do seu estado.'],
     [/(renov|trocar de carro|de novo|quantos anos)/, 'Para PcD, a isenção de IPI pode ser usada novamente após 3 anos (antes eram 2 para quem comprou até 2022). Taxistas renovam a cada 2 anos. Ajudamos na renovação e na venda do carro antigo.'],
     [/(taxi|taxista)/, 'Taxistas com permissão ou autorização têm isenção de IPI e IOF na compra do 0km, e de ICMS/IPVA conforme o estado. A renovação pode ser feita a cada 2 anos.'],
