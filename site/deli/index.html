@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bless Deli · Cardápio interativo com pedido direto | Bless Tecnologia</title>
-<meta name="description" content="Bless Deli: cardápio interativo para docerias, restaurantes e lanchonetes, com fotos, produto em 3D, carrosséis e pedido direto no WhatsApp, sem comissão por pedido. Veja a demonstração.">
+<meta name="description" content="Bless Deli: cardápio interativo para docerias, restaurantes e lanchonetes, com fotos, produto em 3D, carrosséis e pedido direto no WhatsApp, sem comissão por pedido. A partir de R$ 97/mês. Veja a demonstração.">
 <link rel="canonical" href="https://blesstecnologia.com.br/deli">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bless Deli · O cardápio que dá fome e vende direto">
@@ -17,7 +17,7 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/space-grotesk-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Bless Deli","description":"Cardápio interativo para docerias, restaurantes e lanchonetes, com fotos, produto em 3D, carrosséis e pedido direto no WhatsApp, sem comissão por pedido.","brand":{"@type":"Organization","name":"Bless Tecnologia","url":"https://blesstecnologia.com.br/"},"url":"https://blesstecnologia.com.br/deli","image":"https://blesstecnologia.com.br/deli/img/og.jpg"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Bless Deli","description":"Cardápio interativo para docerias, restaurantes e lanchonetes, com fotos, produto em 3D, carrosséis e pedido direto no WhatsApp, sem comissão por pedido.","brand":{"@type":"Organization","name":"Bless Tecnologia","url":"https://blesstecnologia.com.br/"},"url":"https://blesstecnologia.com.br/deli","image":"https://blesstecnologia.com.br/deli/img/og.jpg","alternateName":"Bless Cardápio","offers":{"@type":"Offer","url":"https://blesstecnologia.com.br/deli#preco","priceCurrency":"BRL","price":"97.00","priceSpecification":{"@type":"UnitPriceSpecification","price":"97.00","priceCurrency":"BRL","unitText":"mês","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}},"description":"A partir de R$ 97/mês"}}</script>
 <style>
 @font-face{font-family:'Space Grotesk';font-weight:600;font-display:swap;src:url(/fonts/space-grotesk-latin-600.woff2) format('woff2')}
 @font-face{font-family:'Space Grotesk';font-weight:700;font-display:swap;src:url(/fonts/space-grotesk-latin-700.woff2) format('woff2')}
@@ -173,6 +173,24 @@ input[type=range]{width:100%;accent-color:var(--mint);height:28px}
 @media(max-width:700px){.cmp-row{grid-template-columns:1fr 1fr}.cmp-row>:first-child{grid-column:1/-1;padding-bottom:0}.cmp-row:first-child>:first-child{display:none}.cmp-row>*{padding:12px 16px}.cmp-row>:nth-child(2),.cmp-row>:nth-child(3){padding-bottom:16px}}
 .both{margin-top:18px;color:var(--muted);font-size:15.5px}
 
+/* preço */
+.price{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,72px);align-items:center}
+.plan{position:relative;border-radius:32px;padding:clamp(26px,3.4vw,44px);background:linear-gradient(160deg,#17171a,#101012);box-shadow:inset 0 0 0 1px rgba(47,237,191,.35),0 40px 80px -40px rgba(47,237,191,.35);overflow:hidden}
+.plan::before{content:'';position:absolute;right:-120px;top:-120px;width:320px;height:320px;background:radial-gradient(closest-side,rgba(122,92,255,.35),transparent);pointer-events:none}
+.plan-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.plan-hd b{font:700 24px/1.1 'Space Grotesk'}
+.plan-hd small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.plan-hd span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--mint);color:#04140f;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.amount{display:flex;align-items:baseline;gap:8px;margin:26px 0 6px;position:relative}
+.amount small{color:var(--muted);font-size:15px}
+.amount b{font:700 clamp(56px,7vw,84px)/1 'Space Grotesk';letter-spacing:-.04em}
+.amount em{font-style:normal;color:var(--muted);font-size:18px}
+.plan ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:10px;position:relative}
+.plan li{display:flex;gap:10px;font-size:15.5px}
+.plan li::before{content:'✓';color:var(--mint);font-weight:700}
+.plan .btn{width:100%;position:relative}
+.plan .fine{text-align:center;margin-top:12px}
+@media(max-width:860px){.price{grid-template-columns:1fr}}
 /* faq */
 .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,72px)}
 details{border-top:1px solid var(--line);padding:4px 0}
@@ -201,7 +219,7 @@ footer a{color:#fff}
 <header class="nav">
   <div class="wrap nav-in">
     <a class="logo" href="/" aria-label="Bless Tecnologia"><img src="/img/logo_branca.png" alt="Bless" width="120" height="30"><span>Deli</span></a>
-    <nav aria-label="Seções"><a href="#recursos">Recursos</a><a href="#demonstracao">Demonstração</a><a href="#como-funciona">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+    <nav aria-label="Seções"><a href="#recursos">Recursos</a><a href="#demonstracao">Demonstração</a><a href="#como-funciona">Como funciona</a><a href="#preco">Preço</a><a href="#perguntas">Perguntas</a></nav>
     <a class="btn pri" data-wa href="https://wa.me/5584988840328"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg><span>Quero o meu</span></a>
   </div>
 </header>
@@ -253,7 +271,7 @@ footer a{color:#fff}
           <div><small>Fica com você por mês</small><b id="r-month"></b></div>
           <div class="hl"><small>Fica com você em 12 meses</small><b id="r-year"></b></div>
         </div>
-        <p class="fine">Simulação. Ajuste a comissão para o plano do seu app.</p>
+        <p class="fine">Simulação. Ajuste a comissão para o plano do seu app. O Bless Deli custa a partir de R$ 97/mês, sem comissão.</p>
       </div>
     </div>
   </section>
@@ -313,6 +331,30 @@ footer a{color:#fff}
         <div class="cmp-row"><b>Promoções e preços</b><span class="no">Dentro das regras do app</span><span class="yes">Você decide</span></div>
       </div>
       <p class="both rv">Não precisa sair do iFood: ele continua trazendo clientes novos. O Bless Deli é para quem já te conhece pedir direto.</p>
+    </div>
+  </section>
+
+  <section class="band" id="preco" style="padding-top:0">
+    <div class="wrap price">
+      <div class="rv">
+        <span class="eyebrow">Preço</span>
+        <h2>Menos do que a comissão de <span class="s">alguns pedidos</span></h2>
+        <p class="lead">O Bless Deli é o Bless Cardápio: uma assinatura mensal, sem comissão sobre as suas vendas. Se o cardápio trouxer poucos pedidos diretos por mês, ele já se pagou.</p>
+      </div>
+      <div class="plan rv" style="--d:120ms">
+        <div class="plan-hd"><div><b>Bless Deli</b><small>Bless Cardápio</small></div><span>Sem comissão</span></div>
+        <div class="amount"><small>a partir de</small><b>R$ 97</b><em>/mês</em></div>
+        <ul>
+          <li>Cardápio interativo com a sua marca e as suas fotos</li>
+          <li>Seu produto carro-chefe em 3D</li>
+          <li>Mais pedidos em carrossel, busca e categorias</li>
+          <li>Carrinho com entrega, retirada e forma de pagamento</li>
+          <li>Pedido pronto no seu WhatsApp</li>
+          <li>Montado a partir do seu cardápio do iFood</li>
+        </ul>
+        <a class="btn pri" data-wa href="https://wa.me/5584988840328">Quero o meu Bless Deli</a>
+        <p class="fine">Assinatura mensal, sem fidelidade.</p>
+      </div>
     </div>
   </section>
 
