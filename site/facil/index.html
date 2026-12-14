@@ -3,17 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fácil Isenções e Assessoria · Carro 0km com isenção para PcD e táxi</title>
-<meta name="description" content="Assessoria para compra de veículos por pessoas com deficiência e taxistas, em todo o Brasil. Descubra seu direito, simule sua economia com IPI, ICMS, IPVA e IOF e fale com a equipe.">
-<meta name="robots" content="noindex,nofollow">
+<title>Isenção de IPI, ICMS e IPVA para PcD, autistas e taxistas | Fácil Isenções</title>
+<meta name="description" content="Assessoria completa para comprar carro 0km com isenção de IPI, ICMS e IPVA: pessoas com deficiência, autistas (TEA), não condutores e taxistas. Análise gratuita, simulador de economia e atendimento em todo o Brasil, com sede em Mossoró/RN.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://facilisencoes.vercel.app/">
+<link rel="icon" href="/facil/img/emblema.svg" type="image/svg+xml">
+<link rel="icon" href="/facil/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/facil/img/apple-touch-icon.png">
+<meta name="author" content="Fácil Isenções e Assessoria">
+<meta name="geo.region" content="BR-RN">
+<meta name="geo.placename" content="Mossoró">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Fácil Isenções e Assessoria">
+<meta property="og:url" content="https://facilisencoes.vercel.app/">
+<meta property="og:title" content="Fácil Isenções · Carro 0km com isenção de impostos para PcD, autistas e taxistas">
+<meta property="og:description" content="Descubra em 1 minuto se você tem direito à isenção de IPI, ICMS e IPVA e simule quanto economiza. Assessoria completa, de Mossoró/RN para todo o Brasil.">
+<meta property="og:image" content="https://facilisencoes.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fácil Isenções e Assessoria: carro 0km com isenção, sem complicação">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a1729">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230a1729'/%3E%3Cpath d='M30 26A34 34 0 0 1 84 46' fill='none' stroke='%231dd1cd' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M82 62A34 34 0 0 1 28 78' fill='none' stroke='%23ee6a53' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='32' r='6' fill='%23fff'/%3E%3Cpath d='M40 44v18h18l8 12' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
 <style>
 @font-face{font-family:'Nunito';font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-latin-var.woff2) format('woff2')}
 :root{
   --ink:#0a1729;--ink2:#14284a;--papel:#fbf8f1;--papel2:#f3efe4;
   --teal:#1dd1cd;--petro:#13aab9;--oceano:#166c91;--azul:#0b5084;
-  --coral:#ee6a53;--rosa:#c24c56;--zap:#25d366;
+  --coral:#ee6a53;--rosa:#e3184f;--zap:#25d366;
   --muted:#5a6578;--line:rgba(10,23,41,.12);
   --ease:cubic-bezier(.22,1,.36,1);
 }
@@ -55,7 +73,7 @@ button,input,select{font:inherit;color:inherit}
 .topo.sujo{box-shadow:0 1px 0 var(--line)}
 .topo .wrap{display:flex;align-items:center;gap:22px;height:76px}
 .marca{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:none}
-.marca svg{width:48px;height:48px;flex:none}
+.marca img{display:block;height:60px;width:auto}
 .marca b{display:block;font-weight:1000;font-size:30px;line-height:.85;letter-spacing:-.03em}
 .marca small{display:block;font-weight:700;font-size:11.5px;color:var(--rosa);letter-spacing:.01em;margin-top:3px}
 .menu{display:flex;gap:26px;margin-left:auto}
@@ -250,17 +268,27 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* ===== ENTREGAS ===== */
 .posts{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin-top:40px}
-.post{display:flex;flex-direction:column;background:#fff;border-radius:28px;padding:28px;color:var(--ink);text-decoration:none;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.post{display:flex;flex-direction:column;background:#fff;border-radius:28px;overflow:clip;color:var(--ink);text-decoration:none;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .post:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 26px 50px -30px rgba(10,23,41,.5)}
 .post:first-child{background:var(--coral);color:#fff}
 .post blockquote{margin:0 0 18px;font-size:19px;font-weight:700;line-height:1.45;flex:1}
 .post:first-child blockquote{font-size:23px}
+.post .foto{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#f3efe4}
+.post-txt{display:flex;flex-direction:column;flex:1;padding:24px 26px 26px}
 .post footer{display:flex;justify-content:space-between;font-size:14px;font-weight:700;opacity:.7}
 .ig{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;font-weight:700}
 .ig b{font-weight:1000;font-size:22px}
 
 /* ===== FAQ ===== */
 .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,5vw,70px)}
+.ceo{margin:34px 0 0;max-width:400px}
+.ceo-foto{position:relative;aspect-ratio:1;border-radius:50%;overflow:clip;background:radial-gradient(circle at 30% 25%,var(--teal),var(--petro) 45%,var(--oceano) 80%);display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 0 0 10px rgba(255,255,255,.18)}
+.ceo-foto img{position:relative;z-index:1;width:94%;height:auto;display:block;transition:transform .8s var(--ease)}
+.ceo:hover .ceo-foto img{transform:translateY(-6px) scale(1.02)}
+.ceo figcaption{margin-top:16px;display:grid;gap:2px}
+.ceo figcaption b{font-size:20px;font-weight:900}
+.ceo figcaption span{color:var(--muted);font-weight:700}
+.ceo figcaption .btn{justify-self:start;margin-top:14px}
 .faq details{border-bottom:2px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:900;font-size:19px;line-height:1.3}
 .faq summary::-webkit-details-marker{display:none}
@@ -284,17 +312,20 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .rodape a{color:#dfe5ef;text-decoration:none}
 .rodape a:hover{color:var(--teal)}
 .rodape ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rodape .credito{grid-column:1/-1;margin:0;font-weight:700;color:#dfe5ef}
+.rodape .credito span{color:var(--coral)}
+.rodape .credito a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .rodape .legal{grid-column:1/-1;border-top:1px solid #1d2c47;padding-top:20px;font-size:13px;color:#7d889e;font-weight:500}
 
 /* ===== CHAT ===== */
 .fab{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:7px 20px 7px 7px;background:var(--ink);color:#fff;font-weight:800;font-size:15.5px;box-shadow:0 18px 40px -14px rgba(10,23,41,.6);cursor:pointer;transition:transform .4s var(--ease);opacity:0;animation:aparece .8s 2.6s var(--ease) forwards}
 .fab:hover{transform:translateY(-3px)}
-.fab svg{width:44px;height:44px;flex:none}
+.fab img{width:44px;height:44px;flex:none;display:block}
 .chat{position:fixed;right:20px;bottom:20px;z-index:90;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100dvh - 40px));background:#fff;border-radius:28px;box-shadow:0 40px 90px -24px rgba(10,23,41,.5);display:flex;flex-direction:column;overflow:clip;transform-origin:bottom right;transition:transform .5s var(--ease),opacity .3s,visibility .5s}
 .chat[hidden]{transform:scale(.7) translateY(30px);opacity:0;pointer-events:none;visibility:hidden}
 .chat-top{background:var(--ink);color:#fff;padding:14px 14px 10px 16px}
 .chat-top .l1{display:flex;align-items:center;gap:10px}
-.chat-top .l1 > svg{width:40px;height:40px;flex:none}
+.chat-top .l1 > img{width:40px;height:40px;flex:none;display:block}
 .chat-top b{display:block;font-weight:900;font-size:16px}
 .chat-top small{display:block;color:#aeb8c9;font-size:13px;font-weight:600}
 .chat-top .fechar{margin-left:auto;background:rgba(255,255,255,.1);border:0;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;transition:background .3s}
@@ -351,7 +382,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .topo .wrap{gap:10px}
   .topo .btn-zap span,.topo .ia-toggle .txt{display:none}
   .topo .btn{padding:10px}
-  .marca svg{width:42px;height:42px}
+  .marca img{height:50px}
   .marca b{font-size:26px}
   .fab .txt{display:none}
   .fab{padding:7px}
@@ -363,21 +394,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .rv,.mascara > span{opacity:1;transform:none}
 }
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["ProfessionalService", "LocalBusiness"], "@id": "https://facilisencoes.vercel.app/#empresa", "name": "Fácil Isenções e Assessoria", "alternateName": ["Fácil Isenções", "MA Isenções"], "description": "Assessoria para compra de veículos 0km com isenção de IPI, ICMS e IPVA para pessoas com deficiência, autistas (TEA), não condutores e taxistas.", "url": "https://facilisencoes.vercel.app/", "logo": "https://facilisencoes.vercel.app/img/logo-cor.svg", "image": "https://facilisencoes.vercel.app/og.jpg", "telephone": "+55-84-98748-3487", "address": {"@type": "PostalAddress", "addressLocality": "Mossoró", "addressRegion": "RN", "addressCountry": "BR"}, "areaServed": {"@type": "Country", "name": "Brasil"}, "priceRange": "Análise gratuita", "sameAs": ["https://www.instagram.com/facilisencoes/"], "founder": {"@id": "https://facilisencoes.vercel.app/#alexandre"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+55-84-98748-3487", "contactType": "customer service", "availableLanguage": "Portuguese", "url": "https://wa.me/5584987483487"}, "knowsAbout": ["Isenção de IPI", "Isenção de ICMS", "Isenção de IPVA", "Isenção de IOF", "Carro PcD", "Isenção para autistas", "Isenção para taxistas", "SISEN"], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Serviços", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Assessoria de isenção para pessoas com deficiência e autistas (PcD/TEA)"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Assessoria de isenção para taxistas"}}, {"@type": "Offer", "price": "0", "priceCurrency": "BRL", "itemOffered": {"@type": "Service", "name": "Análise gratuita de direito à isenção"}}]}}, {"@type": "Person", "@id": "https://facilisencoes.vercel.app/#alexandre", "name": "Alexandre Tavares", "jobTitle": "CEO", "image": "https://facilisencoes.vercel.app/img/alexandre.webp", "worksFor": {"@id": "https://facilisencoes.vercel.app/#empresa"}}, {"@type": "WebSite", "@id": "https://facilisencoes.vercel.app/#site", "url": "https://facilisencoes.vercel.app/", "name": "Fácil Isenções", "inLanguage": "pt-BR", "publisher": {"@id": "https://facilisencoes.vercel.app/#empresa"}}, {"@type": "FAQPage", "@id": "https://facilisencoes.vercel.app/#duvidas", "mainEntity": [{"@type": "Question", "name": "Quem não dirige também tem direito?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Pessoas com deficiência que não dirigem, como crianças com autismo ou idosos, podem comprar o carro com isenção. Até 3 condutores podem ser indicados para dirigir para elas."}}, {"@type": "Question", "name": "Qual o valor máximo do carro?", "acceptedAnswer": {"@type": "Answer", "text": "Para o IPI, o teto atual é de R$ 200 mil. O ICMS é isento em carros até R$ 70 mil e parcialmente até R$ 120 mil. O IPVA segue o limite de cada estado. Confirmamos tudo na análise."}}, {"@type": "Question", "name": "Quanto tempo demora?", "acceptedAnswer": {"@type": "Answer", "text": "Depende do estado e da fase em que você está. Em média, de 60 a 120 dias do laudo até a compra. O IPI costuma sair primeiro; o ICMS é a etapa mais longa."}}, {"@type": "Question", "name": "Vale para carro usado?", "acceptedAnswer": {"@type": "Answer", "text": "IPI e ICMS valem só para carro 0km. A isenção de IPVA pode valer para usado, conforme as regras do seu estado."}}, {"@type": "Question", "name": "De quanto em quanto tempo posso trocar de carro?", "acceptedAnswer": {"@type": "Answer", "text": "Para pessoa com deficiência, a isenção de IPI pode ser usada de novo após 3 anos (2 anos para quem comprou até 2022). Taxistas trocam a cada 2 anos."}}, {"@type": "Question", "name": "Quem tem direito à isenção de impostos na compra do carro?", "acceptedAnswer": {"@type": "Answer", "text": "Pessoas com deficiência física, visual, auditiva ou intelectual, pessoas com autismo (TEA), condutoras ou não, e taxistas com permissão ativa. A deficiência é comprovada por laudo médico; o taxista, pela licença da prefeitura."}}, {"@type": "Question", "name": "Quais documentos preciso para começar?", "acceptedAnswer": {"@type": "Answer", "text": "Para a análise gratuita, nenhum: basta responder o questionário deste site. Depois, pedimos documentos pessoais, comprovante de residência e laudo médico (ou licença de táxi). A gente diz exatamente o que falta em cada etapa."}}, {"@type": "Question", "name": "Quanto dá para economizar com a isenção?", "acceptedAnswer": {"@type": "Answer", "text": "Somando IPI, ICMS, IPVA e IOF, a economia costuma ficar entre 15% e 30% do valor do carro, dependendo do modelo, do motor e do estado. Use o simulador desta página para ver uma estimativa para o seu caso."}}, {"@type": "Question", "name": "Quanto custa a assessoria?", "acceptedAnswer": {"@type": "Answer", "text": "A análise inicial é gratuita. Depois dela você recebe o valor dos honorários, antes de começar."}}, {"@type": "Question", "name": "Vocês atendem na minha cidade?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. A sede é em Mossoró/RN e atendemos todo o Brasil pelo WhatsApp."}}]}, {"@type": "HowTo", "name": "Como comprar carro 0km com isenção de impostos", "step": [{"@type": "HowToStep", "position": 1, "name": "Análise gratuita"}, {"@type": "HowToStep", "position": 2, "name": "Laudo médico"}, {"@type": "HowToStep", "position": 3, "name": "DETRAN"}, {"@type": "HowToStep", "position": 4, "name": "IPI na Receita Federal (SISEN)"}, {"@type": "HowToStep", "position": 5, "name": "ICMS na SEFAZ"}, {"@type": "HowToStep", "position": 6, "name": "Compra do carro e IPVA"}]}]}</script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="emblema" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="49" fill="#0a1729"/>
-    <path d="M27 24A36 36 0 0 1 86 46" fill="none" stroke="#1dd1cd" stroke-width="7" stroke-linecap="round"/>
-    <path d="M34 26A28 28 0 0 1 78 46" fill="none" stroke="#13aab9" stroke-width="6" stroke-linecap="round"/>
-    <path d="M42 32A20 20 0 0 1 70 46" fill="none" stroke="#166c91" stroke-width="5" stroke-linecap="round"/>
-    <path d="M85 60A36 36 0 0 1 24 78" fill="none" stroke="#ee6a53" stroke-width="7" stroke-linecap="round"/>
-    <path d="M77 60A28 28 0 0 1 32 72" fill="none" stroke="#c24c56" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="34" cy="31" r="6.5" fill="#fff"/>
-    <path d="M34 44v17h19l8 13" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M34 50h13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-  </symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></symbol>
   <symbol id="i-env" viewBox="0 0 24 24"><path fill="currentColor" d="M3 20.5 22 12 3 3.5 3 10l13 2-13 2z"/></symbol>
 </svg>
@@ -385,8 +406,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <header class="topo" id="topo">
   <div class="wrap">
     <a class="marca" href="#inicio" aria-label="Fácil Isenções e Assessoria, início">
-      <svg aria-hidden="true"><use href="#emblema"/></svg>
-      <span><b>fácil</b><small>isenções e assessoria</small></span>
+      <img src="/facil/img/logo-cor.svg" alt="Fácil Isenções e Assessoria" width="140" height="57">
     </a>
     <nav class="menu" aria-label="Seções">
       <a href="#simulador">Simulador</a>
@@ -685,16 +705,19 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <p class="lead rv" style="--i:1">Algumas histórias que contamos no nosso Instagram.</p>
     <div class="posts">
       <a class="post rv" href="https://www.instagram.com/p/Dd4YgPjiaKI/" target="_blank" rel="noopener">
-        <blockquote>Hoje não entregamos apenas um carro 0km, entregamos um sonho realizado. Um dia muito especial para essa família.</blockquote>
-        <footer><span>@facilisencoes</span><span>set. 2026</span></footer>
+        <img class="foto" src="/facil/img/ig/Dd4YgPjiaKI.jpg" alt="Entrega de carro 0km comprado com isenção PcD, família reunida na concessionária" width="1080" height="1080" loading="lazy" decoding="async">
+        <div class="post-txt"><blockquote>Hoje não entregamos apenas um carro 0km, entregamos um sonho realizado. Um dia muito especial para essa família.</blockquote>
+        <footer><span>@facilisencoes</span><span>set. 2026</span></footer></div>
       </a>
       <a class="post rv" style="--i:1" href="https://www.instagram.com/p/Dec7WPmgKZ-/" target="_blank" rel="noopener">
-        <blockquote>Mais um sonho realizado, com direito a um momento muito especial! Hoje foi dia de celebrar uma conquista.</blockquote>
-        <footer><span>@facilisencoes</span><span>out. 2026</span></footer>
+        <img class="foto" src="/facil/img/ig/Dec7WPmgKZ-.jpg" alt="Cliente recebendo as chaves de um Hyundai 0km comprado na modalidade PcD" width="1080" height="1080" loading="lazy" decoding="async">
+        <div class="post-txt"><blockquote>Mais um sonho realizado, com direito a um momento muito especial! Hoje foi dia de celebrar uma conquista.</blockquote>
+        <footer><span>@facilisencoes</span><span>out. 2026</span></footer></div>
       </a>
       <a class="post rv" style="--i:2" href="https://www.instagram.com/p/DYSp-1nKblh/" target="_blank" rel="noopener">
-        <blockquote>Hoje é dia de desmistificar alguns mitos e verdades sobre isenções para pessoas com TEA.</blockquote>
-        <footer><span>@facilisencoes</span><span>mai. 2026</span></footer>
+        <img class="foto" src="/facil/img/ig/DYSp-1nKblh.jpg" alt="Vídeo sobre mitos e verdades da isenção para pessoas com autismo (TEA)" width="1080" height="1080" loading="lazy" decoding="async">
+        <div class="post-txt"><blockquote>Hoje é dia de desmistificar alguns mitos e verdades sobre isenções para pessoas com TEA.</blockquote>
+        <footer><span>@facilisencoes</span><span>mai. 2026</span></footer></div>
       </a>
     </div>
     <div class="ig rv">
@@ -711,6 +734,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <span class="rotulo">Dúvidas</span>
       <h2 id="h-faq">As perguntas que mais recebemos</h2>
       <p class="lead">Não achou a sua? Pergunte no chat ou chame a equipe no WhatsApp.</p>
+      <figure class="ceo">
+        <div class="ceo-foto"><img src="/facil/img/alexandre.webp" alt="Alexandre Tavares, CEO da Fácil Isenções, sorrindo e apontando com a camisa da empresa" width="720" height="712" loading="lazy" decoding="async"></div>
+        <figcaption><b>Alexandre Tavares</b><span>CEO da Fácil Isenções e Assessoria</span>
+          <a class="btn btn-zap" data-zap href="#" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Tirar dúvida no WhatsApp</a></figcaption>
+      </figure>
     </div>
     <div class="faq rv" style="--i:1">
       <details><summary>Quem não dirige também tem direito?</summary><div class="resp"><p>Sim. Pessoas com deficiência que não dirigem, como crianças com autismo ou idosos, podem comprar o carro com isenção. Até 3 condutores podem ser indicados para dirigir para elas.</p></div></details>
@@ -718,6 +746,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <details><summary>Quanto tempo demora?</summary><div class="resp"><p>Depende do estado e da fase em que você está. Em média, de 60 a 120 dias do laudo até a compra. O IPI costuma sair primeiro; o ICMS é a etapa mais longa.</p></div></details>
       <details><summary>Vale para carro usado?</summary><div class="resp"><p>IPI e ICMS valem só para carro 0km. A isenção de IPVA pode valer para usado, conforme as regras do seu estado.</p></div></details>
       <details><summary>De quanto em quanto tempo posso trocar de carro?</summary><div class="resp"><p>Para pessoa com deficiência, a isenção de IPI pode ser usada de novo após 3 anos (2 anos para quem comprou até 2022). Taxistas trocam a cada 2 anos.</p></div></details>
+      <details><summary>Quem tem direito à isenção de impostos na compra do carro?</summary><div class="resp"><p>Pessoas com deficiência física, visual, auditiva ou intelectual, pessoas com autismo (TEA), condutoras ou não, e taxistas com permissão ativa. A deficiência é comprovada por laudo médico; o taxista, pela licença da prefeitura.</p></div></details>
+      <details><summary>Quais documentos preciso para começar?</summary><div class="resp"><p>Para a análise gratuita, nenhum: basta responder o questionário deste site. Depois, pedimos documentos pessoais, comprovante de residência e laudo médico (ou licença de táxi). A gente diz exatamente o que falta em cada etapa.</p></div></details>
+      <details><summary>Quanto dá para economizar com a isenção?</summary><div class="resp"><p>Somando IPI, ICMS, IPVA e IOF, a economia costuma ficar entre 15% e 30% do valor do carro, dependendo do modelo, do motor e do estado. Use o simulador desta página para ver uma estimativa para o seu caso.</p></div></details>
       <details><summary>Quanto custa a assessoria?</summary><div class="resp"><p>A análise inicial é gratuita. Depois dela você recebe o valor dos honorários, antes de começar.</p></div></details>
       <details><summary>Vocês atendem na minha cidade?</summary><div class="resp"><p>Sim. A sede é em Mossoró/RN e atendemos todo o Brasil pelo WhatsApp.</p></div></details>
     </div>
@@ -742,7 +773,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <footer class="rodape">
   <div class="wrap">
     <div>
-      <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#emblema"/></svg><span><b>fácil</b><small>isenções e assessoria</small></span></a>
+      <a class="marca" href="#inicio" aria-label="Fácil Isenções e Assessoria, início"><img src="/facil/img/logo-branco.svg" alt="Fácil Isenções e Assessoria" width="172" height="70" loading="lazy"></a>
       <p style="margin-top:16px;max-width:38ch">Assessoria para compra de veículos por pessoas com deficiência e taxistas. Mossoró/RN, atendendo todo o Brasil.</p>
     </div>
     <div>
@@ -762,20 +793,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
         <li><a href="#duvidas">Dúvidas</a></li>
       </ul>
     </div>
+    <p class="credito">Criado com <span aria-label="amor">❤︎</span> pela <a href="https://blesstecnologia.com" target="_blank" rel="noopener">Bless</a></p>
     <p class="legal">© 2026 Fácil Isenções e Assessoria. As informações deste site são orientações gerais e não substituem a análise do seu caso. Os valores do simulador são estimativas e dependem do modelo do veículo e das regras do seu estado.</p>
   </div>
 </footer>
 
 <!-- CHAT -->
 <button class="fab" id="fab" type="button" aria-controls="chat" aria-expanded="false">
-  <svg aria-hidden="true"><use href="#emblema"/></svg>
+  <img src="/facil/img/emblema.svg" alt="" width="44" height="44">
   <span class="txt">Fale com a gente</span>
 </button>
 
 <section class="chat" id="chat" hidden role="dialog" aria-label="Atendimento Fácil Isenções">
   <div class="chat-top">
     <div class="l1">
-      <svg aria-hidden="true"><use href="#emblema"/></svg>
+      <img src="/facil/img/emblema.svg" alt="" width="44" height="44">
       <span><b id="chat-nome">Assistente Fácil</b><small id="chat-status">Responde na hora</small></span>
       <button class="fechar" id="chat-fechar" type="button" aria-label="Fechar atendimento">✕</button>
     </div>

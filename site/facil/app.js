@@ -475,4 +475,10 @@
     });
     hero.addEventListener('pointerleave', () => { aneis.style.transform = ''; });
   }
+
+  /* fotos dos posts: se a imagem não existir, o card fica só com o texto */
+  $$('.post .foto').forEach((img) => {
+    const semFoto = () => { img.closest('.post').classList.add('sem-foto'); img.hidden = true; };
+    if (img.complete && !img.naturalWidth) semFoto(); else img.addEventListener('error', semFoto);
+  });
 })();
