@@ -8,4 +8,11 @@
     <image:image><image:loc>https://blesstecnologia.com.br/og.jpg</image:loc></image:image>
     <image:image><image:loc>https://blesstecnologia.com.br/img/cut-retrato-web.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://blesstecnologia.com.br/deli</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://blesstecnologia.com.br/deli/img/og.jpg</image:loc></image:image>
+  </url>
 </urlset>

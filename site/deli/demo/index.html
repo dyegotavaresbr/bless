@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PN Doceria · Cardápio</title>
+<title>Demo Bless Deli · PN Doceria</title>
 <meta name="description" content="Cardápio da PN Doceria em Mossoró: bolos vulcão, brownies, copos da felicidade, afogadinhos e bolos no pote. Peça direto pelo site.">
 <meta name="claude:search" content="Protótipo de cardápio interativo da PN Doceria (Mossoró/RN) feito pela Bless Tecnologia a partir do cardápio de delivery da loja: bolo vulcão em 3D com troca de sabor, carrossel 3D dos mais pedidos, categorias com busca, detalhe do produto, carrinho e pedido direto pelo WhatsApp com entrega ou retirada e forma de pagamento. Estilo creme, rosa e chocolate.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fff4ee">
-<link rel="icon" href="/pndoceria/img/logo.png">
+<link rel="icon" href="/deli/demo/img/logo.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-var.woff2) format('woff2')}
@@ -31,6 +31,14 @@ img{display:block;max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* faixa de demonstração */
+.demo-rib{display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 16px;background:#0a0a0a;color:#e8e8ee;font-size:13px;text-decoration:none;text-align:center}
+.demo-rib b{color:#2fedbf}
+.demo-rib em{font-style:normal;font-weight:700;color:#0a0a0a;background:#2fedbf;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.demo-rib span{flex:0 1 auto}.demo-rib em{flex:none}
+@media(max-width:560px){.demo-rib{font-size:12px;justify-content:space-between;text-align:left}.demo-rib em{padding:5px 10px}}
+.done pre{white-space:pre-wrap;text-align:left;font:13px/1.5 Inter,sans-serif;background:#fff;border-radius:16px;padding:14px 16px;max-width:360px;width:100%;max-height:38vh;overflow:auto;margin:0;box-shadow:inset 0 0 0 1px var(--line)}
+.done pre[hidden]{display:none}
 /* topo */
 .top{position:sticky;top:0;z-index:40;background:color-mix(in oklab,var(--cream) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
 .top-in{display:flex;align-items:center;gap:14px;height:64px}
@@ -256,9 +264,10 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
 </head>
 <body>
 
+<a class="demo-rib" href="/deli"><span><b>Demonstração</b> do Bless Deli com o cardápio da PN Doceria</span><em>Quero um assim →</em></a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#"><img src="/pndoceria/img/logo.png" alt="" width="42" height="42"><span><b>PN Doceria</b><small>Doces feitos com amor · Mossoró</small></span></a>
+    <a class="brand" href="#"><img src="/deli/demo/img/logo.png" alt="" width="42" height="42"><span><b>PN Doceria</b><small>Doces feitos com amor · Mossoró</small></span></a>
     <span class="status" data-status>Aberto agora</span>
     <button class="cart-btn" id="cart-btn" aria-label="Abrir carrinho">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -286,7 +295,7 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
       </div>
       <div class="stage">
         <div id="cake3d" aria-label="Bolo vulcão em 3D. Arraste para girar." role="img"></div>
-        <img class="fallback" src="/pndoceria/img/vulcao-ninho-morango.webp" alt="Bolo Vulcão Ninho com Morango e Nutella" width="640" height="640">
+        <img class="fallback" src="/deli/demo/img/vulcao-ninho-morango.webp" alt="Bolo Vulcão Ninho com Morango e Nutella" width="640" height="640">
         <span class="hint">Arraste para girar ↻</span>
         <div class="pick">
           <div class="pick-info" id="hero-pick"><small>Bolo Vulcão 1kg</small><b id="hero-name">Ninho com Morango e Nutella</b></div>
@@ -340,9 +349,9 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
   <div class="wrap foot-grid">
     <div><h2>PN Doceria</h2><p>Doces feitos com amor em Mossoró. Bolos, brownies e sobremesas para o dia a dia e para comemorar.</p></div>
     <div><h3>Loja</h3><p>Rua Francisco Hipólito, 946<br>Abolição · Mossoró/RN<br>Todos os dias, das 10h às 18h</p></div>
-    <div><h3>Fale com a gente</h3><p><a href="https://wa.me/5584996555447" rel="noopener">WhatsApp (84) 99655-5447</a></p></div>
+    <div><h3>Gostou?</h3><p>Este cardápio é uma demonstração do <a href="/deli">Bless Deli</a>. Fazemos um igual para a sua loja.</p></div>
   </div>
-  <div class="wrap"><small>© <span id="y"></span> PN Doceria · Protótipo de cardápio feito pela <a href="/">Bless Tecnologia</a></small></div>
+  <div class="wrap"><small>© <span id="y"></span> PN Doceria · Demonstração do <a href="/deli">Bless Deli</a>, da Bless Tecnologia</small></div>
 </footer>
 
 <button class="cart-bar" id="bar" aria-label="Ver carrinho"><span id="bar-n">0 itens</span><b id="bar-t">R$ 0,00</b><em>Ver carrinho</em></button>
@@ -352,7 +361,7 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
   <div class="panel">
     <button class="x" data-close aria-label="Fechar">✕</button>
     <div class="sheet-bd">
-      <img id="s-img" src="/pndoceria/img/logo.png" alt="" width="560" height="460">
+      <img id="s-img" src="/deli/demo/img/logo.png" alt="" width="560" height="460">
       <div class="s-in">
         <span class="pill" id="s-tag" hidden></span>
         <h2 id="s-name"></h2>
@@ -410,13 +419,14 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
     <div class="done" id="done" hidden>
       <div class="ok">✓</div>
       <h2>Pedido montado!</h2>
-      <p>Abrimos o WhatsApp da PN Doceria com o seu pedido. É só tocar em enviar. Se não abriu, <a href="#" target="_blank" rel="noopener">toque aqui</a>.</p>
+      <p id="done-p">Abrimos o WhatsApp da PN Doceria com o seu pedido. É só tocar em enviar. Se não abriu, <a href="#" target="_blank" rel="noopener">toque aqui</a>.</p>
+      <pre id="done-msg" hidden></pre>
       <button class="btn sec" id="done-new">Fazer outro pedido</button>
     </div>
   </div>
 </dialog>
 
-<script src="/pndoceria/app.js" defer></script>
-<script type="module" src="/pndoceria/cake3d.js"></script>
+<script src="/deli/demo/app.js" defer></script>
+<script type="module" src="/deli/demo/cake3d.js"></script>
 </body>
 </html>

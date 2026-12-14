@@ -2,6 +2,7 @@
 'use strict';
 const WA = '5584996555447';
 const MIN = 20;
+const DEMO = location.pathname.startsWith('/deli/');
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -65,7 +66,7 @@ const ITEMS = [
   { id: 'agua', c: 'bebidas', n: 'Água mineral', p: 2.5, d: 'Garrafinha sem gás.' }
 ];
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const src = i => i.img ? `/pndoceria/img/${i.img}.webp` : '/pndoceria/img/logo.png';
+const src = i => i.img ? `/deli/demo/img/${i.img}.webp` : '/deli/demo/img/logo.png';
 
 /* ---------- aberto / fechado (horário de Mossoró) ---------- */
 function status() {
@@ -333,6 +334,12 @@ form.addEventListener('submit', e => {
   L.push(`*Nome:* ${f.nome}`);
   const url = `https://wa.me/${WA}?text=${encodeURIComponent(L.join('\n'))}`;
   $('#done').hidden = false;
+  if (DEMO) {
+    $('#done-p').innerHTML = 'Na loja de verdade, esta mensagem abre pronta no WhatsApp do estabelecimento. Nesta demonstração, ela não é enviada. <a href="/deli">Quero um cardápio assim</a>.';
+    $('#done-msg').textContent = L.join('\n');
+    $('#done-msg').hidden = false;
+    return;
+  }
   $('#done a').href = url;
   window.open(url, '_blank', 'noopener');
 });
