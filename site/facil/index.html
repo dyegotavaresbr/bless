@@ -273,7 +273,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .post:first-child{background:var(--coral);color:#fff}
 .post blockquote{margin:0 0 18px;font-size:19px;font-weight:700;line-height:1.45;flex:1}
 .post:first-child blockquote{font-size:23px}
-.post .foto{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#f3efe4}
+.post .foto{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 45%;background:#f3efe4}
+.post.sem-foto{background:var(--ink);color:#fff}
+.post.sem-foto .post-txt{padding:34px 30px 28px;justify-content:space-between}
+.post.sem-foto blockquote{font-size:26px;line-height:1.3;flex:none}
+.post.sem-foto blockquote::before{content:"";display:block;width:58px;height:58px;border-radius:50%;margin-bottom:26px;background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8 5v14l11-7z'/%3E%3C/svg%3E") 55% 50%/26px no-repeat}
+.post.sem-foto footer{opacity:.8}
+.faq-grid > div:first-child{position:sticky;top:110px;align-self:start}
 .post-txt{display:flex;flex-direction:column;flex:1;padding:24px 26px 26px}
 .post footer{display:flex;justify-content:space-between;font-size:14px;font-weight:700;opacity:.7}
 .ig{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;font-weight:700}
@@ -281,14 +287,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* ===== FAQ ===== */
 .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,5vw,70px)}
-.ceo{margin:34px 0 0;max-width:400px}
-.ceo-foto{position:relative;aspect-ratio:1;border-radius:50%;overflow:clip;background:radial-gradient(circle at 30% 25%,var(--teal),var(--petro) 45%,var(--oceano) 80%);display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 0 0 10px rgba(255,255,255,.18)}
-.ceo-foto img{position:relative;z-index:1;width:94%;height:auto;display:block;transition:transform .8s var(--ease)}
-.ceo:hover .ceo-foto img{transform:translateY(-6px) scale(1.02)}
-.ceo figcaption{margin-top:16px;display:grid;gap:2px}
-.ceo figcaption b{font-size:20px;font-weight:900}
-.ceo figcaption span{color:var(--muted);font-weight:700}
-.ceo figcaption .btn{justify-self:start;margin-top:14px}
 .faq details{border-bottom:2px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:900;font-size:19px;line-height:1.3}
 .faq summary::-webkit-details-marker{display:none}
@@ -302,7 +300,19 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .final .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
 .final h2{font-size:clamp(34px,4.8vw,60px)}
 .final .lead{color:#d2e6ef}
-.final .acoes-f{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.final{padding-bottom:0}
+.final .wrap{align-items:end}
+.final-txt{padding-bottom:clamp(56px,8vw,110px)}
+.final .acoes-f{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ceo{position:relative;margin:0;justify-self:end;width:min(100%,460px)}
+.ceo-foto{position:relative;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}
+.ceo-foto::before{content:"";position:absolute;left:6%;right:6%;bottom:0;aspect-ratio:1;border-radius:50% 50% 0 0/50% 50% 0 0;background:radial-gradient(circle at 30% 25%,var(--teal),var(--petro) 55%,#0e8aa0)}
+.ceo-foto::after{content:"";position:absolute;left:-2%;right:-2%;bottom:0;aspect-ratio:1;border-radius:50%;border:16px solid var(--coral);border-color:var(--coral) var(--coral) transparent transparent;rotate:-25deg;opacity:.9;pointer-events:none}
+.ceo-foto img{position:relative;z-index:1;width:100%;height:auto;display:block;transition:transform .8s var(--ease)}
+.ceo:hover .ceo-foto img{transform:translateY(-6px)}
+.ceo figcaption{position:absolute;z-index:2;left:0;bottom:28px;background:#fff;color:var(--ink);border-radius:18px;padding:12px 18px;box-shadow:0 18px 40px -18px rgba(10,23,41,.6);display:grid;gap:1px}
+.ceo figcaption b{font-size:17px;font-weight:900}
+.ceo figcaption span{color:var(--muted);font-weight:700;font-size:13.5px}
 .final .deco{position:absolute;left:-140px;bottom:-260px;width:520px;height:520px;border-radius:50%;border:40px solid var(--teal);border-color:var(--teal) transparent transparent var(--teal);opacity:.35}
 
 .rodape{background:var(--ink);color:#aeb8c9;font-size:15px;padding:56px 0 120px;font-weight:600}
@@ -363,6 +373,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .vis .mascara > span{transform:none}
 
 @media (max-width:980px){
+  .faq-grid > div:first-child{position:static}
   .hero .wrap,.sim-grid,.direito,.porque,.faq-grid,.final .wrap{grid-template-columns:1fr}
   .hero .wrap{min-height:0}
   .hero-txt{padding-bottom:0}
@@ -373,7 +384,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .etapas{grid-template-columns:repeat(3,1fr);row-gap:34px}
   .trilha-linha{display:none}
   .posts{grid-template-columns:1fr}
-  .final .acoes-f{justify-content:flex-start}
+  .final-txt{padding-bottom:20px}
+  .ceo{justify-self:center;width:min(100%,360px)}
   .rodape .wrap{grid-template-columns:1fr 1fr}
 }
 @media (max-width:620px){
@@ -734,11 +746,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <span class="rotulo">Dúvidas</span>
       <h2 id="h-faq">As perguntas que mais recebemos</h2>
       <p class="lead">Não achou a sua? Pergunte no chat ou chame a equipe no WhatsApp.</p>
-      <figure class="ceo">
-        <div class="ceo-foto"><img src="/facil/img/alexandre.webp" alt="Alexandre Tavares, CEO da Fácil Isenções, sorrindo e apontando com a camisa da empresa" width="720" height="712" loading="lazy" decoding="async"></div>
-        <figcaption><b>Alexandre Tavares</b><span>CEO da Fácil Isenções e Assessoria</span>
-          <a class="btn btn-zap" data-zap href="#" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Tirar dúvida no WhatsApp</a></figcaption>
-      </figure>
     </div>
     <div class="faq rv" style="--i:1">
       <details><summary>Quem não dirige também tem direito?</summary><div class="resp"><p>Sim. Pessoas com deficiência que não dirigem, como crianças com autismo ou idosos, podem comprar o carro com isenção. Até 3 condutores podem ser indicados para dirigir para elas.</p></div></details>
@@ -758,14 +765,20 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <section class="band final" aria-labelledby="h-final">
   <span class="deco" aria-hidden="true"></span>
   <div class="wrap">
-    <div class="rv">
-      <h2 id="h-final">Seu direito não pode ficar na gaveta.</h2>
-      <p class="lead">A análise é gratuita e leva poucos minutos.</p>
+    <div class="final-txt">
+      <div class="rv">
+        <h2 id="h-final">Seu direito não pode ficar na gaveta.</h2>
+        <p class="lead">A análise é gratuita e leva poucos minutos.</p>
+      </div>
+      <div class="acoes-f rv" style="--i:1">
+        <a class="btn btn-claro" href="#funil" data-volta-funil>Fazer minha análise <span class="seta">→</span></a>
+        <a class="btn btn-zap" data-zap href="#" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a>
+      </div>
     </div>
-    <div class="acoes-f rv" style="--i:1">
-      <a class="btn btn-claro" href="#funil" data-volta-funil>Fazer minha análise <span class="seta">→</span></a>
-      <a class="btn btn-zap" data-zap href="#" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>WhatsApp</a>
-    </div>
+    <figure class="ceo rv" style="--i:2">
+      <div class="ceo-foto"><img src="/facil/img/alexandre.webp" alt="Alexandre Tavares, CEO da Fácil Isenções, sorrindo e apontando com a camisa da empresa" width="720" height="712" loading="lazy" decoding="async"></div>
+      <figcaption><b>Alexandre Tavares</b><span>CEO da Fácil Isenções e Assessoria</span></figcaption>
+    </figure>
   </div>
 </section>
 </main>
