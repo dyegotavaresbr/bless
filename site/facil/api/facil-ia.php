@@ -1,6 +1,7 @@
 <?php
 // Atendimento por IA da Fácil Isenções (Hostinger, PHP).
 // A chave fica em privado/chave-ia.php (pasta bloqueada para a web).
+// Chave AIza... = Google Gemini (gratuito); sk-ant-... = Anthropic.
 // Sem chave, responde 503 e o site usa a base de respostas local.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -9,7 +10,7 @@ function sai($codigo, $dados) { http_response_code($codigo); echo json_encode($d
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') sai(405, ['erro' => 'método']);
 
-$chave = getenv('ANTHROPIC_API_KEY');
+$chave = getenv('GEMINI_API_KEY') ?: getenv('ANTHROPIC_API_KEY');
 if (!$chave) {
   $arquivo = __DIR__ . '/../privado/chave-ia.php';
   $chave = is_file($arquivo) ? trim((string) (include $arquivo)) : '';
@@ -61,35 +62,60 @@ if (isset($corpo['contexto']) && is_array($corpo['contexto'])) {
   $sistema .= "\n\nDados que a pessoa informou no teste do site (use para personalizar, sem repetir tudo): " . mb_substr(json_encode($corpo['contexto'], JSON_UNESCAPED_UNICODE), 0, 600);
 }
 
-$ch = curl_init('https://api.anthropic.com/v1/messages');
-curl_setopt_array($ch, [
-  CURLOPT_POST => true,
-  CURLOPT_RETURNTRANSFER => true,
-  CURLOPT_TIMEOUT => 60,
-  CURLOPT_HTTPHEADER => [
-    'content-type: application/json',
+$recusa = 'Essa eu prefiro deixar com um especialista da equipe. Quer continuar pelo WhatsApp?';
+
+function post_json($url, $cabecalhos, $corpo) {
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 60,
+    CURLOPT_HTTPHEADER => array_merge(['content-type: application/json'], $cabecalhos),
+    CURLOPT_POSTFIELDS => json_encode($corpo, JSON_UNESCAPED_UNICODE),
+  ]);
+  $resp = curl_exec($ch);
+  $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  return [$status, $resp === false ? [] : (json_decode($resp, true) ?: [])];
+}
+
+$texto = '';
+if (str_starts_with($chave, 'AIza')) {
+  // Google Gemini (camada gratuita do AI Studio). Se o Flash estourar a cota, tenta o Flash-Lite.
+  $conteudos = array_map(fn($m) => ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => $m['content']]]], $limpas);
+  $pedido = [
+    'system_instruction' => ['parts' => [['text' => $sistema]]],
+    'contents' => $conteudos,
+    'generationConfig' => ['maxOutputTokens' => 1024, 'temperature' => 0.4],
+  ];
+  foreach (['gemini-flash-latest', 'gemini-flash-lite-latest'] as $modelo) {
+    [$status, $j] = post_json("https://generativelanguage.googleapis.com/v1beta/models/$modelo:generateContent", ['x-goog-api-key: ' . $chave], $pedido);
+    if ($status === 200) break;
+    if ($status !== 429 && $status !== 503 && $status !== 404) break;
+  }
+  if ($status !== 200) sai(502, ['erro' => 'IA indisponível']);
+  if (isset($j['promptFeedback']['blockReason'])) sai(200, ['resposta' => $recusa]);
+  $cand = $j['candidates'][0] ?? [];
+  if (in_array($cand['finishReason'] ?? '', ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'], true)) sai(200, ['resposta' => $recusa]);
+  foreach ($cand['content']['parts'] ?? [] as $p) if (empty($p['thought']) && isset($p['text'])) $texto .= $p['text'];
+} else {
+  // Anthropic (chave sk-ant-...)
+  [$status, $j] = post_json('https://api.anthropic.com/v1/messages', [
     'x-api-key: ' . $chave,
     'anthropic-version: 2023-06-01',
     'anthropic-beta: server-side-fallback-2026-07-01',
-  ],
-  CURLOPT_POSTFIELDS => json_encode([
+  ], [
     'model' => 'claude-opus-5-5',
     'max_tokens' => 1024,
     'output_config' => ['effort' => 'low'],
     'fallbacks' => 'default',
     'system' => $sistema,
     'messages' => $limpas,
-  ], JSON_UNESCAPED_UNICODE),
-]);
-$resp = curl_exec($ch);
-$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-if ($resp === false || $status !== 200) sai(502, ['erro' => 'IA indisponível']);
-
-$j = json_decode($resp, true) ?: [];
-if (($j['stop_reason'] ?? '') === 'refusal') sai(200, ['resposta' => 'Essa eu prefiro deixar com um especialista da equipe. Quer continuar pelo WhatsApp?']);
-$texto = '';
-foreach ($j['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $texto .= $b['text'];
-$texto = trim($texto);
+  ]);
+  if ($status !== 200) sai(502, ['erro' => 'IA indisponível']);
+  if (($j['stop_reason'] ?? '') === 'refusal') sai(200, ['resposta' => $recusa]);
+  foreach ($j['content'] ?? [] as $b) if (($b['type'] ?? '') === 'text') $texto .= $b['text'];
+}
+$texto = trim(str_replace(['**', '*'], '', $texto));
 if ($texto === '') sai(502, ['erro' => 'vazio']);
 sai(200, ['resposta' => $texto]);
