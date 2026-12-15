@@ -168,8 +168,8 @@ const hss=$('hss');hss.innerHTML=HS.map(([n],i)=>`<button class="hs" data-h="${i
 const hsEls=[...hss.children],hsV=HS.map(([,p])=>new T.Vector3(...p));
 
 /* câmera e vistas */
-const o=orbit({az:-2.432,po:1.0,dist:260,tgt:new T.Vector3(0,2,0)});o.idle=0;
-const VIEWS={geral:{az:-2.432,po:1.0,dist:260,tgt:new T.Vector3(0,2,0)},chales:{az:2.9,po:.95,dist:85,tgt:new T.Vector3(-3,4,0)},lazer:{az:.25,po:1.0,dist:48,tgt:new T.Vector3(27,2,10)},guarita:{az:-1.25,po:1.2,dist:30,tgt:new T.Vector3(-22,6,-25)},mar:{az:2.36,po:1.25,dist:420,tgt:new T.Vector3(260,4,-160)}};
+const o=orbit({az:2.18,po:1.12,dist:620,tgt:new T.Vector3(40,2,-60)});o.idle=0;
+const VIEWS={geral:{az:2.18,po:1.12,dist:620,tgt:new T.Vector3(40,2,-60)},chales:{az:2.9,po:.95,dist:85,tgt:new T.Vector3(-3,4,0)},lazer:{az:.25,po:1.0,dist:48,tgt:new T.Vector3(27,2,10)},guarita:{az:-1.25,po:1.2,dist:30,tgt:new T.Vector3(-22,6,-25)},mar:{az:2.36,po:1.25,dist:420,tgt:new T.Vector3(260,4,-160)}};
 const vt=[...document.querySelectorAll('#vtabs [role=tab]')];
 function setView(k){const v=VIEWS[k];tween(o,{az:v.az,po:v.po,dist:v.dist,tgt:v.tgt.clone()},1400);vt.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===k));o.idle=-4}
 vt.forEach((b,i)=>{b.onclick=()=>setView(b.dataset.v);b.onkeydown=e=>{const j=e.key==='ArrowRight'?(i+1)%vt.length:e.key==='ArrowLeft'?(i+vt.length-1)%vt.length:-1;if(j>=0){e.preventDefault();vt[j].focus();setView(vt[j].dataset.v)}}});
