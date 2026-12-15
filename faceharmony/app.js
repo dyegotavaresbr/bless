@@ -3,7 +3,9 @@
 /* ============ nuvem (Supabase) ============ */
 const SB_URL = 'https://zqxzkueswtpirmddwfdw.supabase.co';
 const SB_KEY = 'sb_publishable_uqlvGCJwFBoeDCSDatje0g_nxe1hzHS';
-const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const DEMO = typeof window.FH_SEED === 'function';
+const DEMO_KEY = 'fh-gestao-v1';
+const sb = DEMO ? null : window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 let S = null, ROLE = '', ME = null, USER = null;
 const ADM = () => ROLE === 'admin';
 const TABLES = ['produtos', 'fornecedores', 'equipe', 'clientes', 'procedimentos', 'lotes', 'vendas', 'agenda', 'movs', 'lanc', 'comissoes'];
@@ -38,7 +40,13 @@ async function fetchAll(t, order) {
   }
   return out.map(fromDb);
 }
+function loadDemo() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) { }
+  S = d && d.v === 1 ? d : window.FH_SEED();
+  ROLE = 'admin'; ME = { nome: 'Demonstração', papel: 'admin', equipeId: '' };
+}
 async function loadData() {
+  if (DEMO) return loadDemo();
   const { data: perf, error: pe } = await sb.from('perfis').select('nome,papel,equipe_id').eq('user_id', USER.id).maybeSingle();
   if (pe) throw pe; if (!perf) throw new Error('Este usuário não tem perfil de acesso. Fale com a administração.');
   ROLE = perf.papel; ME = { nome: perf.nome, papel: perf.papel, equipeId: perf.equipe_id || '' };
@@ -87,8 +95,8 @@ async function syncNow() {
     setSync('Salvo', 'ok');
   } catch (e) { console.error(e); setSync('Erro ao salvar', 'bad'); toast('Não foi possível salvar: ' + (e.message || e)); }
 }
-const flush = () => { clearTimeout(saveT); if (pend) syncing = syncing.then(syncNow); return syncing; };
-const save = () => { pend = true; clearTimeout(saveT); setSync('Alterações pendentes', 'busy'); saveT = setTimeout(flush, 400); };
+const flush = () => { clearTimeout(saveT); if (DEMO) { if (pend) { pend = false; try { localStorage.setItem(DEMO_KEY, JSON.stringify(S)); setSync('Salvo neste navegador', 'ok'); } catch (e) { toast('Não foi possível salvar neste navegador.'); } } return Promise.resolve(); } if (pend) syncing = syncing.then(syncNow); return syncing; };
+const save = () => { pend = true; clearTimeout(saveT); setSync(DEMO ? 'Salvando…' : 'Alterações pendentes', 'busy'); saveT = setTimeout(flush, DEMO ? 150 : 400); };
 
 /* ============ utilidades ============ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -228,7 +236,7 @@ function renderNav(cur) {
     `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}${MINI() ? ` data-tip="${esc(n[1].replace('Lorena', first(S.cfg.profissional)))}"` : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
   const tabs = ADM() ? TAB_A : TAB_V, inTabs = tabs.some(t => t[0] === cur);
   $('#tabbar').innerHTML = tabs.map(([id, l]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span class="tabbar__ic">${ic(id)}${badges[id] ? `<span class="badge">${badges[id]}</span>` : ''}</span><span>${l}</span></a>`).join('') +
-    `<button type="button" data-act="menu-open"${inTabs ? '' : ' aria-current="page"'} aria-label="Mais opções do menu"><span class="tabbar__ic">${ic('mais')}</span><span>Mais</span></button>`;
+    `<button type="button" class="tabbar__menu" data-act="menu-toggle"${inTabs ? '' : ' aria-current="page"'} aria-expanded="false" aria-label="Abrir o menu completo"><span class="tabbar__ic"><svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h11"/><path class="b3" d="M4 17h14"/></svg></span><span class="tabbar__lbl">Menu</span></button>`;
 }
 
 /* ============ UI state ============ */
@@ -251,9 +259,10 @@ function topRound(x, y, w, h, r) { r = Math.min(r, w / 2, h); return `M${x},${y 
 function drawBars(el, sp) {
   const W = Math.max(260, el.clientWidth), H = sp.h || 240, L = 62, B = 24, T = 10, iw = W - L - 6, ih = H - B - T;
   const rows = sp.rows, n = rows.length;
-  const max = niceMax(Math.max(...rows.map(r => sum(r.v.filter(x => x > 0)))));
+  const fmtA = sp.fmt || brlK, top = Math.max(...rows.map(r => sum(r.v.filter(x => x > 0))));
+  let max = top > 0 ? niceMax(top) : (sp.zero || 1000); if (sp.fmt === fmtN) max = Math.max(4, Math.ceil(top / 4) * 4);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(sp.label || '')}">`;
-  for (let i = 0; i <= 4; i++) { const y = T + ih - ih * i / 4; s += `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${brlK(max * i / 4)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const y = T + ih - ih * i / 4; s += `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${fmtA(max * i / 4)}</text>`; }
   const bw = iw / n, w = Math.max(3, Math.min(30, bw * .64)), every = sp.every || Math.ceil(n / 7);
   rows.forEach((r, i) => {
     const x = L + i * bw + (bw - w) / 2; let y0 = T + ih;
@@ -270,6 +279,11 @@ function drawBars(el, sp) {
   });
   el.innerHTML = s + '</svg>';
 }
+const fmtN = v => nf(Math.round(v));
+const mesesAte = (n, m = today().slice(0, 7)) => Array.from({ length: n }, (_, i) => addM(m, i - n + 1));
+const mesCurto = mm => MES[+mm.slice(5, 7) - 1].slice(0, 3);
+const hb = (rows, series, fmt, vazio = 'Sem dados no período.') => rows.length ? hbars(rows, series, fmt) : `<p class="empty muted">${vazio}</p>`;
+const cardChart = (titulo, html, extra = '') => `<div class="card chart-card"><div class="card__head"><h2>${titulo}</h2>${extra}</div>${html}</div>`;
 function drawCharts() { $$('[data-chart]').forEach(el => { const sp = CHARTS[+el.dataset.chart]; if (sp) drawBars(el, sp); }); }
 const legend = series => `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 function hbars(rows, series, fmt = brl) {
@@ -316,7 +330,7 @@ PAGES.painel = () => {
   const comPend = sum(S.comissoes.filter(k => !k.pago), k => k.valor);
   const rows = Array.from({ length: 30 }, (_, i) => { const d = addD(t, i - 29); const p = sum(vendasOk().filter(v => v.data.slice(0, 10) === d), v => v.total), q = sum(S.agenda.filter(a => a.status === 'concluido' && a.data === d), a => a.valor); return { l: fd(d), v: [p, q], tip: `${SEM[toD(d).getDay()]} ${fd(d)}\nProdutos: ${brl(p)}\nProcedimentos: ${brl(q)}\nTotal: ${brl(p + q)}` }; });
   const series = [{ name: 'Venda de produtos', color: 'var(--s1)' }, { name: 'Procedimentos', color: 'var(--s2)' }];
-  const top = topProdutos(addD(t, -29), t).slice(0, 6);
+  const top30 = topProdutos(addD(t, -29), t), top = top30.slice(0, 6);
   const vend = S.equipe.filter(e => e.meta > 0).map(e => { const vs = rm.vs.filter(v => v.vendedorId === e.id); return { e, tot: sum(vs, v => v.total), n: vs.length, com: sum(S.comissoes.filter(k => k.pessoaId === e.id && inRange(k.data, mes[0], t)), k => k.valor) }; }).sort((a, b) => b.tot - a.tot);
   return `
   <section class="phead"><div><span class="eyebrow">Painel · ${esc(S.cfg.empresa)}</span>
@@ -340,6 +354,10 @@ PAGES.painel = () => {
       ${pend.slice(0, 3).map(c => `<li><i class="dot dot--wine"></i><span><b>${esc(c.nome)}</b> ainda sem registro profissional comprovado. <button class="link" data-act="cliente" data-id="${c.id}">Verificar</button></span></li>`).join('')}
       ${comPend ? `<li><i class="dot dot--wine"></i><span>Comissões pendentes de pagamento: <b>${brl(comPend)}</b>. <a href="#comissoes">Ver comissões</a></span></li>` : ''}
     </ul></div>
+  </section>
+  <section class="grid g2">
+    ${(() => { const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), rr = resumo(x, y > t ? t : y); return { l: mesCurto(mm), v: [rr.prod, rr.proc], tip: `${mesNome(mm)}\nProdutos: ${brl(rr.prod)}\nProcedimentos: ${brl(rr.proc)}\nTotal: ${brl(rr.receita)}\nMeta: ${brl(S.cfg.meta)}` }; }); return cardChart('Faturamento por mês', legend(series) + chart({ rows, series, h: 230, every: 1, label: 'Faturamento mensal dos últimos 6 meses' }), `<span class="note">meta ${brlK(S.cfg.meta)}/mês</span>`); })()}
+    ${(() => { const rows = Object.keys(CAT).map(c => { const xs = top30.filter(x => x.p.cat === c); return { l: CAT[c][0], v: [sum(xs, x => x.rec)], tip: `${CAT[c][0]}: ${brl(sum(xs, x => x.rec))} em ${sum(xs, x => x.q)} un.` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Vendas por categoria · 30 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhuma venda nos últimos 30 dias.')); })()}
   </section>
   <section class="grid g3">
     <div class="card"><div class="card__head"><h2>Agenda de hoje · ${esc(first(S.cfg.profissional))}</h2><a class="btn btn--sm" href="#agenda">Abrir agenda</a></div>
@@ -419,9 +437,20 @@ const cartSum = k => `<div><span class="muted">Subtotal</span><span class="num">
   ${ADM() ? `<div class="small"><span class="muted">Lucro líquido estimado</span><b class="num ${k.lucro >= 0 ? 'up' : 'down'}">${brl(k.lucro)}${k.total ? ' · ' + pct(k.lucro / k.total * 100) : ''}</b></div>` : ''}`;
 function refreshCart() { const el = $('#cart'); if (el) { const f = document.activeElement && document.activeElement.dataset.in; el.innerHTML = cartHTML(); if (f) { const n = el.querySelector(`[data-in="${f}"]`); n && n.focus(); } } }
 let vendendo = false;
+function fecharVendaLocal(u, k) {
+  S.seq = S.seq || { venda: 1001 };
+  const v = { id: uid('v'), num: S.seq.venda++, data: nowISO(), clienteId: u.cliente, vendedorId: u.vendedor, itens: [], desconto: k.desc, total: k.total, forma: u.forma, parc: u.forma === 'credito' ? +u.parc : 1, taxa: k.taxa, status: 'ok' };
+  k.it.forEach(x => v.itens.push({ prodId: x.p.id, qtd: x.q, preco: x.p.venda, custo: x.p.custo, com: x.p.com, lotes: baixar(x.p.id, x.q, 'venda', 'Venda #' + v.num, v.data) }));
+  S.vendas.push(v);
+  lancarReceita(v.total, v.taxa, v.forma, v.parc, 'Venda de produtos', 'Venda #' + v.num, v.id, v.data.slice(0, 10));
+  S.comissoes.push({ id: uid('k'), ref: v.id, origem: 'venda', pessoaId: v.vendedorId, data: v.data.slice(0, 10), base: v.total, valor: r2(k.com), pago: false, dataPag: '' });
+  UI.pdv = Object.assign(UI.pdv, { cart: {}, desc: 0, parc: 1 });
+  save(); render(); reciboModal(v);
+}
 async function fecharVenda() {
   const u = UI.pdv, k = cartCalc();
   for (const x of k.it) if (estoque(x.p.id) < x.q) return toast(`Estoque insuficiente de ${x.p.nome}: ${nf(estoque(x.p.id), 1)} un.`);
+  if (DEMO) return fecharVendaLocal(u, k);
   if (vendendo) return; vendendo = true;
   const btn = $('[data-act=pdv-fechar]'); if (btn) { btn.disabled = true; btn.textContent = 'Registrando venda…'; }
   try {
@@ -472,6 +501,9 @@ PAGES.vendas = () => {
   return `<section class="phead"><div><span class="eyebrow">Vendas</span><h1>${adm ? 'Histórico de vendas' : 'Minhas vendas'}</h1><p>${adm ? 'Toque numa venda para ver os lotes que saíram, reenviar o recibo ou cancelar com estorno do estoque.' : 'Toque numa venda para ver os itens e reenviar o recibo.'}</p></div>
     <div class="phead__act">${adm ? `<button class="btn" data-act="csv-vendas">${ic('down')}Exportar CSV</button>` : ''}<a class="btn btn--primary" href="#pdv">${ic('plus')}Nova venda</a></div></section>
   <section class="kpis"><div class="kpi"><span>Vendido</span><b>${brl(tot)}</b><small>${ok.length} vendas</small></div><div class="kpi"><span>Ticket médio</span><b>${brl(ok.length ? tot / ok.length : 0)}</b></div>${adm ? `<div class="kpi"><span>Lucro bruto</span><b>${brl(lb)}</b><small>${pct(tot ? lb / tot * 100 : 0)} de margem</small></div>` : `<div class="kpi"><span>Minha comissão</span><b>${brl(sum(S.comissoes.filter(k => ok.some(v => v.id === k.ref)), k => k.valor))}</b></div>`}<div class="kpi"><span>Taxas de cartão</span><b>${brl(sum(ok, v => v.taxa))}</b></div></section>
+  ${(() => { const nd = Math.max(1, diffD(t, de) + 1); if (nd < 2) return ''; const rows = Array.from({ length: nd }, (_, i) => { const d = addD(de, i), vv = ok.filter(v => v.data.slice(0, 10) === d); return { l: fd(d), v: [sum(vv, v => v.total)], hl: d === t, tip: `${SEM[toD(d).getDay()]} ${fd(d)}\n${vv.length} vendas · ${brl(sum(vv, v => v.total))}` }; });
+    const fr = Object.entries(FORMA).map(([f, l]) => { const vv = ok.filter(v => v.forma === f); return { l, v: [sum(vv, v => v.total)], tip: `${l}: ${vv.length} vendas · ${brl(sum(vv, v => v.total))}` }; }).filter(x => x.v[0] > 0);
+    return `<section class="grid g-main">${cardChart('Vendido por dia', chart({ rows, series: [{ name: 'Vendido', color: 'var(--s1)' }], h: 210, label: 'Valor vendido por dia no período' }), '<span class="note">hoje em dourado</span>')}${cardChart('Por forma de pagamento', hb(fr, [{ color: 'var(--s1)' }], brl, 'Nenhuma venda no período.'))}</section>`; })()}
   <div class="card"><div class="toolbar" style="margin-bottom:10px">
     <label class="search">${ic('search')}<span class="sr">Buscar</span><input class="inp" type="search" placeholder="Nº da venda ou cliente" value="${esc(u.q)}" data-in="v-q"></label>
     <select class="inp" style="width:auto" data-in="v-dias" aria-label="Período">${opts([['1', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['90', '90 dias']], u.dias)}</select>
@@ -516,7 +548,11 @@ PAGES.agenda = () => {
     ${days.map(d => `<div class="cal__col" data-act="cal-slot" data-d="${d}" aria-label="Agendar em ${fd(d)}">${evs.filter(a => a.data === d).map(evHTML).join('')}${d === t && nowMin > 0 && nowMin < H ? `<div class="nowline" style="top:${nowMin}px"></div>` : ''}</div>`).join('')}
   </div>
   <div class="daylist">${days.map(d => { const l = evs.filter(a => a.data === d).sort((a, b) => a.hora < b.hora ? -1 : 1); return `<div><h3 style="margin-bottom:6px">${SEM[toD(d).getDay()]} · ${fd(d)}${d === t ? ' <span class="chip chip--gold">hoje</span>' : ''}</h3><ul class="alerts">${l.map(a => `<li data-act="ag" data-id="${a.id}"><b class="num">${a.hora}</b><span style="flex:1">${esc(C(a.pacienteId).nome)}<br><small class="muted">${esc(PR(a.procId).nome)}</small></span><span class="st st--${a.status}">${a.status}</span></li>`).join('') || '<li class="muted">Livre</li>'}</ul></div>`; }).join('')}</div>
-  </div>`;
+  </div>
+  ${(() => { const de8 = addD(weekStart(0), -56), ok8 = S.agenda.filter(a => a.status === 'concluido' && a.data >= de8 && a.data < weekStart(0));
+    const rows = [1, 2, 3, 4, 5, 6].map(w => { const xs = ok8.filter(a => toD(a.data).getDay() === w); return { l: SEM[w], v: [xs.length], tip: `${SEM[w]}: ${xs.length} atendimentos em 8 semanas · ${brl(sum(xs, a => a.valor))}` }; });
+    const ms = mesesAte(6), rows2 = ms.map(mm => { const [x, y] = mesRange(mm), xs = S.agenda.filter(a => a.status === 'concluido' && inRange(a.data, x, y)); return { l: mesCurto(mm), v: [sum(xs, a => a.valor)], hl: mm === t.slice(0, 7), tip: `${mesNome(mm)}\n${xs.length} atendimentos · ${brl(sum(xs, a => a.valor))}` }; });
+    return `<section class="grid g2">${cardChart('Atendimentos por dia da semana', chart({ rows, series: [{ name: 'Atendimentos', color: 'var(--s1)' }], h: 200, every: 1, fmt: fmtN, zero: 4, label: 'Atendimentos concluídos por dia da semana nas últimas 8 semanas' }), '<span class="note">últimas 8 semanas</span>')}${cardChart('Faturamento de procedimentos', chart({ rows: rows2, series: [{ name: 'Procedimentos', color: 'var(--s1)' }], h: 200, every: 1, label: 'Faturamento de procedimentos por mês' }), '<span class="note">mês atual em dourado</span>')}</section>`; })()}`;
 };
 function agForm(a) {
   const pacs = S.clientes.filter(c => c.tipo === 'paciente').sort((x, y) => x.nome.localeCompare(y.nome));
@@ -573,6 +609,7 @@ PAGES.procedimentos = () => {
   const t = today(), tm = taxaMedia();
   return `<section class="phead"><div><span class="eyebrow">Clínica</span><h1>Procedimentos</h1><p>Preço, duração e insumos de cada procedimento. O custo dos insumos sai do custo médio do estoque, e a margem já desconta imposto (${pct(S.cfg.imposto, 0)}) e taxa média de cartão (${pct(tm)}).</p></div>
   <div class="phead__act"><button class="btn btn--primary" data-act="proc-novo">${ic('plus')}Novo procedimento</button></div></section>
+  ${(() => { const xs = S.agenda.filter(a => a.status === 'concluido' && a.data >= addD(t, -89)); const rows = S.procedimentos.map(p => { const ys = xs.filter(a => a.procId === p.id); return { l: p.nome, v: [sum(ys, a => a.valor)], tip: `${p.nome}: ${ys.length} atendimentos · ${brl(sum(ys, a => a.valor))}` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Faturamento por procedimento · 90 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhum atendimento concluído em 90 dias.')); })()}
   <div class="proc">${S.procedimentos.map(p => {
     const ci = sum(p.insumos, i => P(i.prodId).custo * i.qtd / P(i.prodId).uso.por), liq = p.preco * (1 - (S.cfg.imposto + tm) / 100) - ci;
     const n30 = S.agenda.filter(a => a.procId === p.id && a.status === 'concluido' && a.data >= addD(t, -29)).length;
@@ -605,6 +642,8 @@ PAGES.clientes = () => {
   else rows = list.map(c => { const at = S.agenda.filter(a => a.pacienteId === c.id); const ult = at.filter(a => a.status === 'concluido').map(a => a.data).sort().pop(); const prox = at.filter(a => a.data >= t && ['agendado', 'confirmado'].includes(a.status)).map(a => a.data + ' ' + a.hora).sort()[0]; return `<tr data-act="cliente" data-id="${c.id}"><td><b>${esc(c.nome)}</b>${c.obs ? ' <span class="chip chip--warn">alerta</span>' : ''}</td><td class="num">${fone(c.tel)}</td><td class="num">${c.nasc ? new Date().getFullYear() - +c.nasc.slice(0, 4) + ' anos' : '—'}</td><td class="r">${at.filter(a => a.status === 'concluido').length}</td><td class="num">${ult ? fdl(ult) : '—'}</td><td class="num">${prox ? fdt(prox.replace(' ', 'T')) : '—'}</td></tr>`; });
   return `<section class="phead"><div><span class="eyebrow">Clínica e vendas</span><h1>Clientes</h1><p>Profissionais compram produtos e precisam de registro no conselho comprovado. Pacientes são atendidos na agenda.</p></div>
     <div class="phead__act"><button class="btn btn--primary" data-act="cliente-novo">${ic('plus')}${u.tab === 'prof' ? 'Novo profissional' : 'Novo paciente'}</button></div></section>
+  ${(() => { if (u.tab === 'prof') { const m = {}; vendasOk().filter(v => v.data >= addD(t, -89)).forEach(v => { m[v.clienteId] = m[v.clienteId] || { n: 0, t: 0 }; m[v.clienteId].n++; m[v.clienteId].t += v.total; }); const rows = Object.entries(m).sort((a, b) => b[1].t - a[1].t).slice(0, 8).map(([id, x]) => ({ l: C(id).nome, v: [x.t], tip: `${C(id).nome}: ${x.n} compras · ${brl(x.t)}` })); return cardChart('Profissionais que mais compram · 90 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhuma compra nos últimos 90 dias.')); }
+    const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), xs = S.agenda.filter(a => a.status === 'concluido' && inRange(a.data, x, y)), pac = new Set(xs.map(a => a.pacienteId)); return { l: mesCurto(mm), v: [pac.size], tip: `${mesNome(mm)}: ${pac.size} pacientes atendidos` }; }); return cardChart('Pacientes atendidos por mês', chart({ rows, series: [{ name: 'Pacientes', color: 'var(--s1)' }], h: 190, every: 1, fmt: fmtN, zero: 4, label: 'Pacientes atendidos por mês' })); })()}
   <div class="card">${ADM() ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="${u.tab === 'prof'}" data-act="cli-tab" data-v="prof">Profissionais (${nP})</button><button role="tab" aria-selected="${u.tab === 'paciente'}" data-act="cli-tab" data-v="paciente">Pacientes (${nPa})</button></div>` : ''}
   <div class="toolbar" style="margin:12px 0"><label class="search">${ic('search')}<span class="sr">Buscar</span><input class="inp" type="search" placeholder="Nome, registro ou cidade" value="${esc(u.q)}" data-in="cli-q"></label></div>
   <div class="tbl-wrap"><table><thead><tr>${u.tab === 'prof' ? '<th>Profissional</th><th>Registro</th><th>Cidade</th><th>Comprovação</th><th class="r">Compras 90 dias</th><th>Última compra</th>' : '<th>Paciente</th><th>WhatsApp</th><th>Idade</th><th class="r">Atendimentos</th><th>Último</th><th>Próximo</th>'}</tr></thead><tbody>${rows.join('') || '<tr><td colspan="6" class="empty">Nenhum cliente encontrado.</td></tr>'}</tbody></table></div></div>`;
@@ -640,6 +679,9 @@ PAGES.estoque = () => {
     <div class="kpi"><span>Valor a preço de venda</span><b>${brl(venda)}</b><small>Lucro bruto potencial ${brl(venda - custo)}</small></div>
     <div class="kpi"><span>Abaixo do mínimo</span><b>${baixo.length} ${baixo.length === 1 ? 'produto' : 'produtos'}</b><small>${baixo.map(p => esc(p.nome)).join(', ') || 'Nenhum'}</small></div>
     <div class="kpi"><span>Vencem em 90 dias</span><b>${venc.length} ${venc.length === 1 ? 'lote' : 'lotes'}</b><small>${brl(sum(venc, l => l.qtd * l.custo))} a custo · priorize na venda</small></div></section>
+  ${(() => { const s2 = [{ name: 'Em estoque', color: 'var(--s1)' }, { name: 'Mínimo', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const e = estoque(p.id); return { l: p.nome, v: [e, p.min], tip: `${p.nome}\nEm estoque: ${nf(e, e % 1 ? 1 : 0)} un.\nMínimo: ${p.min} un.` }; });
+    const cats = Object.keys(CAT).map(c => { const ls = S.lotes.filter(l => P(l.prodId).cat === c); return { l: CAT[c][0], v: [sum(ls, l => l.qtd * l.custo)], tip: `${CAT[c][0]}: ${brl(sum(ls, l => l.qtd * l.custo))} a custo` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]);
+    return `<section class="grid g-main">${cardChart('Estoque × mínimo (unidades)', legend(s2) + hb(rows, s2, v => nf(v, v % 1 ? 1 : 0) + ' un.'))}${cardChart('Valor a custo por categoria', hb(cats, [{ color: 'var(--s1)' }], brl, 'Sem estoque.'))}</section>`; })()}
   <div class="card"><div class="tabs" role="tablist">${[['produtos', 'Por produto'], ['lotes', 'Lotes e validade'], ['movs', 'Movimentações']].map(([v, l]) => `<button role="tab" aria-selected="${u.tab === v}" data-act="est-tab" data-v="${v}">${l}</button>`).join('')}</div><div class="tbl-wrap">${body}</div></div>`;
 };
 function entradaForm(pid) {
@@ -678,6 +720,7 @@ PAGES.produtos = () => {
   const tm = taxaMedia();
   return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Produtos e preços</h1><p>Valor de compra, valor de venda, comissão e margem de cada produto. A margem líquida desconta o custo, o imposto de ${pct(S.cfg.imposto, 0)}, a taxa média de cartão real das vendas (${pct(tm)}) e a comissão do vendedor.</p></div>
     <div class="phead__act"><button class="btn btn--primary" data-act="prod-novo">${ic('plus')}Novo produto</button></div></section>
+  ${(() => { const s2 = [{ name: 'Lucro líquido / un.', color: 'var(--s1)' }, { name: 'Valor de compra', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const k = precos(p); return { l: p.nome, v: [Math.max(0, k.liq), p.custo], tip: `${p.nome}\nVenda: ${brl(p.venda)}\nCompra: ${brl(p.custo)}\nLucro líquido: ${brl(k.liq)} (${pct(k.mliq)})` }; }).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Quanto sobra de cada venda', legend(s2) + hb(rows, s2, brl), '<span class="note">por unidade, já sem imposto, taxa e comissão</span>'); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="r">Valor de compra</th><th class="r">Valor de venda</th><th class="r">Comissão</th><th class="r">Margem bruta</th><th class="r">Markup</th><th class="r">Lucro líquido / un.</th><th class="r">Margem líquida</th></tr></thead><tbody>
   ${S.produtos.map(p => { const k = precos(p); return `<tr data-act="prod" data-id="${p.id}"${p.ativo === false ? ' style="opacity:.5"' : ''}><td><div class="pcell">${imgTag(p)}<div><b>${esc(p.nome)}</b><small>${esc(p.apres)} · ${esc(p.linha)}</small></div></div></td><td class="r">${brl(p.custo)}</td><td class="r"><span class="price">${brl(p.venda)}</span></td><td class="r">${pct(p.com, 1)}<br><small class="muted">${brl(k.cm)}</small></td><td class="r">${pct(k.bruta)}</td><td class="r">${nf(k.markup, 2)}×</td><td class="r"><b class="${k.liq >= 0 ? 'up' : 'down'}">${brl(k.liq)}</b></td><td class="r">${pct(k.mliq)}</td></tr>`; }).join('')}
   </tbody></table></div><p class="note" style="margin-top:10px">Margem bruta = (venda − compra) ÷ venda. Markup = venda ÷ compra. Toque num produto para simular o preço pela margem que você quer.</p></div>`;
@@ -706,6 +749,7 @@ function calcProd() {
 PAGES.fornecedores = () => {
   const t = today();
   return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Fornecedores</h1><p>Distribuidoras autorizadas, com o que foi comprado e o que falta pagar.</p></div><div class="phead__act"><button class="btn btn--primary" data-act="forn-novo">${ic('plus')}Novo fornecedor</button></div></section>
+  ${(() => { const s2 = [{ name: 'Comprado em 180 dias', color: 'var(--s1)' }, { name: 'A pagar', color: 'var(--s2)' }]; const rows = S.fornecedores.map(f => { const ls = S.lanc.filter(l => l.fornId === f.id); const c = sum(ls.filter(l => l.data >= addD(t, -179)), l => l.valor), ap = sum(ls.filter(l => !l.pago), l => l.valor); return { l: f.nome, v: [c, ap], tip: `${f.nome}\nComprado em 180 dias: ${brl(c)}\nA pagar: ${brl(ap)}` }; }).filter(x => x.v[0] + x.v[1] > 0); return cardChart('Compras por fornecedor', legend(s2) + hb(rows, s2, brl, 'Nenhuma compra registrada.')); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Contato</th><th class="r">Compras 90 dias</th><th class="r">A pagar</th></tr></thead><tbody>
   ${S.fornecedores.map(f => { const ls = S.lanc.filter(l => l.fornId === f.id); return `<tr data-act="forn" data-id="${f.id}"><td><b>${esc(f.nome)}</b></td><td class="num">${esc(f.cnpj)}</td><td>${esc(f.contato || '')} · ${esc(f.tel || '')}</td><td class="r">${brl(sum(ls.filter(l => l.data >= addD(t, -89)), l => l.valor))}</td><td class="r">${brl(sum(ls.filter(l => !l.pago), l => l.valor))}</td></tr>`; }).join('')}
   </tbody></table></div></div>`;
@@ -731,7 +775,11 @@ PAGES.financeiro = () => {
       ${linha('Margem de contribuição', r.mc, '', true)}
       ${Object.entries(porCat).map(([c, v]) => linha('(−) ' + esc(c), -v)).join('')}
       ${linha('Lucro líquido', r.lucro, '', true)}</tbody></table></div></div>
-      <div><h2 style="margin:6px 0 10px">Lucro líquido · últimos 6 meses</h2>${chart({ rows, series: [{ name: 'Lucro líquido', color: 'var(--s1)' }], h: 250, every: 1, label: 'Lucro líquido por mês' })}<p class="note">Mês selecionado em dourado. Regime de competência: venda conta no dia em que foi feita.</p></div></div>`;
+      <div><h2 style="margin:6px 0 10px">Lucro líquido · últimos 6 meses</h2>${chart({ rows, series: [{ name: 'Lucro líquido', color: 'var(--s1)' }], h: 250, every: 1, label: 'Lucro líquido por mês' })}<p class="note">Mês selecionado em dourado. Regime de competência: venda conta no dia em que foi feita.</p></div></div>
+      <div class="grid g2" style="margin-top:18px">
+        <div><h2 style="margin:6px 0 10px">Entradas e saídas de caixa</h2>${(() => { const s2 = [{ name: 'Entrou', color: 'var(--s1)' }, { name: 'Saiu', color: 'var(--s2)' }]; const rr = meses.map(mm => { const [x, y] = mesRange(mm), e = sum(rec.filter(l => l.pago && inRange(l.dataPag, x, y)), l => l.valor), o = sum(des.filter(l => l.pago && inRange(l.dataPag, x, y)), l => l.valor); return { l: mesCurto(mm) + '/' + mm.slice(2, 4), v: [e, o], tip: `${mesNome(mm)}\nEntrou: ${brl(e)}\nSaiu: ${brl(o)}\nSaldo: ${brl(e - o)}` }; }); return legend(s2) + hbars(rr, s2, brlK); })()}</div>
+        <div><h2 style="margin:6px 0 10px">Despesas de ${mesNome(m)} por categoria</h2>${(() => { const pc = {}; des.filter(l => inRange(l.venc, a, b)).forEach(l => pc[l.cat] = (pc[l.cat] || 0) + l.valor); const rr = Object.entries(pc).sort((x, y) => y[1] - x[1]).map(([c, v]) => ({ l: c, v: [v], tip: `${c}: ${brl(v)}` })); return hb(rr, [{ color: 'var(--s1)' }], brl, 'Nenhuma despesa no mês.'); })()}</div>
+      </div>`;
   } else {
     const tipo = u.tab === 'receber' ? 'receita' : u.tab === 'pagar' ? 'despesa' : null;
     let ls = tipo ? S.lanc.filter(l => l.tipo === tipo && (!l.pago || inRange(l.venc, a, b))).filter(l => !l.pago ? l.venc <= b || inRange(l.venc, a, b) : true) : S.lanc.filter(l => inRange(l.venc, a, b));
@@ -763,6 +811,7 @@ PAGES.comissoes = () => {
   const pessoas = adm ? S.equipe.filter(e => ks.some(k => k.pessoaId === e.id) || e.meta > 0) : S.equipe.filter(e => e.id === ME.equipeId);
   return `<section class="phead"><div><span class="eyebrow">${adm ? 'Gestão' : 'Vendas'}</span><h1>${adm ? 'Comissões' : 'Minhas comissões'}</h1><p>A comissão de cada venda é o percentual do produto sobre o valor vendido, já com o desconto.${adm ? ' Ajuste o percentual em <a href="#produtos">Produtos e preços</a> e o da profissional em <a href="#equipe">Equipe</a>.' : ''}</p></div></section>
   <div class="toolbar"><button class="iconbtn" data-act="com-mes" data-d="-1" aria-label="Mês anterior">${ic('left')}</button><h2 style="min-width:190px;text-align:center">${mesNome(m)}</h2><button class="iconbtn" data-act="com-mes" data-d="1" aria-label="Próximo mês">${ic('right')}</button></div>
+  ${(() => { const s2 = [{ name: 'Pago', color: 'var(--s1)' }, { name: 'Pendente', color: 'var(--s2)' }]; const ms = mesesAte(6, m), rows = ms.map(mm => { const [x, y] = mesRange(mm), kk = S.comissoes.filter(k => inRange(k.data, x, y) && (adm || k.pessoaId === ME.equipeId)); const pg = sum(kk.filter(k => k.pago), k => k.valor), pe = sum(kk.filter(k => !k.pago), k => k.valor); return { l: mesCurto(mm), v: [pg, pe], tip: `${mesNome(mm)}\nPago: ${brl(pg)}\nPendente: ${brl(pe)}` }; }); return cardChart(adm ? 'Comissões por mês' : 'Minhas comissões por mês', legend(s2) + chart({ rows, series: s2, h: 200, every: 1, label: 'Comissões pagas e pendentes por mês' }), '<span class="note">6 meses até o mês escolhido</span>'); })()}
   <section class="grid g3">${pessoas.map(e => {
     const kk = ks.filter(k => k.pessoaId === e.id), base = sum(kk, k => k.base), tot = sum(kk, k => k.valor), pend = sum(kk.filter(k => !k.pago), k => k.valor);
     return `<div class="card"><div class="card__head"><h2>${esc(e.nome)}</h2><span class="chip">${esc(e.cargo)}</span></div>
@@ -779,12 +828,13 @@ PAGES.comissoes = () => {
 PAGES.equipe = () => {
   const m = today().slice(0, 7), [a, b] = mesRange(m);
   return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Equipe</h1><p>Vendedores com meta mensal e a profissional que atende na agenda. A comissão sobre procedimentos é opcional.</p></div><div class="phead__act"><button class="btn btn--primary" data-act="eq-novo">${ic('plus')}Nova pessoa</button></div></section>
+  ${(() => { const s2 = [{ name: 'Vendido no mês', color: 'var(--s1)' }, { name: 'Meta', color: 'var(--s2)' }]; const rows = S.equipe.filter(e => e.meta > 0).map(e => { const vd = sum(vendasOk().filter(v => v.vendedorId === e.id && inRange(v.data.slice(0, 10), a, b)), v => v.total); return { l: e.nome, v: [vd, e.meta], tip: `${e.nome}\nVendido: ${brl(vd)}\nMeta: ${brl(e.meta)} (${pct(vd / e.meta * 100, 0)})` }; }); return cardChart('Vendas do mês × meta', legend(s2) + hb(rows, s2, brl, 'Ninguém com meta definida.')); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Função</th><th>WhatsApp</th><th class="r">Meta mensal</th><th class="r">Vendido no mês</th><th class="r">Comissão procedimentos</th></tr></thead><tbody>
   ${S.equipe.map(e => `<tr data-act="eq" data-id="${e.id}"><td><b>${esc(e.nome)}</b></td><td>${esc(e.cargo)}</td><td class="num">${fone(e.tel)}</td><td class="r">${e.meta ? brl(e.meta) : '—'}</td><td class="r">${brl(sum(vendasOk().filter(v => v.vendedorId === e.id && inRange(v.data.slice(0, 10), a, b)), v => v.total))}</td><td class="r">${pct(e.comProc || 0, 0)}</td></tr>`).join('')}
   </tbody></table></div></div>
-  <div class="card"><div class="card__head"><h2>Acessos ao sistema</h2><button class="btn btn--sm btn--primary" data-act="acesso-novo">${ic('plus')}Novo acesso</button></div>
+  ${DEMO ? '' : `<div class="card"><div class="card__head"><h2>Acessos ao sistema</h2><button class="btn btn--sm btn--primary" data-act="acesso-novo">${ic('plus')}Novo acesso</button></div>
     <p class="note" style="margin-bottom:10px">Administração vê e altera tudo. Vendedora só vende, cadastra profissionais e vê as próprias vendas e comissões, sem custo nem lucro.</p>
-    <div id="acessos" class="muted">Carregando acessos…</div></div>`;
+    <div id="acessos" class="muted">Carregando acessos…</div></div>`}`;
 };
 let ACESSOS = [];
 const PAPEL = { admin: 'Administração', vendedora: 'Vendedora' };
@@ -796,7 +846,7 @@ async function loadAcessos() {
   el.className = 'tbl-wrap';
   el.innerHTML = `<table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Vinculada a</th><th>Último acesso</th><th></th></tr></thead><tbody>${ACESSOS.map(u => `<tr><td><b>${esc(u.nome)}</b>${u.user_id === USER.id ? ' <span class="chip">você</span>' : ''}</td><td>${esc(u.email)}</td><td>${esc(PAPEL[u.papel] || u.papel)}</td><td>${u.equipe_id ? esc(E(u.equipe_id).nome) : '—'}</td><td class="num">${u.ultimo ? new Date(u.ultimo).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nunca'}</td><td class="r"><button class="btn btn--sm" data-act="acesso-senha" data-id="${u.user_id}">Nova senha</button>${u.user_id !== USER.id ? ` <button class="btn btn--sm btn--ghost btn--danger" data-act="acesso-del" data-id="${u.user_id}">Remover</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 }
-const AFTER = { equipe: loadAcessos };
+const AFTER = DEMO ? {} : { equipe: loadAcessos };
 function acessoForm() {
   const vends = S.equipe.filter(e => e.id !== 'e1');
   modal('Novo acesso', `<form class="form" data-form="acesso">
@@ -822,6 +872,7 @@ PAGES.relatorios = () => {
   const s2 = [{ name: 'Receita', color: 'var(--s1)' }, { name: 'Lucro bruto', color: 'var(--s2)' }];
   return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Relatórios</h1><p>Curva ABC, categorias, procedimentos, formas de pagamento e melhores clientes no período.</p></div>
     <div class="phead__act"><select class="inp" style="width:auto" data-in="rel-dias" aria-label="Período">${opts([[30, '30 dias'], [90, '90 dias'], [180, '180 dias']], d)}</select></div></section>
+  ${(() => { const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), rr = resumo(x, y > t ? t : y), lb = rr.prod - rr.cmv + rr.proc - rr.insumos; return { l: mesCurto(mm), v: [Math.max(0, lb), Math.max(0, rr.receita - lb)], tip: `${mesNome(mm)}\nReceita: ${brl(rr.receita)}\nLucro bruto: ${brl(lb)}\nCusto (mercadoria e insumos): ${brl(rr.cmv + rr.insumos)}` }; }); const s2 = [{ name: 'Lucro bruto', color: 'var(--s1)' }, { name: 'Custo', color: 'var(--s2)' }]; return cardChart('Receita por mês: lucro bruto e custo', legend(s2) + chart({ rows, series: s2, h: 230, every: 1, label: 'Receita mensal dividida em lucro bruto e custo' }), '<span class="note">a barra inteira é a receita</span>'); })()}
   <section class="grid g2">
     <div class="card"><div class="card__head"><h2>Receita e lucro bruto por categoria</h2></div>${legend(s2)}${hbars(cats, s2, brlK)}</div>
     <div class="card"><div class="card__head"><h2>Procedimentos mais realizados</h2></div>${hbars(procs, [{ color: 'var(--s1)' }], v => v + ' atend.')}</div>
@@ -849,8 +900,12 @@ PAGES.config = () => {
     ${field('Crédito 7 a 12x (%)', inp('credito12', nf(t.credito12, 2), 'inputmode="decimal"'))}${field('Pix (%)', inp('pix', nf(t.pix, 2), 'inputmode="decimal"'))}
     <div class="form__foot"><button class="btn btn--primary">Salvar configurações</button></div></form>
   <div class="card" style="display:grid;gap:12px;align-content:start"><h2>Cópia de segurança</h2>
-    <p class="muted">Os dados ficam no banco da Face Harmony na nuvem e são gravados a cada alteração. Baixe uma cópia de vez em quando para guardar fora do sistema.</p>
-    <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button></div>
+    ${DEMO ? `<p class="muted">Esta é a versão de demonstração: os dados ficam salvos só neste navegador. Baixe uma cópia ou importe uma cópia em outro aparelho.</p>
+    <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button><label class="btn">Importar cópia<input type="file" accept="application/json" data-in="import" hidden></label></div>
+    <h2 style="margin-top:10px">Dados</h2>
+    <div class="toolbar"><button class="btn" data-act="restore">Restaurar dados de exemplo</button><button class="btn btn--danger" data-act="zerar">Começar do zero</button></div>
+    <p class="note">“Começar do zero” mantém produtos, preços, procedimentos, equipe, fornecedores e configurações, e apaga vendas, clientes, agenda, estoque, financeiro e comissões.</p>` : `<p class="muted">Os dados ficam no banco da Face Harmony na nuvem e são gravados a cada alteração. Baixe uma cópia de vez em quando para guardar fora do sistema.</p>
+    <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button></div>`}
     <div class="notice">${ic('shield')}<span>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional. O PDV só fecha venda para cliente com registro verificado.</span></div></div></div>`;
 };
 
@@ -867,7 +922,7 @@ function render() {
   const n = navList().find(x => x[0] === page);
   document.title = (n ? n[1] + ' · ' : '') + S.cfg.empresa;
   $('#today').textContent = SEM[new Date().getDay()] + ', ' + fdl(today());
-  document.body.classList.remove('menu');
+  setMenu(false);
 }
 let lastPage = '';
 window.addEventListener('hashchange', () => { if (!M.hidden) { M.hidden = true; document.body.style.overflow = ''; } render(); const p = location.hash; if (p !== lastPage) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); } lastPage = p; });
@@ -875,11 +930,17 @@ let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTime
 
 /* ============ ações ============ */
 const findBy = (arr, id) => arr.find(x => x.id === id);
+function setMenu(on) {
+  document.body.classList.toggle('menu', on);
+  const b = $('.tabbar__menu'); if (b) { b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Fechar o menu' : 'Abrir o menu completo'); b.querySelector('.tabbar__lbl').textContent = on ? 'Fechar' : 'Menu'; }
+}
 const ACT = {
-  'menu-open': () => document.body.classList.add('menu'), 'menu-close': () => document.body.classList.remove('menu'),
+  'menu-open': () => setMenu(true), 'menu-close': () => setMenu(false), 'menu-toggle': () => setMenu(!document.body.classList.contains('menu')),
   'modal-close': closeModal,
   'side-toggle': () => setMini(!document.documentElement.classList.contains('side-mini')),
   theme: el => setTheme(el.dataset.v),
+  restore: () => { if (DEMO && confirm('Restaurar os dados de exemplo? Tudo o que foi feito neste navegador será substituído.')) { S = window.FH_SEED(); save(); closeModal(); render(); toast('Dados de exemplo restaurados.'); } },
+  zerar: () => { if (DEMO && confirm('Apagar vendas, clientes, agenda, estoque, financeiro e comissões? Esta ação não pode ser desfeita.')) { Object.assign(S, { clientes: [], lotes: [], movs: [], lanc: [], comissoes: [], vendas: [], agenda: [] }); save(); render(); toast('Pronto. Comece pela entrada de mercadoria.'); } },
   backup: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'face-harmony-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'csv-vendas': () => { const rows = [['numero', 'data', 'cliente', 'registro', 'vendedor', 'itens', 'forma', 'parcelas', 'desconto', 'total', 'taxa', 'custo', 'status']].concat(S.vendas.map(v => { const c = C(v.clienteId); return [v.num, v.data, c.nome, (c.conselho || '') + ' ' + (c.reg || ''), E(v.vendedorId).nome, v.itens.map(i => i.qtd + 'x ' + P(i.prodId).nome).join(' + '), v.forma, v.parc, v.desconto, v.total, v.taxa, r2(custoVenda(v)), v.status]; })); const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'vendas-' + today() + '.csv'; a.click(); },
   // PDV
@@ -956,11 +1017,12 @@ const IN = {
   'ag-pac': el => { $('#novoPac').hidden = el.value !== 'novo'; },
   'ag-proc': el => { const p = PR(el.value), f = el.form; f.dur.value = p.dur; f.valor.value = nf(p.preco, 2); },
   'ent-prod': el => { el.form.custo.value = nf(P(el.value).custo, 2); },
-  'aj-prod': el => { $('#ajLote').innerHTML = lotesOpts(el.value); }
+  'aj-prod': el => { $('#ajLote').innerHTML = lotesOpts(el.value); },
+  import: el => { const f = el.files[0]; if (!f || !DEMO) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !d.produtos) throw 0; S = d; save(); render(); toast('Cópia importada.'); } catch (x) { toast('Arquivo inválido.'); } }; r.readAsText(f); }
 };
 function rerenderKeep(el) { const k = el.dataset.in, pos = el.selectionStart; render(); const n = $(`[data-in="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.in && IN[el.dataset.in] && el.tagName === 'INPUT' && el.type !== 'file') IN[el.dataset.in](el); if (el.matches('[data-calc]')) calcProd(); });
-document.addEventListener('change', e => { const el = e.target; if (el.dataset.in && IN[el.dataset.in] && el.tagName === 'SELECT') IN[el.dataset.in](el); if (el.matches('[data-calc]')) calcProd(); });
+document.addEventListener('change', e => { const el = e.target; if (el.dataset.in && IN[el.dataset.in] && (el.tagName === 'SELECT' || el.type === 'file')) IN[el.dataset.in](el); if (el.matches('[data-calc]')) calcProd(); });
 
 /* ============ formulários ============ */
 const FORMS = {
@@ -1062,8 +1124,23 @@ setMini(localStorage.getItem('fh-side') === 'mini');
 const topEl = $('.top'); let topOn = false;
 window.addEventListener('scroll', () => { const on = scrollY > 8; if (on !== topOn) { topOn = on; topEl.classList.toggle('solido', on); } }, { passive: true });
 
+/* ============ rodapé do menu ============ */
+const IC_KEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l2.5 2.5M14 9l2 2"/></svg>';
+const IC_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>';
+const IC_RST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>';
+function renderFoot() {
+  const mono = (ME.nome || '?').trim().slice(0, 1).toUpperCase();
+  $('.side__foot').innerHTML = DEMO
+    ? `<p class="who"><b>Demonstração</b><small>Salvos neste navegador.</small></p><span class="who__mono" data-tip="Demonstração · dados salvos neste navegador">D</span>
+       <button class="side__btn" type="button" data-act="restore" data-tipmini="Restaurar dados de exemplo">${IC_RST}<span>Restaurar exemplo</span></button>`
+    : `<p class="who"><b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · ${esc(USER.email)}</small></p><span class="who__mono" data-tip="${esc(ME.nome + ' · ' + (PAPEL[ROLE] || ROLE))}">${esc(mono)}</span>
+       <button class="side__btn" type="button" data-act="senha-minha" data-tipmini="Trocar senha">${IC_KEY}<span>Trocar senha</span></button>
+       <button class="side__btn" type="button" data-act="sair" data-tipmini="Sair">${IC_OUT}<span>Sair</span></button>`;
+  if (MINI()) $$('[data-tipmini]').forEach(x => x.dataset.tip = x.dataset.tipmini);
+}
+
 /* ============ login e início ============ */
-const LG = $('#login');
+const LG = $('#login') || document.createElement('section');
 function showLogin(msg) {
   S = null; ROLE = ''; ME = null; USER = null;
   document.body.classList.add('auth'); LG.hidden = false; $('#view').innerHTML = ''; $('#nav').innerHTML = '';
@@ -1076,32 +1153,32 @@ async function start(session) {
   $('#view').innerHTML = '<div class="card empty">Carregando dados…</div>';
   try { await loadData(); }
   catch (e) { console.error(e); await sb.auth.signOut(); return showLogin(e.message || 'Não foi possível carregar os dados.'); }
-  $('#whoMono').textContent = (ME.nome || '?').trim().slice(0, 1).toUpperCase(); $('#whoMono').dataset.tip = ME.nome + ' · ' + (PAPEL[ROLE] || ROLE);
-  $('#who').innerHTML = `<b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · ${esc(USER.email)}</small>`;
+  renderFoot();
   if (!ADM()) UI.pdv.vendedor = ME.equipeId;
   else { const v = S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0); if (v) UI.pdv.vendedor = v.id; }
   setSync('Salvo', 'ok');
   render();
 }
-$('#loginForm').addEventListener('submit', async e => {
+if (!DEMO) $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, b = f.querySelector('button');
   b.disabled = true; b.textContent = 'Entrando…'; $('#loginMsg').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.senha.value });
   if (error) { b.disabled = false; b.textContent = 'Entrar'; $('#loginMsg').textContent = /invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message; }
 });
 let started = '';
-sb.auth.onAuthStateChange((ev, session) => {
+if (DEMO) { loadDemo(); renderFoot(); UI.pdv.vendedor = (S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0) || {}).id || ''; setSync('Salvo neste navegador', 'ok'); render(); }
+else sb.auth.onAuthStateChange((ev, session) => {
   if (session && session.user && started !== session.user.id) { started = session.user.id; setTimeout(() => start(session)); }
   else if (!session) { started = ''; showLogin(); }
 });
 /* atualiza com o que outras pessoas gravaram, quando a aba volta ao foco */
 let lastLoad = Date.now();
 async function refresh() {
-  if (!S || pend || vendendo || !M.hidden || Date.now() - lastLoad < 30000) return;
+  if (DEMO || !S || pend || vendendo || !M.hidden || Date.now() - lastLoad < 30000) return;
   lastLoad = Date.now(); await syncing;
   try { await loadData(); render(); } catch (e) { console.error(e); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 setInterval(refresh, 120000);
-window.addEventListener('beforeunload', e => { if (pend) { flush(); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (pend && DEMO) { flush(); return; } if (pend) { flush(); e.preventDefault(); e.returnValue = ''; } });
 })();

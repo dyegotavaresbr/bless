@@ -1,13 +1,102 @@
 'use strict';
 (() => {
-/* ============ estado ============ */
-const KEY = 'fh-gestao-v1';
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 1) S = window.FH_SEED();
-let saveT;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não foi possível salvar neste navegador.'); } }, 120); };
-save();
+/* ============ nuvem (Supabase) ============ */
+const SB_URL = 'https://zqxzkueswtpirmddwfdw.supabase.co';
+const SB_KEY = 'sb_publishable_uqlvGCJwFBoeDCSDatje0g_nxe1hzHS';
+const DEMO = typeof window.FH_SEED === 'function';
+const DEMO_KEY = 'fh-gestao-v1';
+const sb = DEMO ? null : window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+let S = null, ROLE = '', ME = null, USER = null;
+const ADM = () => ROLE === 'admin';
+const TABLES = ['produtos', 'fornecedores', 'equipe', 'clientes', 'procedimentos', 'lotes', 'vendas', 'agenda', 'movs', 'lanc', 'comissoes'];
+const COLS = {
+  produtos: 'id nome linha cat apres img venda custo com min uso anvisa ativo',
+  fornecedores: 'id nome cnpj tel contato',
+  equipe: 'id nome cargo tel com_proc meta cor',
+  clientes: 'id tipo nome prof conselho uf cidade reg tel email verificado verificado_em nasc obs',
+  procedimentos: 'id nome preco dur cor insumos',
+  lotes: 'id prod_id lote validade qtd inicial custo entrada forn_id',
+  vendas: 'id num data cliente_id vendedor_id itens desconto total forma parc taxa status',
+  agenda: 'id data hora dur paciente_id proc_id prof_id valor status forma parc taxa insumos obs',
+  movs: 'id data prod_id lote_id tipo qtd obs',
+  lanc: 'id tipo cat descricao valor data venc pago data_pag ref forn_id',
+  comissoes: 'id ref origem pessoa_id data base valor pago data_pag'
+};
+const JSONB = { uso: 1, itens: 1, insumos: 1 };
+const toCamel = k => k === 'descricao' ? 'desc' : k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+const toSnake = k => k === 'desc' ? 'descricao' : k.replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+const fromDb = r => { const o = {}; for (const k in r) { if (k === 'created_at') continue; const v = r[k]; o[toCamel(k)] = v === null ? (k === 'insumos' ? [] : '') : v; } return o; };
+const DEF = { verificado: false, ativo: true, pago: false, com_proc: 0, meta: 0, com: 0, min: 0, valor: 0, desconto: 0, base: 0, qtd: 0, custo: 0, venda: 0, preco: 0 };
+const toDb = (t, o) => { const r = {}; COLS[t].split(' ').forEach(c => { let v = o[toCamel(c)]; if (v === undefined || v === '') v = c in DEF ? DEF[c] : c === 'insumos' ? [] : null; r[c] = v; }); return r; };
+const SNAP = {};
+const snapTake = t => { SNAP[t] = new Map(S[t].map(o => [o.id, JSON.stringify(toDb(t, o))])); };
+async function fetchAll(t, order) {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    let q = sb.from(t).select(COLS[t].replace(/ /g, ',')).range(i, i + 999);
+    q = order ? q.order(order, { ascending: false }).order('id') : q.order('id');
+    const { data, error } = await q; if (error) throw error;
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out.map(fromDb);
+}
+function loadDemo() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) { }
+  S = d && d.v === 1 ? d : window.FH_SEED();
+  ROLE = 'admin'; ME = { nome: 'Demonstração', papel: 'admin', equipeId: '' };
+}
+async function loadData() {
+  if (DEMO) return loadDemo();
+  const { data: perf, error: pe } = await sb.from('perfis').select('nome,papel,equipe_id').eq('user_id', USER.id).maybeSingle();
+  if (pe) throw pe; if (!perf) throw new Error('Este usuário não tem perfil de acesso. Fale com a administração.');
+  ROLE = perf.papel; ME = { nome: perf.nome, papel: perf.papel, equipeId: perf.equipe_id || '' };
+  const { data: cf, error: ce } = await sb.from('config').select('dados').eq('id', 1).single(); if (ce) throw ce;
+  const N = { cfg: cf.dados };
+  if (ADM()) {
+    const res = await Promise.all(TABLES.map(t => fetchAll(t, t === 'movs' ? 'data' : null)));
+    TABLES.forEach((t, i) => N[t] = res[i]);
+  } else {
+    const [eq, cli, cat, mv, ks] = await Promise.all([fetchAll('equipe'), fetchAll('clientes'), sb.rpc('catalogo'), sb.rpc('minhas_vendas'), fetchAll('comissoes')]);
+    if (cat.error) throw cat.error; if (mv.error) throw mv.error;
+    Object.assign(N, { equipe: eq, clientes: cli, comissoes: ks, fornecedores: [], procedimentos: [], agenda: [], movs: [], lanc: [] });
+    N.produtos = cat.data.map(r => Object.assign(fromDb(r), { custo: 0 }));
+    N.lotes = cat.data.filter(r => r.estoque > 0).map(r => ({ id: 'v' + r.id, prodId: r.id, lote: '', qtd: +r.estoque, custo: 0, validade: '9999-12-31' }));
+    N.vendas = mv.data.map(fromDb);
+  }
+  N.cfg.taxas = N.cfg.taxas || {};
+  S = N; TABLES.forEach(snapTake); SNAP.cfg = JSON.stringify(S.cfg);
+}
+/* sincronização: compara com o último estado salvo e grava só o que mudou */
+let syncing = Promise.resolve(), saveT, pend = false;
+const setSync = (t, cls) => { const el = $('#sync'); if (el) { el.textContent = t; el.className = 'sync ' + (cls || ''); } };
+async function syncNow() {
+  pend = false; if (!S) return;
+  const tabs = ADM() ? TABLES : ['clientes'];
+  const ups = {}, dels = {}; let n = 0;
+  tabs.forEach(t => {
+    const old = SNAP[t] || new Map(), seen = new Set();
+    S[t].forEach(o => { const j = JSON.stringify(toDb(t, o)); seen.add(o.id); if (old.get(o.id) !== j) { (ups[t] = ups[t] || []).push([o.id, j]); n++; } });
+    old.forEach((_, id) => { if (!seen.has(id)) { (dels[t] = dels[t] || []).push(id); n++; } });
+  });
+  const cfgJ = ADM() ? JSON.stringify(S.cfg) : SNAP.cfg;
+  if (!n && cfgJ === SNAP.cfg) return;
+  setSync('Salvando…', 'busy');
+  try {
+    if (cfgJ !== SNAP.cfg) { const { error } = await sb.from('config').update({ dados: JSON.parse(cfgJ) }).eq('id', 1); if (error) throw error; SNAP.cfg = cfgJ; }
+    for (const t of tabs) if (ups[t]) for (let i = 0; i < ups[t].length; i += 500) {
+      const part = ups[t].slice(i, i + 500);
+      const { error } = await sb.from(t).upsert(part.map(([, j]) => JSON.parse(j))); if (error) throw error;
+      part.forEach(([id, j]) => SNAP[t].set(id, j));
+    }
+    for (const t of [...tabs].reverse()) if (dels[t]) {
+      const { error } = await sb.from(t).delete().in('id', dels[t]); if (error) throw error;
+      dels[t].forEach(id => SNAP[t].delete(id));
+    }
+    setSync('Salvo', 'ok');
+  } catch (e) { console.error(e); setSync('Erro ao salvar', 'bad'); toast('Não foi possível salvar: ' + (e.message || e)); }
+}
+const flush = () => { clearTimeout(saveT); if (DEMO) { if (pend) { pend = false; try { localStorage.setItem(DEMO_KEY, JSON.stringify(S)); setSync('Salvo neste navegador', 'ok'); } catch (e) { toast('Não foi possível salvar neste navegador.'); } } return Promise.resolve(); } if (pend) syncing = syncing.then(syncNow); return syncing; };
+const save = () => { pend = true; clearTimeout(saveT); setSync(DEMO ? 'Salvando…' : 'Alterações pendentes', 'busy'); saveT = setTimeout(flush, DEMO ? 150 : 400); };
 
 /* ============ utilidades ============ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -34,7 +123,7 @@ const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho'
 const SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const mesNome = m => MES[+m.slice(5, 7) - 1] + ' de ' + m.slice(0, 4);
 const addM = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return ymd(d).slice(0, 7); };
-const uid = p => p + (S.seq.id++).toString(36) + Math.random().toString(36).slice(2, 5);
+const uid = p => p + crypto.randomUUID().replace(/-/g, '').slice(0, 14);
 const nowISO = () => { const d = new Date(); return ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const onlyDigits = s => String(s || '').replace(/\D/g, '');
 const waLink = (tel, txt) => 'https://wa.me/' + (onlyDigits(tel) ? onlyDigits(tel) : '') + '?text=' + encodeURIComponent(txt);
@@ -75,7 +164,7 @@ const lotesVencendo = (dias = 90) => S.lotes.filter(l => l.qtd > 0 && diffD(l.va
 
 /* ============ números ============ */
 const vendasOk = () => S.vendas.filter(v => v.status === 'ok');
-const custoVenda = v => sum(v.itens, i => i.qtd * i.custo);
+const custoVenda = v => sum(v.itens, i => i.qtd * (i.custo || 0));
 const inRange = (d, a, b) => d >= a && d <= b;
 function resumo(a, b) {
   const vs = vendasOk().filter(v => inRange(v.data.slice(0, 10), a, b));
@@ -122,16 +211,32 @@ const I = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
-  down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>', check: '<path d="m5 12 5 5 9-10"/>'
+  down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>', mais: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', check: '<path d="m5 12 5 5 9-10"/>'
 };
 const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}">${I[n]}</svg>`;
 
 /* ============ navegação ============ */
 const NAV = [['Visão geral'], ['painel', 'Painel'], ['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Histórico de vendas'], ['Clínica'], ['agenda', 'Agenda · Lorena'], ['procedimentos', 'Procedimentos'], ['clientes', 'Clientes'], ['Estoque'], ['estoque', 'Estoque e lotes'], ['produtos', 'Produtos e preços'], ['fornecedores', 'Fornecedores'], ['Gestão'], ['financeiro', 'Financeiro'], ['comissoes', 'Comissões'], ['equipe', 'Equipe'], ['relatorios', 'Relatórios'], ['config', 'Configurações']];
+const NAV_V = [['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Minhas vendas'], ['clientes', 'Profissionais'], ['comissoes', 'Minhas comissões']];
+const navList = () => ADM() ? NAV : NAV_V;
+const MINI = () => document.documentElement.classList.contains('side-mini') && matchMedia('(min-width:981px)').matches;
+function setMini(on) {
+  document.documentElement.classList.toggle('side-mini', on); localStorage.setItem('fh-side', on ? 'mini' : 'full');
+  const b = $('.side__toggle'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Mostrar o menu completo' : 'Deixar só os ícones');
+  $$('[data-tipmini]').forEach(x => { if (on) x.dataset.tip = x.dataset.tipmini; else x.removeAttribute('data-tip'); });
+  if (S) renderNav((location.hash.slice(1) || '').split('/')[0] || (ADM() ? 'painel' : 'pdv'));
+  setTimeout(drawCharts, 420);
+}
+const TAB_A = [['painel', 'Painel'], ['pdv', 'Vender'], ['agenda', 'Agenda'], ['estoque', 'Estoque']];
+const TAB_V = [['pdv', 'Vender'], ['vendas', 'Vendas'], ['clientes', 'Clientes'], ['comissoes', 'Comissões']];
 function renderNav(cur) {
+  const NAV = navList();
   const badges = { estoque: alertasEstoque().length + lotesVencendo(60).length, agenda: S.agenda.filter(a => a.data === today() && ['agendado', 'confirmado'].includes(a.status)).length };
   $('#nav').innerHTML = NAV.map(n => n.length === 1 ? `<div class="nav__group">${n[0]}</div>` :
-    `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
+    `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}${MINI() ? ` data-tip="${esc(n[1].replace('Lorena', first(S.cfg.profissional)))}"` : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
+  const tabs = ADM() ? TAB_A : TAB_V, inTabs = tabs.some(t => t[0] === cur);
+  $('#tabbar').innerHTML = tabs.map(([id, l]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span class="tabbar__ic">${ic(id)}${badges[id] ? `<span class="badge">${badges[id]}</span>` : ''}</span><span>${l}</span></a>`).join('') +
+    `<button type="button" class="tabbar__menu" data-act="menu-toggle"${inTabs ? '' : ' aria-current="page"'} aria-expanded="false" aria-label="Abrir o menu completo"><span class="tabbar__ic"><svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h11"/><path class="b3" d="M4 17h14"/></svg></span><span class="tabbar__lbl">Menu</span></button>`;
 }
 
 /* ============ UI state ============ */
@@ -149,14 +254,15 @@ const UI = {
 /* ============ gráficos ============ */
 let CHARTS = [];
 const chart = spec => `<div class="chart" data-chart="${CHARTS.push(spec) - 1}" style="height:${spec.h || 240}px"></div>`;
-function niceMax(v) { if (v <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); const m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+function niceMax(v) { if (v <= 0) return 1000; const e = Math.pow(10, Math.floor(Math.log10(v))); const m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
 function topRound(x, y, w, h, r) { r = Math.min(r, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
 function drawBars(el, sp) {
   const W = Math.max(260, el.clientWidth), H = sp.h || 240, L = 62, B = 24, T = 10, iw = W - L - 6, ih = H - B - T;
   const rows = sp.rows, n = rows.length;
-  const max = niceMax(Math.max(...rows.map(r => sum(r.v.filter(x => x > 0)))));
+  const fmtA = sp.fmt || brlK, top = Math.max(...rows.map(r => sum(r.v.filter(x => x > 0))));
+  let max = top > 0 ? niceMax(top) : (sp.zero || 1000); if (sp.fmt === fmtN) max = Math.max(4, Math.ceil(top / 4) * 4);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(sp.label || '')}">`;
-  for (let i = 0; i <= 4; i++) { const y = T + ih - ih * i / 4; s += `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${brlK(max * i / 4)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const y = T + ih - ih * i / 4; s += `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${fmtA(max * i / 4)}</text>`; }
   const bw = iw / n, w = Math.max(3, Math.min(30, bw * .64)), every = sp.every || Math.ceil(n / 7);
   rows.forEach((r, i) => {
     const x = L + i * bw + (bw - w) / 2; let y0 = T + ih;
@@ -173,6 +279,11 @@ function drawBars(el, sp) {
   });
   el.innerHTML = s + '</svg>';
 }
+const fmtN = v => nf(Math.round(v));
+const mesesAte = (n, m = today().slice(0, 7)) => Array.from({ length: n }, (_, i) => addM(m, i - n + 1));
+const mesCurto = mm => MES[+mm.slice(5, 7) - 1].slice(0, 3);
+const hb = (rows, series, fmt, vazio = 'Sem dados no período.') => rows.length ? hbars(rows, series, fmt) : `<p class="empty muted">${vazio}</p>`;
+const cardChart = (titulo, html, extra = '') => `<div class="card chart-card"><div class="card__head"><h2>${titulo}</h2>${extra}</div>${html}</div>`;
 function drawCharts() { $$('[data-chart]').forEach(el => { const sp = CHARTS[+el.dataset.chart]; if (sp) drawBars(el, sp); }); }
 const legend = series => `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 function hbars(rows, series, fmt = brl) {
@@ -219,7 +330,7 @@ PAGES.painel = () => {
   const comPend = sum(S.comissoes.filter(k => !k.pago), k => k.valor);
   const rows = Array.from({ length: 30 }, (_, i) => { const d = addD(t, i - 29); const p = sum(vendasOk().filter(v => v.data.slice(0, 10) === d), v => v.total), q = sum(S.agenda.filter(a => a.status === 'concluido' && a.data === d), a => a.valor); return { l: fd(d), v: [p, q], tip: `${SEM[toD(d).getDay()]} ${fd(d)}\nProdutos: ${brl(p)}\nProcedimentos: ${brl(q)}\nTotal: ${brl(p + q)}` }; });
   const series = [{ name: 'Venda de produtos', color: 'var(--s1)' }, { name: 'Procedimentos', color: 'var(--s2)' }];
-  const top = topProdutos(addD(t, -29), t).slice(0, 6);
+  const top30 = topProdutos(addD(t, -29), t), top = top30.slice(0, 6);
   const vend = S.equipe.filter(e => e.meta > 0).map(e => { const vs = rm.vs.filter(v => v.vendedorId === e.id); return { e, tot: sum(vs, v => v.total), n: vs.length, com: sum(S.comissoes.filter(k => k.pessoaId === e.id && inRange(k.data, mes[0], t)), k => k.valor) }; }).sort((a, b) => b.tot - a.tot);
   return `
   <section class="phead"><div><span class="eyebrow">Painel · ${esc(S.cfg.empresa)}</span>
@@ -228,7 +339,7 @@ PAGES.painel = () => {
     <div class="phead__act"><a class="btn" href="#agenda">${ic('agenda')}Agenda de hoje</a><a class="btn btn--primary" href="#pdv">${ic('plus')}Nova venda</a></div>
   </section>
   <section class="kpis">
-    <div class="kpi kpi--hero"><span>Faturamento de hoje</span><b>${brl(hoje)}</b><small>${vh.length} vendas · ${agH.filter(a => a.status === 'concluido').length} procedimentos · <span class="${hoje >= media ? 'up' : 'down'}">${media ? (hoje >= media ? '+' : '') + pct((hoje / media - 1) * 100) : ''}</span> sobre a média</small><div class="spark" data-tip="Últimos 14 dias; hoje em dourado">${d14.map(v => `<i style="height:${Math.max(4, v / Math.max(...d14) * 100)}%"></i>`).join('')}</div></div>
+    <div class="kpi kpi--hero"><span>Faturamento de hoje</span><b>${brl(hoje)}</b><small>${vh.length} vendas · ${agH.filter(a => a.status === 'concluido').length} procedimentos · <span class="${hoje >= media ? 'up' : 'down'}">${media ? (hoje >= media ? '+' : '') + pct((hoje / media - 1) * 100) : ''}</span> sobre a média</small><div class="spark" data-tip="Últimos 14 dias; hoje em dourado">${d14.map(v => `<i style="height:${Math.max(4, v / Math.max(1, ...d14) * 100)}%"></i>`).join('')}</div></div>
     <div class="kpi"><span>Meta de ${MES[+t.slice(5, 7) - 1]}</span><b>${brl(rm.receita)}</b><small>${pct(rm.receita / S.cfg.meta * 100, 0)} de ${brlK(S.cfg.meta)}</small><div class="meter"><i style="width:${Math.min(100, rm.receita / S.cfg.meta * 100)}%"></i></div></div>
     <div class="kpi"><span>Ticket médio (produtos)</span><b>${brl(ticket)}</b><small>${r30.nV} vendas em 30 dias</small></div>
     <div class="kpi"><span>Margem bruta (produtos)</span><b>${pct(marg)}</b><small>Taxas de cartão: ${brl(r30.taxas)}</small></div>
@@ -243,6 +354,10 @@ PAGES.painel = () => {
       ${pend.slice(0, 3).map(c => `<li><i class="dot dot--wine"></i><span><b>${esc(c.nome)}</b> ainda sem registro profissional comprovado. <button class="link" data-act="cliente" data-id="${c.id}">Verificar</button></span></li>`).join('')}
       ${comPend ? `<li><i class="dot dot--wine"></i><span>Comissões pendentes de pagamento: <b>${brl(comPend)}</b>. <a href="#comissoes">Ver comissões</a></span></li>` : ''}
     </ul></div>
+  </section>
+  <section class="grid g2">
+    ${(() => { const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), rr = resumo(x, y > t ? t : y); return { l: mesCurto(mm), v: [rr.prod, rr.proc], tip: `${mesNome(mm)}\nProdutos: ${brl(rr.prod)}\nProcedimentos: ${brl(rr.proc)}\nTotal: ${brl(rr.receita)}\nMeta: ${brl(S.cfg.meta)}` }; }); return cardChart('Faturamento por mês', legend(series) + chart({ rows, series, h: 230, every: 1, label: 'Faturamento mensal dos últimos 6 meses' }), `<span class="note">meta ${brlK(S.cfg.meta)}/mês</span>`); })()}
+    ${(() => { const rows = Object.keys(CAT).map(c => { const xs = top30.filter(x => x.p.cat === c); return { l: CAT[c][0], v: [sum(xs, x => x.rec)], tip: `${CAT[c][0]}: ${brl(sum(xs, x => x.rec))} em ${sum(xs, x => x.q)} un.` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Vendas por categoria · 30 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhuma venda nos últimos 30 dias.')); })()}
   </section>
   <section class="grid g3">
     <div class="card"><div class="card__head"><h2>Agenda de hoje · ${esc(first(S.cfg.profissional))}</h2><a class="btn btn--sm" href="#agenda">Abrir agenda</a></div>
@@ -302,7 +417,7 @@ function cartHTML() {
     <div class="form" style="grid-template-columns:1fr">
       ${field('Cliente (profissional)', `<select class="inp" data-in="pdv-cli"><option value="">Selecione…</option>${opts(profs.map(c => [c.id, c.nome + (c.verificado ? '' : ' (pendente)')]), u.cliente)}</select>`)}
       ${cli ? (cli.verificado ? `<span class="chip chip--good" style="justify-self:start">${ic('shield')}${esc(cli.conselho)}-${esc(cli.uf)} ${esc(cli.reg)} · verificado ${fdl(cli.verificadoEm)}</span>` : `<div class="callout callout--warn">${ic('alert')}<span>Registro ${esc(cli.conselho || '')} não comprovado. <button class="link" data-act="cliente" data-id="${cli.id}">Verificar agora</button></span></div>`) : `<button class="link" type="button" data-act="cliente-novo" style="justify-self:start">+ Cadastrar profissional</button>`}
-      ${field('Vendedor', `<select class="inp" data-in="pdv-vend">${opts(vends.map(e => [e.id, e.nome]), u.vendedor)}</select>`)}
+      ${ADM() ? field('Vendedor', `<select class="inp" data-in="pdv-vend">${opts(vends.map(e => [e.id, e.nome]), u.vendedor)}</select>`) : `<span class="small muted">Vendedora: <b>${esc(E(ME.equipeId).nome)}</b></span>`}
     </div>
     <ul class="cart__items">${k.it.map(x => `<li><span>${x.q}× ${esc(x.p.nome)} <small>(${esc(x.p.apres)})</small></span><b class="num">${brl(x.q * x.p.venda)}</b><small>${brl(x.p.venda)} cada</small></li>`).join('') || '<li class="muted">Nenhum produto marcado.</li>'}</ul>
     <div class="pays" role="group" aria-label="Forma de pagamento">${Object.entries(FORMA).map(([v, l]) => `<button type="button" data-act="pdv-forma" data-v="${v}" aria-pressed="${u.forma === v}">${l}</button>`).join('')}</div>
@@ -318,19 +433,35 @@ function cartHTML() {
 const cartSum = k => `<div><span class="muted">Subtotal</span><span class="num">${brl(k.sub)}</span></div>${k.desc ? `<div><span class="muted">Desconto</span><span class="num">− ${brl(k.desc)}</span></div>` : ''}
   <div class="total"><span>Total</span><span class="num">${brl(k.total)}</span></div>
   <div class="small"><span class="muted">Taxa ${FORMA[UI.pdv.forma]} ${pct(taxaPct(UI.pdv.forma, UI.pdv.parc), 2)}</span><span class="num muted">${brl(k.taxa)}</span></div>
-  <div class="small"><span class="muted">Comissão do vendedor</span><span class="num muted">${brl(k.com)}</span></div>
-  <div class="small"><span class="muted">Lucro líquido estimado</span><b class="num ${k.lucro >= 0 ? 'up' : 'down'}">${brl(k.lucro)}${k.total ? ' · ' + pct(k.lucro / k.total * 100) : ''}</b></div>`;
+  <div class="small"><span class="muted">${ADM() ? 'Comissão do vendedor' : 'Sua comissão'}</span><span class="num muted">${brl(k.com)}</span></div>
+  ${ADM() ? `<div class="small"><span class="muted">Lucro líquido estimado</span><b class="num ${k.lucro >= 0 ? 'up' : 'down'}">${brl(k.lucro)}${k.total ? ' · ' + pct(k.lucro / k.total * 100) : ''}</b></div>` : ''}`;
 function refreshCart() { const el = $('#cart'); if (el) { const f = document.activeElement && document.activeElement.dataset.in; el.innerHTML = cartHTML(); if (f) { const n = el.querySelector(`[data-in="${f}"]`); n && n.focus(); } } }
-function fecharVenda() {
-  const u = UI.pdv, k = cartCalc(), cli = C(u.cliente);
-  for (const x of k.it) if (estoque(x.p.id) < x.q) return toast(`Estoque insuficiente de ${x.p.nome}: ${nf(estoque(x.p.id), 1)} un.`);
-  const v = { id: uid('v'), num: S.seq.venda++, data: nowISO(), clienteId: cli.id, vendedorId: u.vendedor, itens: [], desconto: k.desc, total: k.total, forma: u.forma, parc: u.forma === 'credito' ? +u.parc : 1, taxa: k.taxa, status: 'ok' };
+let vendendo = false;
+function fecharVendaLocal(u, k) {
+  S.seq = S.seq || { venda: 1001 };
+  const v = { id: uid('v'), num: S.seq.venda++, data: nowISO(), clienteId: u.cliente, vendedorId: u.vendedor, itens: [], desconto: k.desc, total: k.total, forma: u.forma, parc: u.forma === 'credito' ? +u.parc : 1, taxa: k.taxa, status: 'ok' };
   k.it.forEach(x => v.itens.push({ prodId: x.p.id, qtd: x.q, preco: x.p.venda, custo: x.p.custo, com: x.p.com, lotes: baixar(x.p.id, x.q, 'venda', 'Venda #' + v.num, v.data) }));
   S.vendas.push(v);
   lancarReceita(v.total, v.taxa, v.forma, v.parc, 'Venda de produtos', 'Venda #' + v.num, v.id, v.data.slice(0, 10));
   S.comissoes.push({ id: uid('k'), ref: v.id, origem: 'venda', pessoaId: v.vendedorId, data: v.data.slice(0, 10), base: v.total, valor: r2(k.com), pago: false, dataPag: '' });
   UI.pdv = Object.assign(UI.pdv, { cart: {}, desc: 0, parc: 1 });
   save(); render(); reciboModal(v);
+}
+async function fecharVenda() {
+  const u = UI.pdv, k = cartCalc();
+  for (const x of k.it) if (estoque(x.p.id) < x.q) return toast(`Estoque insuficiente de ${x.p.nome}: ${nf(estoque(x.p.id), 1)} un.`);
+  if (DEMO) return fecharVendaLocal(u, k);
+  if (vendendo) return; vendendo = true;
+  const btn = $('[data-act=pdv-fechar]'); if (btn) { btn.disabled = true; btn.textContent = 'Registrando venda…'; }
+  try {
+    await flush();
+    const { data, error } = await sb.rpc('registrar_venda', { p_cliente: u.cliente, p_vendedor: ADM() ? u.vendedor : ME.equipeId, p_itens: k.it.map(x => ({ prodId: x.p.id, qtd: x.q })), p_desconto: k.desc, p_forma: u.forma, p_parc: u.forma === 'credito' ? +u.parc : 1 });
+    if (error) throw error;
+    UI.pdv = Object.assign(UI.pdv, { cart: {}, desc: 0, parc: 1 });
+    await loadData(); render();
+    reciboModal(findBy(S.vendas, data.id) || fromDb(data));
+  } catch (e) { toast('Venda não registrada: ' + (e.message || e)); refreshCart(); }
+  finally { vendendo = false; }
 }
 function lancarReceita(total, taxa, forma, parc, cat, desc, ref, data) {
   const t = today();
@@ -349,13 +480,13 @@ function reciboModal(v) {
     <div class="receipt"><h3>${esc(S.cfg.empresa)}</h3><p class="small muted">${fdt(v.data)} · vendedor ${esc(E(v.vendedorId).nome)}</p>
     <p style="margin:8px 0"><b>${esc(cli.nome)}</b>${cli.reg ? ` · ${esc(cli.conselho)}-${esc(cli.uf)} ${esc(cli.reg)}` : ''}</p>
     <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="r">Qtd</th><th class="r">Preço</th><th class="r">Subtotal</th></tr></thead><tbody>
-    ${v.itens.map(i => `<tr><td>${esc(P(i.prodId).nome)}<br><small class="muted">${(i.lotes || []).map(u => 'lote ' + esc((S.lotes.find(l => l.id === u.loteId) || {}).lote || '')).join(', ')}</small></td><td class="r">${i.qtd}</td><td class="r">${brl(i.preco)}</td><td class="r">${brl(i.qtd * i.preco)}</td></tr>`).join('')}
+    ${v.itens.map(i => `<tr><td>${esc(P(i.prodId).nome)}<br><small class="muted">${(i.lotes || []).map(u => (S.lotes.find(l => l.id === u.loteId) || {}).lote).filter(Boolean).map(x => 'lote ' + esc(x)).join(', ')}</small></td><td class="r">${i.qtd}</td><td class="r">${brl(i.preco)}</td><td class="r">${brl(i.qtd * i.preco)}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="sum" style="margin-top:10px">${v.desconto ? `<div><span>Desconto</span><span>− ${brl(v.desconto)}</span></div>` : ''}<div class="total"><span>Total</span><span>${brl(v.total)}</span></div>
     <div class="small"><span class="muted">${FORMA[v.forma]}${v.forma === 'credito' ? ' em ' + v.parc + 'x' : ''} · taxa</span><span class="muted">${brl(v.taxa)}</span></div>
-    <div class="small"><span class="muted">Custo da mercadoria</span><span class="muted">${brl(custoVenda(v))}</span></div>
-    <div class="small"><span class="muted">Lucro bruto</span><b>${brl(v.total - custoVenda(v))}</b></div></div></div>
-    <div class="form__foot">${v.status === 'ok' ? `<button class="btn btn--danger btn--ghost grow" type="button" data-act="venda-cancelar" data-id="${v.id}">Cancelar venda</button>` : ''}
+    ${ADM() ? `<div class="small"><span class="muted">Custo da mercadoria</span><span class="muted">${brl(custoVenda(v))}</span></div>
+    <div class="small"><span class="muted">Lucro bruto</span><b>${brl(v.total - custoVenda(v))}</b></div>` : ''}</div></div>
+    <div class="form__foot">${v.status === 'ok' && ADM() ? `<button class="btn btn--danger btn--ghost grow" type="button" data-act="venda-cancelar" data-id="${v.id}">Cancelar venda</button>` : ''}
     <a class="btn btn--wa" href="${waLink(cli.tel, msgVenda(v, 'Recibo'))}" target="_blank" rel="noopener">${ic('wa')}Enviar recibo</a><button class="btn btn--primary" type="button" data-act="modal-close">Concluir</button></div>`);
 }
 
@@ -366,16 +497,20 @@ PAGES.vendas = () => {
   const q = u.q.toLowerCase();
   const vs = S.vendas.filter(v => v.data.slice(0, 10) >= de && (!u.vend || v.vendedorId === u.vend) && (!u.forma || v.forma === u.forma) && (!q || (String(v.num) + ' ' + C(v.clienteId).nome).toLowerCase().includes(q))).sort((a, b) => a.data < b.data ? 1 : -1);
   const ok = vs.filter(v => v.status === 'ok'), tot = sum(ok, v => v.total), lb = tot - sum(ok, custoVenda);
-  return `<section class="phead"><div><span class="eyebrow">Vendas</span><h1>Histórico de vendas</h1><p>Toque numa venda para ver os lotes que saíram, reenviar o recibo ou cancelar com estorno do estoque.</p></div>
-    <div class="phead__act"><button class="btn" data-act="csv-vendas">${ic('down')}Exportar CSV</button><a class="btn btn--primary" href="#pdv">${ic('plus')}Nova venda</a></div></section>
-  <section class="kpis"><div class="kpi"><span>Vendido</span><b>${brl(tot)}</b><small>${ok.length} vendas</small></div><div class="kpi"><span>Ticket médio</span><b>${brl(ok.length ? tot / ok.length : 0)}</b></div><div class="kpi"><span>Lucro bruto</span><b>${brl(lb)}</b><small>${pct(tot ? lb / tot * 100 : 0)} de margem</small></div><div class="kpi"><span>Taxas de cartão</span><b>${brl(sum(ok, v => v.taxa))}</b></div></section>
+  const adm = ADM();
+  return `<section class="phead"><div><span class="eyebrow">Vendas</span><h1>${adm ? 'Histórico de vendas' : 'Minhas vendas'}</h1><p>${adm ? 'Toque numa venda para ver os lotes que saíram, reenviar o recibo ou cancelar com estorno do estoque.' : 'Toque numa venda para ver os itens e reenviar o recibo.'}</p></div>
+    <div class="phead__act">${adm ? `<button class="btn" data-act="csv-vendas">${ic('down')}Exportar CSV</button>` : ''}<a class="btn btn--primary" href="#pdv">${ic('plus')}Nova venda</a></div></section>
+  <section class="kpis"><div class="kpi"><span>Vendido</span><b>${brl(tot)}</b><small>${ok.length} vendas</small></div><div class="kpi"><span>Ticket médio</span><b>${brl(ok.length ? tot / ok.length : 0)}</b></div>${adm ? `<div class="kpi"><span>Lucro bruto</span><b>${brl(lb)}</b><small>${pct(tot ? lb / tot * 100 : 0)} de margem</small></div>` : `<div class="kpi"><span>Minha comissão</span><b>${brl(sum(S.comissoes.filter(k => ok.some(v => v.id === k.ref)), k => k.valor))}</b></div>`}<div class="kpi"><span>Taxas de cartão</span><b>${brl(sum(ok, v => v.taxa))}</b></div></section>
+  ${(() => { const nd = Math.max(1, diffD(t, de) + 1); if (nd < 2) return ''; const rows = Array.from({ length: nd }, (_, i) => { const d = addD(de, i), vv = ok.filter(v => v.data.slice(0, 10) === d); return { l: fd(d), v: [sum(vv, v => v.total)], hl: d === t, tip: `${SEM[toD(d).getDay()]} ${fd(d)}\n${vv.length} vendas · ${brl(sum(vv, v => v.total))}` }; });
+    const fr = Object.entries(FORMA).map(([f, l]) => { const vv = ok.filter(v => v.forma === f); return { l, v: [sum(vv, v => v.total)], tip: `${l}: ${vv.length} vendas · ${brl(sum(vv, v => v.total))}` }; }).filter(x => x.v[0] > 0);
+    return `<section class="grid g-main">${cardChart('Vendido por dia', chart({ rows, series: [{ name: 'Vendido', color: 'var(--s1)' }], h: 210, label: 'Valor vendido por dia no período' }), '<span class="note">hoje em dourado</span>')}${cardChart('Por forma de pagamento', hb(fr, [{ color: 'var(--s1)' }], brl, 'Nenhuma venda no período.'))}</section>`; })()}
   <div class="card"><div class="toolbar" style="margin-bottom:10px">
     <label class="search">${ic('search')}<span class="sr">Buscar</span><input class="inp" type="search" placeholder="Nº da venda ou cliente" value="${esc(u.q)}" data-in="v-q"></label>
     <select class="inp" style="width:auto" data-in="v-dias" aria-label="Período">${opts([['1', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['90', '90 dias']], u.dias)}</select>
-    <select class="inp" style="width:auto" data-in="v-vend" aria-label="Vendedor">${opts([['', 'Todos os vendedores'], ...S.equipe.filter(e => e.meta > 0).map(e => [e.id, e.nome])], u.vend)}</select>
+    ${adm ? `<select class="inp" style="width:auto" data-in="v-vend" aria-label="Vendedor">${opts([['', 'Todos os vendedores'], ...S.equipe.filter(e => e.meta > 0).map(e => [e.id, e.nome])], u.vend)}</select>` : ''}
     <select class="inp" style="width:auto" data-in="v-forma" aria-label="Forma de pagamento">${opts([['', 'Todas as formas'], ...Object.entries(FORMA)], u.forma)}</select></div>
-  <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Itens</th><th>Pagamento</th><th class="r">Total</th><th class="r">Lucro bruto</th></tr></thead><tbody>
-  ${vs.slice(0, 300).map(v => `<tr data-act="venda" data-id="${v.id}"${v.status !== 'ok' ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td class="num">#${v.num}</td><td class="num">${fdt(v.data)}</td><td>${esc(C(v.clienteId).nome)}</td><td>${esc(first(E(v.vendedorId).nome))}</td><td>${v.itens.map(i => i.qtd + '× ' + esc(P(i.prodId).nome)).join(', ')}</td><td>${FORMA[v.forma]}${v.forma === 'credito' ? ' ' + v.parc + 'x' : ''}</td><td class="r">${brl(v.total)}</td><td class="r">${brl(v.total - custoVenda(v))}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Nenhuma venda no filtro.</td></tr>'}
+  <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Itens</th><th>Pagamento</th><th class="r">Total</th>${adm ? '<th class="r">Lucro bruto</th>' : ''}</tr></thead><tbody>
+  ${vs.slice(0, 300).map(v => `<tr data-act="venda" data-id="${v.id}"${v.status !== 'ok' ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td class="num">#${v.num}</td><td class="num">${fdt(v.data)}</td><td>${esc(C(v.clienteId).nome)}</td><td>${esc(first(E(v.vendedorId).nome))}</td><td>${v.itens.map(i => i.qtd + '× ' + esc(P(i.prodId).nome)).join(', ')}</td><td>${FORMA[v.forma]}${v.forma === 'credito' ? ' ' + v.parc + 'x' : ''}</td><td class="r">${brl(v.total)}</td>${adm ? `<td class="r">${brl(v.total - custoVenda(v))}</td>` : ''}</tr>`).join('') || '<tr><td colspan="8" class="empty">Nenhuma venda no filtro.</td></tr>'}
   </tbody></table></div></div>`;
 };
 function cancelarVenda(v) {
@@ -413,7 +548,11 @@ PAGES.agenda = () => {
     ${days.map(d => `<div class="cal__col" data-act="cal-slot" data-d="${d}" aria-label="Agendar em ${fd(d)}">${evs.filter(a => a.data === d).map(evHTML).join('')}${d === t && nowMin > 0 && nowMin < H ? `<div class="nowline" style="top:${nowMin}px"></div>` : ''}</div>`).join('')}
   </div>
   <div class="daylist">${days.map(d => { const l = evs.filter(a => a.data === d).sort((a, b) => a.hora < b.hora ? -1 : 1); return `<div><h3 style="margin-bottom:6px">${SEM[toD(d).getDay()]} · ${fd(d)}${d === t ? ' <span class="chip chip--gold">hoje</span>' : ''}</h3><ul class="alerts">${l.map(a => `<li data-act="ag" data-id="${a.id}"><b class="num">${a.hora}</b><span style="flex:1">${esc(C(a.pacienteId).nome)}<br><small class="muted">${esc(PR(a.procId).nome)}</small></span><span class="st st--${a.status}">${a.status}</span></li>`).join('') || '<li class="muted">Livre</li>'}</ul></div>`; }).join('')}</div>
-  </div>`;
+  </div>
+  ${(() => { const de8 = addD(weekStart(0), -56), ok8 = S.agenda.filter(a => a.status === 'concluido' && a.data >= de8 && a.data < weekStart(0));
+    const rows = [1, 2, 3, 4, 5, 6].map(w => { const xs = ok8.filter(a => toD(a.data).getDay() === w); return { l: SEM[w], v: [xs.length], tip: `${SEM[w]}: ${xs.length} atendimentos em 8 semanas · ${brl(sum(xs, a => a.valor))}` }; });
+    const ms = mesesAte(6), rows2 = ms.map(mm => { const [x, y] = mesRange(mm), xs = S.agenda.filter(a => a.status === 'concluido' && inRange(a.data, x, y)); return { l: mesCurto(mm), v: [sum(xs, a => a.valor)], hl: mm === t.slice(0, 7), tip: `${mesNome(mm)}\n${xs.length} atendimentos · ${brl(sum(xs, a => a.valor))}` }; });
+    return `<section class="grid g2">${cardChart('Atendimentos por dia da semana', chart({ rows, series: [{ name: 'Atendimentos', color: 'var(--s1)' }], h: 200, every: 1, fmt: fmtN, zero: 4, label: 'Atendimentos concluídos por dia da semana nas últimas 8 semanas' }), '<span class="note">últimas 8 semanas</span>')}${cardChart('Faturamento de procedimentos', chart({ rows: rows2, series: [{ name: 'Procedimentos', color: 'var(--s1)' }], h: 200, every: 1, label: 'Faturamento de procedimentos por mês' }), '<span class="note">mês atual em dourado</span>')}</section>`; })()}`;
 };
 function agForm(a) {
   const pacs = S.clientes.filter(c => c.tipo === 'paciente').sort((x, y) => x.nome.localeCompare(y.nome));
@@ -470,6 +609,7 @@ PAGES.procedimentos = () => {
   const t = today(), tm = taxaMedia();
   return `<section class="phead"><div><span class="eyebrow">Clínica</span><h1>Procedimentos</h1><p>Preço, duração e insumos de cada procedimento. O custo dos insumos sai do custo médio do estoque, e a margem já desconta imposto (${pct(S.cfg.imposto, 0)}) e taxa média de cartão (${pct(tm)}).</p></div>
   <div class="phead__act"><button class="btn btn--primary" data-act="proc-novo">${ic('plus')}Novo procedimento</button></div></section>
+  ${(() => { const xs = S.agenda.filter(a => a.status === 'concluido' && a.data >= addD(t, -89)); const rows = S.procedimentos.map(p => { const ys = xs.filter(a => a.procId === p.id); return { l: p.nome, v: [sum(ys, a => a.valor)], tip: `${p.nome}: ${ys.length} atendimentos · ${brl(sum(ys, a => a.valor))}` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Faturamento por procedimento · 90 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhum atendimento concluído em 90 dias.')); })()}
   <div class="proc">${S.procedimentos.map(p => {
     const ci = sum(p.insumos, i => P(i.prodId).custo * i.qtd / P(i.prodId).uso.por), liq = p.preco * (1 - (S.cfg.imposto + tm) / 100) - ci;
     const n30 = S.agenda.filter(a => a.procId === p.id && a.status === 'concluido' && a.data >= addD(t, -29)).length;
@@ -493,6 +633,7 @@ const readIns = form => { const ps = $$('[name=insProd]', form).map(s => s.value
 
 /* ---------- Clientes ---------- */
 PAGES.clientes = () => {
+  if (!ADM()) UI.cli.tab = 'prof';
   const u = UI.cli, q = u.q.toLowerCase(), t = today();
   const list = S.clientes.filter(c => c.tipo === u.tab && (!q || (c.nome + ' ' + (c.reg || '') + ' ' + (c.cidade || '')).toLowerCase().includes(q))).sort((a, b) => a.nome.localeCompare(b.nome));
   const nP = S.clientes.filter(c => c.tipo === 'prof').length, nPa = S.clientes.length - nP;
@@ -501,7 +642,9 @@ PAGES.clientes = () => {
   else rows = list.map(c => { const at = S.agenda.filter(a => a.pacienteId === c.id); const ult = at.filter(a => a.status === 'concluido').map(a => a.data).sort().pop(); const prox = at.filter(a => a.data >= t && ['agendado', 'confirmado'].includes(a.status)).map(a => a.data + ' ' + a.hora).sort()[0]; return `<tr data-act="cliente" data-id="${c.id}"><td><b>${esc(c.nome)}</b>${c.obs ? ' <span class="chip chip--warn">alerta</span>' : ''}</td><td class="num">${fone(c.tel)}</td><td class="num">${c.nasc ? new Date().getFullYear() - +c.nasc.slice(0, 4) + ' anos' : '—'}</td><td class="r">${at.filter(a => a.status === 'concluido').length}</td><td class="num">${ult ? fdl(ult) : '—'}</td><td class="num">${prox ? fdt(prox.replace(' ', 'T')) : '—'}</td></tr>`; });
   return `<section class="phead"><div><span class="eyebrow">Clínica e vendas</span><h1>Clientes</h1><p>Profissionais compram produtos e precisam de registro no conselho comprovado. Pacientes são atendidos na agenda.</p></div>
     <div class="phead__act"><button class="btn btn--primary" data-act="cliente-novo">${ic('plus')}${u.tab === 'prof' ? 'Novo profissional' : 'Novo paciente'}</button></div></section>
-  <div class="card"><div class="tabs" role="tablist"><button role="tab" aria-selected="${u.tab === 'prof'}" data-act="cli-tab" data-v="prof">Profissionais (${nP})</button><button role="tab" aria-selected="${u.tab === 'paciente'}" data-act="cli-tab" data-v="paciente">Pacientes (${nPa})</button></div>
+  ${(() => { if (u.tab === 'prof') { const m = {}; vendasOk().filter(v => v.data >= addD(t, -89)).forEach(v => { m[v.clienteId] = m[v.clienteId] || { n: 0, t: 0 }; m[v.clienteId].n++; m[v.clienteId].t += v.total; }); const rows = Object.entries(m).sort((a, b) => b[1].t - a[1].t).slice(0, 8).map(([id, x]) => ({ l: C(id).nome, v: [x.t], tip: `${C(id).nome}: ${x.n} compras · ${brl(x.t)}` })); return cardChart('Profissionais que mais compram · 90 dias', hb(rows, [{ color: 'var(--s1)' }], brl, 'Nenhuma compra nos últimos 90 dias.')); }
+    const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), xs = S.agenda.filter(a => a.status === 'concluido' && inRange(a.data, x, y)), pac = new Set(xs.map(a => a.pacienteId)); return { l: mesCurto(mm), v: [pac.size], tip: `${mesNome(mm)}: ${pac.size} pacientes atendidos` }; }); return cardChart('Pacientes atendidos por mês', chart({ rows, series: [{ name: 'Pacientes', color: 'var(--s1)' }], h: 190, every: 1, fmt: fmtN, zero: 4, label: 'Pacientes atendidos por mês' })); })()}
+  <div class="card">${ADM() ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="${u.tab === 'prof'}" data-act="cli-tab" data-v="prof">Profissionais (${nP})</button><button role="tab" aria-selected="${u.tab === 'paciente'}" data-act="cli-tab" data-v="paciente">Pacientes (${nPa})</button></div>` : ''}
   <div class="toolbar" style="margin:12px 0"><label class="search">${ic('search')}<span class="sr">Buscar</span><input class="inp" type="search" placeholder="Nome, registro ou cidade" value="${esc(u.q)}" data-in="cli-q"></label></div>
   <div class="tbl-wrap"><table><thead><tr>${u.tab === 'prof' ? '<th>Profissional</th><th>Registro</th><th>Cidade</th><th>Comprovação</th><th class="r">Compras 90 dias</th><th>Última compra</th>' : '<th>Paciente</th><th>WhatsApp</th><th>Idade</th><th class="r">Atendimentos</th><th>Último</th><th>Próximo</th>'}</tr></thead><tbody>${rows.join('') || '<tr><td colspan="6" class="empty">Nenhum cliente encontrado.</td></tr>'}</tbody></table></div></div>`;
 };
@@ -518,7 +661,7 @@ function clienteForm(c) {
       <label class="check full"><input type="checkbox" name="verificado" ${c.verificado ? 'checked' : ''}> Registro conferido no site do conselho e documento arquivado</label>` : ''}
     ${field(prof ? 'Observações' : 'Alertas e anamnese', `<textarea class="inp" name="obs" rows="2">${esc(c.obs)}</textarea>`, 'full')}
     ${hist ? `<div class="full"><b class="small">${prof ? 'Últimas compras' : 'Histórico'}</b><ul class="alerts">${hist}</ul></div>` : ''}
-    <div class="form__foot">${c.id ? `<button class="btn btn--ghost btn--danger grow" type="button" data-act="cliente-del" data-id="${c.id}">Excluir</button>` : ''}${c.tel ? `<a class="btn btn--wa" href="${waLink(c.tel, 'Olá, ' + first(c.nome) + '! Aqui é da ' + S.cfg.empresa + '.')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>` : ''}<button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar</button></div></form>`, { wide: !!hist });
+    <div class="form__foot">${c.id && ADM() ? `<button class="btn btn--ghost btn--danger grow" type="button" data-act="cliente-del" data-id="${c.id}">Excluir</button>` : ''}${c.tel ? `<a class="btn btn--wa" href="${waLink(c.tel, 'Olá, ' + first(c.nome) + '! Aqui é da ' + S.cfg.empresa + '.')}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a>` : ''}<button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar</button></div></form>`, { wide: !!hist });
 }
 
 /* ---------- Estoque ---------- */
@@ -536,6 +679,9 @@ PAGES.estoque = () => {
     <div class="kpi"><span>Valor a preço de venda</span><b>${brl(venda)}</b><small>Lucro bruto potencial ${brl(venda - custo)}</small></div>
     <div class="kpi"><span>Abaixo do mínimo</span><b>${baixo.length} ${baixo.length === 1 ? 'produto' : 'produtos'}</b><small>${baixo.map(p => esc(p.nome)).join(', ') || 'Nenhum'}</small></div>
     <div class="kpi"><span>Vencem em 90 dias</span><b>${venc.length} ${venc.length === 1 ? 'lote' : 'lotes'}</b><small>${brl(sum(venc, l => l.qtd * l.custo))} a custo · priorize na venda</small></div></section>
+  ${(() => { const s2 = [{ name: 'Em estoque', color: 'var(--s1)' }, { name: 'Mínimo', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const e = estoque(p.id); return { l: p.nome, v: [e, p.min], tip: `${p.nome}\nEm estoque: ${nf(e, e % 1 ? 1 : 0)} un.\nMínimo: ${p.min} un.` }; });
+    const cats = Object.keys(CAT).map(c => { const ls = S.lotes.filter(l => P(l.prodId).cat === c); return { l: CAT[c][0], v: [sum(ls, l => l.qtd * l.custo)], tip: `${CAT[c][0]}: ${brl(sum(ls, l => l.qtd * l.custo))} a custo` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]);
+    return `<section class="grid g-main">${cardChart('Estoque × mínimo (unidades)', legend(s2) + hb(rows, s2, v => nf(v, v % 1 ? 1 : 0) + ' un.'))}${cardChart('Valor a custo por categoria', hb(cats, [{ color: 'var(--s1)' }], brl, 'Sem estoque.'))}</section>`; })()}
   <div class="card"><div class="tabs" role="tablist">${[['produtos', 'Por produto'], ['lotes', 'Lotes e validade'], ['movs', 'Movimentações']].map(([v, l]) => `<button role="tab" aria-selected="${u.tab === v}" data-act="est-tab" data-v="${v}">${l}</button>`).join('')}</div><div class="tbl-wrap">${body}</div></div>`;
 };
 function entradaForm(pid) {
@@ -574,6 +720,7 @@ PAGES.produtos = () => {
   const tm = taxaMedia();
   return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Produtos e preços</h1><p>Valor de compra, valor de venda, comissão e margem de cada produto. A margem líquida desconta o custo, o imposto de ${pct(S.cfg.imposto, 0)}, a taxa média de cartão real das vendas (${pct(tm)}) e a comissão do vendedor.</p></div>
     <div class="phead__act"><button class="btn btn--primary" data-act="prod-novo">${ic('plus')}Novo produto</button></div></section>
+  ${(() => { const s2 = [{ name: 'Lucro líquido / un.', color: 'var(--s1)' }, { name: 'Valor de compra', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const k = precos(p); return { l: p.nome, v: [Math.max(0, k.liq), p.custo], tip: `${p.nome}\nVenda: ${brl(p.venda)}\nCompra: ${brl(p.custo)}\nLucro líquido: ${brl(k.liq)} (${pct(k.mliq)})` }; }).sort((a, b) => b.v[0] - a.v[0]); return cardChart('Quanto sobra de cada venda', legend(s2) + hb(rows, s2, brl), '<span class="note">por unidade, já sem imposto, taxa e comissão</span>'); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="r">Valor de compra</th><th class="r">Valor de venda</th><th class="r">Comissão</th><th class="r">Margem bruta</th><th class="r">Markup</th><th class="r">Lucro líquido / un.</th><th class="r">Margem líquida</th></tr></thead><tbody>
   ${S.produtos.map(p => { const k = precos(p); return `<tr data-act="prod" data-id="${p.id}"${p.ativo === false ? ' style="opacity:.5"' : ''}><td><div class="pcell">${imgTag(p)}<div><b>${esc(p.nome)}</b><small>${esc(p.apres)} · ${esc(p.linha)}</small></div></div></td><td class="r">${brl(p.custo)}</td><td class="r"><span class="price">${brl(p.venda)}</span></td><td class="r">${pct(p.com, 1)}<br><small class="muted">${brl(k.cm)}</small></td><td class="r">${pct(k.bruta)}</td><td class="r">${nf(k.markup, 2)}×</td><td class="r"><b class="${k.liq >= 0 ? 'up' : 'down'}">${brl(k.liq)}</b></td><td class="r">${pct(k.mliq)}</td></tr>`; }).join('')}
   </tbody></table></div><p class="note" style="margin-top:10px">Margem bruta = (venda − compra) ÷ venda. Markup = venda ÷ compra. Toque num produto para simular o preço pela margem que você quer.</p></div>`;
@@ -602,6 +749,7 @@ function calcProd() {
 PAGES.fornecedores = () => {
   const t = today();
   return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Fornecedores</h1><p>Distribuidoras autorizadas, com o que foi comprado e o que falta pagar.</p></div><div class="phead__act"><button class="btn btn--primary" data-act="forn-novo">${ic('plus')}Novo fornecedor</button></div></section>
+  ${(() => { const s2 = [{ name: 'Comprado em 180 dias', color: 'var(--s1)' }, { name: 'A pagar', color: 'var(--s2)' }]; const rows = S.fornecedores.map(f => { const ls = S.lanc.filter(l => l.fornId === f.id); const c = sum(ls.filter(l => l.data >= addD(t, -179)), l => l.valor), ap = sum(ls.filter(l => !l.pago), l => l.valor); return { l: f.nome, v: [c, ap], tip: `${f.nome}\nComprado em 180 dias: ${brl(c)}\nA pagar: ${brl(ap)}` }; }).filter(x => x.v[0] + x.v[1] > 0); return cardChart('Compras por fornecedor', legend(s2) + hb(rows, s2, brl, 'Nenhuma compra registrada.')); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Contato</th><th class="r">Compras 90 dias</th><th class="r">A pagar</th></tr></thead><tbody>
   ${S.fornecedores.map(f => { const ls = S.lanc.filter(l => l.fornId === f.id); return `<tr data-act="forn" data-id="${f.id}"><td><b>${esc(f.nome)}</b></td><td class="num">${esc(f.cnpj)}</td><td>${esc(f.contato || '')} · ${esc(f.tel || '')}</td><td class="r">${brl(sum(ls.filter(l => l.data >= addD(t, -89)), l => l.valor))}</td><td class="r">${brl(sum(ls.filter(l => !l.pago), l => l.valor))}</td></tr>`; }).join('')}
   </tbody></table></div></div>`;
@@ -627,7 +775,11 @@ PAGES.financeiro = () => {
       ${linha('Margem de contribuição', r.mc, '', true)}
       ${Object.entries(porCat).map(([c, v]) => linha('(−) ' + esc(c), -v)).join('')}
       ${linha('Lucro líquido', r.lucro, '', true)}</tbody></table></div></div>
-      <div><h2 style="margin:6px 0 10px">Lucro líquido · últimos 6 meses</h2>${chart({ rows, series: [{ name: 'Lucro líquido', color: 'var(--s1)' }], h: 250, every: 1, label: 'Lucro líquido por mês' })}<p class="note">Mês selecionado em dourado. Regime de competência: venda conta no dia em que foi feita.</p></div></div>`;
+      <div><h2 style="margin:6px 0 10px">Lucro líquido · últimos 6 meses</h2>${chart({ rows, series: [{ name: 'Lucro líquido', color: 'var(--s1)' }], h: 250, every: 1, label: 'Lucro líquido por mês' })}<p class="note">Mês selecionado em dourado. Regime de competência: venda conta no dia em que foi feita.</p></div></div>
+      <div class="grid g2" style="margin-top:18px">
+        <div><h2 style="margin:6px 0 10px">Entradas e saídas de caixa</h2>${(() => { const s2 = [{ name: 'Entrou', color: 'var(--s1)' }, { name: 'Saiu', color: 'var(--s2)' }]; const rr = meses.map(mm => { const [x, y] = mesRange(mm), e = sum(rec.filter(l => l.pago && inRange(l.dataPag, x, y)), l => l.valor), o = sum(des.filter(l => l.pago && inRange(l.dataPag, x, y)), l => l.valor); return { l: mesCurto(mm) + '/' + mm.slice(2, 4), v: [e, o], tip: `${mesNome(mm)}\nEntrou: ${brl(e)}\nSaiu: ${brl(o)}\nSaldo: ${brl(e - o)}` }; }); return legend(s2) + hbars(rr, s2, brlK); })()}</div>
+        <div><h2 style="margin:6px 0 10px">Despesas de ${mesNome(m)} por categoria</h2>${(() => { const pc = {}; des.filter(l => inRange(l.venc, a, b)).forEach(l => pc[l.cat] = (pc[l.cat] || 0) + l.valor); const rr = Object.entries(pc).sort((x, y) => y[1] - x[1]).map(([c, v]) => ({ l: c, v: [v], tip: `${c}: ${brl(v)}` })); return hb(rr, [{ color: 'var(--s1)' }], brl, 'Nenhuma despesa no mês.'); })()}</div>
+      </div>`;
   } else {
     const tipo = u.tab === 'receber' ? 'receita' : u.tab === 'pagar' ? 'despesa' : null;
     let ls = tipo ? S.lanc.filter(l => l.tipo === tipo && (!l.pago || inRange(l.venc, a, b))).filter(l => !l.pago ? l.venc <= b || inRange(l.venc, a, b) : true) : S.lanc.filter(l => inRange(l.venc, a, b));
@@ -655,16 +807,17 @@ function lancForm(tipo) {
 /* ---------- Comissões ---------- */
 PAGES.comissoes = () => {
   const m = UI.com.mes, [a, b] = mesRange(m);
-  const ks = S.comissoes.filter(k => inRange(k.data, a, b));
-  const pessoas = S.equipe.filter(e => ks.some(k => k.pessoaId === e.id) || e.meta > 0);
-  return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Comissões</h1><p>A comissão de cada venda é o percentual do produto sobre o valor vendido, já com o desconto. Ajuste o percentual em <a href="#produtos">Produtos e preços</a> e o da profissional em <a href="#equipe">Equipe</a>.</p></div></section>
+  const ks = S.comissoes.filter(k => inRange(k.data, a, b)), adm = ADM();
+  const pessoas = adm ? S.equipe.filter(e => ks.some(k => k.pessoaId === e.id) || e.meta > 0) : S.equipe.filter(e => e.id === ME.equipeId);
+  return `<section class="phead"><div><span class="eyebrow">${adm ? 'Gestão' : 'Vendas'}</span><h1>${adm ? 'Comissões' : 'Minhas comissões'}</h1><p>A comissão de cada venda é o percentual do produto sobre o valor vendido, já com o desconto.${adm ? ' Ajuste o percentual em <a href="#produtos">Produtos e preços</a> e o da profissional em <a href="#equipe">Equipe</a>.' : ''}</p></div></section>
   <div class="toolbar"><button class="iconbtn" data-act="com-mes" data-d="-1" aria-label="Mês anterior">${ic('left')}</button><h2 style="min-width:190px;text-align:center">${mesNome(m)}</h2><button class="iconbtn" data-act="com-mes" data-d="1" aria-label="Próximo mês">${ic('right')}</button></div>
+  ${(() => { const s2 = [{ name: 'Pago', color: 'var(--s1)' }, { name: 'Pendente', color: 'var(--s2)' }]; const ms = mesesAte(6, m), rows = ms.map(mm => { const [x, y] = mesRange(mm), kk = S.comissoes.filter(k => inRange(k.data, x, y) && (adm || k.pessoaId === ME.equipeId)); const pg = sum(kk.filter(k => k.pago), k => k.valor), pe = sum(kk.filter(k => !k.pago), k => k.valor); return { l: mesCurto(mm), v: [pg, pe], tip: `${mesNome(mm)}\nPago: ${brl(pg)}\nPendente: ${brl(pe)}` }; }); return cardChart(adm ? 'Comissões por mês' : 'Minhas comissões por mês', legend(s2) + chart({ rows, series: s2, h: 200, every: 1, label: 'Comissões pagas e pendentes por mês' }), '<span class="note">6 meses até o mês escolhido</span>'); })()}
   <section class="grid g3">${pessoas.map(e => {
     const kk = ks.filter(k => k.pessoaId === e.id), base = sum(kk, k => k.base), tot = sum(kk, k => k.valor), pend = sum(kk.filter(k => !k.pago), k => k.valor);
     return `<div class="card"><div class="card__head"><h2>${esc(e.nome)}</h2><span class="chip">${esc(e.cargo)}</span></div>
       <div class="kpis" style="grid-template-columns:1fr 1fr"><div><span class="small muted">Vendido</span><b style="display:block;font-size:20px" class="num">${brl(base)}</b><small class="muted">${kk.length} vendas</small></div><div><span class="small muted">Comissão</span><b style="display:block;font-size:20px" class="num">${brl(tot)}</b><small class="muted">${base ? pct(tot / base * 100, 2) : '—'} efetiva</small></div></div>
       ${e.meta ? `<div class="meter" style="margin-top:12px"><i style="width:${Math.min(100, base / e.meta * 100)}%"></i></div><small class="muted">${pct(base / e.meta * 100, 0)} da meta de ${brl(e.meta)}</small>` : ''}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px">${pend ? `<span class="chip chip--warn">Pendente ${brl(pend)}</span><button class="btn btn--sm btn--primary" data-act="com-pagar" data-id="${e.id}">Pagar ${brl(pend)}</button>` : tot ? '<span class="chip chip--good">Tudo pago</span>' : '<span class="muted small">Sem comissões no mês</span>'}</div></div>`;
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px">${pend ? `<span class="chip chip--warn">Pendente ${brl(pend)}</span>${adm ? `<button class="btn btn--sm btn--primary" data-act="com-pagar" data-id="${e.id}">Pagar ${brl(pend)}</button>` : ''}` : tot ? '<span class="chip chip--good">Tudo pago</span>' : '<span class="muted small">Sem comissões no mês</span>'}</div></div>`;
   }).join('')}</section>
   <div class="card"><div class="card__head"><h2>Comissões de ${mesNome(m)}</h2></div><div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Pessoa</th><th>Origem</th><th class="r">Base</th><th class="r">Comissão</th><th>Situação</th></tr></thead><tbody>
   ${ks.sort((x, y) => x.data < y.data ? 1 : -1).slice(0, 300).map(k => { const v = S.vendas.find(x => x.id === k.ref); return `<tr${v ? ` data-act="venda" data-id="${v.id}"` : ''}><td class="num">${fdl(k.data)}</td><td>${esc(E(k.pessoaId).nome)}</td><td>${v ? 'Venda #' + v.num + ' · ' + esc(C(v.clienteId).nome) : 'Procedimento'}</td><td class="r">${brl(k.base)}</td><td class="r">${brl(k.valor)}</td><td>${k.pago ? `<span class="chip chip--good">Pago ${fd(k.dataPag)}</span>` : '<span class="chip chip--warn">Pendente</span>'}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Nenhuma comissão no mês.</td></tr>'}
@@ -675,10 +828,36 @@ PAGES.comissoes = () => {
 PAGES.equipe = () => {
   const m = today().slice(0, 7), [a, b] = mesRange(m);
   return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Equipe</h1><p>Vendedores com meta mensal e a profissional que atende na agenda. A comissão sobre procedimentos é opcional.</p></div><div class="phead__act"><button class="btn btn--primary" data-act="eq-novo">${ic('plus')}Nova pessoa</button></div></section>
+  ${(() => { const s2 = [{ name: 'Vendido no mês', color: 'var(--s1)' }, { name: 'Meta', color: 'var(--s2)' }]; const rows = S.equipe.filter(e => e.meta > 0).map(e => { const vd = sum(vendasOk().filter(v => v.vendedorId === e.id && inRange(v.data.slice(0, 10), a, b)), v => v.total); return { l: e.nome, v: [vd, e.meta], tip: `${e.nome}\nVendido: ${brl(vd)}\nMeta: ${brl(e.meta)} (${pct(vd / e.meta * 100, 0)})` }; }); return cardChart('Vendas do mês × meta', legend(s2) + hb(rows, s2, brl, 'Ninguém com meta definida.')); })()}
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Função</th><th>WhatsApp</th><th class="r">Meta mensal</th><th class="r">Vendido no mês</th><th class="r">Comissão procedimentos</th></tr></thead><tbody>
   ${S.equipe.map(e => `<tr data-act="eq" data-id="${e.id}"><td><b>${esc(e.nome)}</b></td><td>${esc(e.cargo)}</td><td class="num">${fone(e.tel)}</td><td class="r">${e.meta ? brl(e.meta) : '—'}</td><td class="r">${brl(sum(vendasOk().filter(v => v.vendedorId === e.id && inRange(v.data.slice(0, 10), a, b)), v => v.total))}</td><td class="r">${pct(e.comProc || 0, 0)}</td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  </tbody></table></div></div>
+  ${DEMO ? '' : `<div class="card"><div class="card__head"><h2>Acessos ao sistema</h2><button class="btn btn--sm btn--primary" data-act="acesso-novo">${ic('plus')}Novo acesso</button></div>
+    <p class="note" style="margin-bottom:10px">Administração vê e altera tudo. Vendedora só vende, cadastra profissionais e vê as próprias vendas e comissões, sem custo nem lucro.</p>
+    <div id="acessos" class="muted">Carregando acessos…</div></div>`}`;
 };
+let ACESSOS = [];
+const PAPEL = { admin: 'Administração', vendedora: 'Vendedora' };
+async function fnUsuarios(body) { const { data, error } = await sb.functions.invoke('usuarios', { body }); if (error) { let m = error.message; try { const j = await error.context.json(); m = j.erro || j.error || m; } catch (x) { } throw new Error(m); } return data; }
+async function loadAcessos() {
+  const el = $('#acessos'); if (!el) return;
+  try { ACESSOS = (await fnUsuarios({ acao: 'listar' })).usuarios || []; }
+  catch (e) { el.textContent = 'Não foi possível carregar os acessos: ' + e.message; return; }
+  el.className = 'tbl-wrap';
+  el.innerHTML = `<table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Vinculada a</th><th>Último acesso</th><th></th></tr></thead><tbody>${ACESSOS.map(u => `<tr><td><b>${esc(u.nome)}</b>${u.user_id === USER.id ? ' <span class="chip">você</span>' : ''}</td><td>${esc(u.email)}</td><td>${esc(PAPEL[u.papel] || u.papel)}</td><td>${u.equipe_id ? esc(E(u.equipe_id).nome) : '—'}</td><td class="num">${u.ultimo ? new Date(u.ultimo).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'nunca'}</td><td class="r"><button class="btn btn--sm" data-act="acesso-senha" data-id="${u.user_id}">Nova senha</button>${u.user_id !== USER.id ? ` <button class="btn btn--sm btn--ghost btn--danger" data-act="acesso-del" data-id="${u.user_id}">Remover</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+const AFTER = DEMO ? {} : { equipe: loadAcessos };
+function acessoForm() {
+  const vends = S.equipe.filter(e => e.id !== 'e1');
+  modal('Novo acesso', `<form class="form" data-form="acesso">
+    ${field('Nome', inp('nome', '', 'required'), 'full')}
+    ${field('E-mail de login', inp('email', '', 'type="email" required autocomplete="off"'), 'full')}
+    ${field('Senha inicial', inp('senha', '', 'type="text" minlength="8" required autocomplete="new-password" placeholder="Mínimo 8 caracteres"'))}
+    ${field('Perfil', `<select class="inp" name="papel">${opts([['vendedora', 'Vendedora'], ['admin', 'Administração']], 'vendedora')}</select>`)}
+    ${field('Vendedora da equipe (para vendas e comissões)', `<select class="inp" name="equipe_id">${opts([['', '—'], ...vends.map(e => [e.id, e.nome])], vends[0] ? vends[0].id : '')}</select>`, 'full')}
+    <p class="note full">Para uma vendedora nova, cadastre a pessoa antes em “Nova pessoa”. A senha inicial deve ser trocada no primeiro acesso.</p>
+    <div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Criar acesso</button></div></form>`);
+}
 const eqForm = e => modal(e.id ? e.nome : 'Nova pessoa', `<form class="form" data-form="eq" data-id="${e.id || ''}">${field('Nome', inp('nome', e.nome, 'required'), 'full')}${field('Função', `<select class="inp" name="cargo">${opts(['Vendedora', 'Vendedor', 'Profissional', 'Recepção', 'Gestão'].map(x => [x, x]), e.cargo || 'Vendedora')}</select>`)}${field('WhatsApp', inp('tel', e.tel ? fone(e.tel) : '', 'inputmode="tel"'))}${field('Meta mensal de vendas (R$)', money('meta', e.meta || 0))}${field('Comissão sobre procedimentos (%)', inp('comProc', nf(e.comProc || 0, 1), 'inputmode="decimal"'))}<div class="form__foot">${e.id && e.id !== 'e1' ? `<button class="btn btn--ghost btn--danger grow" type="button" data-act="eq-del" data-id="${e.id}">Excluir</button>` : ''}<button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar</button></div></form>`);
 
 /* ---------- Relatórios ---------- */
@@ -693,6 +872,7 @@ PAGES.relatorios = () => {
   const s2 = [{ name: 'Receita', color: 'var(--s1)' }, { name: 'Lucro bruto', color: 'var(--s2)' }];
   return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Relatórios</h1><p>Curva ABC, categorias, procedimentos, formas de pagamento e melhores clientes no período.</p></div>
     <div class="phead__act"><select class="inp" style="width:auto" data-in="rel-dias" aria-label="Período">${opts([[30, '30 dias'], [90, '90 dias'], [180, '180 dias']], d)}</select></div></section>
+  ${(() => { const ms = mesesAte(6), rows = ms.map(mm => { const [x, y] = mesRange(mm), rr = resumo(x, y > t ? t : y), lb = rr.prod - rr.cmv + rr.proc - rr.insumos; return { l: mesCurto(mm), v: [Math.max(0, lb), Math.max(0, rr.receita - lb)], tip: `${mesNome(mm)}\nReceita: ${brl(rr.receita)}\nLucro bruto: ${brl(lb)}\nCusto (mercadoria e insumos): ${brl(rr.cmv + rr.insumos)}` }; }); const s2 = [{ name: 'Lucro bruto', color: 'var(--s1)' }, { name: 'Custo', color: 'var(--s2)' }]; return cardChart('Receita por mês: lucro bruto e custo', legend(s2) + chart({ rows, series: s2, h: 230, every: 1, label: 'Receita mensal dividida em lucro bruto e custo' }), '<span class="note">a barra inteira é a receita</span>'); })()}
   <section class="grid g2">
     <div class="card"><div class="card__head"><h2>Receita e lucro bruto por categoria</h2></div>${legend(s2)}${hbars(cats, s2, brlK)}</div>
     <div class="card"><div class="card__head"><h2>Procedimentos mais realizados</h2></div>${hbars(procs, [{ color: 'var(--s1)' }], v => v + ' atend.')}</div>
@@ -720,25 +900,29 @@ PAGES.config = () => {
     ${field('Crédito 7 a 12x (%)', inp('credito12', nf(t.credito12, 2), 'inputmode="decimal"'))}${field('Pix (%)', inp('pix', nf(t.pix, 2), 'inputmode="decimal"'))}
     <div class="form__foot"><button class="btn btn--primary">Salvar configurações</button></div></form>
   <div class="card" style="display:grid;gap:12px;align-content:start"><h2>Cópia de segurança</h2>
-    <p class="muted">Os dados ficam salvos neste navegador. Baixe uma cópia com frequência ou importe uma cópia em outro aparelho.</p>
+    ${DEMO ? `<p class="muted">Esta é a versão de demonstração: os dados ficam salvos só neste navegador. Baixe uma cópia ou importe uma cópia em outro aparelho.</p>
     <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button><label class="btn">Importar cópia<input type="file" accept="application/json" data-in="import" hidden></label></div>
     <h2 style="margin-top:10px">Dados</h2>
     <div class="toolbar"><button class="btn" data-act="restore">Restaurar dados de exemplo</button><button class="btn btn--danger" data-act="zerar">Começar do zero</button></div>
-    <p class="note">“Começar do zero” mantém produtos, preços, procedimentos, equipe, fornecedores e configurações, e apaga vendas, clientes, agenda, estoque, financeiro e comissões.</p>
+    <p class="note">“Começar do zero” mantém produtos, preços, procedimentos, equipe, fornecedores e configurações, e apaga vendas, clientes, agenda, estoque, financeiro e comissões.</p>` : `<p class="muted">Os dados ficam no banco da Face Harmony na nuvem e são gravados a cada alteração. Baixe uma cópia de vez em quando para guardar fora do sistema.</p>
+    <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button></div>`}
     <div class="notice">${ic('shield')}<span>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional. O PDV só fecha venda para cliente com registro verificado.</span></div></div></div>`;
 };
 
 /* ============ render ============ */
 function render() {
-  const r = (location.hash.slice(1) || 'painel').split('/')[0], page = PAGES[r] ? r : 'painel';
+  if (!S) return;
+  const allowed = navList().filter(n => n.length > 1).map(n => n[0]), def = ADM() ? 'painel' : 'pdv';
+  const r = (location.hash.slice(1) || def).split('/')[0], page = PAGES[r] && allowed.includes(r) ? r : def;
   CHARTS = [];
   $('#view').innerHTML = PAGES[page]();
   renderNav(page);
   drawCharts();
-  const n = NAV.find(x => x[0] === page);
+  AFTER[page] && AFTER[page]();
+  const n = navList().find(x => x[0] === page);
   document.title = (n ? n[1] + ' · ' : '') + S.cfg.empresa;
   $('#today').textContent = SEM[new Date().getDay()] + ', ' + fdl(today());
-  document.body.classList.remove('menu');
+  setMenu(false);
 }
 let lastPage = '';
 window.addEventListener('hashchange', () => { if (!M.hidden) { M.hidden = true; document.body.style.overflow = ''; } render(); const p = location.hash; if (p !== lastPage) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); } lastPage = p; });
@@ -746,12 +930,17 @@ let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTime
 
 /* ============ ações ============ */
 const findBy = (arr, id) => arr.find(x => x.id === id);
+function setMenu(on) {
+  document.body.classList.toggle('menu', on);
+  const b = $('.tabbar__menu'); if (b) { b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Fechar o menu' : 'Abrir o menu completo'); b.querySelector('.tabbar__lbl').textContent = on ? 'Fechar' : 'Menu'; }
+}
 const ACT = {
-  'menu-open': () => document.body.classList.add('menu'), 'menu-close': () => document.body.classList.remove('menu'),
+  'menu-open': () => setMenu(true), 'menu-close': () => setMenu(false), 'menu-toggle': () => setMenu(!document.body.classList.contains('menu')),
   'modal-close': closeModal,
+  'side-toggle': () => setMini(!document.documentElement.classList.contains('side-mini')),
   theme: el => setTheme(el.dataset.v),
-  restore: () => { if (confirm('Restaurar os dados de exemplo? Tudo o que foi feito neste navegador será substituído.')) { S = window.FH_SEED(); save(); closeModal(); render(); toast('Dados de exemplo restaurados.'); } },
-  zerar: () => { if (confirm('Apagar vendas, clientes, agenda, estoque, financeiro e comissões? Esta ação não pode ser desfeita.')) { Object.assign(S, { clientes: [], lotes: [], movs: [], lanc: [], comissoes: [], vendas: [], agenda: [] }); save(); render(); toast('Pronto. Comece pela entrada de mercadoria.'); } },
+  restore: () => { if (DEMO && confirm('Restaurar os dados de exemplo? Tudo o que foi feito neste navegador será substituído.')) { S = window.FH_SEED(); save(); closeModal(); render(); toast('Dados de exemplo restaurados.'); } },
+  zerar: () => { if (DEMO && confirm('Apagar vendas, clientes, agenda, estoque, financeiro e comissões? Esta ação não pode ser desfeita.')) { Object.assign(S, { clientes: [], lotes: [], movs: [], lanc: [], comissoes: [], vendas: [], agenda: [] }); save(); render(); toast('Pronto. Comece pela entrada de mercadoria.'); } },
   backup: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'face-harmony-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'csv-vendas': () => { const rows = [['numero', 'data', 'cliente', 'registro', 'vendedor', 'itens', 'forma', 'parcelas', 'desconto', 'total', 'taxa', 'custo', 'status']].concat(S.vendas.map(v => { const c = C(v.clienteId); return [v.num, v.data, c.nome, (c.conselho || '') + ' ' + (c.reg || ''), E(v.vendedorId).nome, v.itens.map(i => i.qtd + 'x ' + P(i.prodId).nome).join(' + '), v.forma, v.parc, v.desconto, v.total, v.taxa, r2(custoVenda(v)), v.status]; })); const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'vendas-' + today() + '.csv'; a.click(); },
   // PDV
@@ -802,6 +991,11 @@ const ACT = {
   'com-mes': el => { UI.com.mes = addM(UI.com.mes, +el.dataset.d); render(); },
   'com-pagar': el => { const [, b] = mesRange(UI.com.mes), e = E(el.dataset.id); const ks = S.comissoes.filter(k => k.pessoaId === e.id && !k.pago && k.data <= b); const tot = r2(sum(ks, k => k.valor)); if (!confirm(`Pagar ${brl(tot)} de comissão para ${e.nome}?`)) return; ks.forEach(k => { k.pago = true; k.dataPag = today(); }); S.lanc.push({ id: uid('t'), tipo: 'despesa', cat: 'Comissões', desc: 'Comissão · ' + e.nome, valor: tot, data: today(), venc: today(), pago: true, dataPag: today() }); save(); render(); toast('Comissão paga e lançada no financeiro.'); },
   eq: el => eqForm(findBy(S.equipe, el.dataset.id)), 'eq-novo': () => eqForm({}),
+  'acesso-novo': acessoForm,
+  'acesso-senha': async el => { const u = ACESSOS.find(x => x.user_id === el.dataset.id); const senha = prompt('Nova senha para ' + u.nome + ' (mínimo 8 caracteres):'); if (!senha) return; if (senha.length < 8) return toast('A senha precisa de 8 caracteres ou mais.'); try { await fnUsuarios({ acao: 'senha', user_id: u.user_id, senha }); toast('Senha alterada.'); } catch (e) { toast(e.message); } },
+  'acesso-del': async el => { const u = ACESSOS.find(x => x.user_id === el.dataset.id); if (!confirm('Remover o acesso de ' + u.nome + '? A pessoa não conseguirá mais entrar.')) return; try { await fnUsuarios({ acao: 'remover', user_id: u.user_id }); toast('Acesso removido.'); loadAcessos(); } catch (e) { toast(e.message); } },
+  'senha-minha': () => modal('Trocar minha senha', `<form class="form" data-form="minhasenha">${field('Nova senha', inp('senha', '', 'type="password" minlength="8" required autocomplete="new-password"'), 'full')}${field('Repita a nova senha', inp('senha2', '', 'type="password" minlength="8" required autocomplete="new-password"'), 'full')}<div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar senha</button></div></form>`),
+  sair: async () => { await flush(); await sb.auth.signOut(); },
   'eq-del': el => { if (S.vendas.some(v => v.vendedorId === el.dataset.id)) return toast('Pessoa com vendas não pode ser excluída.'); S.equipe = S.equipe.filter(e => e.id !== el.dataset.id); save(); closeModal(); render(); }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const f = ACT[el.dataset.act]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
@@ -824,7 +1018,7 @@ const IN = {
   'ag-proc': el => { const p = PR(el.value), f = el.form; f.dur.value = p.dur; f.valor.value = nf(p.preco, 2); },
   'ent-prod': el => { el.form.custo.value = nf(P(el.value).custo, 2); },
   'aj-prod': el => { $('#ajLote').innerHTML = lotesOpts(el.value); },
-  import: el => { const f = el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !d.produtos) throw 0; S = d; save(); render(); toast('Cópia importada.'); } catch (x) { toast('Arquivo inválido.'); } }; r.readAsText(f); }
+  import: el => { const f = el.files[0]; if (!f || !DEMO) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !d.produtos) throw 0; S = d; save(); render(); toast('Cópia importada.'); } catch (x) { toast('Arquivo inválido.'); } }; r.readAsText(f); }
 };
 function rerenderKeep(el) { const k = el.dataset.in, pos = el.selectionStart; render(); const n = $(`[data-in="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.in && IN[el.dataset.in] && el.tagName === 'INPUT' && el.type !== 'file') IN[el.dataset.in](el); if (el.matches('[data-calc]')) calcProd(); });
@@ -896,6 +1090,18 @@ const FORMS = {
     save(); closeModal(); render(); toast('Lançamento salvo.');
   },
   eq(d, f) { const e = f.dataset.id ? findBy(S.equipe, f.dataset.id) : { id: uid('e') }; Object.assign(e, { nome: d.nome.trim(), cargo: d.cargo, tel: onlyDigits(d.tel) ? '55' + onlyDigits(d.tel).replace(/^55/, '') : '', meta: num(d.meta), comProc: num(d.comProc) }); if (!f.dataset.id) S.equipe.push(e); save(); closeModal(); render(); },
+  async acesso(d, f) {
+    if (d.papel === 'vendedora' && !d.equipe_id) return toast('Escolha a vendedora da equipe.');
+    const b = f.querySelector('.btn--primary'); b.disabled = true;
+    try { await fnUsuarios({ acao: 'criar', email: d.email.trim(), senha: d.senha, nome: d.nome.trim(), papel: d.papel, equipe_id: d.papel === 'vendedora' ? d.equipe_id : null }); closeModal(); toast('Acesso criado.'); loadAcessos(); }
+    catch (e) { b.disabled = false; toast(e.message); }
+  },
+  async minhasenha(d, f) {
+    if (d.senha !== d.senha2) return toast('As senhas não conferem.');
+    const { error } = await sb.auth.updateUser({ password: d.senha });
+    if (error) return toast('Não foi possível trocar: ' + error.message);
+    closeModal(); toast('Senha alterada.');
+  },
   cfg(d) {
     Object.assign(S.cfg, { empresa: d.empresa.trim(), whats: '55' + onlyDigits(d.whats).replace(/^55/, ''), profissional: d.profissional.trim(), meta: num(d.meta), abre: +d.abre, fecha: +d.fecha, imposto: num(d.imposto) });
     ['pix', 'debito', 'credito1', 'credito6', 'credito12'].forEach(k => S.cfg.taxas[k] = num(d[k]));
@@ -913,5 +1119,66 @@ document.addEventListener('scroll', () => { tip.hidden = true; }, { passive: tru
 /* ============ tema ============ */
 function setTheme(v) { localStorage.setItem('fh-theme', v); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; $$('[data-act=theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); drawCharts(); }
 setTheme(localStorage.getItem('fh-theme') || 'light');
-render();
+setMini(localStorage.getItem('fh-side') === 'mini');
+/* topo vira vidro fosco ao rolar */
+const topEl = $('.top'); let topOn = false;
+window.addEventListener('scroll', () => { const on = scrollY > 8; if (on !== topOn) { topOn = on; topEl.classList.toggle('solido', on); } }, { passive: true });
+
+/* ============ rodapé do menu ============ */
+const IC_KEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l2.5 2.5M14 9l2 2"/></svg>';
+const IC_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>';
+const IC_RST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>';
+function renderFoot() {
+  const mono = (ME.nome || '?').trim().slice(0, 1).toUpperCase();
+  $('.side__foot').innerHTML = DEMO
+    ? `<p class="who"><b>Demonstração</b><small>Salvos neste navegador.</small></p><span class="who__mono" data-tip="Demonstração · dados salvos neste navegador">D</span>
+       <button class="side__btn" type="button" data-act="restore" data-tipmini="Restaurar dados de exemplo">${IC_RST}<span>Restaurar exemplo</span></button>`
+    : `<p class="who"><b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · ${esc(USER.email)}</small></p><span class="who__mono" data-tip="${esc(ME.nome + ' · ' + (PAPEL[ROLE] || ROLE))}">${esc(mono)}</span>
+       <button class="side__btn" type="button" data-act="senha-minha" data-tipmini="Trocar senha">${IC_KEY}<span>Trocar senha</span></button>
+       <button class="side__btn" type="button" data-act="sair" data-tipmini="Sair">${IC_OUT}<span>Sair</span></button>`;
+  if (MINI()) $$('[data-tipmini]').forEach(x => x.dataset.tip = x.dataset.tipmini);
+}
+
+/* ============ login e início ============ */
+const LG = $('#login') || document.createElement('section');
+function showLogin(msg) {
+  S = null; ROLE = ''; ME = null; USER = null;
+  document.body.classList.add('auth'); LG.hidden = false; $('#view').innerHTML = ''; $('#nav').innerHTML = '';
+  const f = $('#loginForm'); f.querySelector('button').disabled = false; f.querySelector('button').textContent = 'Entrar';
+  $('#loginMsg').textContent = msg || ''; f.email.focus();
+}
+async function start(session) {
+  USER = session.user;
+  LG.hidden = true; document.body.classList.remove('auth');
+  $('#view').innerHTML = '<div class="card empty">Carregando dados…</div>';
+  try { await loadData(); }
+  catch (e) { console.error(e); await sb.auth.signOut(); return showLogin(e.message || 'Não foi possível carregar os dados.'); }
+  renderFoot();
+  if (!ADM()) UI.pdv.vendedor = ME.equipeId;
+  else { const v = S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0); if (v) UI.pdv.vendedor = v.id; }
+  setSync('Salvo', 'ok');
+  render();
+}
+if (!DEMO) $('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('button');
+  b.disabled = true; b.textContent = 'Entrando…'; $('#loginMsg').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.senha.value });
+  if (error) { b.disabled = false; b.textContent = 'Entrar'; $('#loginMsg').textContent = /invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message; }
+});
+let started = '';
+if (DEMO) { loadDemo(); renderFoot(); UI.pdv.vendedor = (S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0) || {}).id || ''; setSync('Salvo neste navegador', 'ok'); render(); }
+else sb.auth.onAuthStateChange((ev, session) => {
+  if (session && session.user && started !== session.user.id) { started = session.user.id; setTimeout(() => start(session)); }
+  else if (!session) { started = ''; showLogin(); }
+});
+/* atualiza com o que outras pessoas gravaram, quando a aba volta ao foco */
+let lastLoad = Date.now();
+async function refresh() {
+  if (DEMO || !S || pend || vendendo || !M.hidden || Date.now() - lastLoad < 30000) return;
+  lastLoad = Date.now(); await syncing;
+  try { await loadData(); render(); } catch (e) { console.error(e); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+setInterval(refresh, 120000);
+window.addEventListener('beforeunload', e => { if (pend && DEMO) { flush(); return; } if (pend) { flush(); e.preventDefault(); e.returnValue = ''; } });
 })();
