@@ -54,6 +54,7 @@ p{margin:0 0 1em;max-width:64ch}
 
 /* capa 3D */
 .hero{position:relative;height:100svh;min-height:640px;background:linear-gradient(180deg,#5fb8ea 0%,#9fd5f2 42%,#e9f2ee 72%,#f6ead2 100%);overflow:hidden;transition:background .6s}
+.gattr{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:3;font:500 10px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);opacity:.85;pointer-events:none;max-width:60%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero.dusk{background:linear-gradient(180deg,#1b2350 0%,#5a3f78 38%,#d0707a 64%,#f6a75b 100%)}
 #hg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 #hg.hov{cursor:pointer}
@@ -491,7 +492,7 @@ body.v3d .totop{display:none}
 <button class="totop" id="totop" type="button" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script src="vendor/three.min.js" defer></script>
-<script src="vendor/gltf.min.js" defer></script>
+<script src="vendor/gltf.min.js" defer></script><script src="vendor/tiles.min.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
