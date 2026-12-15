@@ -33,7 +33,7 @@ function car(id,L,auto){const root=$(id);if(!root||!L.length)return;root.hidden=
   new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(root);setInterval(()=>{if(!hold&&seen&&!document.hidden&&root.offsetParent)root.querySelector('.cn').click()},5500)}}
 
 /* conteúdo das galerias. As perspectivas do decorado (i-*) entram quando os arquivos estiverem em img/ */
-const INT=[['i-sala1','Sala de estar com a parede de pedra e o sofá curvo'],['i-cozinha1','Cozinha integrada ao jantar, com porta de vidro para a garagem'],['i-suite','Suíte do casal'],['i-quarto','Quarto com duas camas de solteiro'],['i-quarto2','Quarto de solteiro com bicama'],['i-varanda','Varanda dos fundos']];
+const INT=[['r-suite1','Suíte do casal decorada, renderizada a partir do projeto'],['r-suite2','Suíte vista da varanda, com painel ripado e espelho orgânico'],['r-corte-sup','Pavimento superior em corte: suíte, banheiros e quartos'],['r-corte-ter','Térreo em corte: garagem, cozinha, jantar, sala e varanda'],['r-sala','Sala de estar com parede de pedra e sofá curvo'],['r-cozinha','Jantar e cozinha integrados'],['r-quarto','Quarto com duas camas de solteiro'],['i-sala1','Sala de estar com a parede de pedra e o sofá curvo'],['i-cozinha1','Cozinha integrada ao jantar, com porta de vidro para a garagem'],['i-suite','Suíte do casal'],['i-quarto','Quarto com duas camas de solteiro'],['i-quarto2','Quarto de solteiro com bicama'],['i-varanda','Varanda dos fundos']];
 const CHALE=[['m-fileira','Maquete 3D a partir do projeto: fundos com as sacadas'],['m-rua','Maquete 3D: rua interna e garagens'],['p-fachada','Portaria e chalés vistos da rua'],['d-fachada','Fachada com as varandas do superior'],['d-fileira','Fileira de chalés'],['b-garagens','Garagens individualizadas'],['b-fundos','Fundos, com a varanda térrea e o jardim'],['s-fundos','Varandas dos quartos']];
 const LAZ=[['m-lazer','Maquete 3D: piscina e área gourmet na posição do projeto'],['p-lazer','Piscina, deck e mesas ao lado dos chalés'],['d-lazer','Piscina e área gourmet'],['b-lazer','Piscina com a ilha, perspectiva'],['d-ilha','A ilha da piscina vista do drone'],['s-piscina','Deck, bar molhado e gourmet'],['b-playground','Playground']];
 const SEG=[['m-portaria','Maquete 3D: portaria com a torre da guarita'],['p-fachada','Guarita elevada, portões e gradil da rua'],['r-guarita','Guarita elevada com pórtico'],['r-guarita2','Portaria ao entardecer'],['r-portao','Portão de veículos e pedestres'],['b-guarita','Entrada do condomínio, perspectiva do folder'],['r-rua','Muro e fachada da rua']];
@@ -186,9 +186,27 @@ document.querySelectorAll('[data-tod]').forEach(b=>b.onclick=()=>tod(b.dataset.t
 /* seleção e destaque */
 let hov=-1;const tip=$('tip');
 function paint(){UNITS.forEach((U,i)=>{if(!U.wm)return;if(!U.c0)U.c0=U.wm.color.clone();const on=i===usel&&hero.classList.contains('fpon'),h=i===hov;U.wm.color.copy(U.c0);if(on||h)U.wm.color.lerp(new T.Color(on?0xf29a1f:0xf4c46a),on?.75:.5);U.wm.emissive.setHex(on?0x8a4a00:h?0x6a4a10:0);U.wm.emissiveIntensity=on||h?.35:0})}
-onSel=u=>{paint();if(u<0){tween(o,{dist:Math.max(o.dist,120)},900);return}const U=UNITS[u];
- const a=Math.atan2(U.front.z-U.c.z,U.front.x-U.c.x);tween(o,{tgt:U.c.clone().setY(2),dist:34,po:1.08,az:a+.35},1100);o.idle=-6};
-onFloor=()=>{};
+/* chalé aberto na maquete: o modelo decorado (img/chale_int.glb, coordenadas da planta) entra no lugar da casa, cortado no pavimento escolhido */
+R.localClippingEnabled=true;
+const UANG=2.8894,UW0=-1.92,UN0=6.81,KX=.895,KZ=4.75/5.2,KY=2.95/2.9,CUT=1.35;
+const cutT=new T.Plane(new T.Vector3(0,-1,0),0),cutS=new T.Plane(new T.Vector3(0,-1,0),0);
+let intP=null,intG=null,intU=-1;
+function unitM(u){const [px,py,z0]=UP[u],n0=Math.cos(UANG),n1=Math.sin(UANG),w0=-n1,w1=n0;
+ return new T.Matrix4().set(-KX*n0,0,KZ*w0,px+UN0*n0+UW0*w0, 0,KY,0,z0, KX*n1,0,-KZ*w1,-(py+UN0*n1+UW0*w1), 0,0,0,1)}
+function loadInt(){if(!intP)intP=new Promise(res=>{if(!T.GLTFLoader){res(null);return}
+ new T.GLTFLoader().load('img/chale_int.glb',gl=>{const g=gl.scene;g.matrixAutoUpdate=false;g.visible=false;S.add(g);
+  const gl2=M(0xcfe3ea,{roughness:.05,metalness:0,transparent:true,opacity:.28,depthWrite:false});
+  g.traverse(m=>{if(!m.isMesh)return;let n=m.name,p=m;while(p&&!/^[TS]_/.test(p.name))p=p.parent;n=p?p.name:n;const up=n.startsWith('S_');
+   m.userData.up=up;const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[up?cutS:cutT];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true});
+  intG=g;res(g)},undefined,()=>res(null))});return intP}
+function showInt(u){if(intU>=0&&intU!==u)UNITS[intU].parts.forEach(m=>m.visible=true);intU=u;
+ if(u<0){if(intG)intG.visible=false;need=1;return}
+ loadInt().then(g=>{if(!g||intU!==u)return;UNITS[u].parts.forEach(m=>m.visible=false);g.matrix.copy(unitM(u));g.matrixWorldNeedsUpdate=true;g.visible=true;setCut(fsel);need=1})}
+function setCut(f){if(intU<0||!intG)return;const z0=UP[intU][2];
+ cutT.constant=f?z0+100:z0+CUT;cutS.constant=z0+2.95+CUT;intG.traverse(m=>{if(m.isMesh&&m.userData.up)m.visible=!!f});need=1}
+onSel=u=>{paint();showInt(u);if(u<0){tween(o,{dist:Math.max(o.dist,120)},900);return}const U=UNITS[u];
+ const a=Math.atan2(U.front.z-U.c.z,U.front.x-U.c.x);tween(o,{tgt:U.c.clone().setY(UP[u][2]+(fsel?3.5:.8)),dist:27,po:fsel?.62:.48,az:a+.75},1100);o.idle=-6};
+onFloor=f=>{setCut(f);if(usel>=0&&hero.classList.contains('fpon'))tween(o,{tgt:UNITS[usel].c.clone().setY(UP[usel][2]+(f?3.5:.8)),po:f?.62:.48},700)};
 const ray=new T.Raycaster(),mv=new T.Vector2();
 function hit(e){const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(pickable,false)[0];return h?h.object.userData.u:-1}
 controls(cv,o,{min:22,max:420,poMin:.25,poMax:1.42,box:160,touchPage:true},e=>{const u=hit(e);if(u>=0){lastFocus=cv;openFP(u)}},
@@ -198,11 +216,12 @@ cv.addEventListener('pointerleave',()=>{hov=-1;paint();tip.style.opacity=0});
 cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')o.az-=.1;if(e.key==='ArrowRight')o.az+=.1;if(e.key==='ArrowUp')o.dist=clamp(o.dist*.9,22,420);if(e.key==='ArrowDown')o.dist=clamp(o.dist*1.1,22,420);if(e.key==='Enter')openFP(usel)});
 
 /* laço */
-let W0=0,H0=0,vis=true,need=1;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(hero);
+let W0=0,H0=0,vis=true,need=1,vo=0;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(hero);
 const v3=new T.Vector3();let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis||document.body.classList.contains('v3d'))return;
  const w=cv.clientWidth,h=cv.clientHeight;if(w!==W0||h!==H0){W0=w;H0=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<700?48:34;cam.updateProjectionMatrix()}
  if(!stepTween(o,now)){o.idle+=dt;if(!RM&&o.idle>3&&!hero.classList.contains('fpon'))o.az+=dt*.035}
+ const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
  R.render(S,cam);
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
@@ -221,17 +240,17 @@ const ROOMS=[
  {k:'servico',f:0,n:'Área de serviço',rs:[[3.45,0,5.33,1.45]],c:0xe7e3dc,d:'Com tanque e lugar para a máquina de lavar, separada da cozinha e com acesso pela garagem.'},
  {k:'lavabo',f:0,n:'Lavabo',rs:[[3.45,1.45,5.33,2.75]],c:0xe7e3dc,d:'Banheiro de visitas do térreo, entre a garagem e o jantar.'},
  {k:'cozinha',f:0,n:'Cozinha',rs:[[4.57,2.75,7.7,5.2]],c:0xeadcc2,d:'Bancada em linha com geladeira, pia e cooktop, aberta para o jantar e com porta de vidro para a garagem.',img:[['i-cozinha1','Cozinha integrada ao jantar']]},
- {k:'jantar',f:0,n:'Jantar',rs:[[5.33,0,8.7,2.75],[7.7,2.75,8.7,5.2]],c:0xeadcc2,d:'Mesa para seis no meio da casa, entre a cozinha e a sala.',img:[['i-cozinha1','Jantar ao lado da cozinha']]},
- {k:'estar',f:0,n:'Sala de estar',rs:[[8.7,0,11.3,3.3],[8.7,3.3,9.5,5.2]],c:0xeadcc2,d:'Sala com parede de pedra para a TV, aberta para a varanda por uma porta de vidro de correr.',img:[['i-sala1','Sala de estar com o sofá curvo']]},
+ {k:'jantar',f:0,n:'Jantar',rs:[[5.33,0,8.7,2.75],[7.7,2.75,8.7,5.2]],c:0xeadcc2,d:'Mesa para seis no meio da casa, entre a cozinha e a sala.',img:[['r-cozinha','Jantar com cadeiras verdes e a cozinha ao fundo'],['i-cozinha1','Jantar ao lado da cozinha']]},
+ {k:'estar',f:0,n:'Sala de estar',rs:[[8.7,0,11.3,3.3],[8.7,3.3,9.5,5.2]],c:0xeadcc2,d:'Sala com parede de pedra para a TV, aberta para a varanda por uma porta de vidro de correr.',img:[['r-sala','Sala decorada com parede de pedra, rack suspenso e sofá curvo'],['i-sala1','Sala de estar com o sofá curvo']]},
  {k:'escada',f:0,n:'Escada e adega',rs:[[9.5,3.3,12.65,5.2]],c:0xd9c9aa,d:'Escada em U ao lado da sala. Embaixo do segundo lance fica o nicho da adega, virado para a sala.'},
  {k:'varanda',f:0,n:'Varanda térrea',rs:[[11.3,0,14.3,3.3]],c:0xdccdb2,d:'Varanda dos fundos, com mesa e poltronas, aberta para o jardim.',img:[['i-varanda','Varanda dos fundos'],['b-fundos','Fundos com a varanda e o jardim']]},
  /* superior */
  {k:'quarto2',f:1,n:'Quarto 2',rs:[[0,1.45,3.55,5.2]],c:0xe5d9c3,d:'Quarto da frente, sobre a garagem, com duas camas de solteiro, armário e porta para a varanda.',img:[['i-quarto2','Quarto de solteiro']]},
  {k:'varq2',f:1,n:'Varanda do quarto 2',rs:[[1.45,0,3.45,1.35]],c:0xdccdb2,d:'Varanda lateral do quarto da frente.'},
- {k:'quarto3',f:1,n:'Quarto 3',rs:[[3.55,0,6.55,4.04]],c:0xe5d9c3,d:'Quarto do meio, com duas camas de solteiro e armário.',img:[['i-quarto','Quarto com duas camas']]},
+ {k:'quarto3',f:1,n:'Quarto 3',rs:[[3.55,0,6.55,4.04]],c:0xe5d9c3,d:'Quarto do meio, com duas camas de solteiro e armário.',img:[['r-quarto','Quarto com duas camas e cabeceiras em arco'],['i-quarto','Quarto com duas camas']]},
  {k:'bsoc',f:1,n:'Banheiro social',rs:[[6.55,1.95,8.6,4.04]],c:0xe7e3dc,d:'Banheiro do corredor, para os dois quartos.'},
  {k:'bsui',f:1,n:'Banheiro da suíte',rs:[[6.55,0,8.6,1.95]],c:0xe7e3dc,d:'Banheiro privativo da suíte.'},
- {k:'suite',f:1,n:'Suíte',rs:[[8.6,0,12.7,3.2]],c:0xe5d9c3,d:'Suíte do casal nos fundos, com cama de casal, painel de TV, closet, banheiro e varanda para o jardim.',img:[['i-suite','Suíte do casal']]},
+ {k:'suite',f:1,n:'Suíte',rs:[[8.6,0,12.7,3.2]],c:0xe5d9c3,d:'Suíte do casal nos fundos, com cama de casal, painel de TV, closet, banheiro e varanda para o jardim.',img:[['r-suite1','Suíte do casal decorada: cabeceira em arco de madeira, cama estofada e cortinas de linho'],['r-suite2','Suíte vista da porta da varanda, com painel ripado da TV e espelho orgânico'],['i-suite','Suíte do casal (perspectiva do projeto)']]},
  {k:'varsui',f:1,n:'Varanda da suíte',rs:[[12.7,0,14.3,3.2]],c:0xdccdb2,d:'Varanda dos fundos do pavimento superior, sobre a varanda térrea.',img:[['s-fundos','Varandas dos quartos']]},
  {k:'circ',f:1,n:'Corredor',rs:[[3.55,4.04,9.5,5.2],[8.6,3.2,9.5,4.04]],c:0xe5d9c3,d:'Corredor que liga a escada aos dois quartos, ao banheiro social e à suíte.'}
 ];
