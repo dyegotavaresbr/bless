@@ -203,7 +203,7 @@ const I = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
-  down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>', check: '<path d="m5 12 5 5 9-10"/>'
+  down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>', mais: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', check: '<path d="m5 12 5 5 9-10"/>'
 };
 const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}">${I[n]}</svg>`;
 
@@ -211,11 +211,16 @@ const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="
 const NAV = [['Visão geral'], ['painel', 'Painel'], ['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Histórico de vendas'], ['Clínica'], ['agenda', 'Agenda · Lorena'], ['procedimentos', 'Procedimentos'], ['clientes', 'Clientes'], ['Estoque'], ['estoque', 'Estoque e lotes'], ['produtos', 'Produtos e preços'], ['fornecedores', 'Fornecedores'], ['Gestão'], ['financeiro', 'Financeiro'], ['comissoes', 'Comissões'], ['equipe', 'Equipe'], ['relatorios', 'Relatórios'], ['config', 'Configurações']];
 const NAV_V = [['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Minhas vendas'], ['clientes', 'Profissionais'], ['comissoes', 'Minhas comissões']];
 const navList = () => ADM() ? NAV : NAV_V;
+const TAB_A = [['painel', 'Painel'], ['pdv', 'Vender'], ['agenda', 'Agenda'], ['estoque', 'Estoque']];
+const TAB_V = [['pdv', 'Vender'], ['vendas', 'Vendas'], ['clientes', 'Clientes'], ['comissoes', 'Comissões']];
 function renderNav(cur) {
   const NAV = navList();
   const badges = { estoque: alertasEstoque().length + lotesVencendo(60).length, agenda: S.agenda.filter(a => a.data === today() && ['agendado', 'confirmado'].includes(a.status)).length };
   $('#nav').innerHTML = NAV.map(n => n.length === 1 ? `<div class="nav__group">${n[0]}</div>` :
     `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
+  const tabs = ADM() ? TAB_A : TAB_V, inTabs = tabs.some(t => t[0] === cur);
+  $('#tabbar').innerHTML = tabs.map(([id, l]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span class="tabbar__ic">${ic(id)}${badges[id] ? `<span class="badge">${badges[id]}</span>` : ''}</span><span>${l}</span></a>`).join('') +
+    `<button type="button" data-act="menu-open"${inTabs ? '' : ' aria-current="page"'} aria-label="Mais opções do menu"><span class="tabbar__ic">${ic('mais')}</span><span>Mais</span></button>`;
 }
 
 /* ============ UI state ============ */

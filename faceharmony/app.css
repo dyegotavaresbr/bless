@@ -61,6 +61,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .top__right{margin-left:auto;display:flex;gap:8px}
 .top .menu-btn{display:none}
 .scrim{display:none}
+.tabbar{display:none}
 .view{max-width:1320px;margin:0 auto;display:grid;gap:18px}
 
 /* elements */
@@ -270,8 +271,21 @@ tbody tr[data-act]:hover td{background:var(--card2)}
   .side{position:fixed;inset:0 auto 0 0;width:270px;translate:-100% 0;transition:translate .25s}
   body.menu .side{translate:0 0}
   body.menu .scrim{display:block;position:fixed;inset:0;background:rgb(43 10 21/.45);z-index:25}
-  .top .menu-btn{display:inline-grid}
   .g2,.g3{grid-template-columns:1fr}
+  /* menu de rodapé */
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--wine) 0%,var(--wine-dd) 100%);box-shadow:0 -8px 24px rgb(43 10 21/.22);border-top:1px solid rgb(226 189 123/.25)}
+  body.auth .tabbar{display:none}
+  .tabbar a,.tabbar button{display:grid;justify-items:center;gap:3px;padding:6px 2px 4px;border:0;border-radius:12px;background:none;color:rgb(251 238 234/.72);text-decoration:none;font:600 11px/1.1 Inter,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:52px}
+  .tabbar__ic{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:99px;transition:background .2s}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button svg circle{fill:currentColor;stroke:none}
+  .tabbar [aria-current=page]{color:#fff}
+  .tabbar [aria-current=page] .tabbar__ic{background:rgb(226 189 123/.28);box-shadow:inset 0 0 0 1px rgb(226 189 123/.45)}
+  .tabbar [aria-current=page] svg{color:var(--gold-l)}
+  .tabbar .badge{position:absolute;top:-4px;right:2px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;background:var(--gold-l);color:#3f0a1b;font-size:10px;font-weight:700;border-radius:99px;box-shadow:0 0 0 2px var(--wine)}
+  .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+  .side{z-index:40}body.menu .scrim{z-index:35}
 }
 @media (max-width:720px){
   .cal{display:none}.daylist{display:grid;gap:12px}
