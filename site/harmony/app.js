@@ -40,10 +40,20 @@ async function fetchAll(t, order) {
   }
   return out.map(fromDb);
 }
-function loadDemo() {
+const DEMO_USERS = DEMO && document.getElementById('loginForm') ? (window.FH_DEMO_USERS || []) : null;
+function loadDemo(u) {
   let d = null; try { d = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) { }
   S = d && d.v === 1 ? d : window.FH_SEED();
-  ROLE = 'admin'; ME = { nome: 'Demonstração', papel: 'admin', equipeId: '' };
+  if (!u) { ROLE = 'admin'; ME = { nome: 'Demonstração', papel: 'admin', equipeId: '' }; return; }
+  const eq = u.papel === 'vendedora' ? (S.equipe.find(e => e.meta > 0) || {}) : {};
+  ROLE = u.papel; ME = { nome: eq.nome || u.nome, papel: u.papel, equipeId: eq.id || '' }; USER = { email: u.email };
+}
+function startDemo(u) {
+  loadDemo(u); LG.hidden = true; document.body.classList.remove('auth'); renderFoot();
+  UI.pdv.vendedor = ADM() ? ((S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0) || {}).id || '') : ME.equipeId;
+  setSync('Salvo neste navegador', 'ok');
+  if (!ADM() && !['pdv', 'vendas', 'clientes', 'comissoes'].includes(location.hash.slice(1))) location.hash = 'pdv';
+  render();
 }
 async function loadData() {
   if (DEMO) return loadDemo();
@@ -138,7 +148,7 @@ const F = id => S.fornecedores.find(f => f.id === id) || { nome: '—' };
 const CAT = { preenchedor: ['Preenchedores', 'Ácido hialurônico'], bioestimulador: ['Bioestimuladores', 'Estímulo de colágeno'], toxina: ['Toxina botulínica', 'Relaxamento muscular'], outro: ['Outros', 'Insumos e acessórios'] };
 const FORMA = { pix: 'Pix', debito: 'Débito', credito: 'Crédito', dinheiro: 'Dinheiro' };
 const taxaPct = (forma, parc) => { const t = S.cfg.taxas; return forma === 'credito' ? (parc <= 1 ? t.credito1 : parc <= 6 ? t.credito6 : t.credito12) : (t[forma] || 0); };
-const imgTag = (p, cls = 'thumb') => p.img ? `<img class="${cls}" src="img/${esc(p.img)}.webp" alt="" loading="lazy">` : `<span class="${cls}" style="display:grid;place-items:center;font:700 16px Cormorant,serif;color:var(--accent)">${esc((p.nome || '?').slice(0, 2))}</span>`;
+const imgTag = (p, cls = 'thumb') => p.img ? `<img class="${cls}" src="/harmony/img/${esc(p.img)}.webp" alt="" loading="lazy">` : `<span class="${cls}" style="display:grid;place-items:center;font:700 16px Cormorant,serif;color:var(--accent)">${esc((p.nome || '?').slice(0, 2))}</span>`;
 
 /* ============ estoque ============ */
 const estoque = pid => r4(sum(S.lotes.filter(l => l.prodId === pid), l => l.qtd));
@@ -163,7 +173,8 @@ const alertasEstoque = () => S.produtos.filter(p => p.ativo !== false && estoque
 const lotesVencendo = (dias = 90) => S.lotes.filter(l => l.qtd > 0 && diffD(l.validade, today()) <= dias).sort((a, b) => a.validade < b.validade ? -1 : 1);
 
 /* ============ números ============ */
-const vendasOk = () => S.vendas.filter(v => v.status === 'ok');
+const minha = v => ADM() || !ME || !ME.equipeId || v.vendedorId === ME.equipeId;
+const vendasOk = () => S.vendas.filter(v => v.status === 'ok' && minha(v));
 const custoVenda = v => sum(v.itens, i => i.qtd * (i.custo || 0));
 const inRange = (d, a, b) => d >= a && d <= b;
 function resumo(a, b) {
@@ -402,7 +413,7 @@ PAGES.pdv = () => {
 function pcard(p) {
   const q = UI.pdv.cart[p.id] || 0, e = estoque(p.id);
   return `<article class="pc" data-on="${q > 0}" data-pc="${p.id}">
-    <div class="pc__img">${p.img ? `<img src="img/${esc(p.img)}.webp" alt="Embalagem ${esc(p.nome)}" loading="lazy">` : `<span class="serif" style="font-size:30px;color:var(--accent)">${esc(p.nome)}</span>`}</div>
+    <div class="pc__img">${p.img ? `<img src="/harmony/img/${esc(p.img)}.webp" alt="Embalagem ${esc(p.nome)}" loading="lazy">` : `<span class="serif" style="font-size:30px;color:var(--accent)">${esc(p.nome)}</span>`}</div>
     <div><h3>${esc(p.nome)}</h3><small>${esc(p.apres)} · ${esc(p.linha)}</small></div>
     <div class="pc__row"><span class="price">${brl(p.venda)}</span><span class="chip ${e < p.min ? (e < 1 ? 'chip--bad' : 'chip--warn') : ''}">${nf(e, e % 1 ? 1 : 0)} em estoque</span></div>
     <div class="pc__row"><span class="small muted">Quantidade</span><span class="qty"><button type="button" data-act="qty" data-id="${p.id}" data-d="-1" aria-label="Menos ${esc(p.nome)}">−</button><output aria-live="polite">${q}</output><button type="button" data-act="qty" data-id="${p.id}" data-d="1" aria-label="Mais ${esc(p.nome)}">+</button></span></div>
@@ -495,7 +506,7 @@ PAGES.vendas = () => {
   const u = UI.vendas, t = today();
   const de = u.dias === 'mes' ? t.slice(0, 8) + '01' : addD(t, -(+u.dias - 1));
   const q = u.q.toLowerCase();
-  const vs = S.vendas.filter(v => v.data.slice(0, 10) >= de && (!u.vend || v.vendedorId === u.vend) && (!u.forma || v.forma === u.forma) && (!q || (String(v.num) + ' ' + C(v.clienteId).nome).toLowerCase().includes(q))).sort((a, b) => a.data < b.data ? 1 : -1);
+  const vs = S.vendas.filter(v => minha(v) && v.data.slice(0, 10) >= de && (!u.vend || v.vendedorId === u.vend) && (!u.forma || v.forma === u.forma) && (!q || (String(v.num) + ' ' + C(v.clienteId).nome).toLowerCase().includes(q))).sort((a, b) => a.data < b.data ? 1 : -1);
   const ok = vs.filter(v => v.status === 'ok'), tot = sum(ok, v => v.total), lb = tot - sum(ok, custoVenda);
   const adm = ADM();
   return `<section class="phead"><div><span class="eyebrow">Vendas</span><h1>${adm ? 'Histórico de vendas' : 'Minhas vendas'}</h1><p>${adm ? 'Toque numa venda para ver os lotes que saíram, reenviar o recibo ou cancelar com estorno do estoque.' : 'Toque numa venda para ver os itens e reenviar o recibo.'}</p></div>
@@ -807,7 +818,7 @@ function lancForm(tipo) {
 /* ---------- Comissões ---------- */
 PAGES.comissoes = () => {
   const m = UI.com.mes, [a, b] = mesRange(m);
-  const ks = S.comissoes.filter(k => inRange(k.data, a, b)), adm = ADM();
+  const adm = ADM(), ks = S.comissoes.filter(k => inRange(k.data, a, b) && (adm || !ME.equipeId || k.pessoaId === ME.equipeId));
   const pessoas = adm ? S.equipe.filter(e => ks.some(k => k.pessoaId === e.id) || e.meta > 0) : S.equipe.filter(e => e.id === ME.equipeId);
   return `<section class="phead"><div><span class="eyebrow">${adm ? 'Gestão' : 'Vendas'}</span><h1>${adm ? 'Comissões' : 'Minhas comissões'}</h1><p>A comissão de cada venda é o percentual do produto sobre o valor vendido, já com o desconto.${adm ? ' Ajuste o percentual em <a href="#produtos">Produtos e preços</a> e o da profissional em <a href="#equipe">Equipe</a>.' : ''}</p></div></section>
   <div class="toolbar"><button class="iconbtn" data-act="com-mes" data-d="-1" aria-label="Mês anterior">${ic('left')}</button><h2 style="min-width:190px;text-align:center">${mesNome(m)}</h2><button class="iconbtn" data-act="com-mes" data-d="1" aria-label="Próximo mês">${ic('right')}</button></div>
@@ -995,7 +1006,8 @@ const ACT = {
   'acesso-senha': async el => { const u = ACESSOS.find(x => x.user_id === el.dataset.id); const senha = prompt('Nova senha para ' + u.nome + ' (mínimo 8 caracteres):'); if (!senha) return; if (senha.length < 8) return toast('A senha precisa de 8 caracteres ou mais.'); try { await fnUsuarios({ acao: 'senha', user_id: u.user_id, senha }); toast('Senha alterada.'); } catch (e) { toast(e.message); } },
   'acesso-del': async el => { const u = ACESSOS.find(x => x.user_id === el.dataset.id); if (!confirm('Remover o acesso de ' + u.nome + '? A pessoa não conseguirá mais entrar.')) return; try { await fnUsuarios({ acao: 'remover', user_id: u.user_id }); toast('Acesso removido.'); loadAcessos(); } catch (e) { toast(e.message); } },
   'senha-minha': () => modal('Trocar minha senha', `<form class="form" data-form="minhasenha">${field('Nova senha', inp('senha', '', 'type="password" minlength="8" required autocomplete="new-password"'), 'full')}${field('Repita a nova senha', inp('senha2', '', 'type="password" minlength="8" required autocomplete="new-password"'), 'full')}<div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar senha</button></div></form>`),
-  sair: async () => { await flush(); await sb.auth.signOut(); },
+  sair: async () => { await flush(); if (DEMO) { localStorage.removeItem(DEMO_KEY + '-user'); location.hash = ''; return showLogin(); } await sb.auth.signOut(); },
+  'demo-entrar': el => { const u = DEMO_USERS[+el.dataset.i]; const f = $('#loginForm'); f.email.value = u.email; f.senha.value = u.senha; f.requestSubmit(); },
   'eq-del': el => { if (S.vendas.some(v => v.vendedorId === el.dataset.id)) return toast('Pessoa com vendas não pode ser excluída.'); S.equipe = S.equipe.filter(e => e.id !== el.dataset.id); save(); closeModal(); render(); }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const f = ACT[el.dataset.act]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
@@ -1130,7 +1142,11 @@ const IC_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2
 const IC_RST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>';
 function renderFoot() {
   const mono = (ME.nome || '?').trim().slice(0, 1).toUpperCase();
-  $('.side__foot').innerHTML = DEMO
+  $('.side__foot').innerHTML = DEMO_USERS
+    ? `<p class="who"><b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · demonstração</small></p><span class="who__mono" data-tip="${esc(ME.nome + ' · ' + (PAPEL[ROLE] || ROLE))}">${esc(mono)}</span>
+       ${ADM() ? `<button class="side__btn" type="button" data-act="restore" data-tipmini="Restaurar dados de exemplo">${IC_RST}<span>Restaurar exemplo</span></button>` : ''}
+       <button class="side__btn" type="button" data-act="sair" data-tipmini="Sair">${IC_OUT}<span>Sair</span></button>`
+    : DEMO
     ? `<p class="who"><b>Demonstração</b><small>Salvos neste navegador.</small></p><span class="who__mono" data-tip="Demonstração · dados salvos neste navegador">D</span>
        <button class="side__btn" type="button" data-act="restore" data-tipmini="Restaurar dados de exemplo">${IC_RST}<span>Restaurar exemplo</span></button>`
     : `<p class="who"><b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · ${esc(USER.email)}</small></p><span class="who__mono" data-tip="${esc(ME.nome + ' · ' + (PAPEL[ROLE] || ROLE))}">${esc(mono)}</span>
@@ -1142,7 +1158,7 @@ function renderFoot() {
 /* ============ login e início ============ */
 const LG = $('#login') || document.createElement('section');
 function showLogin(msg) {
-  S = null; ROLE = ''; ME = null; USER = null;
+  S = null; ROLE = ''; ME = null; USER = null; setMenu(false);
   document.body.classList.add('auth'); LG.hidden = false; $('#view').innerHTML = ''; $('#nav').innerHTML = '';
   const f = $('#loginForm'); f.querySelector('button').disabled = false; f.querySelector('button').textContent = 'Entrar';
   $('#loginMsg').textContent = msg || ''; f.email.focus();
@@ -1159,6 +1175,13 @@ async function start(session) {
   setSync('Salvo', 'ok');
   render();
 }
+if (DEMO_USERS) $('#loginForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  const u = DEMO_USERS.find(x => x.email === f.email.value.trim().toLowerCase() && x.senha === f.senha.value);
+  if (!u) return void ($('#loginMsg').textContent = 'E-mail ou senha incorretos. Use um dos acessos de demonstração abaixo.');
+  localStorage.setItem(DEMO_KEY + '-user', u.email); startDemo(u);
+});
+if (DEMO_USERS) $('#loginDemo').innerHTML = DEMO_USERS.map((u, i) => `<button class="login__demo" type="button" data-act="demo-entrar" data-i="${i}"><b>${esc(u.rotulo)}</b><small>${esc(u.email)} · senha ${esc(u.senha)}</small></button>`).join('');
 if (!DEMO) $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, b = f.querySelector('button');
   b.disabled = true; b.textContent = 'Entrando…'; $('#loginMsg').textContent = '';
@@ -1166,7 +1189,8 @@ if (!DEMO) $('#loginForm').addEventListener('submit', async e => {
   if (error) { b.disabled = false; b.textContent = 'Entrar'; $('#loginMsg').textContent = /invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message; }
 });
 let started = '';
-if (DEMO) { loadDemo(); renderFoot(); UI.pdv.vendedor = (S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0) || {}).id || ''; setSync('Salvo neste navegador', 'ok'); render(); }
+if (DEMO_USERS) { const u = DEMO_USERS.find(x => x.email === localStorage.getItem(DEMO_KEY + '-user')); if (u) startDemo(u); else showLogin(); }
+else if (DEMO) { loadDemo(); renderFoot(); UI.pdv.vendedor = (S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0) || {}).id || ''; setSync('Salvo neste navegador', 'ok'); render(); }
 else sb.auth.onAuthStateChange((ev, session) => {
   if (session && session.user && started !== session.user.id) { started = session.user.id; setTimeout(() => start(session)); }
   else if (!session) { started = ''; showLogin(); }

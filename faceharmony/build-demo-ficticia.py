@@ -10,6 +10,9 @@ ROOT = os.path.normpath(os.path.join(SRC, '..'))
 DST = os.path.join(ROOT, 'demo-ficticia')
 MARCA, MONO, SUB = 'Lume Estética', 'LE', 'Gestão estética'
 PROF = 'Marina Valente'
+USERS = ("window.FH_DEMO_USERS = [\n"
+         "  { rotulo: 'Entrar como administração', nome: 'Administração', papel: 'admin', email: 'admin@lume.demo', senha: 'demo1234' },\n"
+         "  { rotulo: 'Entrar como vendedora', nome: 'Vendedora', papel: 'vendedora', email: 'vendedora@lume.demo', senha: 'demo1234' }\n];\n")
 
 # ---------- cores: vinho vira azul-petróleo; dourado e cores de status ficam ----------
 KEEP = {'b3261e', 'ff8a80', 'fbe3e1', '3d1817', '1d7a4d', '5fd39a', 'e3f4ea', '173326', 'fff', 'ffffff', '000', '000000'}
@@ -99,6 +102,16 @@ def imagens():
     icon = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e9cf9a"/><stop offset="1" stop-color="#b98a4e"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#6b132b"/><path d="M12 20C26 12 42 11 54 14" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/><text x="32" y="47" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="700" fill="#fbf0ee">{MONO}</text></svg>'
     open(os.path.join(DST, 'img', 'icon.svg'), 'w').write(recolor(icon))
 
+def absolutos(pasta, prefixo):
+    """No site a página é servida sem barra final: troca caminhos relativos por absolutos."""
+    p = os.path.join(pasta, 'index.html'); h = open(p, encoding='utf-8').read()
+    for a in ('href="img/', 'href="app.css"', 'src="data.js"', 'src="app.js"'):
+        h = h.replace(a, a.replace('"', '"' + prefixo, 1))
+    open(p, 'w', encoding='utf-8').write(h)
+    p = os.path.join(pasta, 'app.js'); j = open(p, encoding='utf-8').read()
+    assert j.count('src="img/${') == 2
+    open(p, 'w', encoding='utf-8').write(j.replace('src="img/${', 'src="' + prefixo + 'img/${'))
+
 def main():
     if os.path.isdir(DST): shutil.rmtree(DST)
     os.makedirs(DST)
@@ -106,13 +119,18 @@ def main():
     open(os.path.join(DST, 'app.css'), 'w', encoding='utf-8').write(recolor(open(os.path.join(SRC, 'app.css'), encoding='utf-8').read()))
     js = open(os.path.join(SRC, 'app.js'), encoding='utf-8').read()
     open(os.path.join(DST, 'app.js'), 'w', encoding='utf-8').write(recolor(js))
-    open(os.path.join(DST, 'data.js'), 'w', encoding='utf-8').write(dados() + "\nwindow.FH_KEY = 'lume-demo-v1';\n")
-    h = open(os.path.join(ROOT, 'site', 'harmony', 'index.html'), encoding='utf-8').read()
+    open(os.path.join(DST, 'data.js'), 'w', encoding='utf-8').write(dados() + "\nwindow.FH_KEY = 'lume-demo-v1';\n" + USERS)
+    h = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
     h = h.replace('<title>Face Harmony · Gestão</title>', f'<title>{MARCA} · Gestão (demonstração)</title>')
-    h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="Demonstração de sistema de gestão para clínicas de estética: vendas, estoque com lote e validade, agenda, financeiro e comissões. Dados fictícios.">', h)
+    h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Demonstração do Bless Estética, sistema de gestão para clínicas de estética: vendas, estoque com lote e validade, agenda, financeiro e comissões. Dados fictícios.">', h)
+    h = h.replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="noindex,nofollow">') if 'robots' in h else h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">')
     h = h.replace('aria-label="Face Harmony, ir para o início"', f'aria-label="{MARCA}, ir para o início"')
     h = h.replace('>FH</span>', f'>{MONO}</span>').replace('<b>Face Harmony</b>', f'<b>{MARCA}</b>').replace('<small>Gestão estética</small>', f'<small>{SUB}</small>')
-    assert 'Face Harmony' not in h and 'Lorena' not in h
+    h = h.replace('<h1>Face Harmony</h1>', f'<h1>{MARCA}</h1>').replace('Gestão estética · acesso restrito', 'Demonstração · dados fictícios')
+    h = h.replace('<p class="login__note">Venda exclusiva para profissionais legalmente habilitados.</p>',
+                  '<p class="login__or">Ou entre com um acesso de demonstração</p>\n    <div class="login__demos" id="loginDemo"></div>\n    <p class="login__note">Sistema de gestão para clínicas de estética da <a href="https://blesstecnologia.com.br/estetica">Bless Tecnologia</a>.</p>')
+    h = h.replace('<script src="vendor/supabase.js"></script>', '<script src="data.js"></script>')
+    assert 'Face Harmony' not in h and 'Lorena' not in h and 'supabase' not in h and 'loginDemo' in h
     open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(recolor(h))
     imagens()
     open(os.path.join(DST, '.gitignore'), 'w').write('.vercel\n.env*.local\n')
@@ -132,6 +150,10 @@ def main():
   ]
 }
 ''')
-    print('demo fictícia gerada em', DST)
+    site = os.path.join(ROOT, 'site', 'estetica', 'demo')
+    if os.path.isdir(site): shutil.rmtree(site)
+    shutil.copytree(DST, site, ignore=shutil.ignore_patterns('fonts', 'vercel.json', 'robots.txt', '.gitignore', '.vercel'))
+    absolutos(site, '/estetica/demo/')
+    print('demo fictícia gerada em', DST, 'e', site)
 
 main()

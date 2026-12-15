@@ -190,3 +190,7 @@ window.FH_SEED = function () {
 };
 
 window.FH_KEY = 'lume-demo-v1';
+window.FH_DEMO_USERS = [
+  { rotulo: 'Entrar como administração', nome: 'Administração', papel: 'admin', email: 'admin@lume.demo', senha: 'demo1234' },
+  { rotulo: 'Entrar como vendedora', nome: 'Vendedora', papel: 'vendedora', email: 'vendedora@lume.demo', senha: 'demo1234' }
+];

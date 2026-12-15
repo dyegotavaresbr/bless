@@ -4,14 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lume Estética · Gestão (demonstração)</title>
-<meta name="description" content="Demonstração de sistema de gestão para clínicas de estética: vendas, estoque com lote e validade, agenda, financeiro e comissões. Dados fictícios.">
+<meta name="description" content="Demonstração do Bless Estética, sistema de gestão para clínicas de estética: vendas, estoque com lote e validade, agenda, financeiro e comissões. Dados fictícios.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#10535e">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="auth">
+<section class="login" id="login">
+  <form class="login__box" id="loginForm" autocomplete="on">
+    <svg class="brand__swoosh" viewBox="0 0 160 22" aria-hidden="true"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#e9cf9a" stop-opacity=".2"/><stop offset=".5" stop-color="#e2bd7b"/><stop offset="1" stop-color="#b98a4e"/></linearGradient></defs><path d="M6 18C50 4 104 2 154 6" fill="none" stroke="url(#gl)" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Lume Estética</h1>
+    <p class="login__sub">Demonstração · dados fictícios</p>
+    <label>E-mail<input class="inp" name="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input class="inp" name="senha" type="password" autocomplete="current-password" required></label>
+    <p class="login__msg" id="loginMsg" role="alert"></p>
+    <button class="btn btn--primary" type="submit">Entrar</button>
+    <p class="login__or">Ou entre com um acesso de demonstração</p>
+    <div class="login__demos" id="loginDemo"></div>
+    <p class="login__note">Sistema de gestão para clínicas de estética da <a href="https://blesstecnologia.com.br/estetica">Bless Tecnologia</a>.</p>
+  </form>
+</section>
 <div class="shell">
   <aside class="side" id="side" aria-label="Menu principal">
     <button class="side__toggle" type="button" data-act="side-toggle" aria-label="Deixar só os ícones" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path class="pane" d="M9.5 4v16"/><path class="chev" d="m16 9-3 3 3 3"/></svg></button>
