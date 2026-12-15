@@ -1,7 +1,7 @@
 # Tibau Paradise — cena fiel ao DXF (implantação + guarita), renderizada no Cycles
-import bpy, bmesh, json, math, random, sys, addon_utils
+import bpy, bmesh, json, math, os, random, sys, addon_utils
 from mathutils import Vector, Matrix
-S = __import__('os').environ.get('TIBAU_WORK', './bl3d/')
+S = os.environ.get('TIBAU_WORK', './bl3d/')
 D = json.load(open(S + 'scene.json'))
 ROT = D['rot']; CX, CY = D['center']
 rnd = random.Random(7)
@@ -48,6 +48,22 @@ def H(x, y):
     if math.hypot(x-_PC[0], y-_PC[1]) > 30: return v
     d = _dpool(x, y); w = 1 if d < 4 else max(0, 1 - (d-4)/8); w = w*w*(3-2*w)
     return v*(1-w) + (PZ0-.06)*w
+
+# ---------- relevo real (SRTM/terrarium z15, 4,8 m/px) para o entorno: cota do lote = 33 m ----------
+import numpy as _np
+_DEM = _np.load(S + '../dem/dem.npy'); _DJ = json.load(open(S + '../dem/dem.json'))
+_k = _np.pad(_DEM, 2, mode='edge'); _DEM = sum(_k[a:a+_DEM.shape[0], b:b+_DEM.shape[1]] for a in range(5) for b in range(5))/25
+def GD(x, y):
+    u = _DJ['cu'] + x/_DJ['mpp']; v = _DJ['cv'] - y/_DJ['mpp']
+    i, j = int(math.floor(v)), int(math.floor(u)); fy, fx = v-i, u-j
+    i = max(0, min(_DEM.shape[0]-2, i)); j = max(0, min(_DEM.shape[1]-2, j))
+    d = _DEM[i, j]*(1-fx)*(1-fy) + _DEM[i, j+1]*fx*(1-fy) + _DEM[i+1, j]*(1-fx)*fy + _DEM[i+1, j+1]*fx*fy
+    return max(d, -.5) - 33.0 + 2.6
+def HE(x, y):
+    r = math.hypot(x, y)
+    if r < 75: return H(x, y)
+    t = min(1, (r-75)/90); t = t*t*(3-2*t)
+    return H(x, y)*(1-t) + GD(x, y)*t
 # ---------- materiais ----------
 def mat(name, col, rough=.6, metal=0, alpha=1, trans=0, ior=1.45, emis=None):
     m = bpy.data.materials.new(name)
@@ -402,7 +418,7 @@ bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, H(x, y) - (1.2 if inlot_m(x, y, 2.0) else .15)))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - (1.2 if inlot_m(x, y, 2.0) else .15)))
 for i in range(n):
     for j in range(n):
         if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
@@ -412,9 +428,15 @@ obj('entorno', bm, [M['sat']])
 # imagem z17 (4 km, inclui o mar e a praia) por baixo
 C17 = (2768.6 + 37.5/1.1901, 2771.1 + 21.6/1.1901); M17 = 1.1901; S17 = 5376
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new()
-q = [(-C17[0]*M17, -(S17-C17[1])*M17), ((S17-C17[0])*M17, -(S17-C17[1])*M17), ((S17-C17[0])*M17, C17[1]*M17), (-C17[0]*M17, C17[1]*M17)]
-f = bm.faces.new([bm.verts.new((x, y, -.3 if GLB else -.5)) for x, y in q])
-for l, uv in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]): l[uvl].uv = uv
+n17 = 110; V = {}
+x0, x1, y0, y1 = -C17[0]*M17, (S17-C17[0])*M17, -(S17-C17[1])*M17, C17[1]*M17
+for i in range(n17+1):
+    for j in range(n17+1):
+        x = x0 + (x1-x0)*i/n17; y = y0 + (y1-y0)*j/n17; ins = X0s+30 < x < X1s-30 and Y0s+30 < y < Y1s-30; V[i, j] = bm.verts.new((x, y, HE(x, y) - (9 if ins else .8)))
+for i in range(n17):
+    for j in range(n17):
+        f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
+        for l in f.loops: l[uvl].uv = ((l.vert.co.x - x0)/(x1-x0), (l.vert.co.y - y0)/(y1-y0))
 obj('entorno17', bm, [M['sat17']])
 
 # ---------- calçadas, ruas e muros ----------

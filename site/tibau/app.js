@@ -141,10 +141,10 @@ const UP=[[-2.926,21.141,4],[-6.563,17.183,4],[-10.194,13.205,4],[-13.819,9.239,
 /* frente (garagem) de todos os chalés virada para oés-noroeste (165,5° no plano) */
 const UNITS=UP.map(([x,y,z])=>({c:new T.Vector3(x,z+3,-y),front:new T.Vector3(x-9.7,z+2,-y-2.5),parts:[],wm:null}));
 const pickable=[];
-/* fundo neutro além da imagem de satélite (4 km) */
+/* além da imagem de satélite (4 km): mar no nível 0 (cota local -30,4) */
 const groundT=ctex(512,512,(g,w,h)=>{g.fillStyle='#cdb892';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=170+rnd()*50|0;g.fillStyle=`rgba(${c},${c-20|0},${c-55|0},.25)`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*2)}},R);
 groundT.wrapS=groundT.wrapT=T.RepeatWrapping;groundT.repeat.set(120,120);
-const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),M(0xffffff,{map:groundT,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-6,0);ground.receiveShadow=true;S.add(ground);
+const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),M(0x356a70,{roughness:.4,envMapIntensity:.5}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-33,0);ground.receiveShadow=true;S.add(ground);
 /* materiais trocados no modelo: vidros acendem no pôr do sol, água brilha */
 const glass=M(0x2b3d4a,{roughness:.08,metalness:.4,emissive:0xffc27a,emissiveIntensity:0,envMapIntensity:1.4});
 const water=M(0x1a7fc8,{roughness:.05,emissive:0x07344f,emissiveIntensity:.35,envMapIntensity:1.3});
@@ -167,7 +167,7 @@ const hss=$('hss');hss.innerHTML=HS.map(([n],i)=>`<button class="hs" data-h="${i
 const hsEls=[...hss.children],hsV=HS.map(([,p])=>new T.Vector3(...p));
 
 /* câmera e vistas */
-const o=orbit({az:1.45,po:.98,dist:175,tgt:new T.Vector3(0,2,0)});o.idle=0;
+const o=orbit({az:-2.432,po:1.047,dist:842,tgt:new T.Vector3(11.8,2,-9.1)});o.idle=0;
 const VIEWS={geral:{az:1.45,po:.98,dist:175,tgt:new T.Vector3(0,2,0)},chales:{az:2.9,po:.95,dist:85,tgt:new T.Vector3(-3,4,0)},lazer:{az:.25,po:1.0,dist:48,tgt:new T.Vector3(27,2,10)},guarita:{az:-1.25,po:1.2,dist:30,tgt:new T.Vector3(-22,6,-25)},mar:{az:2.36,po:1.25,dist:420,tgt:new T.Vector3(260,4,-160)},earth:{az:-2.432,po:1.047,dist:842,tgt:new T.Vector3(11.8,2,-9.1)}};
 const vt=[...document.querySelectorAll('#vtabs [role=tab]')];
 function setView(k){const v=VIEWS[k];tween(o,{az:v.az,po:v.po,dist:v.dist,tgt:v.tgt.clone()},1400);vt.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===k));o.idle=-4}
