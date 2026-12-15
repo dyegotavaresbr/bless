@@ -1,7 +1,7 @@
 # Tibau Paradise — cena fiel ao DXF (implantação + guarita), renderizada no Cycles
 import bpy, bmesh, json, math, random, sys, addon_utils
 from mathutils import Vector, Matrix
-S = '/tmp/claude-0/s/896661208227/scratchpad/bl3d/'
+S = __import__('os').environ.get('TIBAU_WORK', './bl3d/')
 D = json.load(open(S + 'scene.json'))
 ROT = D['rot']; CX, CY = D['center']
 rnd = random.Random(7)
@@ -88,7 +88,7 @@ def bump(nt, h, strength=.3, dist=.02):
 def noise(nt, vec, scale, detail=4):
     n = nt.nodes.new('ShaderNodeTexNoise'); nt.links.new(vec, n.inputs['Vector']); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; return n
 M = {
- 'white': mat('branco', srgb('f1efe9'), .55), 'white2': mat('branco2', srgb('e6e3dc'), .6),
+ 'white': mat('branco', srgb('ebe8e1'), .55), 'white2': mat('branco2', srgb('e6e3dc'), .6),
  'slab': mat('laje', srgb('d9d6cf'), .7), 'glass': mat('vidro', srgb('1d2a33'), .06, 0, 1, 0),
  'rail': mat('guarda', srgb('aab4b8'), .15, 0, 1, .85, 1.5), 'railm': mat('gradil_claro', srgb('d9dcdc'), .25, .8), 'cobo': mat('cobogo', srgb('e9e6e0'), .8), 'metal': mat('metal', srgb('2a2c2e'), .35, .8),
  'door': mat('porta', srgb('6b4a32'), .5), 'paver': mat('piso', srgb('b9b2a6'), .85),
@@ -232,6 +232,44 @@ def car(CAR, T, n0, w0, col):  # carro simples: carroceria + cabine + rodas
     for dn in (.7, 3.4):
         for dw in (.05, 1.5): CAR.box(n0+dn, n0+dn+.6, w0+dw, w0+dw+.2, 0, .6, M['tire'], T)
 cars = [M['car_w'], M['car_r'], M['car_k'], M['car_y'], M['car_w'], M['car_k']]
+M['cglass'] = mat('vidro_carro', srgb('1b2228'), .05, .0); M['rim'] = mat('aro', srgb('b8bcc0'), .25, 1.0)
+M['hl'] = mat('farol', srgb('f2f2ee'), .1, emis=None) if False else mat('farol', srgb('f2f2ee'), .1)
+M['tl'] = mat('lanterna', srgb('8f0f12'), .2); M['plast'] = mat('plastico', srgb('202224'), .6)
+for k in ('car_r', 'car_w', 'car_k', 'car_y'):
+    bb = M[k].node_tree.nodes['Principled BSDF']; bb.inputs['Coat Weight'].default_value = 1; bb.inputs['Coat Roughness'].default_value = .03
+    bb.inputs['Metallic'].default_value = .55; bb.inputs['Roughness'].default_value = .32
+def car2(name, T, n0, w0, col, L=4.25, Wd=1.78):
+    """hatch/SUV compacto: perfil lateral extrudado com chanfros (modificador bevel), estufa de vidro, rodas com aro"""
+    bm = bmesh.new(); mats = [col, M['cglass'], M['tire'], M['rim'], M['hl'], M['tl'], M['plast']]
+    def prism_nw(prof, wa, wb, mi):  # prof: [(n,z)] fechado; extrusão em w
+        A = [bm.verts.new(T(n0+n, w0+wa, z)) for n, z in prof]; B = [bm.verts.new(T(n0+n, w0+wb, z)) for n, z in prof]
+        k = len(prof)
+        for i in range(k): f = bm.faces.new([A[i], A[(i+1) % k], B[(i+1) % k], B[i]]); f.material_index = mi
+        f = bm.faces.new(A); f.material_index = mi; f = bm.faces.new(B[::-1]); f.material_index = mi
+    # carroceria (frente em n = L, voltada para a rua)
+    body = [(0, .34), (L, .34), (L, .62), (L-.08, .78), (L-.95, .92), (2.75, .98), (.25, .98), (0, .86)]
+    prism_nw(body, 0, Wd, 0)
+    roof = [(.32, .98), (2.62, .98), (1.95, 1.5), (.55, 1.52), (.3, 1.32)]
+    prism_nw(roof, .1, Wd-.1, 1)                                   # estufa (vidros)
+    prism_nw([(.6, 1.5), (1.9, 1.5), (1.85, 1.56), (.65, 1.57)], .14, Wd-.14, 0)   # teto
+    for pa, pb in ((.33, .4), (1.35, 1.42), (2.55, 2.62)):          # colunas
+        prism_nw([(pa, .98), (pb, .98), (pb-.03, 1.5), (pa-.03, 1.5)], .09, .12, 0); prism_nw([(pa, .98), (pb, .98), (pb-.03, 1.5), (pa-.03, 1.5)], Wd-.12, Wd-.09, 0)
+    prism_nw([(L-.02, .66), (L+.01, .66), (L+.01, .74), (L-.02, .76)], .12, .42, 4); prism_nw([(L-.02, .66), (L+.01, .66), (L+.01, .74), (L-.02, .76)], Wd-.42, Wd-.12, 4)
+    prism_nw([(-.01, .72), (.02, .72), (.02, .84), (-.01, .84)], .1, .35, 5); prism_nw([(-.01, .72), (.02, .72), (.02, .84), (-.01, .84)], Wd-.35, Wd-.1, 5)
+    prism_nw([(-.03, .3), (L+.03, .3), (L+.03, .44), (-.03, .44)], -.01, Wd+.01, 6)   # para-choques/saias
+    o = obj(name, bm, mats)
+    bv = o.modifiers.new('bv', 'BEVEL'); bv.width = .045; bv.segments = 3; bv.limit_method = 'ANGLE'
+    for p in o.data.polygons: p.use_smooth = True
+    # rodas
+    for dn in (.78, L-.82):
+        for wa, wb in ((-.02, .22), (Wd-.22, Wd+.02)):
+            wb_ = bmesh.new(); c = T(n0+dn, w0+(wa+wb)/2, .33); a0 = T(n0+dn, w0+wa, .33); a1 = T(n0+dn, w0+wb, .33)
+            ax = Vector(a1) - Vector(a0); rot = Vector((0, 0, 1)).rotation_difference(ax.normalized()).to_matrix().to_4x4()
+            bmesh.ops.create_cone(wb_, cap_ends=True, segments=28, radius1=.33, radius2=.33, depth=ax.length, matrix=Matrix.Translation(Vector(c)) @ rot)
+            ow = obj(name + '_roda', wb_, [M['tire']]); ow.data.shade_smooth()
+            rb = bmesh.new(); bmesh.ops.create_cone(rb, cap_ends=True, segments=20, radius1=.21, radius2=.21, depth=ax.length+.012, matrix=Matrix.Translation(Vector(c)) @ rot)
+            orr = obj(name + '_aro', rb, [M['rim']]); orr.data.shade_smooth()
+
 W0, W1 = -1.92, 2.83
 for u in D['units']:
     CH = MB([M['white']])
@@ -291,7 +329,7 @@ for u in D['units']:
             for a_ in (-.25, .25):
                 for c_ in (-.25, .25): b(tn+a_-.02, tn+a_+.02, tw+dw+c_-.02, tw+dw+c_+.02, .22, .62, M['metal'], T)
     # carro na garagem (metade das unidades)
-    if rnd.random() < .55: car(CH, T, 2.2, -.2, cars[u['id'] % len(cars)])
+    if rnd.random() < .8: car2('chale_%02d_carro' % u['id'], T, 2.25, -.15, cars[u['id'] % len(cars)])
     CH.done('chale_%02d' % u['id'])
 
 # ---------- piso do condomínio (textura gerada do DXF) + terreno ----------
@@ -314,9 +352,12 @@ def inpoly(x, y, p):
     return c
 HOLES = D['polys']['pool'] + D['polys']['pool2'] + D['polys']['beachpool']
 def inpool(x, y): return any(inpoly(x, y, p) for p in HOLES)
+def inlot_m(x, y, m=.6):
+    lx, ly = Lw(x, y); return 21.5-m < lx < 80.3+m and 58.8-m < ly < 117.6+m
 for i in range(N):
     for j in range(N):
         if any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue  # vão da piscina
+        if not any(inlot_m(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue  # fora do muro: só o mapa de satélite
         f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
         for l, (a, c) in zip(f.loops, [(i, j), (i+1, j), (i+1, j+1), (i, j+1)]): l[uvl].uv = (a/N, c/N)
 obj('terreno_lote', bm, [mg])
@@ -361,7 +402,7 @@ bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, H(x, y) - (.15 if not inpoly(x, y, D['lot']) else 1.2)))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, H(x, y) - (1.2 if inlot_m(x, y, 2.0) else .15)))
 for i in range(n):
     for j in range(n):
         if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
@@ -372,7 +413,7 @@ obj('entorno', bm, [M['sat']])
 C17 = (2768.6 + 37.5/1.1901, 2771.1 + 21.6/1.1901); M17 = 1.1901; S17 = 5376
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new()
 q = [(-C17[0]*M17, -(S17-C17[1])*M17), ((S17-C17[0])*M17, -(S17-C17[1])*M17), ((S17-C17[0])*M17, C17[1]*M17), (-C17[0]*M17, C17[1]*M17)]
-f = bm.faces.new([bm.verts.new((x, y, 1.9 if GLB else -.5)) for x, y in q])
+f = bm.faces.new([bm.verts.new((x, y, -.3 if GLB else -.5)) for x, y in q])
 for l, uv in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]): l[uvl].uv = uv
 obj('entorno17', bm, [M['sat17']])
 
@@ -683,6 +724,7 @@ SH = {
  'lzt': ((26, -7, 28), (26, -6.99, 0), 30, (1000, 1000), (60, 300)),
  'fileira': ((24, -1, -5.0), (8.4, 3.3, -4.5), 20, None, (45, 80)),
  'rua': ((-25, -22, -1.7), (-20, 8, -4.5), 22, None, (40, 250)),
+ 'garagens': ((-29.5, 6.0, -1.6), (-15.5, 15.0, -2.2), 22, None, (40, 250)),
  'fim': ((-75, -95, 60), (0, 5, 0), 24, None, (7, 285)),
  'top': ((0, 0, 260), (0, 0.01, 0), 22, (1200, 1200), (70, 80)),
 }

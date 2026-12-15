@@ -144,7 +144,7 @@ const pickable=[];
 /* fundo neutro além da imagem de satélite (4 km) */
 const groundT=ctex(512,512,(g,w,h)=>{g.fillStyle='#cdb892';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=170+rnd()*50|0;g.fillStyle=`rgba(${c},${c-20|0},${c-55|0},.25)`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*2)}},R);
 groundT.wrapS=groundT.wrapT=T.RepeatWrapping;groundT.repeat.set(120,120);
-const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),M(0xffffff,{map:groundT,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,1.6,0);ground.receiveShadow=true;S.add(ground);
+const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),M(0xffffff,{map:groundT,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-6,0);ground.receiveShadow=true;S.add(ground);
 /* materiais trocados no modelo: vidros acendem no pôr do sol, água brilha */
 const glass=M(0x2b3d4a,{roughness:.08,metalness:.4,emissive:0xffc27a,emissiveIntensity:0,envMapIntensity:1.4});
 const water=M(0x1a7fc8,{roughness:.05,emissive:0x07344f,emissiveIntensity:.35,envMapIntensity:1.3});
@@ -224,6 +224,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
  R.render(S,cam);
+ {const g=$('geo');v3.set(-1.5,30,-2).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1&&o.dist>60;g.style.display=ok?'':'none';if(ok){g.style.left=(v3.x+1)/2*w+'px';g.style.top=(1-v3.y)/2*h+'px'}}
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
 requestAnimationFrame(frame);loaded.then(()=>{const l=$('hload');if(l)l.remove()});
 }
@@ -346,3 +347,8 @@ $('vX').onclick=close3D;addEventListener('keydown',e=>{if(e.key==='Escape'&&docu
 document.querySelectorAll('[data-3d]').forEach(b=>b.addEventListener('click',()=>{lastFocus=b;open3D(b.id==='fp3d'?fsel:0)}));
 }
 }
+
+/* rodapé: logos dos realizadores (substituem o nome quando o arquivo existe) e botão de voltar ao topo */
+document.querySelectorAll('[data-logo]').forEach(el=>{const i=new Image();i.onload=()=>{i.alt=el.textContent;el.textContent='';el.appendChild(i)};i.src=el.dataset.logo});
+{const tt=document.getElementById('totop');if(tt){const f=()=>tt.classList.toggle('on',scrollY>innerHeight*.8);addEventListener('scroll',f,{passive:true});f();
+ tt.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const l=document.querySelector('.hd .logo');if(l)l.focus({preventScroll:true})}}}

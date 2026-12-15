@@ -42,8 +42,8 @@ p{margin:0 0 1em;max-width:64ch}
 .hd{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:12px;padding:16px max(4vw,16px);pointer-events:none;transition:opacity .45s,transform .45s}
 .hd>*{pointer-events:auto}
 .pill{display:flex;align-items:center;gap:14px;background:rgba(12,40,60,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 8px 6px 18px;min-height:56px;color:#fff}
-.logo{display:block;background:#fff;border-radius:12px;padding:4px 8px}
-.logo img{height:38px;width:auto}
+.logo{display:block;background:none;padding:0 2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.logo img{height:46px;width:auto}
 .hd .hl{font-size:14px;color:#d7e3ec;border-left:1px solid rgba(255,255,255,.22);padding-left:14px;padding-right:12px}
 .hd nav{margin-left:auto;gap:2px}
 .hd nav a{padding:8px 14px;text-decoration:none;font-size:15px;border-radius:999px}
@@ -100,6 +100,11 @@ p{margin:0 0 1em;max-width:64ch}
 .tip b{display:block;font-size:15px}.tip span{color:var(--pmute)}
 .hs{position:absolute;z-index:2;transform:translate(-50%,-100%);display:flex;align-items:center;gap:0;padding:0;width:22px;height:22px;justify-content:center;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(12,40,60,.75);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:padding .2s,background .2s}
 .hs::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--or);flex:none}
+.geo{position:absolute;z-index:2;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:1px;pointer-events:none;color:#fff;text-align:center;transition:opacity .4s}
+.geo b{background:var(--or);color:#2a1800;font:700 13.5px Inter,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.geo span{font:600 11.5px Inter,sans-serif;background:rgba(12,40,60,.8);padding:3px 9px;border-radius:999px;margin-top:3px}
+.geo i{width:2px;height:34px;background:linear-gradient(var(--or),rgba(244,161,29,0))}
+#topo.fpon .geo{opacity:0}
 .hs .hn{display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width .3s,opacity .2s}
 .hs.open{width:auto;height:auto;padding:5px 12px 5px 8px;gap:7px}
 .hs.open .hn{max-width:280px;opacity:1}
@@ -259,8 +264,13 @@ dialog.lb img{max-height:calc(94vh - 72px);width:auto;max-width:100%;margin:0 au
 .cta li span{color:var(--pmute);font-size:14px}
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:13.5px}
 .ft{display:flex;align-items:center;gap:32px}.ft p{margin:0}
-.ft .logo{flex:none;border:1px solid var(--line)}.ft .logo img{height:56px}
-.ft .by{flex:none;display:grid;gap:4px;font-size:13px}.ft .by b{color:var(--ink);font-size:15px}
+.ft .logo{flex:none;filter:none}.ft .logo img{height:64px}
+.ft .by{flex:none;display:grid;gap:10px;font-size:13px}.rz{display:flex;gap:12px;flex-wrap:wrap}
+.rz span{display:grid;place-items:center;min-width:112px;height:56px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.02em}
+.rz img{max-height:44px;max-width:140px;width:auto;height:auto;display:block}
+.totop{position:fixed;right:max(2vw,14px);bottom:max(2vw,14px);z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--or);color:#2a1800;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}.totop:focus-visible{outline:3px solid #fff;outline-offset:2px}.totop svg{width:22px;height:22px}
+body.v3d .totop{display:none}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 
@@ -312,6 +322,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-si
   </div>
   <div class="tip" id="tip"></div>
   <div id="hss"></div>
+  <div class="geo" id="geo" aria-hidden="true"><b>Tibau Paradise</b><span>4°50′29,9″S · 37°15′07,3″W</span><i></i></div>
   <aside class="fp" id="fp" aria-live="polite" aria-label="Ficha do chalé">
     <div class="fph"><div><span class="loc" id="fpB">Bloco A · entrega jul/2026</span><h2 id="fpT">Chalé 01</h2></div><div class="fpn"><button id="fpP" aria-label="Chalé anterior">‹</button><button id="fpN" aria-label="Próximo chalé">›</button><button id="fpX" aria-label="Fechar a ficha">✕</button></div></div>
     <div class="fp3">
@@ -476,7 +487,8 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-si
   <ul><li><b>(84) 2142-5316</b><span>WhatsApp e vendas</span></li><li><b>(84) 9937-9821</b><span>Informações</span></li><li><b>Tibau, RN</b><span>Perto da praia e do centro</span></li></ul>
 </div></div></section>
 </main>
-<footer><div class="wrap ft"><span class="logo"><img src="img/logo.png" alt="Tibau Paradise" width="179" height="151" loading="lazy"></span><span class="by"><span>Realização</span><b>Primos</b><b>CEB Construtora</b><b>Tomé</b></span><p>Conforme a Lei nº 4.591/64, as fotos, perspectivas e plantas deste material são ilustrativas e podem apresentar variação de tonalidade; materiais e mobiliário constam no Memorial Descritivo. A vegetação é ilustrativa e mostra o porte adulto de referência. A maquete 3D do condomínio e o chalé em 3D são representações aproximadas feitas a partir da implantação e da planta humanizada da apresentação.</p></div></footer>
+<footer><div class="wrap ft"><span class="logo"><img src="img/logo.png" alt="Tibau Paradise" width="179" height="151" loading="lazy"></span><span class="by"><span>Realização</span><span class="rz"><span data-logo="img/rz-primos.png">Primos</span><span data-logo="img/rz-ceb.png">CEB Construtora</span><span data-logo="img/rz-tome.png">Tomé</span></span></span><p>Conforme a Lei nº 4.591/64, as fotos, perspectivas e plantas deste material são ilustrativas e podem apresentar variação de tonalidade; materiais e mobiliário constam no Memorial Descritivo. A vegetação é ilustrativa e mostra o porte adulto de referência. A maquete 3D do condomínio e o chalé em 3D são representações aproximadas feitas a partir da implantação e da planta humanizada da apresentação.</p></div></footer>
+<button class="totop" id="totop" type="button" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script src="vendor/three.min.js" defer></script>
 <script src="vendor/gltf.min.js" defer></script>
