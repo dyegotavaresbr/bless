@@ -176,12 +176,10 @@ function palmM(src){if(src.userData.palm)return src;const m=src.clone();m.userDa
  return m}
 const railM=M(0xb8c4c8,{roughness:.1,metalness:.2,transparent:true,opacity:.38,depthWrite:false});
 /* carrega o modelo */
-const ENT=[];
 const loaded=new Promise(res=>{if(!T.GLTFLoader){res(false);return}
  new T.GLTFLoader().load('img/tibau.glb',gl=>{const root=gl.scene;S.add(root);root.updateMatrixWorld(true);const v=new T.Vector3();
   root.traverse(m=>{if(!m.isMesh)return;const top=(n=>{while(n.parent&&n.parent!==root)n=n.parent;return n})(m).name,nm=m.material.name||'';
    m.receiveShadow=true;m.castShadow=!/terreno|entorno|muros/.test(top);
-   if(/^entorno/.test(top))ENT.push(m);
    if(/entorno/.test(top)&&m.material.map){m.material.map.anisotropy=R.capabilities.getMaxAnisotropy();m.material.map.needsUpdate=true}
    if(top==='coqueiros'){m.material=palmM(m.material);m.frustumCulled=false}
    if(nm.startsWith('vidro'))m.material=glass;else if(nm.startsWith('agua2'))m.material=water2;else if(nm.startsWith('agua'))m.material=water;else if(nm.startsWith('guarda'))m.material=railM;
@@ -189,37 +187,6 @@ const loaded=new Promise(res=>{if(!T.GLTFLoader){res(false);return}
     if(nm.startsWith('branco')){if(!U.wm)U.wm=m.material.clone();m.material=U.wm}
     m.userData.u=+k[1]-1;U.parts.push(m);pickable.push(m)}});
   need=1;res(true)},undefined,()=>res(false))});
-/* entorno fotorrealista do Google (Map Tiles API, 3D Tiles): ECEF -> ENU no ponto do empreendimento -> eixos da cena (x leste, y cima, z sul).
-   Dentro do muro a malha do Google é recortada (o condomínio é o modelo do projeto). Sem a biblioteca ou sem rede, fica o satélite. */
-const GKEY='AIzaSyAp7JbanAKVCqSiBJvK34UgfA6rmE3d0UQ';
-let tiles=null,tOff=-21,tFix=0,tTint=new T.Color(1,1,1);
-if(window.TILES){try{const X=TILES;tiles=new X.TilesRenderer();tiles.registerPlugin(new X.GoogleCloudAuthPlugin({apiToken:GKEY}));
- const dl=new X.DRACOLoader().setDecoderPath('vendor/draco/');const gl=new X.GLTFLoader(tiles.manager);gl.setDRACOLoader(dl);tiles.manager.addHandler(/\.(gltf|glb)$/g,gl);
- tiles.errorTarget=innerWidth<700?20:10;tiles.setCamera(cam);
- const d2r=Math.PI/180,enu=new T.Matrix4();X.WGS84_ELLIPSOID.getEastNorthUpFrame(-4.84146364*d2r,-37.25240031*d2r,enu);
- const base=new T.Matrix4().makeRotationX(-Math.PI/2).multiply(enu.invert());
- const place_=()=>{tiles.group.matrix.makeTranslation(0,tOff,0).multiply(base);tiles.group.matrixWorldNeedsUpdate=true};
- tiles.group.matrixAutoUpdate=false;place_();S.add(tiles.group);
- /* recorte do lote (retângulo do DXF, rotação 13,5°) e tom para o pôr do sol */
- const RT=.23561944901923448,LC=new T.Vector2(51,88.2);
- tiles.addEventListener('load-model',({scene,tile})=>scene.traverse(m=>{m.userData.ge=tile.geometricError;if(!m.isMesh)return;m.castShadow=false;m.receiveShadow=false;const mm=m.material;
-  mm.onBeforeCompile=sh=>{sh.uniforms.uTint={value:tTint};
-   sh.vertexShader='varying vec3 vWq;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;');
-   sh.fragmentShader='varying vec3 vWq;uniform vec3 uTint;\n'+sh.fragmentShader.replace('void main() {',`void main() {
-    {vec2 w=vec2(vWq.x,-vWq.z);float c=cos(-${RT}),s=sin(-${RT});vec2 l=vec2(w.x*c-w.y*s,w.x*s+w.y*c)+vec2(${LC.x},${LC.y});
-     if(l.x>21.8&&l.x<80.0&&l.y>59.1&&l.y<117.3)discard;}`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb*=uTint;')};
-  mm.needsUpdate=true}));
- /* altura: encosta a superfície do Google no terreno do projeto (cota local ~2,4 m na rua em frente à portaria) */
- const rc=new T.Raycaster(),dn=new T.Vector3(0,-1,0);
- tiles.addEventListener('load-model',()=>{if(tFix>40)return;tiles.group.updateMatrixWorld(true);
-  const hs=[[-40,-30],[-30,40],[95,10],[60,-70]].map(([x,z])=>{rc.set(new T.Vector3(x,400,z),dn);const h=rc.intersectObject(tiles.group,true).find(h=>h.object.userData.ge<25);return h&&Math.abs(h.point.y-2.4)<15?h.point.y:null}).filter(v=>v!==null).sort((a,b)=>a-b);
-  if(hs.length>=2){const med=hs[hs.length>>1];tOff+=2.4-med;place_();tFix++}
-  if(!tiles._on&&tiles.visibleTiles&&tiles.visibleTiles.size>6){tiles._on=1;ENT.forEach(m=>m.visible=false);ground.visible=false;need=1}});
-
- const at=document.createElement('div');at.className='gattr';at.textContent='Google';hero.appendChild(at);
- setInterval(()=>{if(!tiles._on)return;const a=[];tiles.getAttributions(a);const t=a.filter(x=>x.type==='string').map(x=>x.value).join(' ');at.textContent='Google'+(t?' · '+t:'')},3000);
-}catch(e){console.warn('3D Tiles',e);tiles=null}}
-
 
 /* hotspots (posições tiradas da implantação) */
 const HS=[['Portaria com guarita e reservatório',[-19.1,15,-26],'guarita'],['Piscina com prainha',[26.3,3,8.8],'lazer'],['Área gourmet com churrasqueira',[29.5,6,19.3],'lazer'],['Jardim dos fundos com coqueiros',[20,4,-.2],'chales'],['Bloco A · 11 chalés',[-13.2,10,1.4],'chales'],['Bloco B · 11 chalés',[9.8,9,-2.3],'chales']];
@@ -238,7 +205,7 @@ $('hzi').onclick=()=>{tween(o,{dist:clamp(o.dist*.72,22,900)},500)};$('hzo').onc
 
 /* dia e pôr do sol */
 let dusk=0;
-function tod(d){dusk=d;tTint.setRGB(...(d?[.78,.62,.55]:[1,1,1]));hero.classList.toggle('dusk',!!d);document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tod==='dusk')===!!d));
+function tod(d){dusk=d;hero.classList.toggle('dusk',!!d);document.querySelectorAll('[data-tod]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tod==='dusk')===!!d));
  sun.color.setHex(d?0xffa65e:0xfff1dc);sun.intensity=d?1.05:1.7;sun.position.set(d?-120:70,d?45:130,d?-40:60);sun.target.position.set(0,0,0);
  hemi.intensity=d?.4:.7;hemi.color.setHex(d?0xffc0a0:0xd6ecff);S.fog.color.setHex(d?0xe8a07a:0xcfe6f2);glass.emissiveIntensity=d?1.1:0;water.emissiveIntensity=d?.7:.35;R.toneMappingExposure=d?.82:.8}
 document.querySelectorAll('[data-tod]').forEach(b=>b.onclick=()=>tod(b.dataset.tod==='dusk'?1:0));tod(0);
@@ -283,7 +250,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(!stepTween(o,now)){o.idle+=dt;if(!RM&&o.idle>3&&!hero.classList.contains('fpon'))o.az+=dt*.035}
  const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
- WT.value=RM?0:now/1000;if(tiles){cam.updateMatrixWorld();tiles.setResolutionFromRenderer(cam,R);tiles.update()}R.render(S,cam);
+ WT.value=RM?0:now/1000;R.render(S,cam);
 
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
 requestAnimationFrame(frame);loaded.then(()=>{const l=$('hload');if(l)l.remove()});
