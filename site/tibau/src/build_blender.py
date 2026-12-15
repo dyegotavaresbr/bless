@@ -361,7 +361,7 @@ bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, H(x, y) - (.15 if GLB or not inpoly(x, y, D['lot']) else 1.2)))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, H(x, y) - (.15 if not inpoly(x, y, D['lot']) else 1.2)))
 for i in range(n):
     for j in range(n):
         if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
