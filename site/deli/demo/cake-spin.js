@@ -10,6 +10,9 @@
   box.appendChild(cv);
 
   const cache = {};
+  const shadow = new Image();
+  shadow.onload = () => { drawn = -1; };
+  shadow.src = '/deli/demo/img/cake/shadow.webp';
   let flavor = document.querySelector('[data-flavor][aria-pressed="true"]')?.dataset.flavor || 'ninho-morango';
   let pos = 0, vel = reduce ? 0 : 0.12, drag = null, visible = true, last = 0, drawn = -1, pop = 1;
 
@@ -37,9 +40,15 @@
     return null;
   }
 
+  const pick = document.querySelector('.pick');
+  let area = { y: 0, h: 1 };
   function size() {
     const r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    // área livre: do topo do palco até o painel de sabores, quando ele fica por cima
+    const pr = pick && pick.getBoundingClientRect();
+    const bottom = pr && pr.top > r.top && pr.top < r.bottom ? pr.top - r.top : r.height;
+    area = { y: 0, h: bottom * dpr };
     drawn = -1;
   }
 
@@ -50,9 +59,12 @@
     const im = nearest(cache[flavor], i);
     if (!im) return;
     drawn = key;
-    const s = Math.min(cv.width, cv.height) * 1.02 * pop;
+    // o bolo ocupa ~70% do quadro na altura; deixa espaço para a dica no topo
+    const s = Math.min(cv.width * 1.02, area.h * 1.22) * pop;
+    const x = (cv.width - s) / 2, y = area.y + (area.h - s) / 2 + area.h * 0.03;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(im, (cv.width - s) / 2, (cv.height - s) / 2 + cv.height * 0.01, s, s);
+    if (shadow.complete && shadow.naturalWidth) ctx.drawImage(shadow, x, y, s, s);
+    ctx.drawImage(im, x, y, s, s);
   }
 
   function tick(t) {
