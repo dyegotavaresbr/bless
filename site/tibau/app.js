@@ -155,7 +155,7 @@ const loaded=new Promise(res=>{if(!T.GLTFLoader){res(false);return}
  new T.GLTFLoader().load('img/tibau.glb',gl=>{const root=gl.scene;S.add(root);root.updateMatrixWorld(true);const v=new T.Vector3();
   root.traverse(m=>{if(!m.isMesh)return;const top=(n=>{while(n.parent&&n.parent!==root)n=n.parent;return n})(m).name,nm=m.material.name||'';
    m.receiveShadow=true;m.castShadow=!/terreno|entorno|muros/.test(top);
-   if(nm.startsWith('vidro'))m.material=glass;else if(nm==='agua')m.material=water;else if(nm==='agua2')m.material=water2;else if(nm.startsWith('guarda'))m.material=railM;
+   if(nm.startsWith('vidro'))m.material=glass;else if(nm.startsWith('agua2'))m.material=water2;else if(nm.startsWith('agua'))m.material=water;else if(nm.startsWith('guarda'))m.material=railM;
    const k=/^chale_(\d+)/.exec(top);if(k){const U=UNITS[+k[1]-1];if(!U)return;
     if(nm.startsWith('branco')){if(!U.wm)U.wm=m.material.clone();m.material=U.wm}
     m.userData.u=+k[1]-1;U.parts.push(m);pickable.push(m)}});
