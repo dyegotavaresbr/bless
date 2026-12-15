@@ -76,7 +76,7 @@ img{display:block;max-width:100%}
 .stage{position:relative;aspect-ratio:1/0.92;border-radius:36px;background:radial-gradient(120% 90% at 50% 100%,#ffd1e1 0%,#ffe7ee 45%,#fff6f2 80%);box-shadow:inset 0 0 0 1px rgba(226,69,127,.12)}
 #cake3d{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 #cake3d.grab{cursor:grabbing}
-#cake3d canvas{width:100%!important;height:100%!important;display:block;border-radius:36px}
+#cake3d canvas{width:100%;height:100%;display:block;border-radius:36px}
 .fallback{position:absolute;inset:12%;border-radius:50%;object-fit:cover;box-shadow:0 30px 60px -20px rgba(43,20,12,.5)}
 #cake3d.on~.fallback{display:none}
 .hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--choc2);background:rgba(255,255,255,.75);padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
@@ -294,7 +294,7 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
         </div>
       </div>
       <div class="stage">
-        <div id="cake3d" aria-label="Bolo vulcão em 3D. Arraste para girar." role="img"></div>
+        <div id="cake3d" aria-label="Bolo vulcão em 360°. Arraste para girar." role="img"></div>
         <img class="fallback" src="/deli/demo/img/vulcao-ninho-morango.webp" alt="Bolo Vulcão Ninho com Morango e Nutella" width="640" height="640">
         <span class="hint">Arraste para girar ↻</span>
         <div class="pick">
@@ -427,6 +427,6 @@ textarea:focus,.form input:focus{outline:none;border-color:var(--pink)}
 </dialog>
 
 <script src="/deli/demo/app.js" defer></script>
-<script type="module" src="/deli/demo/cake3d.js"></script>
+<script src="/deli/demo/cake-spin.js" defer></script>
 </body>
 </html>
