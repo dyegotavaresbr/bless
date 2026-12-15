@@ -211,13 +211,21 @@ const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="
 const NAV = [['Visão geral'], ['painel', 'Painel'], ['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Histórico de vendas'], ['Clínica'], ['agenda', 'Agenda · Lorena'], ['procedimentos', 'Procedimentos'], ['clientes', 'Clientes'], ['Estoque'], ['estoque', 'Estoque e lotes'], ['produtos', 'Produtos e preços'], ['fornecedores', 'Fornecedores'], ['Gestão'], ['financeiro', 'Financeiro'], ['comissoes', 'Comissões'], ['equipe', 'Equipe'], ['relatorios', 'Relatórios'], ['config', 'Configurações']];
 const NAV_V = [['Vendas'], ['pdv', 'Vender (PDV)'], ['vendas', 'Minhas vendas'], ['clientes', 'Profissionais'], ['comissoes', 'Minhas comissões']];
 const navList = () => ADM() ? NAV : NAV_V;
+const MINI = () => document.documentElement.classList.contains('side-mini') && matchMedia('(min-width:981px)').matches;
+function setMini(on) {
+  document.documentElement.classList.toggle('side-mini', on); localStorage.setItem('fh-side', on ? 'mini' : 'full');
+  const b = $('.side__toggle'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Mostrar o menu completo' : 'Deixar só os ícones');
+  $$('[data-tipmini]').forEach(x => { if (on) x.dataset.tip = x.dataset.tipmini; else x.removeAttribute('data-tip'); });
+  if (S) renderNav((location.hash.slice(1) || '').split('/')[0] || (ADM() ? 'painel' : 'pdv'));
+  setTimeout(drawCharts, 420);
+}
 const TAB_A = [['painel', 'Painel'], ['pdv', 'Vender'], ['agenda', 'Agenda'], ['estoque', 'Estoque']];
 const TAB_V = [['pdv', 'Vender'], ['vendas', 'Vendas'], ['clientes', 'Clientes'], ['comissoes', 'Comissões']];
 function renderNav(cur) {
   const NAV = navList();
   const badges = { estoque: alertasEstoque().length + lotesVencendo(60).length, agenda: S.agenda.filter(a => a.data === today() && ['agendado', 'confirmado'].includes(a.status)).length };
   $('#nav').innerHTML = NAV.map(n => n.length === 1 ? `<div class="nav__group">${n[0]}</div>` :
-    `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
+    `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}${MINI() ? ` data-tip="${esc(n[1].replace('Lorena', first(S.cfg.profissional)))}"` : ''}>${ic(n[0])}<span>${n[1].replace('Lorena', esc(first(S.cfg.profissional)))}</span>${badges[n[0]] ? `<span class="badge">${badges[n[0]]}</span>` : ''}</a>`).join('');
   const tabs = ADM() ? TAB_A : TAB_V, inTabs = tabs.some(t => t[0] === cur);
   $('#tabbar').innerHTML = tabs.map(([id, l]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span class="tabbar__ic">${ic(id)}${badges[id] ? `<span class="badge">${badges[id]}</span>` : ''}</span><span>${l}</span></a>`).join('') +
     `<button type="button" data-act="menu-open"${inTabs ? '' : ' aria-current="page"'} aria-label="Mais opções do menu"><span class="tabbar__ic">${ic('mais')}</span><span>Mais</span></button>`;
@@ -238,7 +246,7 @@ const UI = {
 /* ============ gráficos ============ */
 let CHARTS = [];
 const chart = spec => `<div class="chart" data-chart="${CHARTS.push(spec) - 1}" style="height:${spec.h || 240}px"></div>`;
-function niceMax(v) { if (v <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); const m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+function niceMax(v) { if (v <= 0) return 1000; const e = Math.pow(10, Math.floor(Math.log10(v))); const m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
 function topRound(x, y, w, h, r) { r = Math.min(r, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
 function drawBars(el, sp) {
   const W = Math.max(260, el.clientWidth), H = sp.h || 240, L = 62, B = 24, T = 10, iw = W - L - 6, ih = H - B - T;
@@ -870,6 +878,7 @@ const findBy = (arr, id) => arr.find(x => x.id === id);
 const ACT = {
   'menu-open': () => document.body.classList.add('menu'), 'menu-close': () => document.body.classList.remove('menu'),
   'modal-close': closeModal,
+  'side-toggle': () => setMini(!document.documentElement.classList.contains('side-mini')),
   theme: el => setTheme(el.dataset.v),
   backup: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'face-harmony-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'csv-vendas': () => { const rows = [['numero', 'data', 'cliente', 'registro', 'vendedor', 'itens', 'forma', 'parcelas', 'desconto', 'total', 'taxa', 'custo', 'status']].concat(S.vendas.map(v => { const c = C(v.clienteId); return [v.num, v.data, c.nome, (c.conselho || '') + ' ' + (c.reg || ''), E(v.vendedorId).nome, v.itens.map(i => i.qtd + 'x ' + P(i.prodId).nome).join(' + '), v.forma, v.parc, v.desconto, v.total, v.taxa, r2(custoVenda(v)), v.status]; })); const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'vendas-' + today() + '.csv'; a.click(); },
@@ -1048,6 +1057,10 @@ document.addEventListener('scroll', () => { tip.hidden = true; }, { passive: tru
 /* ============ tema ============ */
 function setTheme(v) { localStorage.setItem('fh-theme', v); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; $$('[data-act=theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); drawCharts(); }
 setTheme(localStorage.getItem('fh-theme') || 'light');
+setMini(localStorage.getItem('fh-side') === 'mini');
+/* topo vira vidro fosco ao rolar */
+const topEl = $('.top'); let topOn = false;
+window.addEventListener('scroll', () => { const on = scrollY > 8; if (on !== topOn) { topOn = on; topEl.classList.toggle('solido', on); } }, { passive: true });
 
 /* ============ login e início ============ */
 const LG = $('#login');
@@ -1063,6 +1076,7 @@ async function start(session) {
   $('#view').innerHTML = '<div class="card empty">Carregando dados…</div>';
   try { await loadData(); }
   catch (e) { console.error(e); await sb.auth.signOut(); return showLogin(e.message || 'Não foi possível carregar os dados.'); }
+  $('#whoMono').textContent = (ME.nome || '?').trim().slice(0, 1).toUpperCase(); $('#whoMono').dataset.tip = ME.nome + ' · ' + (PAPEL[ROLE] || ROLE);
   $('#who').innerHTML = `<b>${esc(ME.nome)}</b><small>${esc(PAPEL[ROLE] || ROLE)} · ${esc(USER.email)}</small>`;
   if (!ADM()) UI.pdv.vendedor = ME.equipeId;
   else { const v = S.equipe.find(e => /vend/i.test(e.cargo) || e.meta > 0); if (v) UI.pdv.vendedor = v.id; }
