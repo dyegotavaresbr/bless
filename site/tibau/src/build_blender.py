@@ -411,8 +411,8 @@ def satmat(name, path):
     bc = nt.nodes.new('ShaderNodeBrightContrast'); bc.inputs['Contrast'].default_value = .12
     nt.links.new(t.outputs['Color'], hs.inputs['Color']); nt.links.new(hs.outputs['Color'], bc.inputs['Color']); nt.links.new(bc.outputs['Color'], b_.inputs['Base Color'])
     return m
-M['sat'] = satmat('satelite', S + '../sat/' + ('z18w.jpg' if GLB else 'z18b.jpg'))
-M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17w.jpg' if GLB else 'z17c.jpg'))
+M['sat'] = satmat('satelite', S + '../sat/' + ('z18g.jpg' if GLB else 'z18b.jpg'))
+M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17c.jpg'))
 def UVs(x, y): return ((CU + x/MPP)/IW, 1 - (CV - y/MPP)/IH)
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
