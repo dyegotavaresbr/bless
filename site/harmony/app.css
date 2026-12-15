@@ -184,7 +184,8 @@ tbody tr[data-act]:hover td{background:var(--card2)}
 .pc__img img{max-width:92%;max-height:104px;object-fit:contain}
 .pc h3{font:700 19px/1.05 Cormorant,Georgia,serif;color:var(--accent)}
 .pc small{color:var(--muted);font-size:12.5px}
-.pc__row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc__row{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.pc__row .price{white-space:nowrap}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
 .qty button{width:32px;height:32px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--accent)}
 .qty button:hover{background:var(--card2)}
