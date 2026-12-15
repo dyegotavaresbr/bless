@@ -4,7 +4,7 @@
 const SB_URL = 'https://zqxzkueswtpirmddwfdw.supabase.co';
 const SB_KEY = 'sb_publishable_uqlvGCJwFBoeDCSDatje0g_nxe1hzHS';
 const DEMO = typeof window.FH_SEED === 'function';
-const DEMO_KEY = 'fh-gestao-v1';
+const DEMO_KEY = window.FH_KEY || 'fh-gestao-v1';
 const sb = DEMO ? null : window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 let S = null, ROLE = '', ME = null, USER = null;
 const ADM = () => ROLE === 'admin';
@@ -904,7 +904,7 @@ PAGES.config = () => {
     <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button><label class="btn">Importar cópia<input type="file" accept="application/json" data-in="import" hidden></label></div>
     <h2 style="margin-top:10px">Dados</h2>
     <div class="toolbar"><button class="btn" data-act="restore">Restaurar dados de exemplo</button><button class="btn btn--danger" data-act="zerar">Começar do zero</button></div>
-    <p class="note">“Começar do zero” mantém produtos, preços, procedimentos, equipe, fornecedores e configurações, e apaga vendas, clientes, agenda, estoque, financeiro e comissões.</p>` : `<p class="muted">Os dados ficam no banco da Face Harmony na nuvem e são gravados a cada alteração. Baixe uma cópia de vez em quando para guardar fora do sistema.</p>
+    <p class="note">“Começar do zero” mantém produtos, preços, procedimentos, equipe, fornecedores e configurações, e apaga vendas, clientes, agenda, estoque, financeiro e comissões.</p>` : `<p class="muted">Os dados ficam no banco da ${esc(S.cfg.empresa)} na nuvem e são gravados a cada alteração. Baixe uma cópia de vez em quando para guardar fora do sistema.</p>
     <div class="toolbar"><button class="btn" data-act="backup">${ic('down')}Baixar cópia (JSON)</button></div>`}
     <div class="notice">${ic('shield')}<span>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional. O PDV só fecha venda para cliente com registro verificado.</span></div></div></div>`;
 };
