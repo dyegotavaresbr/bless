@@ -8,6 +8,7 @@
 - Bless Cardápio (Bless Deli, a partir de R$ 97/mês): cardápio interativo com fotos, produto em 3D e pedido direto no WhatsApp, sem comissão de aplicativo. Página e demonstração em https://blesstecnologia.com.br/deli
 - Bless Bio: mini site para a bio do Instagram.
 - Bless Google: gestão do perfil da empresa no Google Maps.
+- Bless Estética (a partir de R$ 147/mês): gestão para clínicas de estética, com venda de injetáveis para profissionais, estoque por lote e validade, agenda com lembrete no WhatsApp, financeiro, comissões e acesso separado para vendedora. Página em https://blesstecnologia.com.br/estetica e demonstração com dados fictícios em https://blesstecnologia.com.br/estetica/demo
 - Loja+ (a partir de R$ 149/mês): gestão para lojas de celulares, com PDV com Pix e IMEI, estoque, assistência técnica, trade-in e loja online. Conta demo em https://loja.blesstecnologia.com
 
 ## Projetos sob medida

@@ -15,4 +15,11 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://blesstecnologia.com.br/deli/img/og.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://blesstecnologia.com.br/estetica</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://blesstecnologia.com.br/estetica/img/og.jpg</image:loc></image:image>
+  </url>
 </urlset>

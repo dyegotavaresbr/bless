@@ -480,6 +480,13 @@ p { margin: 0 0 1em; }
 .shop__item span { color: #4B5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shop__cart { grid-column: 1 / -1; text-align: center; padding: 6px; border-radius: 999px; background: #32BCAD; color: #fff; font-weight: 700; }
 
+.cover--estetica { background: radial-gradient(120% 90% at 100% 0%, #2FB5C4, #08262B 72%); }
+.lot { width: 100%; max-width: 290px; display: grid; gap: 5px; padding: 0 12px 12px; border-radius: 16px; background: #F4F8F8; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); font-size: .74rem; color: #1F2937; overflow: hidden; }
+.lot__top { margin: 0 -12px 4px !important; padding: 8px 12px; background: #0E3A40; color: #fff; font-weight: 800; }
+.lot__item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.lot__item b { color: #9A5B00; font-weight: 700; }
+.lot__item b.ok { color: #1D7A4D; } .lot__item b.low { color: #B3261E; }
+.lot__sale { margin-top: 3px !important; padding: 6px; border-radius: 999px; text-align: center; background: #1F7F8C; color: #fff; font-weight: 700; }
 .cover--lojamais { background: radial-gradient(120% 90% at 100% 0%, #2F6BFF, #0C1633 72%); }
 .pdv { width: 100%; max-width: 290px; display: grid; gap: 5px; padding: 0 12px 12px; border-radius: 16px; background: #F5F7FB; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); font-size: .74rem; color: #1F2937; overflow: hidden; }
 .pdv__top { display: flex; align-items: center; justify-content: space-between; margin: 0 -12px 4px !important; padding: 8px 12px; background: #0C1633; color: #fff; font-weight: 800; }
