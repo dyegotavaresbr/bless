@@ -147,8 +147,33 @@ groundT.wrapS=groundT.wrapT=T.RepeatWrapping;groundT.repeat.set(120,120);
 const ground=new T.Mesh(new T.PlaneGeometry(12000,12000),M(0x356a70,{roughness:.4,envMapIntensity:.5}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-33,0);ground.receiveShadow=true;S.add(ground);
 /* materiais trocados no modelo: vidros acendem no pôr do sol, água brilha */
 const glass=M(0x2b3d4a,{roughness:.08,metalness:.4,emissive:0xffc27a,emissiveIntensity:0,envMapIntensity:1.4});
-const water=M(0x1a7fc8,{roughness:.05,emissive:0x07344f,emissiveIntensity:.35,envMapIntensity:1.3});
-const water2=M(0x39aee0,{roughness:.05,emissive:0x0a4a66,emissiveIntensity:.35,envMapIntensity:1.3});
+/* água e coqueiros animados: ondas na normal e cáusticas no fundo (sem UV, pela posição no mundo); coqueiros balançam com o vento */
+const WT={value:0};
+function waterM(c,e,amp){const m=new T.MeshPhysicalMaterial({color:c,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.04,emissive:e,emissiveIntensity:.35,envMapIntensity:1.5,transparent:true,opacity:.9});
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=WT;sh.uniforms.uA={value:amp};
+  sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader='uniform float uT;uniform float uA;varying vec3 vWP;\n'+sh.fragmentShader
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    {vec2 p=vWP.xz;float t=uT;
+     float dx=sin(p.x*1.7+t*1.3)+.6*sin(p.x*3.1+p.y*2.3-t*1.9)+.35*sin(p.x*6.3-p.y*4.1+t*2.7);
+     float dz=cos(p.y*1.9-t*1.1)+.6*cos(p.x*2.7-p.y*3.3+t*1.7)+.35*cos(p.x*5.2+p.y*6.7-t*2.3);
+     normal=normalize((viewMatrix*vec4(normalize(vec3(uA*dx,1.,uA*dz)),0.)).xyz);}`)
+   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    {vec2 p=vWP.xz*1.15;float t=uT*.8;
+     float c=abs(sin(p.x*2.3+t)+sin(p.y*2.9-t*1.2)+sin((p.x+p.y)*1.7+t*.7)+sin((p.x-p.y)*3.1-t*1.4))/4.;
+     c=pow(1.-c,6.);totalEmissiveRadiance+=vec3(.55,.85,.95)*c*.55;}`)};
+ return m}
+const water=waterM(0x1b86c4,0x07344f,.075);
+const water2=waterM(0x3cb8e4,0x0a4a66,.05);
+const palmMats=new Set();
+function palmM(src){if(src.userData.palm)return src;const m=src.clone();m.userData.palm=1;
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=WT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  {vec4 wp=modelMatrix*vec4(transformed,1.);float h=max(0.,wp.y-2.5);float ph=wp.x*.21+wp.z*.17;
+   float s=sin(uT*1.1+ph)*.6+sin(uT*2.3+ph*1.7)*.25;float k=h*h*.0016;
+   vec3 d=vec3(.8,0.,.45)*s*k+vec3(.3,0.,.6)*0.035*h;
+   d.y+=sin(uT*3.3+ph*3.+wp.x*1.3)*.04*step(6.,h);
+   wp.xyz+=d;transformed=(inverse(modelMatrix)*wp).xyz;}`)};
+ return m}
 const railM=M(0xb8c4c8,{roughness:.1,metalness:.2,transparent:true,opacity:.38,depthWrite:false});
 /* carrega o modelo */
 const loaded=new Promise(res=>{if(!T.GLTFLoader){res(false);return}
@@ -156,6 +181,7 @@ const loaded=new Promise(res=>{if(!T.GLTFLoader){res(false);return}
   root.traverse(m=>{if(!m.isMesh)return;const top=(n=>{while(n.parent&&n.parent!==root)n=n.parent;return n})(m).name,nm=m.material.name||'';
    m.receiveShadow=true;m.castShadow=!/terreno|entorno|muros/.test(top);
    if(/entorno/.test(top)&&m.material.map){m.material.map.anisotropy=R.capabilities.getMaxAnisotropy();m.material.map.needsUpdate=true}
+   if(top==='coqueiros'){m.material=palmM(m.material);m.frustumCulled=false}
    if(nm.startsWith('vidro'))m.material=glass;else if(nm.startsWith('agua2'))m.material=water2;else if(nm.startsWith('agua'))m.material=water;else if(nm.startsWith('guarda'))m.material=railM;
    const k=/^chale_(\d+)/.exec(top);if(k){const U=UNITS[+k[1]-1];if(!U)return;
     if(nm.startsWith('branco')){if(!U.wm)U.wm=m.material.clone();m.material=U.wm}
@@ -224,7 +250,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(!stepTween(o,now)){o.idle+=dt;if(!RM&&o.idle>3&&!hero.classList.contains('fpon'))o.az+=dt*.035}
  const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
- R.render(S,cam);
+ WT.value=RM?0:now/1000;R.render(S,cam);
 
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
 requestAnimationFrame(frame);loaded.then(()=>{const l=$('hload');if(l)l.remove()});

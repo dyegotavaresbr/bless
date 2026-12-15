@@ -228,6 +228,7 @@ class MB:  # acumulador de malha com índice de material
             fb = s.bm.faces.new(list(reversed(b))); fb.material_index = i
         except ValueError: pass
     def face(s, poly, z, m):
+        if poly is None or len(poly) < 3: return
         f = s.bm.faces.new([s.bm.verts.new((x, y, z)) for x, y in poly]); f.material_index = s.mi(m)
     def done(s, name, recalc=True):
         if recalc: bmesh.ops.recalc_face_normals(s.bm, faces=s.bm.faces[:])
@@ -418,7 +419,7 @@ bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - (1.2 if inlot_m(x, y, 2.0) else .15)))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - (2.6 if inlot_m(x, y, 2.0) else .15)))
 for i in range(n):
     for j in range(n):
         if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
@@ -505,6 +506,18 @@ def coping(p, z0, z1, w=.35):
         LZ.prism([a0, a1, (a1[0]+nx, a1[1]+ny), (a0[0]+nx, a0[1]+ny)], z0, z1, M['tile'])
 def inlot(x, y):
     lx, ly = Lw(x, y); return 21.5 < lx < 80.3 and 58.8 < ly < 117.6
+def clipW(p, m=.12):  # recorta a lâmina d'água no limite interno do muro (coordenadas locais do DXF)
+    q = [Lw(*v) for v in p]
+    for ax, lim, keep in ((0, 21.5+m, 1), (0, 80.3-m, -1), (1, 58.8+m, 1), (1, 117.6-m, -1)):
+        out = []
+        for k in range(len(q)):
+            a, b = q[k-1], q[k]; ia = (a[ax]-lim)*keep >= 0; ib = (b[ax]-lim)*keep >= 0
+            if ia != ib:
+                t = (lim-a[ax])/(b[ax]-a[ax]); out.append((a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t))
+            if ib: out.append(b)
+        q = out
+        if len(q) < 3: return None
+    return [Wl(*v) for v in q]
 zw = pz - (.04 if GLB else .1)                              # nível d'água
 WS = MB([M['wsurf']])
 pool = ccw(D['polys']['pool'][0])
@@ -523,13 +536,16 @@ def deckring(p, w, z):
 _bx = [v[0] for v in pool]; _by = [v[1] for v in pool]   # fundo: retângulo sob todo o casco (paredes delimitam a área visível)
 PS.prism([(min(_bx)-.5, min(_by)-.5), (max(_bx)+.5, min(_by)-.5), (max(_bx)+.5, max(_by)+.5), (min(_bx)-.5, max(_by)+.5)], pz-1.55, pz-1.45, M['mos1'])                  # fundo (pastilha azul escura)
 walls(pool, pz-1.5, pz-.02, M['mos2']); coping(pool, pz-.3, pz+.03); deckring(pool, 2.8, pz-.02)
-WS.face(pool, zw, M['wsurf'])
+WS.face(clipW(pool), zw, M['wsurf'])
 for p in D['polys'].get('pool2', []):                        # patamar raso (anel claro)
-    p = ccw(p); PS.prism(p, pz-1.5, pz-.62, M['mos3'])
-    if not any(inpoly(*v_, pool) for v_ in p): walls(p, pz-.7, pz-.02, M['mos3']); coping(p, pz-.3, pz+.03); WS.face(p, zw, M['wsurf'])
+    p = ccw(p); pc = clipW(p, .05)
+    if pc: PS.prism(ccw(pc), pz-1.5, pz-.62, M['mos3'])
+    if not any(inpoly(*v_, pool) for v_ in p): walls(p, pz-.7, pz-.02, M['mos3']); coping(p, pz-.3, pz+.03)
+    WS.face(clipW(p), zw - (0 if not any(inpoly(*v_, pool) for v_ in p) else .003), M['wsurf'])  # todo patamar raso coberto de água
 for p in D['polys'].get('beachpool', []):                    # prainha
-    p = ccw(p); PS.prism(p, pz-1.5, pz-.28, M['mos3'])
-    if not any(inpoly(*v_, pool) for v_ in p): WS.face(p, zw, M['wsurf'])
+    p = ccw(p); pc = clipW(p, .05)
+    if pc: PS.prism(ccw(pc), pz-1.5, pz-.28, M['mos3'])
+    WS.face(clipW(p), zw - (0 if not any(inpoly(*v_, pool) for v_ in p) else .004), M['wsurf'])  # prainha sempre com lâmina d'água
 for p in D['polys'].get('grass', []):
     if abs(area(p)) < 20:  # ilha branca com coqueiros
         LZ.prism(ccw(p), pz-1.5, pz+.12, M['white']); coping(ccw(p)[::-1], pz-.02, pz+.15, .12)
