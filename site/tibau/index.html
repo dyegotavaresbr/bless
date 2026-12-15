@@ -50,7 +50,7 @@ p{margin:0 0 1em;max-width:64ch}
 .hd nav a:not(.btn):hover{background:rgba(255,255,255,.1)}
 .hd nav .btn{min-height:42px;padding:0 18px}
 .hd.solid{position:fixed}
-.hd:not(.ui):not(.solid){opacity:0;transform:translateY(-8px)}
+.hd:not(.ui):not(.solid){opacity:0;transform:translateY(-8px)}@media(hover:none),(max-width:960px){.hd:not(.ui):not(.solid){opacity:1;transform:none}}
 
 /* capa 3D */
 .hero{position:relative;height:100svh;min-height:640px;background:linear-gradient(180deg,#5fb8ea 0%,#9fd5f2 42%,#e9f2ee 72%,#f6ead2 100%);overflow:hidden;transition:background .6s}
@@ -322,7 +322,7 @@ body.v3d .totop{display:none}
   </div>
   <div class="tip" id="tip"></div>
   <div id="hss"></div>
-  <div class="geo" id="geo" aria-hidden="true"><b>Tibau Paradise</b><span>4°50′29,9″S · 37°15′07,3″W</span><i></i></div>
+  
   <aside class="fp" id="fp" aria-live="polite" aria-label="Ficha do chalé">
     <div class="fph"><div><span class="loc" id="fpB">Bloco A · entrega jul/2026</span><h2 id="fpT">Chalé 01</h2></div><div class="fpn"><button id="fpP" aria-label="Chalé anterior">‹</button><button id="fpN" aria-label="Próximo chalé">›</button><button id="fpX" aria-label="Fechar a ficha">✕</button></div></div>
     <div class="fp3">

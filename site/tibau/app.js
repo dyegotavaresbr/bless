@@ -224,7 +224,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
  R.render(S,cam);
- {const g=$('geo');v3.set(-1.5,30,-2).project(cam);const ok=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1&&o.dist>60;g.style.display=ok?'':'none';if(ok){g.style.left=(v3.x+1)/2*w+'px';g.style.top=(1-v3.y)/2*h+'px'}}
+
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
 requestAnimationFrame(frame);loaded.then(()=>{const l=$('hload');if(l)l.remove()});
 }
@@ -291,7 +291,7 @@ function build(){R=mkR(cv);R.localClippingEnabled=true;S=new T.Scene();S.environ
   if(f===1){const sl=M(0xe9e4da);[[0,1.35,9.5,DW],[1.45,0,9.5,1.35],[9.5,0,12.7,3.2],[12.7,0,14.3,3.2]].forEach(([a,b,c,d])=>box(a,b,c,d,.18,sl,-.2))}
   ROOMS.filter(R_=>R_.f===f).forEach(rm=>{const ft=ctex(128,128,(g,w,h)=>{g.fillStyle='#'+rm.c.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.08)';for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}},R);
    ft.wrapS=ft.wrapT=T.RepeatWrapping;const mat=M(0xffffff,{map:ft,roughness:.5,emissive:0xf4a11d,emissiveIntensity:0});rm.G=G;
-   rm.rs.forEach(([x0,z0,x1,z1])=>{const t=ft.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/1.2,(z1-z0)/1.2);const pl=new T.Mesh(new T.PlaneGeometry(x1-x0-.02,z1-z0-.02),mat.clone());pl.material.map=t;pl.rotation.x=-Math.PI/2;pl.position.set((x0+x1)/2,y0+.02,(z0+z1)/2);pl.receiveShadow=true;pl.userData.rm=rm;G.add(pl);floorMeshes.push(pl)})});
+   rm.rs.forEach(([x0,z0,x1,z1])=>{const t=ft.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/1.2,(z1-z0)/1.2);const pl=new T.Mesh(new T.PlaneGeometry(x1-x0-.02,z1-z0-.02),mat.clone());pl.material.map=t;pl.userData.fb=pl.material;pl.rotation.x=-Math.PI/2;pl.position.set((x0+x1)/2,y0+.02,(z0+z1)/2);pl.receiveShadow=true;pl.userData.rm=rm;G.add(pl);floorMeshes.push(pl)})});
   WALLS[f].forEach(([x0,z0,x1,z1])=>box(x0-.07,z0-.07,x1+.07,z1+.07,WH,wallM));
   OPEN[f].forEach(([x0,z0,x1,z1,t])=>{if(t==='n')return;box(x0-.07,z0-.07,x1+.07,z1+.07,WH-2.15,wallM,2.15,false);if(t==='v')box(x0-.03,z0-.03,x1+.03,z1+.03,2.1,glassM,0,false);
    if(t==='j'){box(x0-.07,z0-.07,x1+.07,z1+.07,1.1,wallM,0,false);box(x0-.03,z0-.03,x1+.03,z1+.03,1.05,glassM,1.1,false)}});
@@ -317,7 +317,14 @@ function build(){R=mkR(cv);R.localClippingEnabled=true;S=new T.Scene();S.environ
  controls(cv,o,{min:4,max:46,poMin:.05,poMax:1.45,box:12},e=>{const m=hitR(e);if(m)focusRoom(m.k)},e=>{const m=hitR(e);cv.classList.toggle('hov',!!m);floorMeshes.forEach(p=>p.material.emissiveIntensity=p.userData.rm===room?.35:p.userData.rm===m?.2:0)});
  labsEl.innerHTML=ROOMS.map(rm=>`<span class="lab" hidden>${rm.n}</span>`).join('');labEls=[...labsEl.children];
  $('amb').innerHTML=['Térreo','Superior'].map((t,f)=>`<small>${t}</small>`+ROOMS.filter(r_=>r_.f===f).map(rm=>`<button data-k="${rm.k}" aria-pressed="false">${rm.n}</button>`).join('')).join('');
- built=true;$('aload').remove();requestAnimationFrame(loop)}
+ built=true;$('aload').remove();requestAnimationFrame(loop)
+ /* modelo renderizado e decorado (o mesmo do Blender): substitui as caixas quando carrega */
+ if(T.GLTFLoader)new T.GLTFLoader().load('img/chale_int.glb',gl=>{const gl2=M(0xcfe3ea,{roughness:.05,metalness:0,transparent:true,opacity:.28,depthWrite:false});
+  floorG.forEach(G=>G.children.forEach(c=>{if(!c.userData.rm)c.visible=false}));
+  floorMeshes.forEach(p=>{const hm=new T.MeshBasicMaterial({color:0xf4a11d,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+   Object.defineProperty(hm,'emissiveIntensity',{get(){return this.opacity/1.3},set(v){this.opacity=v*1.3}});p.material=hm;p.position.y+=.03});
+  [...gl.scene.children].forEach(n=>{const up=/^S_/.test(n.name)?1:0;floorG[up].add(n);
+   n.traverse(m=>{if(!m.isMesh)return;const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[clipP[up]];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true})})})}
 const ray=new T.Raycaster(),mv=new T.Vector2();
 function hitR(e){const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);const vis=floorMeshes.filter(p=>p.userData.rm.G.visible);const h=ray.intersectObjects(vis,false)[0];return h?h.object.userData.rm:null}
 function setVF(v,keepCam){vf=v;document.querySelectorAll('[data-vf]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vf===v));liftT=v===2?3.4:0;floorG[1].visible=v>0;
