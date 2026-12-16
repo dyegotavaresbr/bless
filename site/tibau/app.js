@@ -94,6 +94,29 @@ else{
 const FH=2.9,WH=2.7,DW=5.2,LEN=14.3;
 const T=THREE,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o));
+/* espelhos dos chalés: reflexo planar real (câmera espelhada renderiza a cena numa textura), só nos 2 mais próximos e visíveis */
+function mkMirror(m,clip){const rt=new T.WebGLRenderTarget(512,512),tm=new T.Matrix4(),g=m.geometry;g.computeBoundingBox();const bb=g.boundingBox,sz=bb.getSize(new T.Vector3());
+ const ax=sz.x<sz.y&&sz.x<sz.z?'x':sz.y<sz.z?'y':'z',n0=new T.Vector3();n0[ax]=1;const c0=bb.getCenter(new T.Vector3());
+ const mat=new T.ShaderMaterial({uniforms:{tD:{value:rt.texture},tm:{value:tm}},clipping:true,
+  vertexShader:'uniform mat4 tm;varying vec4 vU;\n#include <common>\n#include <clipping_planes_pars_vertex>\nvoid main(){vU=tm*vec4(position,1.0);\n#include <begin_vertex>\n#include <project_vertex>\n#include <clipping_planes_vertex>\n}',
+  fragmentShader:'uniform sampler2D tD;varying vec4 vU;\n#include <clipping_planes_pars_fragment>\nvoid main(){\n#include <clipping_planes_fragment>\nvec3 c=texture2DProj(tD,vU).rgb*vec3(.9,.93,.94);gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
+ if(clip){mat.clippingPlanes=clip;mat.clipShadows=true}mat.side=T.DoubleSide;m.material=mat;m.castShadow=false;
+ return {m,rt,tm,n0,c0,vc:new T.PerspectiveCamera(),P:new T.Vector3(),N:new T.Vector3(),d:0}}
+const _mv=new T.Vector3(),_mc=new T.Vector3(),_mt=new T.Vector3(),_ml=new T.Vector3(),_mr=new T.Matrix4(),_mp=new T.Plane(),_mq=new T.Vector4(),_m4=new T.Vector4(),_mf=new T.Frustum(),_mpm=new T.Matrix4(),_mb=new T.Sphere();
+function updMirrors(L,R,S,cam){if(!L||!L.length)return;cam.updateMatrixWorld();_mc.setFromMatrixPosition(cam.matrixWorld);_mf.setFromProjectionMatrix(_mpm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ const vis=[];for(const r of L){const m=r.m;let p=m,ok=true;while(p){if(!p.visible){ok=false;break}p=p.parent}if(!ok)continue;
+  r.P.copy(r.c0).applyMatrix4(m.matrixWorld);_mr.extractRotation(m.matrixWorld);r.N.copy(r.n0).applyMatrix4(_mr).normalize();
+  if(_mv.subVectors(_mc,r.P).dot(r.N)<0)r.N.negate();r.d=_mc.distanceTo(r.P);m.geometry.computeBoundingSphere();_mb.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);
+  if(r.d<30&&_mf.intersectsSphere(_mb))vis.push(r);else r.tm.makeScale(0,0,0)}
+ vis.sort((a,b)=>a.d-b.d);const cur=R.getRenderTarget(),sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+ vis.slice(0,2).forEach(r=>{const vc=r.vc,N=r.N,P=r.P;_mv.subVectors(P,_mc).reflect(N).negate().add(P);_mr.extractRotation(cam.matrixWorld);
+  _ml.set(0,0,-1).applyMatrix4(_mr).add(_mc);_mt.subVectors(P,_ml).reflect(N).negate().add(P);vc.position.copy(_mv);vc.up.set(0,1,0).applyMatrix4(_mr).reflect(N);vc.lookAt(_mt);
+  vc.near=cam.near;vc.far=cam.far;vc.updateMatrixWorld();vc.projectionMatrix.copy(cam.projectionMatrix);
+  r.tm.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(r.m.matrixWorld);
+  _mp.setFromNormalAndCoplanarPoint(N,P).applyMatrix4(vc.matrixWorldInverse);_m4.set(_mp.normal.x,_mp.normal.y,_mp.normal.z,_mp.constant);const e=vc.projectionMatrix.elements;
+  _mq.set((Math.sign(_m4.x)+e[8])/e[0],(Math.sign(_m4.y)+e[9])/e[5],-1,(1+e[10])/e[14]);_m4.multiplyScalar(2/_m4.dot(_mq));e[2]=_m4.x;e[6]=_m4.y;e[10]=_m4.z+1;e[14]=_m4.w;
+  r.m.visible=false;R.setRenderTarget(r.rt);R.clear();R.render(S,vc);r.m.visible=true});
+ R.setRenderTarget(cur);R.shadowMap.autoUpdate=sh}
 function mkR(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;return R}
 function ctex(w,h,draw,R){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;if(R)t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
 let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
@@ -220,11 +243,11 @@ const cutT=new T.Plane(new T.Vector3(0,-1,0),0),cutS=new T.Plane(new T.Vector3(0
 let intP=null,intG=null,intU=-1;
 function unitM(u){const [px,py,z0]=UP[u],n0=Math.cos(UANG),n1=Math.sin(UANG),w0=-n1,w1=n0;
  return new T.Matrix4().set(-KX*n0,0,KZ*w0,px+UN0*n0+UW0*w0, 0,KY,0,z0, KX*n1,0,-KZ*w1,-(py+UN0*n1+UW0*w1), 0,0,0,1)}
-function loadInt(){if(!intP)intP=new Promise(res=>{if(!T.GLTFLoader){res(null);return}
+const intMir=[];function loadInt(){if(!intP)intP=new Promise(res=>{if(!T.GLTFLoader){res(null);return}
  new T.GLTFLoader().load('img/chale_int.glb',gl=>{const g=gl.scene;g.matrixAutoUpdate=false;g.visible=false;S.add(g);
   const gl2=M(0xcfe3ea,{roughness:.05,metalness:0,transparent:true,opacity:.28,depthWrite:false});
   g.traverse(m=>{if(!m.isMesh)return;let n=m.name,p=m;while(p&&!/^[TS]_/.test(p.name))p=p.parent;n=p?p.name:n;const up=n.startsWith('S_');
-   m.userData.up=up;const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[up?cutS:cutT];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true});
+   m.userData.up=up;if((m.material.name||'').startsWith('espelho')){intMir.push(mkMirror(m,[up?cutS:cutT]));return}const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[up?cutS:cutT];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true});
   intG=g;res(g)},undefined,()=>res(null))});return intP}
 function showInt(u){if(intU>=0&&intU!==u)UNITS[intU].parts.forEach(m=>m.visible=true);intU=u;
  if(u<0){if(intG)intG.visible=false;need=1;return}
@@ -250,7 +273,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(!stepTween(o,now)){o.idle+=dt;if(!RM&&o.idle>3&&!hero.classList.contains('fpon'))o.az+=dt*.035}
  const vt_=hero.classList.contains('fpon')&&w>900?.17:0;if(Math.abs(vt_-vo)>.001){vo+=(vt_-vo)*Math.min(1,dt*5);cam.setViewOffset(w,h,vo*w,0,w,h)}
  place(cam,o);sun.target.position.copy(o.tgt).setY(0);sun.position.copy(o.tgt).add(dusk?new T.Vector3(-120,45,-40):new T.Vector3(70,130,60));
- WT.value=RM?0:now/1000;R.render(S,cam);
+ WT.value=RM?0:now/1000;if(intG&&intG.visible)updMirrors(intMir,R,S,cam);R.render(S,cam);
 
  hsEls.forEach((el,i)=>{v3.copy(hsV[i]).project(cam);const vis_=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;el.style.display=vis_?'':'none';if(vis_){el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'}})}
 requestAnimationFrame(frame);loaded.then(()=>{const l=$('hload');if(l)l.remove()});
@@ -303,7 +326,7 @@ const FURN=[
   [6.6,.1,7.1,.55,.42,0xffffff],[7.8,.1,8.55,.6,.85,0xefefef],[6.6,3.5,7.1,4.0,.42,0xffffff],[7.8,3.4,8.55,4.0,.85,0xefefef]]];
 let open3D=()=>{};
 {
-const st=$('stage'),cv=$('ag');let R=null,S,cam,o,built=false,floorG=[],floorMeshes=[],clipP=[],labsEl=$('labs'),labEls=[],vf=0,lift=0,liftT=0,room=null;
+const st=$('stage'),cv=$('ag');let R=null,S,cam,o,built=false,vMir=[],floorG=[],floorMeshes=[],clipP=[],labsEl=$('labs'),labEls=[],vf=0,lift=0,liftT=0,room=null;
 const clipH=()=>+$('cutH').value;
 function build(){R=mkR(cv);R.localClippingEnabled=true;S=new T.Scene();S.environment=env(R);cam=new T.PerspectiveCamera(40,1,.1,500);
  S.add(new T.HemisphereLight(0xffffff,0xc9b69a,.65));const d=new T.DirectionalLight(0xfff4e6,1.3);d.position.set(10,18,8);d.castShadow=true;d.shadow.mapSize.set(2048,2048);{const c=d.shadow.camera;c.left=-12;c.right=12;c.top=12;c.bottom=-12;c.updateProjectionMatrix()}S.add(d);
@@ -351,7 +374,7 @@ function build(){R=mkR(cv);R.localClippingEnabled=true;S=new T.Scene();S.environ
   floorMeshes.forEach(p=>{const hm=new T.MeshBasicMaterial({color:0xf4a11d,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
    Object.defineProperty(hm,'emissiveIntensity',{get(){return this.opacity/1.3},set(v){this.opacity=v*1.3}});p.material=hm;p.position.y+=.03});
   [...gl.scene.children].forEach(n=>{const up=/^S_/.test(n.name)?1:0;floorG[up].add(n);
-   n.traverse(m=>{if(!m.isMesh)return;const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[clipP[up]];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true})})})}
+   n.traverse(m=>{if(!m.isMesh)return;if((m.material.name||'').startsWith('espelho')){vMir.push(mkMirror(m,[clipP[up]]));return}const mm=(m.material.name||'').startsWith('vidro')?gl2.clone():m.material.clone();mm.clippingPlanes=[clipP[up]];mm.clipShadows=true;mm.side=T.DoubleSide;m.material=mm;m.castShadow=m.receiveShadow=true})})})}
 const ray=new T.Raycaster(),mv=new T.Vector2();
 function hitR(e){const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,cam);const vis=floorMeshes.filter(p=>p.userData.rm.G.visible);const h=ray.intersectObjects(vis,false)[0];return h?h.object.userData.rm:null}
 function setVF(v,keepCam){vf=v;document.querySelectorAll('[data-vf]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vf===v));liftT=v===2?3.4:0;floorG[1].visible=v>0;
@@ -372,7 +395,7 @@ const v3=new T.Vector3();let W0=0,H0=0;
 function loop(now){if(!document.body.classList.contains('v3d'))return;requestAnimationFrame(loop);
  const w=cv.clientWidth,h=cv.clientHeight;if(w!==W0||h!==H0){W0=w;H0=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<700?52:40;cam.updateProjectionMatrix()}
  lift+=(liftT-lift)*.12;floorG[1].position.y=lift;clipP[0].constant=clipH();clipP[1].constant=FH+lift+clipH();
- stepTween(o,now);place(cam,o);R.render(S,cam);
+ stepTween(o,now);place(cam,o);updMirrors(vMir,R,S,cam);R.render(S,cam);
  ROOMS.forEach((rm,i)=>{const el=labEls[i],show=names&&rm.G.visible&&(vf!==1||rm.f===1);el.hidden=!show;if(!show)return;const [x0,z0,x1,z1]=rm.c0;v3.set((x0+x1)/2-LEN/2,rm.f*FH+(rm.f?lift:0)+.3,(z0+z1)/2-DW/2).project(cam);el.style.left=(v3.x+1)/2*w+'px';el.style.top=(1-v3.y)/2*h+'px'})}
 open3D=(f=fsel)=>{lastFocus=lastFocus||document.activeElement;document.body.classList.add('v3d');if(!built)build();setVF(f);room=null;st.classList.remove('inroom');requestAnimationFrame(loop);$('vX').focus()};
 function close3D(){document.body.classList.remove('v3d');labEls.forEach(l=>l.hidden=true);if(lastFocus&&lastFocus.focus)lastFocus.focus();lastFocus=null}

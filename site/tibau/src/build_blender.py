@@ -1,7 +1,7 @@
 # Tibau Paradise — cena fiel ao DXF (implantação + guarita), renderizada no Cycles
-import bpy, bmesh, json, math, os, random, sys, addon_utils
+import bpy, bmesh, json, math, random, sys, addon_utils
 from mathutils import Vector, Matrix
-S = os.environ.get('TIBAU_WORK', './bl3d/')
+S = '/tmp/claude-0/s/896661208227/scratchpad/bl3d/'
 D = json.load(open(S + 'scene.json'))
 ROT = D['rot']; CX, CY = D['center']
 rnd = random.Random(7)
@@ -106,7 +106,7 @@ def noise(nt, vec, scale, detail=4):
 M = {
  'white': mat('branco', srgb('ebe8e1'), .55), 'white2': mat('branco2', srgb('e6e3dc'), .6),
  'slab': mat('laje', srgb('d9d6cf'), .7), 'glass': mat('vidro', srgb('1d2a33'), .06, 0, 1, 0),
- 'rail': mat('guarda', srgb('aab4b8'), .15, 0, 1, .85, 1.5), 'railm': mat('gradil_claro', srgb('d9dcdc'), .25, .8), 'cobo': mat('cobogo', srgb('e9e6e0'), .8), 'metal': mat('metal', srgb('2a2c2e'), .35, .8),
+ 'rail': mat('guarda', srgb('aab4b8'), .15, 0, 1, .85, 1.5), 'railm': mat('metalon_branco', srgb('eeeeec'), .3, .35), 'cobo': mat('cobogo', srgb('e9e6e0'), .8), 'metal': mat('metal', srgb('2a2c2e'), .35, .8),
  'door': mat('porta', srgb('6b4a32'), .5), 'paver': mat('piso', srgb('b9b2a6'), .85),
  'stone': mat('pedra', srgb('8a7a68'), .85), 'ocre': mat('ocre', srgb('c39a66'), .85), 'stonedk': mat('pedra_esc', srgb('4f4842'), .9),
  'water': mat('agua', srgb('1d6fb8'), .03, 0, 1, .9, 1.33), 'water2': mat('agua2', srgb('35a7d8'), .03, 0, 1, .85, 1.33),
@@ -308,10 +308,13 @@ for u in D['units']:
     b(-3.6, 5.6, W0, W1, 5.9, 6.45, wt, T)                # platibanda
     b(-3.45, 5.45, W0+.15, W1-.15, 6.45, 6.47, M['white2'], T)
     b(-.94, .96, -1.78, 1.07, 6.45, 7.55, wt, T)          # castelo da caixa d'água
-    # guarda-corpos de tubos horizontais em inox (fotos do drone)
-    for nn, z0_ in ((6.74, 3.05), (-4.53, 3.0)):
-        for zz in (.25, .5, .75, 1.0): b(nn-.02, nn+.02, W0+.05, W1-.05, z0_+zz, z0_+zz+.04, M['railm'], T)
-        for wj in (W0+.08, (W0+W1)/2, W1-.08): b(nn-.025, nn+.025, wj-.025, wj+.025, z0_, z0_+1.04, M['railm'], T)
+    # guarda-corpos em metalon branco (fotos da obra): 6 tubos 50x30 horizontais + corrimão, montantes recuados
+    for nn, z0_, sg in ((6.74, 3.05, -1), (-4.53, 3.0, 1)):
+        for k in range(6):
+            zz = .12 + k*.165; b(nn-.015, nn+.015, W0+.04, W1-.04, z0_+zz, z0_+zz+.05, M['railm'], T)
+        b(nn-.03, nn+.03, W0+.02, W1-.02, z0_+1.04, z0_+1.1, M['railm'], T)                     # corrimão
+        for wj in (W0+.05, W0+(W1-W0)*.36, W0+(W1-W0)*.68, W1-.05):
+            p0 = nn + sg*.06; b(min(nn, p0)-.02, max(nn, p0)+.02, wj-.025, wj+.025, z0_, z0_+1.1, M['railm'], T)
     # esquadrias (vidro com caixilho branco)
     def win(n0, w0, w1, z0, z1, face, sill=False):
         f_ = 1 if face > 0 else -1
@@ -415,16 +418,22 @@ def satmat(name, path):
 M['sat'] = satmat('satelite', S + '../sat/' + ('z18g.jpg' if GLB else 'z18b.jpg'))
 M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17c.jpg'))
 def UVs(x, y): return ((CU + x/MPP)/IW, 1 - (CV - y/MPP)/IH)
+# alinhamento fino satélite x projeto (ajuste pelos cantos do muro na imagem): gira 1,13° e desloca ~0,6 m
+_AT, _AS = math.radians(-1.127), (-.375, -.425)
+def ALN(x, y):
+    x, y = x - _AS[0], y - _AS[1]; return (x*math.cos(_AT) - y*math.sin(_AT), x*math.sin(_AT) + y*math.cos(_AT))
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - (2.6 if inlot_m(x, y, 2.0) else .15)))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - .15))
 for i in range(n):
     for j in range(n):
         if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
         f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
         for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
+for v_ in bm.verts:
+    X_, Y_ = ALN(v_.co.x, v_.co.y); v_.co = (X_, Y_, v_.co.z - (2.45 if inlot_m(X_, Y_, 2.0) else 0))
 obj('entorno', bm, [M['sat']])
 # imagem z17 (4 km, inclui o mar e a praia) por baixo
 C17 = (2768.6 + 37.5/1.1901, 2771.1 + 21.6/1.1901); M17 = 1.1901; S17 = 5376
@@ -438,6 +447,7 @@ for i in range(n17):
     for j in range(n17):
         f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
         for l in f.loops: l[uvl].uv = ((l.vert.co.x - x0)/(x1-x0), (l.vert.co.y - y0)/(y1-y0))
+for v_ in bm.verts: v_.co = (*ALN(v_.co.x, v_.co.y), v_.co.z)
 obj('entorno17', bm, [M['sat17']])
 
 # ---------- calçadas, ruas e muros ----------
@@ -465,8 +475,8 @@ gate = D['gate']
 L0, L1, L2, L3 = lot
 wall(L0, L1, 2.3, wl); wall(L1, L2, 2.3, wl); wall(L3, L0, 2.3, wl)
 # frente: mureta + gradil preto (exceto vão do portão)
-def gradil(a, b):
-    wall(a, b, .6, wl, .25)
+def gradil(a, b):  # muro igual aos demais (não é cerca)
+    wall(a, b, 2.3, wl); return
     L = math.dist(a, b); k = int(L/(.3 if GLB else .12))
     for s in range(k+1):
         x = a[0]+(b[0]-a[0])*s/k; y = a[1]+(b[1]-a[1])*s/k; z = H(x, y)
@@ -599,6 +609,24 @@ def table(x, y):
         LZ.prism(arc, pz+.4, pz+.47, M['gran'])
         for th in (a_ - .5, a_ + .5): cyl(x + math.cos(th)*1.06, y + math.sin(th)*1.06, .09, pz, pz+.4, M['gran'], 8)
 NP = len(pool); used = []
+# bar molhado: balcão na borda da piscina (lado da gourmet) com bancos submersos e bar de apoio no deck
+_g = (sum(cen(p_)[0] for p_ in gp)/len(gp), sum(cen(p_)[1] for p_ in gp)/len(gp)) if gp else (pcx, pcy-10)
+_bv = min(pool, key=lambda v_: math.dist(v_, _g)); _bi = pool.index(_bv)
+_pa, _pb = pool[(_bi-3) % NP], pool[(_bi+3) % NP]
+_tx, _ty = _pb[0]-_pa[0], _pb[1]-_pa[1]; _tl = math.hypot(_tx, _ty) or 1; _tx /= _tl; _ty /= _tl
+_nx, _ny = _ty, -_tx
+if (_bv[0]+_nx-pcx)**2 + (_bv[1]+_ny-pcy)**2 < (_bv[0]-pcx)**2 + (_bv[1]-pcy)**2: _nx, _ny = -_nx, -_ny   # normal para fora da piscina
+TB = lambda a, b_, z: (_bv[0] + _tx*a + _nx*b_, _bv[1] + _ty*a + _ny*b_, z)
+LZ.box(-1.7, 1.7, -.45, .1, pz-1.45, zw+.42, M['white'], TB)                 # balcão dentro d'água
+LZ.box(-1.78, 1.78, -.55, .2, zw+.42, zw+.48, M['gran'], TB)                 # tampo de granito
+for a_ in (-1.2, -.4, .4, 1.2):                                               # bancos submersos
+    x_, y_, _ = TB(a_, -1.05, 0); cyl(x_, y_, .1, pz-1.45, zw-.55, M['white'], 12); cyl(x_, y_, .2, zw-.55, zw-.47, M['white'], 16)
+LZ.box(-1.6, 1.6, .9, 1.5, pz, pz+1.0, M['wood'], TB); LZ.box(-1.65, 1.65, .85, 1.55, pz+1.0, pz+1.05, M['gran'], TB)   # bar de apoio
+for a_ in (-1.75, 1.75):
+    for b_ in (-.5, 1.6): LZ.box(a_-.06, a_+.06, b_-.06, b_+.06, pz if b_ > 0 else pz-1.45, pz+2.75, M['wood'], TB)   # pergolado
+for k in range(9): LZ.box(-1.95, 1.95, -.6 + k*.28, -.55 + k*.28, pz+2.75, pz+2.9, M['wood'], TB)
+LZ.box(-1.95, 1.95, -.62, -.5, pz+2.6, pz+2.75, M['wood'], TB); LZ.box(-1.95, 1.95, 1.54, 1.66, pz+2.6, pz+2.75, M['wood'], TB)
+used.append(_bv)
 for k in range(36):
     v = pool[int(k/36*NP)]; dx, dy = v[0]-pcx, v[1]-pcy; d = math.hypot(dx, dy) or 1; ang = math.atan2(dy, dx)
     if any(math.dist(v, u_) < 3.2 for u_ in used): continue
@@ -675,7 +703,11 @@ def palm(x, y, h, seed):
         r_ = bmesh.ops.create_icosphere(PL.bm, subdivisions=1, radius=.13, matrix=Matrix.Translation((tx_ + math.cos(a_)*.22, ty_ + math.sin(a_)*.22, tz_ - .1)))
         for v in r_['verts']:
             for f in v.link_faces: f.material_index = PL.mi(M['coco'])
-for i, (x, y) in enumerate(D['palms']): palm(x, y, rnd.uniform(6.5, 9.5), i)
+_gm = lerp(G0, G1, .5)
+for i, (x, y) in enumerate(D['palms']):
+    h_ = rnd.uniform(6.5, 9.5)
+    if math.dist((x, y), _gm) < 12: continue   # sem coqueiros junto da guarita
+    palm(x, y, h_, i)
 # coqueiros e cajueiros no bairro
 M['tree'] = granite('copa', srgb('4f7a2e'), 3) if not GLB else mat('copa', srgb('4d7a2c'), .6); TR = MB([M['tree']])
 def tree(x, y, s):
