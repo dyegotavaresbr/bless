@@ -3,7 +3,7 @@
 # Blender: X = x, Y = -z, Z = y  (o glTF volta para x, y, z)
 import bpy, bmesh, json, math, random, sys, addon_utils
 from mathutils import Vector, Matrix
-S = __import__('os').environ.get('TIBAU_WORK', './')  # pasta com plan.json; saídas em bl3d/
+S = '/tmp/claude-0/s/896661208227/scratchpad/'
 P = json.load(open(S + 'plan.json'))
 addon_utils.enable('cycles', default_set=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -117,7 +117,7 @@ M = {
  'grey': fabric('tecido_cinza', srgb('8e8983'), 700), 'green': fabric('veludo_verde', srgb('5e6e4f'), 500, .7, 1.0), 'greenl': fabric('tecido_verde', srgb('8f9c7f'), 700),
  'cush': fabric('almofada_bege', srgb('d9c7a8'), 600), 'jute': jute('juta', srgb('c4a477')), 'rattan': jute('rattan', srgb('b58a55')),
  'metal': mat('metal_preto', srgb('1e1e1e'), .35, .9), 'chrome': mat('cromado', srgb('dddddd'), .08, 1), 'gold': mat('dourado', srgb('c9a46a'), .25, 1),
- 'mirror': mat('espelho', srgb('f2f2f2'), .0, 1), 'glass': mat('vidro', srgb('eef6f8'), .0, 0, 1, 1.5), 'tv': mat('tv', srgb('050505'), .08, coat=1),
+ 'mirror': mat('espelho', srgb('f2f2f2'), .0, 1), 'metalon': mat('metalon_branco', srgb('eeeeec'), .3, .35), 'glass': mat('vidro', srgb('eef6f8'), .0, 0, 1, 1.5), 'tv': mat('tv', srgb('050505'), .08, coat=1),
  'ceram': mat('loucas', srgb('f7f7f5'), .12, coat=.5), 'inox': mat('inox', srgb('2d2f31'), .25, .9),
  'led': mat('led', srgb('ffffff'), .5, emis=(srgb('fff1dd'), 18)), 'ledw': mat('led_quente', srgb('ffd9a0'), .5, emis=(srgb('ffc78a'), 9)),
  'lamp': mat('cupula', srgb('f0e2c8'), .7, emis=(srgb('ffcf94'), 4)), 'curt': mat('cortina', srgb('f3efe8'), .9, trans=.0),
@@ -259,9 +259,17 @@ for a, b, c, d in [[0, 1.35, 9.5, DW], [1.45, 0, 9.5, 1.35], [9.5, 0, 12.7, 3.2]
 for a, b, c, d in [[0, 0, LEN, DW]]: box('T_base', a, b, c, d, -.3, -.02, M['slab'], 0, 'base')
 # paredes externas dos fundos/frente que a planta não lista como parede de ambiente: muretas e guarda-corpos de vidro
 box('T_mov', 14.27, 0, 14.33, 3.3, 0, .12, M['wallb'])
-box('S_vidros', 1.45, -.03, 3.45, .03, FH, FH+1.05, M['glass'], 0, 'guarda'); box('S_vidros', 14.27, 0, 14.33, 3.2, FH, FH+1.05, M['glass'], 0, 'guarda'); box('S_vidros', 12.7, 3.17, 14.3, 3.23, FH, FH+1.05, M['glass'], 0, 'guarda')
-for xx in (14.3,):
-    box('S_esq', xx-.03, 0, xx+.03, 3.2, FH+1.03, FH+1.07, M['chrome'])
+def metalon(x0, z0, x1, z1):  # guarda-corpo das sacadas: 6 tubos 50x30 brancos + corrimão + montantes (fotos da obra)
+    hz = abs(z1-z0) < 1e-6
+    for k in range(6):
+        yy = FH + .12 + k*.165
+        box('S_metalon', x0, z0-.015, x1, z0+.015, yy, yy+.05, M['metalon'], .003, 'metalon') if hz else box('S_metalon', x0-.015, z0, x0+.015, z1, yy, yy+.05, M['metalon'], .003, 'metalon')
+    box('S_metalon', x0, z0-.03, x1, z0+.03, FH+1.04, FH+1.1, M['metalon'], .003, 'corrimao') if hz else box('S_metalon', x0-.03, z0, x0+.03, z1, FH+1.04, FH+1.1, M['metalon'], .003, 'corrimao')
+    L = (x1-x0) if hz else (z1-z0); n = max(2, int(L/1.1)+1)
+    for k in range(n):
+        t = .03 + (L-.06)*k/(n-1)
+        box('S_metalon', x0+t-.025, z0-.04, x0+t+.025, z0+.02, FH, FH+1.1, M['metalon'], .003, 'montante') if hz else box('S_metalon', x0-.04, z0+t-.025, x0+.02, z0+t+.025, FH, FH+1.1, M['metalon'], .003, 'montante')
+metalon(1.45, 0, 3.45, 0); metalon(14.3, 0, 14.3, 3.2); metalon(12.7, 3.2, 14.3, 3.2)
 
 # ---------- iluminação embutida: painéis LED por ambiente ----------
 LIGHTS = []
@@ -362,7 +370,7 @@ for zc, duv in ((3.2, M['green']), (4.55, M['cush'])):
 box(S_, .15, 1.55, 3.35, 2.1, y1, y1+2.4, M['woodd'], .008, 'armario')
 for k in range(40): box(S_, .17 + k*.08, 2.1, .21 + k*.08, 2.12, y1+.03, y1+2.37, M['wood'])
 cyl(S_, 2.4, 3.9, .7, y1+.005, y1+.02, M['jute'], 64, 0, 'tapete')
-vpanel(S_, 3.475, 3.9, 3.475, 4.55, y1+.4, y1+2.0, -.03, M['wood'], 'blob'); vpanel(S_, 3.44, 3.95, 3.44, 4.5, y1+.47, y1+1.93, -.01, M['mirror'], 'blob')
+vpanel(S_, 3.475, 2.22, 3.475, 2.88, y1+.4, y1+2.0, -.03, M['wood'], 'blob'); vpanel(S_, 3.44, 2.27, 3.44, 2.83, y1+.47, y1+1.93, -.01, M['mirror'], 'blob', 0, 'espelho')  # parede cega ao lado do armário
 curtain(S_, .1, 1.95, .1, 4.65, y1+1.0, y1+2.55, M['curt'])
 # ---------- BANHEIROS (suíte e social) ----------
 def bathroom(tag, x0, z0, x1, z1, y0, flip=False):
@@ -393,18 +401,12 @@ box(T_, 8.95, .13, 11.05, .55, .35, .6, M['wood'], .01, 'rack')
 box(T_, 9.45, .13, 10.55, .17, 1.15, 1.8, M['tv'], .005, 'tv')
 for yy in (2.0,): box(T_, 9.0, .13, 11.0, .37, yy, yy+.04, M['wood'], 0, 'prateleira'); box(T_, 9.0, .32, 11.0, .37, yy-.01, yy, M['ledw'])
 plant(T_, 9.15, .25, 2.04, .3, .12); plant(T_, 11.05, .45, 0, 1.3, .35)
-# sofá orgânico (planta em "C"): assento + encosto curvo
-pts = []
-for k in range(33):
-    a = math.pi*(.15 + .7*k/32); pts.append((9.95 + 1.15*math.cos(a)*1.0, 3.25 - 1.0*math.sin(a)*1.0))
-inner = [(9.95 + .55*math.cos(math.pi*(.15+.7*k/32)), 3.25 - .4*math.sin(math.pi*(.15+.7*k/32))) for k in range(33)]
-poly_prism(T_, pts + inner[::-1], .05, .42, M['boucle'], .04, True, 'sofa_base')
-outer2 = [(9.95 + 1.18*math.cos(math.pi*(.15+.7*k/32)), 3.25 - 1.03*math.sin(math.pi*(.15+.7*k/32))) for k in range(33)]
-mid = [(9.95 + .92*math.cos(math.pi*(.15+.7*k/32)), 3.25 - .8*math.sin(math.pi*(.15+.7*k/32))) for k in range(33)]
-# encosto fica do lado de dentro do "C" voltado para a TV? o sofá abraça o centro: encosto no arco externo
-poly_prism(T_, outer2 + mid[::-1], .05, .82, M['boucle'], .05, True, 'sofa_encosto')
+# sofá orgânico em "C" abraçando a mesa de centro, aberto e voltado para a TV (parede z=0)
+SC = (9.95, 1.6); arc = lambda R, k, n=32: (SC[0] + R*.92*math.cos(math.pi*(.2+.6*k/n)), SC[1] + R*math.sin(math.pi*(.2+.6*k/n)))
+poly_prism(T_, [arc(1.5, k) for k in range(33)] + [arc(.85, k) for k in range(33)][::-1], .05, .42, M['boucle'], .04, True, 'sofa_base')
+poly_prism(T_, [arc(1.52, k) for k in range(33)] + [arc(1.25, k) for k in range(33)][::-1], .05, .82, M['boucle'], .05, True, 'sofa_encosto')
 for k in range(4):
-    a = math.pi*(.25 + .5*k/3); rrect(T_, 9.95 + .95*math.cos(a), 3.25 - .85*math.sin(a), .42, .42, .1, .42, .78, [M['cush'], M['grey'], M['linenw'], M['cush']][k], .06, 'almofada')
+    cx_, cz_ = arc(1.12, 4 + 8*k); rrect(T_, cx_, cz_, .42, .42, .1, .42, .78, [M['cush'], M['grey'], M['linenw'], M['cush']][k], .06, 'almofada')
 cyl(T_, 9.95, 1.65, 1.1, .005, .02, M['jute'], 64, 0, 'tapete')
 cyl(T_, 9.95, 1.7, .38, .0, .38, M['woodl'], 48, .02, 'mesa_centro')
 cyl(T_, 9.95, 1.7, .32, .38, .4, M['stone'], 48)
@@ -511,8 +513,8 @@ if GLB:
     groups = {}
     for o in OBJS:
         if o['tag'].startswith('C_') or o['tag'] == 'X': continue
-        groups.setdefault((o['tag'], o.active_material.name), []).append(o)
-    for (tag, mn), L in groups.items():
+        mn_ = o.active_material.name; groups.setdefault((o['tag'], mn_) if mn_ != 'espelho' else (o['tag'], mn_, len(groups)), []).append(o)   # espelhos separados: um plano por objeto
+    for (tag, mn, *_), L in groups.items():
         bm = bmesh.new()
         for o in L:
             ev = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(ev); me.transform(o.matrix_world); bm.from_mesh(me); bpy.data.meshes.remove(me)
