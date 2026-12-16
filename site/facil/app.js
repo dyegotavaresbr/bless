@@ -209,6 +209,7 @@
       mostra(1);
     });
     confete();
+    if (window.facilTrack) facilTrack('analise_concluida', { perfil: resp.quem === 'taxi' ? 'taxi' : 'pcd', uf: resp.uf || 'RN', value: Math.round(c.total), currency: 'BRL' });
     // mantém simulador em sincronia
     sValor.value = valor; pinta(sValor); $('#s-uf').value = resp.uf || 'RN';
     if (resp.quem === 'taxi') escolheChip('perfil', 'taxi');
