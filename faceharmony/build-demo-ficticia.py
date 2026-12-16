@@ -128,7 +128,7 @@ def main():
     h = h.replace('>FH</span>', f'>{MONO}</span>').replace('<b>Face Harmony</b>', f'<b>{MARCA}</b>').replace('<small>Gestão estética</small>', f'<small>{SUB}</small>')
     h = h.replace('<h1>Face Harmony</h1>', f'<h1>{MARCA}</h1>').replace('Gestão estética · acesso restrito', 'Demonstração · dados fictícios')
     h = h.replace('<p class="login__note">Venda exclusiva para profissionais legalmente habilitados.</p>',
-                  '<p class="login__or">Ou entre com um acesso de demonstração</p>\n    <div class="login__demos" id="loginDemo"></div>\n    <p class="login__note">Sistema de gestão para clínicas de estética da <a href="https://blesstecnologia.com.br/estetica">Bless Tecnologia</a>.</p>')
+                  '<p class="login__or">Ou entre com um acesso de demonstração</p>\n    <div class="login__demos" id="loginDemo"></div>\n    <p class="login__note">Sistema de gestão para clínicas de estética da <a href="https://blesstecnologia.com/estetica">Bless Tecnologia</a>.</p>')
     h = h.replace('<script src="vendor/supabase.js"></script>', '<script src="data.js"></script>')
     assert 'Face Harmony' not in h and 'Lorena' not in h and 'supabase' not in h and 'loginDemo' in h
     open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(recolor(h))
