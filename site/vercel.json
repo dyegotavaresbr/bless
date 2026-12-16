@@ -6,28 +6,6 @@
       "has": [
         {
           "type": "host",
-          "value": "blesstecnologia.com.br"
-        }
-      ],
-      "destination": "https://blesstecnologia.com/$1",
-      "permanent": true
-    },
-    {
-      "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.blesstecnologia.com.br"
-        }
-      ],
-      "destination": "https://blesstecnologia.com/$1",
-      "permanent": true
-    },
-    {
-      "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
           "value": "www.blesstecnologia.com"
         }
       ],
