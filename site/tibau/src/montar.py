@@ -3,7 +3,8 @@
 # e do chalé decorado (src/interior_blender.py, src/sol_blender.py), sol real de Tibau. Situação dos chalés FICTÍCIA.
 import json, os, html
 AQUI = os.path.dirname(os.path.abspath(__file__))
-V = '202612211200'
+import time
+V = time.strftime('%Y%m%d%H%M')
 
 VISTAS = [
     {'nome': 'Visão geral', 'frase': 'As duas fileiras curvas de chalés, o jardim de coqueiros no meio e o lazer no canto, na parte alta de Tibau.'},

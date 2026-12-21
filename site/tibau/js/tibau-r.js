@@ -383,7 +383,7 @@
   /* botão voltar ao topo */
   var topo = $('.topo');
   if (topo) {
-    addEventListener('scroll', function () { topo.classList.toggle('on', scrollY > innerHeight * 1.5); }, { passive: true });
+    addEventListener('scroll', function () { var v = $('#voo'); topo.classList.toggle('on', scrollY > (v ? v.offsetTop + v.offsetHeight - innerHeight * .5 : innerHeight * 1.5)); }, { passive: true });
     topo.addEventListener('click', function () { scrollTo({ top: 0, behavior: CALMA ? 'auto' : 'smooth' }); });
   }
 
