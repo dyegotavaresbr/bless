@@ -1,0 +1,45 @@
+# Chalé por dentro para o tour 3D: junta por (andar/grupo, material), atlas 'luz', bake dia e noite, GLB com UV1.
+# uso: ./bl/bin/python bl3d/bake_int.py [RES] [AMOSTRAS]
+import bpy, sys, os, json, math
+S = '/tmp/claude-0/s/896661208227/scratchpad/'
+sys.path.insert(0, S + 'bl3d'); import bake_lib as BL
+RES = int(sys.argv[1]) if len(sys.argv) > 1 else 4096
+AM = int(sys.argv[2]) if len(sys.argv) > 2 else 64
+OUT = S + 'bake/'; os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=S + 'bl3d/interior.blend')
+sc = bpy.context.scene
+OBJS = [o for o in bpy.data.objects if o.type == 'MESH' and 'tag' in o.keys()]
+for o in OBJS: o.hide_render = o['tag'] == 'XC'
+grupos = {}
+for o in OBJS:
+    t = o['tag']
+    if t in ('X', 'XC'): continue
+    grupos.setdefault(t, []).append(o)
+novos = BL.juntar(grupos)
+print('malhas', len(novos), flush=True)
+BL.uv_luz(novos, .0012)
+SEM = {'vidro', 'espelho', 'led', 'led_quente', 'cupula', 'cromado', 'dourado', 'inox', 'metal_preto'}
+alvo = [o for o in novos if o.data.materials[0].name not in SEM]
+# dia: o céu e o sol dos renders, luzes do teto acesas como nas fotos
+wd = sc.world; BG = wd.node_tree.nodes['Background']
+k = {}
+for nome in ('dia', 'noite'):
+    if nome == 'noite':
+        for l in list(wd.node_tree.links):
+            if l.to_node == BG: wd.node_tree.links.remove(l)
+        BG.inputs['Color'].default_value = (.004, .007, .016, 1); BG.inputs['Strength'].default_value = 1
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.energy = .03; o.data.color = (.62, .74, 1)
+        for mn, s in (('led', 26), ('led_quente', 14), ('cupula', 7)):
+            m = bpy.data.materials.get(mn)
+            if m: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = s
+    a = BL.bake(alvo, RES, AM)
+    BL.salvar(a, OUT + f'int-{nome}.npy'); print('bake', nome, flush=True)
+BL.limpar_bake_nodes()
+bpy.ops.object.select_all(action='DESELECT')
+for o in novos: o.hide_viewport = False; o.select_set(True)
+bpy.context.view_layer.objects.active = novos[0]
+bpy.ops.export_scene.gltf(filepath=OUT + 'chale.glb', export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+                          export_texcoords=True, export_normals=True, export_extras=True, export_materials='EXPORT')
+json.dump({'semluz': sorted(SEM)}, open(OUT + 'chale.json', 'w'))
+print('fim', flush=True)

@@ -66,3 +66,9 @@ for k, v in {'{{V}}': V, '{{CARDS}}': cards, '{{RUMO}}': rumo, '{{N}}': str(len(
 assert '{{' not in T, T[T.index('{{'):T.index('{{')+40]
 open(os.path.join(AQUI, '..', 'index.html'), 'w', encoding='utf-8').write(T)
 print('index.html ok', len(T), 'bytes; vídeo:', HORAS_VIDEO)
+
+# tour 3D (/3d): página do tour no modelo do Village; o motor é src/tour.js empacotado em js/tour.js (src/empacotar.sh)
+T3 = open(os.path.join(AQUI, '3d.src.html'), encoding='utf-8').read().replace('{{V}}', V)
+assert '{{' not in T3
+open(os.path.join(AQUI, '..', '3d.html'), 'w', encoding='utf-8').write(T3)
+print('3d.html ok', len(T3), 'bytes')

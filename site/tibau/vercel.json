@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(img|fonts|vendor|m)/(.*)",
+      "source": "/(img|fonts|vendor|m|modelos)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
