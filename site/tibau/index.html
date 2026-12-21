@@ -2,496 +2,390 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tibau Paradise</title>
-<meta name="description" content="Tibau Paradise: condomínio fechado com 22 chalés duplex de 111 m² perto da praia de Tibau (RN). Maquete 3D interativa, plantas, lazer com piscina, deck e bar molhado, guarita elevada e localização.">
-<meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Página imobiliária em 3D do Tibau Paradise, condomínio de 22 chalés duplex de 111 m² em Tibau (RN), realização Primos, CEB Construtora e Tomé. A maquete mostra as duas fileiras curvas de chalés, a guarita elevada, a piscina com ilha, o deck e o bar molhado, o playground e o mar ao fundo; ao clicar num chalé abre a ficha e o chalé em 3D com térreo e pavimento superior. Abas com o chalé, plantas, lazer, segurança, localização e a obra.">
-<link rel="icon" href="img/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Tibau Paradise em 3D realista (Bless Tecnologia, 21/12/2026), no modelo do Village do Conde. Gerado por src/montar.py a partir de src/index.src.html.
+     Renders: Blender (Cycles) a partir do modelo 3D do condomínio e do chalé decorado, sol real de Tibau. Situação dos chalés FICTÍCIA. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Tibau Paradise em 3D realista</title>
+<meta name="description" content="O Tibau Paradise em 3D realista: o voo do drone sobre os 22 chalés de manhã, no fim da tarde e à noite, a vista da sacada, o sol na planta, o lazer e o chalé decorado.">
+<meta name="theme-color" content="#0f3550">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Tibau Paradise em 3D realista">
+<meta property="og:description" content="Escolha a vista e o drone voa até lá: os chalés de manhã, no fim da tarde e à noite, a vista da sacada e o lazer com bar molhado.">
+<meta property="og:image" content="/m/og.jpg">
+<link rel="icon" href="/img/logo.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/m/paradas/0-17h.webp" as="image">
 <style>
-@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque-latin-var.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Inter;src:url(fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Inter;src:url(fonts/inter-latin-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
-/* VOICE: casa de praia para a família, linguagem simples, números exatos.
-   IDEA: a maquete do stand: as duas fileiras curvas de chalés no terreno, com o mar de Tibau ao fundo; o painel escolhe o chalé e abre a casa em 3D.
-   COLOUR and TYPE: cores da marca Tibau Paradise: laranja do sol #f4a11d para ação, azul do mar #1e9ad6 e #0f3550 de fundo, areia #f4ede2; Bricolage nos títulos, Inter no texto.
-   LAYOUT: capa 3D de tela cheia; visualizador do chalé em tela cheia; abas com as especificações; contato. */
-:root{color-scheme:light;--bg:#f6f0e6;--bg2:#efe5d4;--ink:#0f2c40;--mute:#566a78;--line:rgba(15,44,64,.14);--or:#f4a11d;--orh:#e08c00;--sea:#1e9ad6;--deep:#0f3550;--leaf:#4f7a2a;--pan:rgba(12,40,60,.92);--pmute:#b9cad6}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
+@font-face{font-family:Bricolage;src:url(/fonts/bricolage-grotesque-latin-var.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{--bg:#0f3550;--pt:#0f3550;--cr:#f6e7c8;--ol:#f4a11d;--ink:#fff;--mute:#bcd0dc;--linha:rgba(246,231,200,.2);--esc:#0a2638;--claro:#f6f0e6;--txt-claro:#0f2c40;--mar:#1e9ad6;--raio:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-img{display:block;max-width:100%}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
-h1,h2,h3{font-family:Bricolage,Inter,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h2{font-size:clamp(30px,3.8vw,48px)}
-p{margin:0 0 1em;max-width:64ch}
-:focus-visible{outline:3px solid var(--or);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
-.band{padding:clamp(56px,8vw,112px) 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--or);color:#2a1800;font:600 15.5px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18);background:#ffb23a}
-.btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-.btn.ghost[aria-pressed=true]{background:var(--or);color:#2a1800;box-shadow:none}
-.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.loc{color:var(--mute);font-size:14px}
-.cap{color:var(--mute);font-size:13.5px;margin-top:10px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.dk{color:#fff}.dk .loc,.dk .cap{color:var(--pmute)}
-
+.pular{position:absolute;left:-999px;top:8px;background:var(--cr);color:var(--pt);padding:8px 14px;border-radius:99px;z-index:99}
+.pular:focus{left:12px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:Bricolage,Inter,sans-serif;font-weight:600;line-height:1.02;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(34px,5vw,58px)}
+.lead{color:var(--mute);font-size:clamp(17px,1.6vw,19px);max-width:40em;margin:16px 0 0}
+.nota{font-size:13px;color:var(--mute);opacity:.85;line-height:1.5;margin:12px 0 0}
+.secao{padding:clamp(72px,10vw,128px) 0}
+.secao.escuro{background:var(--esc)}
+.secao.claro{background:var(--claro);color:var(--txt-claro)}
+.secao.claro .lead,.secao.claro .nota{color:#4e6474}
+.cab{margin-bottom:clamp(28px,4vw,48px)}
+.caixa{display:inline-block;background:var(--ol);color:var(--pt);padding:.08em .3em .04em;border-radius:8px}
+.olho{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ol);margin:0 0 14px;font-weight:600}
+.secao.claro .olho{color:#c27a00}
+/* entrada suave das palavras */
+.bi .p{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.25em);transition:opacity .7s,filter .7s,transform .7s}
+.bi.on .p{opacity:1;filter:none;transform:none}
+@media (prefers-reduced-motion:reduce){.bi .p{opacity:1;filter:none;transform:none;transition:none}}
+/* botões e chips */
+.btn{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;border:0;border-radius:99px;padding:13px 22px;text-decoration:none;font-size:15px;font-weight:600;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn--cr{background:var(--ol);color:#1c1405}
+.btn--zap{background:#25d366;color:#08331a}
+.btn--linha{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.chips{position:relative;display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.secao.claro .chips{background:rgba(15,44,64,.08)}
+.chips .pil{position:absolute;left:0;top:4px;height:calc(100% - 8px);border-radius:99px;background:var(--cr);transition:transform .45s cubic-bezier(.3,1.3,.5,1),width .45s cubic-bezier(.3,1.3,.5,1);z-index:0}
+.secao.claro .chips .pil{background:var(--pt)}
+.chips button{position:relative;z-index:1;border:0;background:none;padding:8px 16px;border-radius:99px;font-size:14px;transition:color .3s;white-space:nowrap}
+.chips button[aria-pressed=true]{color:var(--pt)}
+.secao.claro .chips button[aria-pressed=true]{color:#fff}
 /* cabeçalho */
-.hd{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:12px;padding:16px max(4vw,16px);pointer-events:none;transition:opacity .45s,transform .45s}
-.hd>*{pointer-events:auto}
-.pill{display:flex;align-items:center;gap:14px;background:rgba(12,40,60,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 8px 6px 18px;min-height:56px;color:#fff}
-.logo{display:block;background:none;padding:0 2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.logo img{height:46px;width:auto}
-.hd .hl{font-size:14px;color:#d7e3ec;border-left:1px solid rgba(255,255,255,.22);padding-left:14px;padding-right:12px}
-.hd nav{margin-left:auto;gap:2px}
-.hd nav a{padding:8px 14px;text-decoration:none;font-size:15px;border-radius:999px}
-.hd nav a:not(.btn):hover{background:rgba(255,255,255,.1)}
-.hd nav .btn{min-height:42px;padding:0 18px}
-.hd.solid{position:fixed}
-.hd:not(.ui):not(.solid){opacity:0;transform:translateY(-8px)}@media(hover:none),(max-width:960px){.hd:not(.ui):not(.solid){opacity:1;transform:none}}
-
-/* capa 3D */
-.hero{position:relative;height:100svh;min-height:640px;background:linear-gradient(180deg,#5fb8ea 0%,#9fd5f2 42%,#e9f2ee 72%,#f6ead2 100%);overflow:hidden;transition:background .6s}
-.hero.dusk{background:linear-gradient(180deg,#1b2350 0%,#5a3f78 38%,#d0707a 64%,#f6a75b 100%)}
-#hg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-#hg.hov{cursor:pointer}
-.shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(12,40,60,.45),transparent 32%);opacity:0;transition:opacity .45s}
-.hero.ui .shade{opacity:1}
-.hload{position:absolute;inset:0;display:grid;place-items:center;z-index:1;color:var(--deep);font-size:15px}
-.hfb{position:absolute;inset:0;background:url(img/m-aerea.jpg) 50% 50%/cover;display:none}
-.nogl .hfb{display:block}.nogl #hg,.nogl .pick,.nogl .hhint,.nogl .hctl,.nogl .vtabs{display:none}
-.hhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:flex;gap:10px;align-items:center;font-size:13.5px;color:#fff;background:rgba(12,40,60,.6);backdrop-filter:blur(8px);padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .45s}
-.hero.ui .hhint,.hero.fpon .hhint{opacity:0}
-.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--or);box-shadow:0 0 0 0 rgba(244,161,29,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(244,161,29,0)}100%{box-shadow:0 0 0 0 rgba(244,161,29,0)}}
-.hctl{position:absolute;right:max(4vw,16px);top:92px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.seg{display:flex;background:rgba(12,40,60,.62);backdrop-filter:blur(8px);border-radius:999px;padding:3px}
-.seg button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--or);color:#2a1800;font-weight:600}
-.rnd{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(12,40,60,.62);backdrop-filter:blur(8px);color:#fff;font:inherit;font-size:19px;cursor:pointer}
-/* abas de vista da maquete */
-.vtabs{position:absolute;left:max(4vw,16px);top:92px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 300px)}
-.vtabs button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(12,40,60,.55);backdrop-filter:blur(8px);color:#fff;font:inherit;font-size:14px;cursor:pointer}
-.vtabs button[aria-selected=true]{background:#fff;color:var(--deep);border-color:#fff;font-weight:600}
-.hx{position:absolute;left:max(5vw,16px);bottom:clamp(28px,8vh,88px);z-index:3;max-width:520px;color:#fff;text-shadow:0 2px 18px rgba(12,40,60,.5);transition:opacity .4s}
-.hx h1{font-size:clamp(38px,5vw,66px)}
-.hero.fpon .hx{opacity:0;pointer-events:none}
-/* painel de escolha do chalé */
-.pick{position:absolute;right:max(4vw,16px);bottom:clamp(28px,7vh,80px);z-index:3;background:var(--pan);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px;color:#fff;transition:opacity .3s,transform .45s}
-.pick.open{border-radius:16px;padding:12px}
-.ptg{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.ptg b{background:var(--or);color:#2a1800;border-radius:999px;padding:3px 10px;font-size:13px}
-.ptg span{color:var(--pmute)}
-.ptg i{font-style:normal;transition:transform .25s}
-.pick.open .ptg i{transform:rotate(180deg)}
-.pbody{display:none;padding-top:8px}
-.pick.open .pbody{display:block}
-.pbody h3{font:600 13px Inter,sans-serif;color:var(--pmute);margin:6px 0 6px}
-.keys{display:grid;grid-template-columns:repeat(6,36px);gap:5px}
-.keys button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
-.keys button:hover,.keys button.on{background:var(--or);border-color:var(--or);color:#2a1800}
-.hero.fpon .pick{opacity:0;pointer-events:none}
-.hero:not(.ui) .hctl,.hero:not(.ui) .pick,.hero:not(.ui) #hss,.hero:not(.ui) .vtabs{opacity:0;pointer-events:none}
-.hctl,.vtabs,#hss{transition:opacity .45s}
-.hero.ui .vtabs,.hero.ui .hctl{transition-delay:.1s}.hero.ui .pick{transition-delay:.22s}.hero.ui #hss{transition-delay:.34s}
-.tip{position:absolute;z-index:4;pointer-events:none;background:var(--pan);border:1px solid var(--or);border-radius:8px;padding:8px 12px;font-size:14px;color:#fff;white-space:nowrap;transform:translate(16px,-50%);opacity:0;transition:opacity .15s}
-.tip b{display:block;font-size:15px}.tip span{color:var(--pmute)}
-.hs{position:absolute;z-index:2;transform:translate(-50%,-100%);display:flex;align-items:center;gap:0;padding:0;width:22px;height:22px;justify-content:center;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(12,40,60,.75);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:padding .2s,background .2s}
-.hs::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--or);flex:none}
-.geo{position:absolute;z-index:2;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:1px;pointer-events:none;color:#fff;text-align:center;transition:opacity .4s}
-.geo b{background:var(--or);color:#2a1800;font:700 13.5px Inter,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.geo span{font:600 11.5px Inter,sans-serif;background:rgba(12,40,60,.8);padding:3px 9px;border-radius:999px;margin-top:3px}
-.geo i{width:2px;height:34px;background:linear-gradient(var(--or),rgba(244,161,29,0))}
-#topo.fpon .geo{opacity:0}
-.hs .hn{display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width .3s,opacity .2s}
-.hs.open{width:auto;height:auto;padding:5px 12px 5px 8px;gap:7px}
-.hs.open .hn{max-width:280px;opacity:1}
-.hs.open:hover{background:var(--or);color:#2a1800}
-.hero.fpon .hs{opacity:.35}
-/* ficha do chalé */
-.fp{position:absolute;right:max(4vw,16px);top:92px;max-height:calc(100% - 116px);z-index:5;width:min(420px,calc(100% - 32px));overflow-y:auto;background:var(--pan);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;color:#fff;transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
-.hero.fpon .fp{transform:none;visibility:visible}
-.fph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.fph .loc{color:var(--pmute);font-size:13.5px}.fph h2{font-size:32px}
-.fpn{display:flex;gap:6px}
-.fpn button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:16px;cursor:pointer}
-.fpn button:hover{background:rgba(255,255,255,.1)}
-.fp3{margin:16px 0 4px;padding:16px;border-radius:14px;background:rgba(244,161,29,.1);border:1px solid rgba(244,161,29,.3)}
-.fpl{font-size:14px;color:var(--pmute);margin:0 0 10px}
-.fp3 .seg{margin-bottom:12px;background:rgba(255,255,255,.06)}.fp3 .seg button{flex:1}
-.btn.big{width:100%;min-height:52px}
-.fp dl,.cut dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:14px 0 18px;font-size:14.5px}
-.fp dt,.cut dt{color:var(--pmute)}.fp dd,.cut dd{margin:0;text-align:right;white-space:nowrap}
-.fp .cap{color:var(--pmute)}
-
-/* visualizador 3D do chalé */
-.stage{position:fixed;inset:0;z-index:60;display:none;background:radial-gradient(ellipse at 50% 40%,#2f6b8e 0%,#0c2a40 80%);color:#fff}
-body.v3d{overflow:hidden}
-body.v3d .stage{display:block}
-#ag{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#ag.hov{cursor:pointer}
-.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:16px max(4vw,16px);z-index:3;pointer-events:none}
-.top>*{pointer-events:auto}
-.top .vt{font-size:15px;background:rgba(12,40,60,.6);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px}
-.top .vx{margin-left:auto;min-height:42px}
-.cut{position:absolute;left:max(4vw,16px);top:84px;z-index:3;width:min(360px,calc(100% - 32px));max-height:calc(100% - 108px);background:var(--pan);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
-.cuth{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 20px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.cuth .loc{display:block;color:var(--pmute)}.cuth .h2{display:block;font:700 26px/1.15 Bricolage,sans-serif;margin-top:2px}
-.cuth i{font-style:normal;font-size:18px;transition:transform .25s}
-.cut:not(.open) .cuth i{transform:rotate(180deg)}
-.cutb{overflow-y:auto;padding:0 20px 18px;min-height:0}
-.cut:not(.open) .cutb{display:none}
-.how{font-size:13.5px;color:var(--pmute);margin:0 0 12px;line-height:1.45}
-.cutb>.seg{margin-bottom:14px;background:rgba(255,255,255,.06)}.cutb>.seg button{flex:1}
-.amb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.amb button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:13.5px;cursor:pointer}
-.amb button:hover,.amb button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#2a1800}
-.amb small{display:block;width:100%;color:var(--pmute);font-size:12.5px;margin:4px 0 0}
-.cut .row .btn{min-height:44px;padding:0 16px;font-size:14.5px}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
-.ch{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:999px;padding:8px 16px;font-size:13.5px}
-.ch input{width:110px;accent-color:var(--or)}
-.ch output{font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
-.zm{display:flex;gap:6px}
-.zm button{min-width:44px;height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:20px;cursor:pointer}
-.zm button.t{font-size:14px}
-.rp{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;margin-top:16px}
-.stage.inroom .rp{display:block}
-.stage.inroom .how,.stage.inroom .cut dl{display:none}
-.rp .loc{color:var(--pmute)}
-.rp h3{font-size:24px;margin:2px 0 0}
-.rp p{font-size:14.5px;color:#d3e0ea;margin:8px 0 12px;line-height:1.5}
-.th{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.th button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden}
-.th button:first-child{grid-column:1/-1}
-.th img{aspect-ratio:4/3;object-fit:cover;width:100%;transition:transform .3s}
-.th button:hover img{transform:scale(1.04)}
-.cap2{font-size:12.5px;color:var(--pmute);margin:6px 0 12px}
-.lab{position:absolute;z-index:2;pointer-events:none;font-size:12px;color:#fff;background:rgba(12,40,60,.75);padding:3px 9px;border-radius:999px;transform:translate(-50%,-50%);white-space:nowrap}
-.aload{position:absolute;inset:0;display:grid;place-items:center;z-index:1;color:var(--pmute)}
-
-dialog.lb{max-width:min(1180px,94vw);max-height:94vh;padding:0;border:0;background:#0c2a40;color:#fff;border-radius:10px;overflow:hidden}
-dialog.lb::backdrop{background:rgba(0,0,0,.84)}
-dialog.lb img{max-height:calc(94vh - 72px);width:auto;max-width:100%;margin:0 auto}
-.lbb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;font-size:14.5px}
-.lbb .row button{min-height:42px}
-
-/* conteúdo */
-.intro{background:linear-gradient(180deg,#0f3550,#14476a);color:#fff}
-.ig{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center}
-.intro h1{font-size:clamp(40px,5.2vw,70px);margin:12px 0 20px}
-.intro h1 span{color:var(--or)}
-.intro p{color:#d3e0ea;font-size:17px}
-.intro .loc{color:var(--pmute)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.st{padding:22px 20px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
-.st b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--or);color:#2a1800;font-size:17px;margin-bottom:14px}
-.st h3{font-size:19px;margin-bottom:8px}.st p{font-size:14.5px;color:var(--pmute);margin:0}
-.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:32px}
-.nums div{border:1px solid var(--line);border-radius:16px;padding:20px 18px;background:#fff}
-.nums b{display:block;font:700 clamp(22px,2.3vw,32px)/1.1 Bricolage,sans-serif;color:var(--deep);white-space:nowrap}
-.nums span{color:var(--mute);font-size:14px}
-/* abas das especificações */
-.spec{background:var(--bg)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:28px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.tabs button svg{width:20px;height:20px;flex:none}
-.tabs button:hover{background:var(--bg2)}
-.tabs button[aria-selected=true]{background:var(--deep);color:#fff}
-.tp{padding-top:36px}
-.tp[hidden]{display:none}
-@media(prefers-reduced-motion:no-preference){.tp:not([hidden]){animation:tpin .45s cubic-bezier(.2,.8,.2,1)}@keyframes tpin{from{opacity:0;transform:translateY(12px)}}}
-.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
-.two h3{font-size:clamp(24px,2.6vw,34px);margin-bottom:12px}
-.ok{list-style:none;padding:0;margin:18px 0}
-.ok li{position:relative;padding-left:30px;margin-bottom:10px}
-.ok li::before{content:"";position:absolute;left:0;top:.3em;width:18px;height:18px;border-radius:50%;background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%232a1800' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
-.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
-.feat div{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:15px}
-.feat svg{width:30px;height:30px;flex:none;color:var(--or)}
-.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.pls h3{font-size:22px;margin-bottom:6px}
-.areas{list-style:none;padding:0;margin:10px 0 0}
-.areas li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0;font-size:15.5px}
-.areas li:last-child{border-bottom:1px solid var(--line)}
-.areas li span:last-child{color:var(--mute)}
-.plan{background:#fff;border-radius:14px;border:1px solid var(--line);overflow:hidden}
-.plan img{width:100%}
-.p3d{display:block;position:relative;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;cursor:pointer;background:#0c2a40}
-.p3d img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .7s;opacity:.85}
-.p3d:hover img{transform:scale(1.04)}
-.p3d .btn{position:absolute;left:20px;bottom:20px}
-.chips{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.chips li{padding:9px 15px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;background:#fff}
-/* galerias */
-.car{margin-top:28px}
-.ctr{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 18px}
-.ctr::-webkit-scrollbar{display:none}
-.ctr figure{flex:none;margin:0;scroll-snap-align:start;width:calc((100% - 32px)/3);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .35s,box-shadow .35s}
-.ctr figure:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(15,44,64,.14)}
-.car.big figure{width:100%}
-.car.tall figure{width:calc((100% - 48px)/4)}
-.ctr button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
-.ctr img{width:100%;object-fit:cover;aspect-ratio:4/3;transition:transform .7s}
-.car.big img{aspect-ratio:16/9}.car.tall img{aspect-ratio:4/5}
-.ctr figure:hover img{transform:scale(1.05)}
-.ctr figcaption{padding:11px 16px 13px;font-size:14px;color:var(--mute)}
-.cbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:4px}
-.dots{display:flex;gap:8px;flex-wrap:wrap}
-.dots button{width:9px;height:9px;padding:0;border-radius:99px;border:0;background:rgba(15,44,64,.22);cursor:pointer;transition:width .3s,background .3s}
-.dots button[aria-current=true]{width:28px;background:var(--or)}
-.gnav{display:flex;gap:8px}
-.gnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;cursor:pointer}
-.gnav button:hover{background:var(--or);border-color:var(--or)}
-.near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
-.near div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
-.near b{display:block;font:700 20px Bricolage,sans-serif}
-.near span{color:var(--mute);font-size:14px}
-.obf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.obf figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.obf img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.etf img{aspect-ratio:1;object-fit:contain;background:#fff}
-.etp{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.etp li{display:grid;gap:2px;padding:12px 16px;border-left:3px solid var(--or);background:#fff;border-radius:0 12px 12px 0}.etp span{color:var(--mute);font-size:15px}
-.obf figcaption{padding:10px 14px;font-size:14px;color:var(--mute)}
-.cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:end;padding:clamp(24px,4vw,48px);border-radius:24px;background:linear-gradient(135deg,#0f3550,#1e6f9e);color:#fff}
-.cta p{color:#d3e0ea}
-.cta ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
-.cta li{border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
-.cta li b{display:block;font:700 22px Bricolage,sans-serif;white-space:nowrap}
-.cta li span{color:var(--pmute);font-size:14px}
-footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:13.5px}
-.ft{display:flex;align-items:center;gap:32px}.ft p{margin:0}
-.ft .logo{flex:none;filter:none}.ft .logo img{height:64px}
-.ft .by{flex:none;display:grid;gap:10px;font-size:13px}.rz{display:flex;gap:12px;flex-wrap:wrap}
-.rz span{display:grid;place-items:center;min-width:112px;height:68px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.02em}
-.rz img{max-height:56px;max-width:150px;width:auto;height:auto;display:block}
-.totop{position:fixed;right:max(2vw,14px);bottom:max(2vw,14px);z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--or);color:#2a1800;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s}
-.totop.on{opacity:1;transform:none;pointer-events:auto}.totop:focus-visible{outline:3px solid #fff;outline-offset:2px}.totop svg{width:22px;height:22px}
-body.v3d .totop{display:none}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
-
-@media(max-width:960px){.hd .hl,.hd nav a:not(.btn){display:none}.two,.ig{grid-template-columns:1fr}.nums{grid-template-columns:repeat(3,minmax(0,1fr))}.ctr figure{width:calc((100% - 16px)/2)}.car.tall figure{width:calc((100% - 32px)/3)}.cta{grid-template-columns:1fr}.vtabs{max-width:calc(100% - 200px)}}
-@media(max-width:760px){
- .hero{min-height:560px}
- .vtabs{top:82px;max-width:none;right:max(4vw,16px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vtabs button{flex:none}
- .hctl{top:132px}
- .pick{left:50%;right:auto;bottom:16px;transform:translateX(-50%)}
- .keys{grid-template-columns:repeat(11,26px);gap:4px}.keys button{width:26px;height:26px;font-size:11.5px}
- .fp{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:58svh;border-radius:16px 16px 0 0;transform:translateY(105%);z-index:50;padding:16px}
- .fph h2{font-size:26px}
- .hx{bottom:96px}
- .steps,.pls,.near,.feat{grid-template-columns:1fr}
- .obf{grid-template-columns:1fr 1fr}
- .top{padding:12px 16px}.top .vt{display:none}
- .cut{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58svh;border-radius:16px}
- .cuth{padding:12px 16px}.cuth .h2{font-size:21px}.cutb{padding:0 16px 16px}
- .cut dl,.how{display:none}
- .amb{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.amb button{flex:none}.amb small{display:none}
- .tabs{border-radius:18px}
- .ft{flex-direction:column;align-items:flex-start;gap:18px}
+.hdr{position:fixed;inset:0 0 auto;z-index:20;padding:12px 0;transition:background .3s,backdrop-filter .3s}
+.hdr.cheio{background:rgba(10,38,56,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hdr-in{display:flex;align-items:center;gap:18px}
+.hdr .logo{flex:none;display:block}
+.hdr .logo img{height:54px;width:auto;max-width:none;aspect-ratio:179/151;object-fit:contain;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.hdr .estudo{margin:0 auto 0 0;font-size:13px;color:#dbe7ee}
+.hdr .btn{padding:10px 18px;font-size:14px}
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--ol);transform-origin:0 50%;transform:scaleX(0);z-index:30}
+/* 1. o voo */
+.voo{position:relative;height:calc(var(--n) * 85vh + 100vh)}
+.palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b2232}
+.filme,.filme>*{position:absolute;inset:0;width:100%;height:100%}
+.filme video,.filme img{object-fit:cover;opacity:0;transition:opacity .6s}
+.filme .on{opacity:1}
+.filme video.on{transition:none}
+.veu{background:linear-gradient(90deg,rgba(8,30,46,.74) 0%,rgba(8,30,46,.25) 45%,rgba(8,30,46,0) 65%),linear-gradient(0deg,rgba(8,30,46,.55),rgba(8,30,46,0) 35%);pointer-events:none}
+.sobre{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:60px}
+.voo h1{font-size:clamp(44px,7vw,92px);max-width:8.5em}
+.voo .sub{max-width:28em;color:#e6eef3;font-size:clamp(16px,1.5vw,19px);margin:18px 0 22px}
+.agora{margin:22px 0 0;min-height:3.2em;max-width:26em}
+.agora b{display:block;font-family:Bricolage,Inter,sans-serif;font-weight:600;font-size:24px;color:var(--cr)}
+.agora span{color:#dfe9ee}
+.agora.troca{animation:troca .6s}
+@keyframes troca{from{opacity:0;transform:translateY(8px)}}
+.vistas{position:absolute;right:20px;bottom:24px;width:min(360px,calc(100% - 40px))}
+.vistas p{margin:0 0 10px;font-size:13px;color:#e3ecf0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.card{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/10;outline:2px solid transparent;outline-offset:2px;transition:outline-color .3s,transform .3s}
+.card img{width:100%;height:100%;object-fit:cover;opacity:.75;transition:opacity .3s,transform .6s}
+.card span{position:absolute;left:8px;bottom:5px;font-size:11.5px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.card:hover img{opacity:1;transform:scale(1.05)}
+.card[aria-pressed=true]{outline-color:var(--ol)}
+.card[aria-pressed=true] img{opacity:1}
+.card.voando::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--ol);animation:voando 1.6s linear infinite}
+@keyframes voando{from{width:0}to{width:100%}}
+.rumo{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:6px}
+.rumo i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.4);transition:width .3s,background .3s}
+.rumo i.on{width:22px;background:var(--ol)}
+.recolher{position:absolute;left:20px;bottom:24px;display:flex;align-items:center;gap:8px;border:1px solid rgba(246,231,200,.3);background:rgba(10,38,56,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--cr);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;z-index:2}
+.recolher svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.voo.limpo .sobre,.voo.limpo .veu,.voo.limpo .vistas>p,.voo.limpo .rumo{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+@media (max-width:899px){
+  .hdr .estudo{visibility:hidden}.hdr .btn span{font-size:13px}.hdr .btn{padding:9px 14px}.hdr .logo img{height:46px}
+  .voo{height:calc(var(--n) * 70vh + 100vh)}
+  .veu{background:linear-gradient(0deg,rgba(8,30,46,.85) 0%,rgba(8,30,46,.3) 50%,rgba(8,30,46,.5) 100%)}
+  .sobre{justify-content:flex-start;padding-top:100px}
+  .voo h1{font-size:44px}
+  .vistas{left:20px;right:20px;bottom:44px;width:auto}
+  .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .card{flex:0 0 23%;scroll-snap-align:start;border-radius:9px;aspect-ratio:4/3}
+  .recolher{left:auto;right:20px;top:84px;bottom:auto;padding:8px}.recolher span{display:none}
+  .rumo{display:flex}
+  .agora{display:none}
 }
-@media(max-width:620px){.nums{grid-template-columns:1fr 1fr}.nums div:last-child{grid-column:1/-1}.ctr figure{width:84%}.car.big figure{width:92%}.car.tall figure{width:70%}.hhint{white-space:normal;width:calc(100% - 32px)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dot{animation:none}.fp{transition:none}.rv{opacity:1;transform:none;transition:none}.btn,.ctr figure,.ctr img{transition:none}}
+/* quadros com render */
+.quadro{position:relative;border-radius:var(--raio);overflow:hidden;background:#0b2232;aspect-ratio:2/1}
+.quadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+.quadro img.on{opacity:1}
+.rot{position:absolute;left:14px;top:14px;z-index:2;background:rgba(8,30,46,.7);backdrop-filter:blur(8px);padding:5px 12px;border-radius:99px;font-size:13px;color:#fff}
+.lado-tit{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ol);font-weight:600}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.aba{border:0;padding:0;border-radius:12px;overflow:hidden;background:#000;position:relative;aspect-ratio:16/10;outline:2px solid transparent;outline-offset:2px;transition:outline-color .3s}
+.aba img{width:100%;height:100%;object-fit:cover;opacity:.7;transition:opacity .3s}
+.aba span{position:absolute;left:9px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.aba[aria-pressed=true]{outline-color:var(--ol)}.aba[aria-pressed=true] img{opacity:1}
+.txt-lado{margin:18px 0 0;color:var(--mute)}
+.txt-lado b{display:block;font-family:Bricolage,Inter,sans-serif;font-weight:600;font-size:22px;color:var(--cr);margin-bottom:4px}
+.grade{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start}
+@media (max-width:899px){.grade{grid-template-columns:1fr}.quadro{aspect-ratio:4/3}}
+.q169{aspect-ratio:16/9}.q1610{aspect-ratio:16/10}
+/* 3. sol */
+.sol-ctrl{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-bottom:22px}
+.hora{min-width:min(380px,100%);flex:1}
+.hora label{display:flex;justify-content:space-between;font-size:14px;color:#4e6474}
+.hora output{color:var(--txt-claro);font-size:18px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ol)}
+.marcas{display:flex;justify-content:space-between;font-size:12px;color:#7a8b95}
+.planta{position:relative;width:100%;border-radius:var(--raio);overflow:hidden;background:#e9e2d4;aspect-ratio:1600/720}
+.planta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.planta img.on{opacity:1}
+.bussola{position:absolute;right:12px;top:12px;width:78px;height:78px;z-index:2;background:rgba(255,255,255,.93);border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.bussola .sol{transition:transform .6s cubic-bezier(.3,1.2,.5,1);transform-origin:0 0}
+.sol-frase{margin:18px 0 0;max-width:44em}
+.sol-frase small{display:block;color:#6a7c86;font-size:14px}
+.pl-leg{display:flex;justify-content:space-between;font-size:13px;color:#6a7c86;margin-top:8px}
+/* 6. escolha o chalé */
+.un-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:36px;align-items:start}
+.demo{display:inline-block;margin-top:14px;font-size:13px;background:rgba(244,161,29,.18);color:#7a4c00;padding:6px 12px;border-radius:99px}
+.tabela{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bloco{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+.bloco .h{grid-column:1/-1;margin:0 0 4px;font-size:13px;color:#4e6474;text-transform:uppercase;letter-spacing:.1em}
+.ap{border:0;border-radius:10px;height:44px;position:relative;transition:transform .2s,box-shadow .2s;font-size:14px;font-weight:600}
+.ap[data-s=disponivel]{background:#d5ecd9;color:#1f5a32}
+.ap[data-s=reservado]{background:#fbe2b0;color:#6b4600}
+.ap[data-s=vendido]{background:#e3e6e8;color:#8a979e}
+.ap:hover{transform:scale(1.06)}
+.ap[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--pt)}
+.tabela.filtra .ap:not(.sim){opacity:.25}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#4e6474;margin-top:14px}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ficha{background:#fff;border-radius:var(--raio);padding:26px;box-shadow:0 18px 50px rgba(15,44,64,.12);position:sticky;top:90px}
+.ficha h3{font-size:30px}
+.ficha .est{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;margin-top:10px}
+.ficha dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:20px 0}
+.ficha dt{font-size:12px;color:#6a7c86;text-transform:uppercase;letter-spacing:.08em}
+.ficha dd{margin:2px 0 0;font-size:16px}
+.ficha .btn{width:100%;justify-content:center;margin-top:8px}
+.ficha img{border-radius:12px;width:100%;aspect-ratio:2/1;object-fit:cover;margin-top:6px}
+@media (max-width:899px){.un-grid{grid-template-columns:1fr}.ficha{position:static}.bloco{grid-template-columns:repeat(3,1fr)}}
+/* 3D, aviso e rodapé */
+.r3d{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.lista{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+.lista li{padding:18px 20px;border-radius:14px;background:rgba(255,255,255,.06)}
+.secao.claro .lista li{background:#fff}
+.lista b{display:block;font-family:Bricolage,Inter,sans-serif;font-weight:600;font-size:20px;color:var(--cr);margin-bottom:4px}
+.secao.claro .lista b{color:var(--pt)}
+.lista span{color:var(--mute);font-size:15px}
+.secao.claro .lista span{color:#4e6474}
+.aviso .lista{grid-template-columns:1fr 1fr}
+@media (max-width:899px){.r3d,.aviso .lista{grid-template-columns:1fr}}
+.rodape{background:#08202f;padding:56px 0 28px;font-size:15px;color:var(--mute)}
+.rod-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+.rodape h3{font-size:18px;color:var(--cr);margin-bottom:10px}
+.rodape ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rodape a{text-decoration:none}.rodape a:hover{color:#fff}
+.rz{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.rz span{display:grid;place-items:center;height:64px;padding:6px 14px;border-radius:12px;background:#fff}
+.rz img{max-height:52px;max-width:140px;width:auto;height:auto}
+.rod-base{margin-top:36px;padding-top:18px;border-top:1px solid var(--linha);font-size:12.5px;display:grid;gap:10px}
+@media (max-width:899px){.rod-grid{grid-template-columns:1fr}}
+.topo{position:fixed;right:18px;bottom:18px;z-index:25;width:48px;height:48px;border-radius:50%;border:0;background:var(--ol);color:#1c1405;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s}
+.topo.on{opacity:1;transform:none;pointer-events:auto}
+.topo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<header class="hd"><div class="pill"><a class="logo" href="#topo" aria-label="Tibau Paradise, voltar ao topo"><img src="img/logo.png" alt="Tibau Paradise" width="179" height="151"></a><span class="hl">22 chalés duplex · Tibau, RN</span></div>
-  <nav class="pill"><a href="#espec" data-tab="chale">O chalé</a><a href="#espec" data-tab="lazer">Lazer</a><a href="#espec" data-tab="local">Localização</a><a class="btn wa" href="#">Falar com corretor</a></nav></header>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div id="prog" aria-hidden="true"></div>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#voo" aria-label="Tibau Paradise, início"><img src="/img/logo.png" alt="Tibau Paradise" width="64" height="54"></a>
+    <p class="estudo">22 chalés duplex · Tibau, RN</p>
+    <a class="btn btn--cr" href="/3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.3V9.7Zm8 10v-6.6l6-3.4v6.7l-6 3.3Z"/></svg><span>Explorar em 3D</span></a>
+  </div>
+</header>
 
-<section class="hero" id="topo">
-  <div class="hfb" role="img" aria-label="Vista aérea do Tibau Paradise com as fileiras de chalés"></div>
-  <div class="hload" id="hload">Carregando a maquete 3D…</div>
-  <canvas id="hg" tabindex="0" aria-label="Maquete 3D do Tibau Paradise. Arraste para girar. Passe o mouse nos chalés e clique para abrir."></canvas>
-  <div class="shade"></div>
-  <div class="hx" id="hx"><span class="loc" style="color:#e8f1f7">Condomínio fechado · Tibau, RN</span><h1>Seu paraíso é em Tibau</h1></div>
-  <div class="hhint" aria-hidden="true"><span class="dot"></span>Passe o mouse ou toque para explorar o condomínio</div>
-  <div class="vtabs" role="tablist" aria-label="Vistas da maquete" id="vtabs">
-    <button role="tab" data-v="geral" aria-selected="true">Visão geral</button><button role="tab" data-v="chales" aria-selected="false">Chalés</button><button role="tab" data-v="lazer" aria-selected="false">Lazer</button><button role="tab" data-v="guarita" aria-selected="false">Guarita</button><button role="tab" data-v="mar" aria-selected="false">Vista do mar</button>
-  </div>
-  <div class="hctl"><div class="seg" role="group" aria-label="Hora do dia"><button data-tod="day" aria-pressed="true">Dia</button><button data-tod="dusk" aria-pressed="false">Pôr do sol</button></div><button class="rnd" id="hzi" aria-label="Aproximar">+</button><button class="rnd" id="hzo" aria-label="Afastar">−</button></div>
-  <div class="pick" id="pick" aria-label="Escolher chalé">
-    <button class="ptg" id="ptg" type="button" aria-expanded="false" aria-controls="pbody"><b>22 chalés</b><span>Escolher chalé</span><i aria-hidden="true">▾</i></button>
-    <div class="pbody" id="pbody">
-      <h3>Bloco A · entrega jul/2026</h3><div class="keys" id="keysA"></div>
-      <h3>Bloco B · entrega 2027</h3><div class="keys" id="keysB"></div>
+<main id="conteudo">
+<section class="voo" id="voo" aria-labelledby="t-voo" style="--n:6">
+  <div class="palco">
+    <div class="filme" aria-hidden="true">
+      <video class="ida" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
+      <video class="volta" muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+      <img class="still on" src="/m/paradas/0-17h.webp" width="1920" height="1080" alt="" fetchpriority="high">
+      <div class="veu"></div>
     </div>
-  </div>
-  <div class="tip" id="tip"></div>
-  <div id="hss"></div>
-  
-  <aside class="fp" id="fp" aria-live="polite" aria-label="Ficha do chalé">
-    <div class="fph"><div><span class="loc" id="fpB">Bloco A · entrega jul/2026</span><h2 id="fpT">Chalé 01</h2></div><div class="fpn"><button id="fpP" aria-label="Chalé anterior">‹</button><button id="fpN" aria-label="Próximo chalé">›</button><button id="fpX" aria-label="Fechar a ficha">✕</button></div></div>
-    <div class="fp3">
-      <p class="fpl">O chalé está aberto e decorado na maquete. Escolha o pavimento:</p>
-      <div class="seg" role="group" aria-label="Pavimento"><button data-fl="0" aria-pressed="true">Térreo</button><button data-fl="1" aria-pressed="false">Superior</button></div>
-      <button class="btn big" id="fp3d" data-3d>Entrar no chalé em 3D</button>
+    <div class="wrap sobre">
+      <p class="olho">Tibau Paradise · Tibau, RN</p>
+      <h1 id="t-voo" class="bi">Seu paraíso é em <span class="caixa">Tibau.</span></h1>
+      <p class="sub">Role a página ou toque numa vista. O drone voa até lá sobre os 22 chalés, de manhã, no fim da tarde ou à noite.</p>
+      <div class="chips" role="group" aria-label="Hora do voo" data-grupo="hora-voo">
+        <button type="button" data-v="08h" aria-pressed="false">Manhã</button><button type="button" data-v="17h" aria-pressed="true">Fim de tarde</button><button type="button" data-v="noite" aria-pressed="false">Noite</button>
+      </div>
+      <p class="agora" aria-live="polite"><b>Visão geral</b><span>As duas fileiras curvas de chalés, o jardim de coqueiros no meio e o lazer no canto, na parte alta de Tibau.</span></p>
     </div>
-    <dl><dt>Área</dt><dd>111 m²</dd><dt>Quartos</dt><dd>3, sendo 1 suíte</dd><dt>Banheiros</dt><dd>suíte, social e lavabo</dd><dt>Varandas</dt><dd>térrea e 2 no superior</dd><dt>Garagem</dt><dd>individual</dd></dl>
-    <div class="row"><a class="btn ghost" id="fpWa" href="#">Quero este chalé</a></div>
-    <p class="cap">Os 22 chalés têm a mesma planta. Disponibilidade e condições com a equipe de vendas.</p>
-  </aside>
+    <nav class="vistas" aria-label="Vistas do voo">
+      <p>Vistas · o drone faz o caminho mais curto até a escolhida</p>
+      <div class="cards"><button type="button" class="card" data-i="0" aria-pressed="true"><img src="/m/thumbs/0.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Visão geral</span></button><button type="button" class="card" data-i="1" aria-pressed="false"><img src="/m/thumbs/1.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Rumo ao mar</span></button><button type="button" class="card" data-i="2" aria-pressed="false"><img src="/m/thumbs/2.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Lazer</span></button><button type="button" class="card" data-i="3" aria-pressed="false"><img src="/m/thumbs/3.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Os chalés</span></button><button type="button" class="card" data-i="4" aria-pressed="false"><img src="/m/thumbs/4.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Portaria</span></button><button type="button" class="card" data-i="5" aria-pressed="false"><img src="/m/thumbs/5.webp" width="360" height="203" alt="" aria-hidden="true" decoding="async"><span>Acima de Tibau</span></button></div>
+    </nav>
+    <div class="rumo" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="recolher" aria-pressed="false" aria-label="Ocultar os textos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ocultar textos</span></button>
+  </div>
 </section>
 
-<section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Chalé em 3D">
-  <div class="aload" id="aload">Montando o chalé…</div>
-  <canvas id="ag" tabindex="0" aria-label="Chalé duplex em 3D. Arraste para girar, role para aproximar, clique num ambiente."></canvas>
-  <div class="top"><span class="logo"><img src="img/logo.png" alt="Tibau Paradise" width="179" height="151" style="height:34px"></span><span class="vt" id="vT">Chalé duplex em corte</span><button class="btn ghost vx" id="vX">Fechar</button></div>
-  <div class="cut open" id="cut">
-    <button class="cuth" id="cutTg" type="button" aria-expanded="true" aria-controls="cutBody"><span><span class="loc" id="cutB">Bloco A · duplex de 111 m²</span><span class="h2" id="cutT">Chalé 01</span></span><i aria-hidden="true">▾</i></button>
-    <div class="cutb" id="cutBody">
-    <div class="seg" role="group" aria-label="Pavimento"><button data-vf="0" aria-pressed="true">Térreo</button><button data-vf="1" aria-pressed="false">Superior</button><button data-vf="2" aria-pressed="false">Os dois</button></div>
-    <dl><dt>Área</dt><dd>111 m²</dd><dt>Quartos</dt><dd>3, sendo 1 suíte</dd><dt>Varandas</dt><dd>3</dd><dt>Garagem</dt><dd>1 vaga coberta</dd></dl>
-    <p class="how">Clique num ambiente para entrar. Role ou faça pinça para aproximar, arraste para girar, botão direito, Shift ou dois dedos para mover.</p>
-    <div class="amb" id="amb" role="group" aria-label="Ambientes"></div>
-    <div class="row"><button class="btn ghost" id="nm" aria-pressed="false">Nomes na planta</button><a class="btn" id="cutWa" href="#">Quero este chalé</a></div>
-    <aside class="rp" id="rp" aria-live="polite"><span class="loc" id="rpL">Ambiente</span><h3 id="rpT"></h3><p id="rpD"></p><div class="th" id="rpI"></div><p class="cap2" id="rpC">Perspectivas ilustrativas do decorado. Clique para ampliar.</p><button class="btn ghost" id="rpB">Ver o chalé inteiro</button></aside>
-    <div class="tools">
-      <label class="ch">Corte <input type="range" id="cutH" min="0.4" max="2.8" step="0.05" value="1.5"><output id="cutO">1,50 m</output></label>
-      <div class="zm"><button id="zIn" aria-label="Aproximar">+</button><button id="zOut" aria-label="Afastar">−</button><button id="zTop" class="t">Vista de cima</button></div>
+<section class="secao escuro" id="sacada" aria-labelledby="t-sac">
+  <div class="wrap">
+    <div class="cab">
+      <p class="olho">Do superior</p>
+      <h2 id="t-sac" class="bi">Da sua sacada.</h2>
+      <p class="lead">A vista da sacada do pavimento superior em quatro chalés dos dois blocos, renderizada em três horas do dia. Escolha o chalé e a hora.</p>
     </div>
+    <div class="grade">
+      <div>
+        <div class="quadro" id="q-sac"><img class="on" src="/m/sacada/03-17h.webp" width="1600" height="800" alt="Vista da sacada do chalé 03 às 17h (imagem renderizada, ilustrativa)" loading="lazy"><span class="rot">Chalé 03 · 17h</span></div>
+        <p class="nota">Renderizado a partir do modelo 3D, da porta da sacada olhando para fora, com o sol real de Tibau. Estudo ilustrativo.</p>
+      </div>
+      <div>
+        <p class="lado-tit">Chalé</p>
+        <div class="abas" role="group" aria-label="Chalé" data-grupo="chale-sac"><button type="button" class="aba" data-v="03" aria-pressed="true"><img src="/m/sacada/03-17h-t.webp" width="320" height="160" alt="" aria-hidden="true" loading="lazy"><span>Chalé 03</span></button><button type="button" class="aba" data-v="08" aria-pressed="false"><img src="/m/sacada/08-17h-t.webp" width="320" height="160" alt="" aria-hidden="true" loading="lazy"><span>Chalé 08</span></button><button type="button" class="aba" data-v="17" aria-pressed="false"><img src="/m/sacada/17-17h-t.webp" width="320" height="160" alt="" aria-hidden="true" loading="lazy"><span>Chalé 17</span></button><button type="button" class="aba" data-v="20" aria-pressed="false"><img src="/m/sacada/20-17h-t.webp" width="320" height="160" alt="" aria-hidden="true" loading="lazy"><span>Chalé 20</span></button></div>
+        <div class="chips" role="group" aria-label="Hora do dia" data-grupo="hora-sac"><button type="button" data-v="08h" aria-pressed="false">8h</button><button type="button" data-v="17h" aria-pressed="true">17h</button><button type="button" data-v="noite" aria-pressed="false">Noite</button></div>
+        <p class="txt-lado" aria-live="polite"><b id="sac-tit">Chalé 03 · Bloco A</b><span id="sac-txt">Da sacada dos fundos, o jardim de coqueiros e as fachadas do Bloco B.</span></p>
+      </div>
     </div>
   </div>
-  <div id="labs"></div>
 </section>
-<dialog class="lb" id="lb" aria-label="Imagem ampliada"><img id="lbI" alt=""><div class="lbb"><span id="lbC"></span><div class="row"><button class="btn ghost" id="lbP" aria-label="Imagem anterior">‹</button><button class="btn ghost" id="lbN" aria-label="Próxima imagem">›</button><button class="btn ghost" id="lbX">Fechar</button></div></div></dialog>
 
-<main>
-<section class="band intro" id="intro"><div class="wrap ig">
-  <div class="rv">
-    <span class="loc">Condomínio fechado · perto da praia e do centro de Tibau, RN</span>
-    <h1>Tibau <span>Paradise</span></h1>
-    <p>22 chalés duplex de 111 m² com 3 quartos, sendo 1 suíte, garagem individual e lazer com piscina, deck e bar molhado. Casa de praia com a segurança de um condomínio.</p>
-    <p class="row"><a class="btn" href="#topo">Escolher o meu chalé</a><a class="btn ghost wa" href="#">Falar com corretor</a></p>
-  </div>
-  <div class="steps">
-    <div class="st rv"><b>1</b><h3>Escolha o chalé</h3><p>Passe o mouse nas duas fileiras da maquete ou use o painel com os 22 chalés.</p></div>
-    <div class="st rv"><b>2</b><h3>Veja o térreo e o superior</h3><p>O chalé abre em corte, com o térreo e o pavimento dos quartos em 3D.</p></div>
-    <div class="st rv"><b>3</b><h3>Entre em cada ambiente</h3><p>Clique na sala, na cozinha ou na suíte para ver as perspectivas do decorado.</p></div>
-  </div>
-</div></section>
-
-<section class="band spec" id="espec"><div class="wrap">
-  <h2 class="rv">Tudo sobre o Tibau Paradise</h2>
-  <div class="nums">
-    <div class="rv"><b>111 m²</b><span>por chalé</span></div>
-    <div class="rv"><b>3 quartos</b><span>sendo 1 suíte</span></div>
-    <div class="rv"><b>Duplex</b><span>térreo e superior</span></div>
-    <div class="rv"><b>3 varandas</b><span>térrea e 2 nos quartos</span></div>
-    <div class="rv"><b>22 chalés</b><span>em 2 fileiras de 11</span></div>
-  </div>
-
-  <div class="tabs" role="tablist" aria-label="Especificações" id="tabs">
-    <button role="tab" id="t-chale" aria-controls="p-chale" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>O chalé</button>
-    <button role="tab" id="t-plantas" aria-controls="p-plantas" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h7v8M11 4v5M15 12h5"/></svg>Plantas</button>
-    <button role="tab" id="t-lazer" aria-controls="p-lazer" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M7 15V5a2 2 0 0 1 4 0M13 15V5a2 2 0 0 1 4 0M7 9h6M7 12h6"/></svg>Lazer</button>
-    <button role="tab" id="t-seg" aria-controls="p-seg" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Segurança</button>
-    <button role="tab" id="t-local" aria-controls="p-local" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Localização</button>
-    <button role="tab" id="t-obra" aria-controls="p-obra" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5"/></svg>A obra</button>
-  </div>
-
-  <div class="tp" role="tabpanel" id="p-chale" aria-labelledby="t-chale" tabindex="0">
-    <div class="two">
-      <div class="car big" id="carChale"></div>
-      <div>
-        <h3>Uma casa de praia inteira, com garagem na porta</h3>
-        <p style="color:var(--mute)">São 111 m² em dois pavimentos. Embaixo, a vida em família: sala e cozinha integradas, lavabo, área de serviço e varanda para o jardim. Em cima, os três quartos.</p>
-        <div class="feat">
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 22V10M3 18h26v4M29 22v-6a3 3 0 0 0-3-3H14v5M6 15a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></svg>3 quartos, 1 suíte</div>
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h22v24H5zM5 16h22M11 8h4M17 8h4M11 20h4M17 20h4"/></svg>Duplex</div>
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h20v8H6zM9 12v16M23 12v16M6 20h20M6 28h20M12 20v8M16 20v8M20 20v8"/></svg>Duas varandas</div>
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 26h24M6 26V14h20v12M6 18h20M10 10h4M10 6c1 1.5 1 2.5 0 4M15 6c1 1.5 1 2.5 0 4"/></svg>Área gourmet</div>
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h24v14H4zM4 18h24M9 22h2M15 22h2M8 6h6v6H8zM18 6h6v6h-6z"/></svg>Sala e cozinha integradas</div>
-          <div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 22l3-7h18l3 7v4H4zM8 26v2M24 26v2M7 22h4M21 22h4"/></svg>Garagem individual</div>
-        </div>
-        <p class="row"><button class="btn" data-3d type="button">Entrar no chalé em 3D</button></p>
-        <p class="cap">Decoração, móveis e acabamentos das perspectivas são sugestão do projeto de interiores.</p>
+<section class="secao claro" id="sol" aria-labelledby="t-sol">
+  <div class="wrap">
+    <div class="cab">
+      <p class="olho">Insolação</p>
+      <h2 id="t-sol" class="bi">Onde o sol entra, hora a hora.</h2>
+      <p class="lead">O chalé de 111 m² com o sol real de Tibau, no térreo e no superior. A frente, com a garagem, recebe o sol da tarde; a varanda e o deck dos fundos, o da manhã.</p>
+    </div>
+    <div class="sol-ctrl">
+      <div class="chips" role="group" aria-label="Pavimento" data-grupo="piso"><button type="button" data-v="terreo" aria-pressed="false">Térreo</button><button type="button" data-v="superior" aria-pressed="true">Superior</button></div>
+      <div class="chips" role="group" aria-label="Época do ano" data-grupo="epoca"><button type="button" data-v="0" aria-pressed="true">Verão</button><button type="button" data-v="1" aria-pressed="false">Equinócio</button><button type="button" data-v="2" aria-pressed="false">Inverno</button></div>
+      <div class="hora">
+        <label for="r-hora">Hora <output id="o-hora">15h</output></label>
+        <input id="r-hora" type="range" min="6" max="17" step="1" value="15" aria-valuetext="15h">
+        <div class="marcas" aria-hidden="true"><span>6h</span><span>9h</span><span>12h</span><span>15h</span><span>17h</span></div>
       </div>
     </div>
-    <div class="car tall" id="carInt" hidden></div>
+    <div class="planta" id="q-sol"><img class="on" src="/m/sol/superior-2026-12-21-15.webp" width="1600" height="720" alt="Planta do pavimento superior do chalé com a luz do sol (ilustrativa)" loading="lazy">
+      <svg class="bussola" viewBox="-32 -32 64 64" aria-hidden="true">
+        <circle r="27" fill="none" stroke="#d8d2c4"/>
+        <g transform="rotate(-14)"><path d="M0 -27 4.5 -15 -4.5 -15Z" fill="#0f3550"/><text y="-5" font-size="10" text-anchor="middle" fill="#0f3550" font-family="Inter" font-weight="700">N</text></g>
+        <g class="sol"><circle cx="0" cy="-22" r="5.5" fill="#f4a11d" stroke="#fff" stroke-width="1.5"/></g>
+      </svg>
+    </div>
+    <div class="pl-leg" aria-hidden="true"><span>← frente e garagem</span><span>varanda e deck dos fundos →</span></div>
+    <p class="sol-frase" id="sol-frase" aria-live="polite"></p>
+    <p class="nota" style="color:#6a7c86">Render do chalé do Bloco A com o sol calculado para Tibau. Não entram as sombras dos chalés vizinhos nem do muro. Planta ilustrativa; no Bloco B, o chalé é espelhado.</p>
   </div>
+</section>
 
-  <div class="tp" role="tabpanel" id="p-plantas" aria-labelledby="t-plantas" tabindex="0" hidden>
-    <div class="two">
+<section class="secao escuro" id="lazer" aria-labelledby="t-lazer">
+  <div class="wrap">
+    <div class="cab">
+      <p class="olho">Áreas comuns</p>
+      <h2 id="t-lazer" class="bi">O lazer, de dia e de noite.</h2>
+      <p class="lead">A piscina com ilha e prainha, o bar molhado, o jardim dos coqueiros e a portaria, cada um em três horários.</p>
+    </div>
+    <div class="grade">
+      <div class="quadro q169" id="q-laz"><img class="on" src="/m/lazer/piscina-17h.webp" width="1600" height="900" alt="Piscina às 17h (imagem renderizada, ilustrativa)" loading="lazy"><span class="rot">Piscina · 17h</span></div>
       <div>
-        <button class="p3d" data-3d type="button" aria-label="Abrir o chalé em 3D"><img src="img/r-corte-sup.jpg" alt="Pavimento superior do chalé em corte, decorado, com a suíte nos fundos" loading="lazy"><span class="btn">Abrir a planta 3D</span></button>
-        <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--mute)">Ver a planta humanizada da apresentação</summary><div class="plan" style="margin-top:12px"><img src="img/planta2.jpg" alt="Planta humanizada do térreo e do pavimento superior do chalé" loading="lazy"></div></details>
-      </div>
-      <div class="pls">
-        <div><h3>Térreo</h3><ul class="areas"><li><span>Garagem</span><span>coberta</span></li><li><span>Sala de estar e jantar</span><span>integrada</span></li><li><span>Cozinha americana</span><span>aberta</span></li><li><span>Lavabo</span><span>visitas</span></li><li><span>Área de serviço</span><span>separada</span></li><li><span>Varanda</span><span>para o jardim</span></li></ul></div>
-        <div><h3>Superior</h3><ul class="areas"><li><span>Suíte</span><span>com varanda</span></li><li><span>Banheiro da suíte</span><span>privativo</span></li><li><span>Quarto 2</span><span>com varanda</span></li><li><span>Quarto 3</span><span>duas camas de solteiro</span></li><li><span>Banheiro social</span><span>no corredor</span></li><li><span>Escada</span><span>em U, com adega embaixo</span></li></ul></div>
+        <div class="abas" role="group" aria-label="Área comum" data-grupo="area"><button type="button" class="aba" data-v="piscina" aria-pressed="true"><img src="/m/lazer/piscina-17h-t.webp" width="320" height="180" alt="" aria-hidden="true" loading="lazy"><span>Piscina</span></button><button type="button" class="aba" data-v="bar" aria-pressed="false"><img src="/m/lazer/bar-17h-t.webp" width="320" height="180" alt="" aria-hidden="true" loading="lazy"><span>Bar molhado</span></button><button type="button" class="aba" data-v="chales" aria-pressed="false"><img src="/m/lazer/chales-17h-t.webp" width="320" height="180" alt="" aria-hidden="true" loading="lazy"><span>Jardim</span></button><button type="button" class="aba" data-v="portaria" aria-pressed="false"><img src="/m/lazer/portaria-17h-t.webp" width="320" height="180" alt="" aria-hidden="true" loading="lazy"><span>Portaria</span></button></div>
+        <div class="chips" role="group" aria-label="Hora do dia" data-grupo="hora-laz"><button type="button" data-v="08h" aria-pressed="false">8h</button><button type="button" data-v="17h" aria-pressed="true">17h</button><button type="button" data-v="noite" aria-pressed="false">Noite</button></div>
+        <p class="txt-lado" id="laz-txt" aria-live="polite">A piscina redonda com ilha de coqueiros, prainha e deck, e a área gourmet ao fundo.</p>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="tp" role="tabpanel" id="p-lazer" aria-labelledby="t-lazer" tabindex="0" hidden>
-    <div class="two">
-      <div>
-        <h3>Lazer de resort no fim da rua</h3>
-        <p style="color:var(--mute)">A piscina redonda tem uma ilha no meio, prainha e bar molhado. Do lado, a área gourmet coberta com churrasqueira e forno de pizza, e o playground para as crianças.</p>
-        <ul class="chips"><li>Piscina adulto</li><li>Piscina infantil</li><li>Deck molhado</li><li>Bar molhado</li><li>Área de lazer com churrasqueira</li><li>Forno especial para pizza</li><li>Playground</li><li>Jardim com paisagismo</li></ul>
-        <p class="row" style="margin-top:22px"><button class="btn line" type="button" data-goto="lazer">Ver o lazer na maquete</button></p>
-      </div>
-      <div class="car" id="carLazer" style="margin-top:0"></div>
+<section class="secao" id="dentro" aria-labelledby="t-den">
+  <div class="wrap">
+    <div class="cab">
+      <p class="olho">O chalé decorado</p>
+      <h2 id="t-den" class="bi">Por dentro, cômodo a cômodo.</h2>
+      <p class="lead">Embaixo, sala e cozinha integradas abertas para o jardim. Em cima, os três quartos, a suíte com varanda e espelho, e as sacadas em metalon.</p>
     </div>
-  </div>
-
-  <div class="tp" role="tabpanel" id="p-seg" aria-labelledby="t-seg" tabindex="0" hidden>
-    <div class="two">
-      <div class="car" id="carSeg" style="margin-top:0"></div>
+    <div class="grade">
+      <div class="quadro q1610" id="q-den"><img class="on" src="/m/dentro/sala.webp" width="1600" height="1000" alt="Sala do chalé decorado (imagem renderizada, ilustrativa)" loading="lazy"><span class="rot">Sala</span></div>
       <div>
-        <h3>Portaria com guarita elevada</h3>
-        <p style="color:var(--mute)">Condomínio fechado por muro, com uma só entrada: o pórtico com guarita elevada controla o portão de veículos e o de pedestres.</p>
-        <ul class="ok"><li>Guarita elevada com pórtico de entrada</li><li>Condomínio fechado, com muro em todo o terreno</li><li>Portão de veículos e acesso de pedestres separados</li><li>Garagem individual em cada chalé</li><li>Ruas internas só para moradores</li></ul>
-        <p class="row"><button class="btn line" type="button" data-goto="guarita">Ver a guarita na maquete</button></p>
+        <div class="abas" role="group" aria-label="Cômodo" data-grupo="amb"><button type="button" class="aba" data-v="sala" aria-pressed="true"><img src="/m/dentro/sala-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Sala</span></button><button type="button" class="aba" data-v="cozinha" aria-pressed="false"><img src="/m/dentro/cozinha-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Cozinha</span></button><button type="button" class="aba" data-v="suite1" aria-pressed="false"><img src="/m/dentro/suite1-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Suíte</span></button><button type="button" class="aba" data-v="suite2" aria-pressed="false"><img src="/m/dentro/suite2-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Suíte, da varanda</span></button><button type="button" class="aba" data-v="suite3" aria-pressed="false"><img src="/m/dentro/suite3-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Suíte, a cama</span></button><button type="button" class="aba" data-v="quarto" aria-pressed="false"><img src="/m/dentro/quarto-t.webp" width="320" height="200" alt="" aria-hidden="true" loading="lazy"><span>Quarto 2</span></button></div>
+        <p class="txt-lado" id="den-txt" aria-live="polite">Sala de estar e jantar integradas, abertas para a varanda e o jardim.</p>
+        <p style="margin-top:18px"><a class="btn btn--linha" href="/3d">Entrar no chalé em 3D</a></p>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="tp" role="tabpanel" id="p-local" aria-labelledby="t-local" tabindex="0" hidden>
-    <div class="two">
+<section class="secao claro" id="unidade" aria-labelledby="t-un">
+  <div class="wrap">
+    <div class="cab">
+      <p class="olho">22 chalés duplex</p>
+      <h2 id="t-un" class="bi">Agora, escolha o seu chalé.</h2>
+      <p class="lead">Duas fileiras de 11 chalés de 111 m²: 3 quartos, sendo 1 suíte, três varandas e garagem coberta. O Bloco A fica pronto em julho de 2026; no Bloco B, os 4 chalés perto da piscina em janeiro de 2027 e os 7 perto da portaria em dezembro de 2027.</p>
+      <span class="demo">Demonstração: a situação de cada chalé é fictícia até a equipe de vendas enviar a tabela.</span>
+    </div>
+    <div class="un-grid">
       <div>
-        <h3>Perto da praia e do centro de Tibau</h3>
-        <p style="color:var(--mute)">O condomínio fica na parte alta de Tibau, a poucas quadras do mar, com comércio, restaurantes e a avenida principal por perto.</p>
-        <div class="near"><div><b>Praia</b><span>de Tibau e falésias</span></div><div><b>Brisa Mall</b><span>Tibau</span></div><div><b>Posto Tibau</b><span>na avenida</span></div></div>
-        <p class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tibau%20Paradise%20Tibau%20RN" target="_blank" rel="noopener">Ver no mapa</a><button class="btn line" type="button" data-goto="mar">Ver o mar na maquete</button></p>
+        <div class="chips" role="group" aria-label="Mostrar" data-grupo="filtro"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="disponivel" aria-pressed="false">Disponíveis</button><button type="button" data-v="reservado" aria-pressed="false">Reservados</button></div>
+        <div class="tabela" id="tabela" role="group" aria-label="Chalés por bloco"></div>
+        <div class="legenda"><span><i style="background:#d5ecd9"></i>Disponível</span><span><i style="background:#fbe2b0"></i>Reservado</span><span><i style="background:#e3e6e8"></i>Vendido</span></div>
       </div>
-      <div class="car" id="carLocal" style="margin-top:0"></div>
+      <aside class="ficha" id="ficha" aria-live="polite"></aside>
     </div>
   </div>
+</section>
 
-  <div class="tp" role="tabpanel" id="p-obra" aria-labelledby="t-obra" tabindex="0" hidden>
-    <div class="two">
-      <div>
-        <h3>Entrega em três etapas</h3>
-        <ol class="etp"><li><b>Julho de 2026</b><span>Bloco A completo: 11 chalés, portaria e lazer</span></li><li><b>Janeiro de 2027</b><span>4 chalés do bloco B, no trecho perto da piscina</span></li><li><b>Dezembro de 2027</b><span>7 chalés do bloco B, perto da portaria</span></li></ol>
-        <div class="obf etf"><figure><img src="img/etapa1.jpg" alt="Implantação com a 1ª etapa em vermelho: bloco A, portaria e lazer" loading="lazy"><figcaption>1ª etapa · jul/2026</figcaption></figure><figure><img src="img/etapa2.jpg" alt="Implantação com a 2ª etapa em amarelo: 4 chalés do bloco B" loading="lazy"><figcaption>2ª etapa · jan/2027</figcaption></figure><figure><img src="img/etapa3.jpg" alt="Implantação com a 3ª etapa em azul: 7 chalés do bloco B" loading="lazy"><figcaption>3ª etapa · dez/2027</figcaption></figure></div>
-        <h3 style="margin-top:28px">Da fundação às fachadas</h3>
-        <p style="color:var(--mute)">Imagens do canteiro e do drone: as duas fileiras de chalés, a piscina com a ilha e a área gourmet.</p>
-        <div class="obf"><figure><img src="img/o-estrutura.jpg" alt="Chalés em obra com andaime na fachada" loading="lazy"><figcaption>Estrutura e fachadas</figcaption></figure><figure><img src="img/o-piscina.jpg" alt="Piscina em construção com a ilha em alvenaria" loading="lazy"><figcaption>Piscina e ilha</figcaption></figure><figure><img src="img/o-fachada.jpg" alt="Fachada pintada com varanda e cobogó" loading="lazy"><figcaption>Fachada pintada</figcaption></figure></div>
-      </div>
-      <div class="car" id="carObra" style="margin-top:0"></div>
+<section class="secao escuro" id="explorar" aria-labelledby="t-3d">
+  <div class="wrap r3d">
+    <div>
+      <p class="olho">Maquete 3D</p>
+      <h2 id="t-3d" class="bi">Quer explorar em 3D?</h2>
+      <p class="lead">A maquete roda no navegador, sem instalar nada. Gire o condomínio sobre o mapa de Tibau, escolha um chalé e entre nele em corte, com o térreo e o superior decorados, os espelhos e as sacadas.</p>
+      <p style="margin-top:26px"><a class="btn btn--cr" href="/3d"><span>Explorar em 3D</span></a></p>
     </div>
+    <ul class="lista">
+      <li><b>O condomínio inteiro.</b><span>As duas fileiras de chalés, a guarita, a piscina com ilha e bar molhado, no terreno real de Tibau.</span></li>
+      <li><b>Chalé por chalé.</b><span>Passe o mouse nas fileiras: o chalé acende com o bloco e a etapa de entrega.</span></li>
+      <li><b>O chalé em corte.</b><span>As paredes da planta levantadas em 3D, com os cômodos clicáveis e a mobília do decorado.</span></li>
+    </ul>
   </div>
-</div></section>
+</section>
 
-<section class="band" id="contato"><div class="wrap"><div class="cta rv">
-  <div>
-    <h2>Venha conhecer o Tibau Paradise</h2>
-    <p style="margin-top:14px">Fale com a equipe de vendas pelo WhatsApp e agende a visita. Valores e condições com a central de vendas.</p>
-    <p style="margin-top:22px" class="row"><a class="btn wa" href="#">Falar no WhatsApp</a><a class="btn ghost" href="https://tibauparadise.com.br" target="_blank" rel="noopener">tibauparadise.com.br</a></p>
+<section class="secao claro aviso" id="aviso" aria-labelledby="t-aviso">
+  <div class="wrap">
+    <div class="cab"><h2 id="t-aviso" class="bi">O que é do projeto e o que é ilustração.</h2></div>
+    <ul class="lista">
+      <li><b>Os chalés seguem o projeto.</b><span>Implantação, volumes, esquadrias, sacadas em metalon e cores vêm dos DWG/DXF e da apresentação do Tibau Paradise.</span></li>
+      <li><b>O entorno é o satélite.</b><span>Ruas, quadras e relevo vêm do mapa de satélite georreferenciado, sem o volume das casas vizinhas. Não é foto nem filmagem.</span></li>
+      <li><b>O sol é o de Tibau.</b><span>A posição do sol é calculada para o endereço, o dia e a hora. As sombras da vizinhança não entram.</span></li>
+      <li><b>A situação de venda é fictícia.</b><span>Disponível, reservado e vendido estão aqui só para mostrar como funciona, até a equipe de vendas enviar a tabela.</span></li>
+    </ul>
   </div>
-  <ul><li><b>(84) 2142-5316</b><span>WhatsApp e vendas</span></li><li><b>(84) 9937-9821</b><span>Informações</span></li><li><b>Tibau, RN</b><span>Perto da praia e do centro</span></li></ul>
-</div></div></section>
+</section>
 </main>
-<footer><div class="wrap ft"><span class="logo"><img src="img/logo.png" alt="Tibau Paradise" width="179" height="151" loading="lazy"></span><span class="by"><span>Realização</span><span class="rz"><span data-logo="img/rz-primos.png">Primos</span><span data-logo="img/rz-ceb.png">CEB Construtora</span><span data-logo="img/rz-tome.png">Tomé</span></span></span><p>Conforme a Lei nº 4.591/64, as fotos, perspectivas e plantas deste material são ilustrativas e podem apresentar variação de tonalidade; materiais e mobiliário constam no Memorial Descritivo. A vegetação é ilustrativa e mostra o porte adulto de referência. A maquete 3D do condomínio e o chalé em 3D são representações aproximadas feitas a partir da implantação e da planta humanizada da apresentação.</p></div></footer>
-<button class="totop" id="totop" type="button" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
-<script src="vendor/three.min.js" defer></script>
-<script src="vendor/gltf.min.js" defer></script>
-<script src="app.js" defer></script>
+<footer class="rodape">
+  <div class="wrap">
+    <div class="rod-grid">
+      <div><img src="/img/logo.png" alt="Tibau Paradise" width="107" height="90" style="height:90px;width:auto;margin-bottom:14px" loading="lazy"><p style="max-width:26em;margin:0">Tibau Paradise, condomínio fechado com 22 chalés duplex perto da praia e do centro de Tibau, RN.</p>
+        <p style="margin:18px 0 4px;font-size:13px">Realização</p>
+        <div class="rz"><span><img src="/img/rz-primos.png" alt="Primos" width="146" height="56" loading="lazy"></span><span><img src="/img/rz-ceb.png" alt="CEB Construtora" width="51" height="56" loading="lazy"></span><span><img src="/img/rz-tome.png" alt="Tomé" width="43" height="56" loading="lazy"></span></div>
+      </div>
+      <div><h3>Nesta página</h3><ul><li><a href="#voo">O voo</a></li><li><a href="#sacada">A vista da sacada</a></li><li><a href="#sol">O sol na planta</a></li><li><a href="#lazer">O lazer</a></li><li><a href="#dentro">O chalé decorado</a></li><li><a href="#unidade">Escolher o chalé</a></li><li><a href="/3d">Explorar em 3D</a></li></ul></div>
+      <div><h3>Vendas</h3><ul><li><a data-zap="Olá! Vi o Tibau Paradise em 3D e quero saber mais." href="https://wa.me/558421425316" target="_blank" rel="noopener">WhatsApp (84) 2142-5316</a></li><li><a href="tel:+558499379821">(84) 9937-9821 · Informações</a></li><li><a href="https://tibauparadise.com.br" target="_blank" rel="noopener">tibauparadise.com.br</a></li></ul></div>
+    </div>
+    <div class="rod-base"><span>Conforme a Lei nº 4.591/64, as fotos, perspectivas e plantas deste material são ilustrativas e podem apresentar variação de tonalidade; materiais e mobiliário constam no Memorial Descritivo. A vegetação é ilustrativa e mostra o porte adulto de referência. Imagens renderizadas a partir do modelo 3D do projeto.</span><span>Feito pela Bless Tecnologia</span></div>
+  </div>
+</footer>
+<button type="button" class="topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+
+<script type="application/json" id="dados">{"base": "/m", "zap": "558421425316", "voo": {"fps": 24, "q": 48, "horas": []}, "vistas": [{"nome": "Visão geral", "frase": "As duas fileiras curvas de chalés, o jardim de coqueiros no meio e o lazer no canto, na parte alta de Tibau."}, {"nome": "Rumo ao mar", "frase": "O condomínio a poucas quadras da praia: Tibau inteira entre os chalés e o mar."}, {"nome": "Lazer", "frase": "Piscina com ilha e prainha, bar molhado, deck e a área gourmet coberta."}, {"nome": "Os chalés", "frase": "22 chalés duplex de 111 m², cada um com garagem na porta e sacadas no superior."}, {"nome": "Portaria", "frase": "Uma só entrada, com guarita elevada e muro em todo o terreno."}, {"nome": "Acima de Tibau", "frase": "Do alto: o bairro, as avenidas e a orla logo ali."}], "sacadas": [{"id": "03", "nome": "Chalé 03 · Bloco A", "frase": "Da sacada dos fundos, o jardim de coqueiros e as fachadas do Bloco B."}, {"id": "08", "nome": "Chalé 08 · Bloco A", "frase": "No meio da fileira: a rua interna, os coqueiros e o céu aberto de Tibau."}, {"id": "17", "nome": "Chalé 17 · Bloco B", "frase": "Da sacada da suíte, o jardim e os fundos do Bloco A, com as varandas e as poltronas."}, {"id": "20", "nome": "Chalé 20 · Bloco B", "frase": "Perto do lazer: a piscina, a ilha e a área gourmet logo abaixo da sacada."}], "lazer": [{"id": "piscina", "nome": "Piscina", "frase": "A piscina redonda com ilha de coqueiros, prainha e deck, e a área gourmet ao fundo."}, {"id": "bar", "nome": "Bar molhado", "frase": "O balcão dentro d'água, com bancos submersos e pergolado de madeira, junto da área gourmet."}, {"id": "chales", "nome": "Jardim", "frase": "O jardim dos fundos, com coqueiros, gramado e as varandas térreas de cada chalé."}, {"id": "portaria", "nome": "Portaria", "frase": "O pórtico de entrada com a guarita elevada e o muro em todo o terreno."}], "dentro": [{"id": "sala", "nome": "Sala", "frase": "Sala de estar e jantar integradas, abertas para a varanda e o jardim."}, {"id": "cozinha", "nome": "Cozinha", "frase": "Cozinha americana aberta para a sala, com área de serviço separada."}, {"id": "suite1", "nome": "Suíte", "frase": "A suíte nos fundos do superior, com varanda e banheiro privativo."}, {"id": "suite2", "nome": "Suíte, da varanda", "frase": "A suíte vista da porta da varanda: cama de casal, espelho e armário."}, {"id": "suite3", "nome": "Suíte, a cama", "frase": "A cabeceira e a luz da tarde que entra pela porta-janela."}, {"id": "quarto", "nome": "Quarto 2", "frase": "O quarto 2, também com varanda, na frente do superior."}], "sol": {"cima": 14, "datas": [{"id": "2026-12-21", "nome": "Verão", "dia": "21/12", "desc": "Solstício de dezembro: o sol mais ao sul do ano e o dia mais longo.", "q": [[6, 9.5, 113.0], [7, 23.3, 113.4], [8, 36.9, 115.8], [9, 50.1, 121.3], [10, 62.0, 133.7], [11, 70.3, 161.4], [12, 69.8, 202.5], [13, 60.9, 228.1], [14, 48.7, 239.5], [15, 35.5, 244.6], [16, 21.8, 246.7], [17, 8.1, 247.0]]}, {"id": "2026-03-20", "nome": "Equinócio", "dia": "20/03", "desc": "Equinócio: o sol nasce no leste, se põe no oeste e passa quase a pino ao meio-dia.", "q": [[6, 5.7, 90.1], [7, 20.7, 88.8], [8, 35.6, 87.2], [9, 50.5, 84.9], [10, 65.3, 80.6], [11, 79.7, 65.1], [12, 82.8, 307.4], [13, 68.9, 281.4], [14, 54.1, 276.0], [15, 39.2, 273.4], [16, 24.2, 271.7], [17, 9.3, 270.4]]}, {"id": "2026-06-21", "nome": "Inverno", "dia": "21/06", "desc": "Solstício de junho: o sol mais ao norte do ano e o dia mais curto.", "q": [[6, 4.9, 65.9], [7, 18.4, 63.3], [8, 31.5, 58.7], [9, 43.7, 50.7], [10, 54.1, 37.0], [11, 60.8, 14.3], [12, 60.8, 346.0], [13, 54.2, 323.2], [14, 43.8, 309.4], [15, 31.6, 301.4], [16, 18.5, 296.7], [17, 5.0, 294.1]]}]}}</script>
+<script src="/js/tibau-r.js?v=202612211200" defer></script>
 </body>
 </html>
