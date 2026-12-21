@@ -37,6 +37,7 @@ for piso, pred in PISOS.items():
     for o in OBJS:
         hh = pred(o['tag'], o) or o['tag'] == 'X'
         o.hide_render = o['tag'] == 'X'; o.visible_camera = o.visible_diffuse = o.visible_glossy = not hh   # o que está acima do corte some da câmera mas segue fazendo sombra
+        if o.active_material and o.active_material.name.startswith('vidro'): o.visible_shadow = False        # o sol atravessa as esquadrias
     for did, dt in DATAS:
         for h in ((int(os.environ.get('TH', '15')),) if TESTE else range(6, 18)):
             fn = OUT + '%s-%s-%02d.png' % (piso, did, h)
