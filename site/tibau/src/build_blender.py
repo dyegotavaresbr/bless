@@ -384,7 +384,7 @@ for u in D['units']:
         if f_.normal.dot(d_) < 0: f_.normal_flip()
     # carro na garagem (~80% das casas): malhas compartilhadas de carro.py
     ca_ = {'id': u['id'], 'on': rnd.random() < .8, 't': 'suv' if (u['id']*7) % 5 in (0, 2) else 'hatch', 'c': ('branco', 'prata', 'grafite', 'preto', 'branco', 'vermelho', 'prata', 'azul')[(u['id']*3) % 8]}
-    pc_ = T(4.33 + rnd.uniform(-.08, .06), .78 + rnd.uniform(-.05, .05), .08); ca_['p'] = [round(v, 3) for v in pc_]; ca_['ang'] = round(u['ang'] + rnd.uniform(-.02, .02), 4); CARROS.append(ca_)
+    pc_ = T(4.9 + rnd.uniform(-.06, .08), 1.78 + rnd.uniform(-.04, .02), .08); ca_['p'] = [round(v, 3) for v in pc_]; ca_['ang'] = round(u['ang'] + rnd.uniform(-.02, .02), 4); CARROS.append(ca_)
     if ca_['on']: carro_bl.por('carro_%02d' % u['id'], ca_['t'], ca_['c'], Matrix.Translation(pc_) @ Matrix.Rotation(ca_['ang'], 4, 'Z'))
     CH.done('chale_%02d' % u['id'], False)
 

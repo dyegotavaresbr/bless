@@ -259,3 +259,5 @@ html.toque .ct[data-modo=planta] .ct-comodos,html.toque .ct[data-modo=planta] .c
   .cs-cartao{top:calc(max(14px,env(safe-area-inset-top)) + 58px);bottom:auto}
 }
 @media (max-width:760px){.ct-recolher{top:max(14px,env(safe-area-inset-top));right:14px}}
+/* por dentro, no celular: menu mais baixo, para ver a escada e o cômodo */
+@media (max-width:640px){.ct[data-modo=dentro] .ct-andar-alt{display:none}.ct[data-modo=dentro] .ct-dica{display:none!important}.ct[data-modo=dentro] .ct-andar{padding-block:4px}.ct[data-modo=dentro] .ct-n2{gap:6px}}

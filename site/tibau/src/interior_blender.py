@@ -537,7 +537,7 @@ plant(T_, 11.6, .35, 0, 1.0, .3); plant(T_, 14.0, 3.0, 0, .7, .25)
 for k, cc in enumerate((M['wood'], M['woodl'])):  # remos decorativos na parede
     box(T_, 12.1 + k*.25, 3.24, 12.14 + k*.25, 3.27, .6, 2.1, cc); rrect(T_, 12.12 + k*.25, 3.25, .14, .02, .05, 2.1, 2.45, M['paintg'])
 # ---------- GARAGEM: carro ----------
-rrect('X', 2.44, 2.89, 4.1, 1.7, .3, .24, .8, M['car'], .06, 'carro'); rrect('X', 2.7, 2.89, 2.3, 1.4, .3, .8, 1.35, M['car'], .08, 'cabine')
+rrect('X', 1.91, 3.925, 4.0, 1.7, .3, .24, .8, M['car'], .06, 'carro'); rrect('X', 2.15, 3.925, 2.3, 1.4, .3, .8, 1.35, M['car'], .08, 'cabine')
 for xx in (1.13, 3.69):
     for zz in (2.12, 3.66): rrect('X', xx, zz, .5, .2, .05, 0, .3, M['black'], 0, 'roda')
 # chão externo (grama) e céu

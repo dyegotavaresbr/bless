@@ -32,7 +32,7 @@ const area = (rs) => rs.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
 const m2 = (v) => `${v.toFixed(2).replace('.', ',')} m²`;
 // cômodos da planta (x, z em metros; f = pavimento), com o ponto de entrada e para onde olhar
 const ENTRADA = {
-  garagem: [[0.45, 0.75], [3.4, 3.3]], servico: [[4.4, 1.15], [4.4, 0.2]], lavabo: [[4.0, 2.2], [5.2, 2.2]],
+  garagem: [[0.4, 1.3], [3.2, 4.1]], servico: [[4.4, 1.15], [4.4, 0.2]], lavabo: [[4.0, 2.2], [5.2, 2.2]],
   cozinha: [[8.2, 1.2], [5.2, 4.6]], jantar: [[8.3, 0.6], [6.4, 2.6]], estar: [[11.0, 3.0], [9.2, 0.2]],
   escada: [[9.1, 3.8], [12.3, 3.8]], varanda: [[12.9, 2.9], [12.9, -3]],
   quarto2: [[3.15, 4.6], [0.6, 2.4]], varq2: [[2.4, 1.2], [2.4, -3]], quarto3: [[5.0, 3.7], [5.0, 0.3]],
@@ -271,6 +271,10 @@ function soloShader(m, perto) {
       #include <map_fragment>
       float lm_ = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
       diffuseColor.rgb = mix( vec3( lm_ ), diffuseColor.rgb, .86 ) * .70;
+      // mar: a imagem tem emendas entre passagens do satélite; abaixo da cota da praia, cor contínua que escurece para o fundo
+      { float mar_ = ( 1. - smoothstep( -30.2, -29.4, vMundo.y ) ) * smoothstep( .04, .22, 1. - diffuseColor.r / max( .002, max( diffuseColor.g, diffuseColor.b ) ) );
+      float far_ = smoothstep( 700., 2600., length( vMundo.xz ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .035, .115, .125 ), vec3( .012, .055, .085 ), far_ ) * ( .85 + .3 * fbm( vMundo.xz * .012 ) ), mar_ ); }
       ${perto ? `float dc_ = length( vMundo - cameraPosition ), pf_ = 1. - smoothstep( 60., 420., dc_ );
       float g1_ = fbm( vMundo.xz * .7 ), g2_ = fbm( vMundo.xz * 5.5 ) , g3_ = fbm( vMundo.xz * 26. );
       diffuseColor.rgb *= mix( 1., .62 + .76 * g1_, .75 ) * mix( 1., .55 + .92 * g2_, pf_ * .8 ) * mix( 1., .55 + .9 * g3_, .8 * ( 1. - smoothstep( 8., 70., dc_ ) ) );` : ''}`);
@@ -311,7 +315,7 @@ function prepararExtras(g, arvores) {
   // as malhas quantizadas trazem a escala no nó: aplica na geometria
   g.traverse((o) => { if (!o.isMesh) return; const nome = [o.name, o.parent && o.parent.name].find((n) => /^(carro|coqueiro|copa)_/.test(n || '')); const ge = o.geometry.clone();
     for (const k of ['position', 'normal']) { const a = ge.attributes[k], f = new Float32Array(a.count * 3), v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (k === 'position') v.applyMatrix4(o.matrixWorld); v.toArray(f, i * 3); } ge.setAttribute(k, new THREE.BufferAttribute(f, 3)); }
-    ge.computeBoundingSphere(); (G[nome.replace(/_\d+$/, (x) => (/^(coqueiro|copa)/.test(nome) ? x : ''))] = G[nome] || []).push({ ge, mat: o.material }); });
+    ge.computeBoundingSphere(); const ch = /^carro/.test(nome) ? nome.replace(/_\d+$/, '') : nome.match(/^(coqueiro|copa)_(\d|longe)/)[0]; (G[ch] = G[ch] || []).push({ ge, mat: o.material }); });
   // coqueiros: folíolos de verdade, balançam com a brisa
   const vento = (m, forca) => { m.onBeforeCompile = (sh) => { sh.uniforms.tempo = TEMPO;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float tempo;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -344,14 +348,22 @@ function prepararExtras(g, arvores) {
   for (const t of ['hatch', 'suv']) {
     const L = COND.carros.filter((c) => c.t === t); if (!L.length) continue;
     const abre = (n, srgb) => tx.load(`/modelos/carro_${n}.webp?v=${V}`, (q) => { q.flipY = false; q.anisotropy = 8; if (srgb) q.colorSpace = THREE.SRGBColorSpace; q.needsUpdate = true; E.sujo = true; });
-    const casca = new THREE.MeshPhysicalMaterial({ name: 'carro', map: abre(t, true), roughnessMap: abre(`${t}_rm`), roughness: 1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.7 });
-    casca.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 tx_ = texture2D( map, vMapUv ); diffuseColor.rgb *= tx_.rgb;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix( vec3( 1. ), vColor, tx_.a );'); };
+    const casca = new THREE.MeshPhysicalMaterial({ name: 'carro', map: abre(t, true), roughnessMap: abre(`${t}_rm`), roughness: 1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.55 });
+    casca.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 tx_ = texture2D( map, vMapUv ); diffuseColor.rgb *= tx_.rgb;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix( vec3( 1. ), vColor, tx_.a );'); naGaragem(sh); };
     const matriz = (c) => _m.compose(B(...c.p), _q.setFromAxisAngle(CIMA, c.ang), _s.setScalar(c.on ? 1 : 1e-4));
     const c0 = instancias(G[`carro_${t}`][0].ge, casca, L, matriz);
     L.forEach((c, i) => c0.setColorAt(i, cor.setRGB(...COR_CARRO[c.c])));
     INST.carros.push({ im: c0, L });
-    for (const q of G[`carro_${t}_partes`]) { q.mat.envMapIntensity = 0.8; INST.carros.push({ im: instancias(q.ge, q.mat, L, matriz), L }); }
+    for (const q of G[`carro_${t}_partes`]) { q.mat.envMapIntensity = 0.5; q.mat.onBeforeCompile = naGaragem; INST.carros.push({ im: instancias(q.ge, q.mat, L, matriz), L }); }
   }
+}
+// o carro fica dentro da garagem: a frente pega a luz da rua, o fundo escurece (o ambiente em tempo real não sabe do teto)
+function naGaragem(sh) {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc; varying vec3 vNLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vNLoc = normal;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc; varying vec3 vNLoc;').replace('#include <opaque_fragment>', `
+    float fr_ = smoothstep( -2.2, 2.3, vLoc.x ), oc_ = mix( .16, .62, fr_ * fr_ ) * mix( .75, 1.25, smoothstep( -.5, 1., vNLoc.x ) ) * mix( .55, 1., smoothstep( .05, .8, vLoc.y ) );
+    outgoingLight = reflectedLight.directDiffuse + reflectedLight.directSpecular + ( outgoingLight - reflectedLight.directDiffuse - reflectedLight.directSpecular ) * oc_;
+    #include <opaque_fragment>`);
 }
 const TRANSL = { value: 0.1 };
 function carrosDo(i) { // o chalé aberto sempre mostra o carro dele na garagem
@@ -616,10 +628,10 @@ function alturaEm(p, f) {
   return z < ZM ? c((x - ES.x0) / ES.p + 0.5) * ESPELHO : Math.min(FH, (D1 + Math.min(ES.n - D1, c((ES.x1 - x) / ES.p + 0.5))) * ESPELHO);
 }
 // no patamar, a metade em que se pisa diz em qual lance (e pavimento) a pessoa está
-function pavimentoEm(p, f) { return naEscada(p[0], p[1]) && p[0] > ES.x1 ? (p[1] < ZM ? 0 : 1) : f; }
-function conferirPavimento() {
+function pavimentoEm(p, f) { return naEscada(p[0], p[1]) && p[0] > ES.x1 - 0.14 ? (p[1] < ZM ? 0 : 1) : f; }
+function conferirPavimento(fixo) {
   if (E.modo !== 'dentro') return;
-  const f = pavimentoEm(E.p, E.f); if (f === E.f) return;
+  const f = fixo ?? pavimentoEm(E.p, E.f); if (f === E.f) return;
   E.f = f; E.piso = f; marcar('.ct-pisos', String(f)); avisar(f ? 'Subindo para o 1º andar' : 'Descendo para o térreo'); atualizarHud();
 }
 function navChale(f) {
@@ -628,7 +640,7 @@ function navChale(f) {
   const pisos = [...PLANO.ROOMS.filter((r) => r.f === f && r.k !== 'escada').flatMap((r) => r.rs), lance, [ES.x1 - 0.1, ES.za - 0.07, ES.x2 + 0.07, ES.zd + 0.07]];
   const paredes = PLANO.WALLS[f];
   const moveis = PLANO.FURN[f].filter((q) => q[4] > 0.1).map((q) => [q[0], q[1], q[2], q[3]]);
-  if (!f) moveis.push([0.45, 2.0, 4.5, 3.85]);   // o carro na garagem
+  if (!f) moveis.push([-0.2, 3.2, 3.75, 4.9]);   // o carro na garagem
   NAVS[f] = criarNav(-0.1, -0.1, 14.4, 5.3, (x, z, r) => {
     if (!pisos.some((q) => x > q[0] && x < q[2] && z > q[1] && z < q[3])) return false;
     if (paredes.some((s) => distSeg(x, z, s) < r * 0.75 + 0.07)) return false;
@@ -714,7 +726,7 @@ function andarAte(alvo, f = E.f) {
   if (!pts) { avisar('Não dá para chegar aí.'); return; }
   let total = 0; for (let k = 1; k < pts.length; k++) total += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
   if (REDUZ || total < 0.05) { const u = pts[pts.length - 1]; E.p = [u[0], u[1]]; if (E.modo === 'dentro' && u[2] !== E.f) { E.f = E.piso = u[2]; marcar('.ct-pisos', String(E.f)); } posicionarCameraPe(); E.sujo = true; return; }
-  E.anim = { tipo: 'andar', t0: performance.now(), dur: Math.min(f !== E.f ? 14000 : 9000, Math.max(600, total / (f !== E.f ? 1.25 : 1.5) * 1000)), pts, total };
+  E.anim = { tipo: 'andar', t0: performance.now(), dur: Math.min(f !== E.f ? 14000 : 9000, Math.max(600, total / (f !== E.f ? 1.05 : 1.5) * 1000)), pts, total };
 }
 function passoAnim(agora) {
   const a = E.anim, t = Math.min(1, (agora - a.t0) / a.dur), k = suave(t);
@@ -735,7 +747,7 @@ function passoAnim(agora) {
     }
     acc += s;
   }
-  E.p = p; conferirPavimento();
+  E.p = p; conferirPavimento(dir ? dir[0][0] > ES.x1 && dir[1][0] < ES.x1 ? dir[1][2] : dir[0][2] === dir[1][2] ? dir[1][2] : pavimentoEm(p, E.f) : undefined);   // o trecho do caminho diz o pavimento, mesmo com poucos quadros por segundo
   if (E.modo === 'dentro' && dir) { const sobe = naEscada(p[0], p[1]) && p[0] < ES.x1 ? (paraCena([dir[1][0], dir[1][1], E.f], 0).y - paraCena([dir[0][0], dir[0][1], E.f], 0).y) : 0; E.pitch += ((Math.abs(sobe) < 0.05 ? -0.05 : sobe > 0 ? 0.16 : -0.42) - E.pitch) * 0.05; }
   if (dir && t < 0.92) {
     const w0 = paraCena(dir[0], 0), w1 = paraCena(dir[1], 0);
@@ -906,7 +918,8 @@ function abrirAlvo(a) {
 
 // ---------------------------------------------------------------- interface
 function marcar(sel, v) { $$(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
-function marcarComodo(id) { E.comodo = id; $$('.ct-chip').forEach((b) => b.setAttribute('aria-current', String(b.dataset.v === id))); }
+function marcarComodo(id) { E.comodo = id; $$('.ct-chip').forEach((b) => b.setAttribute('aria-current', String(b.dataset.v === id)));
+  const b = $(`.ct-chip[data-v="${id}"]`), cx = $('.ct-comodos'); if (b && cx.scrollWidth > cx.clientWidth) cx.scrollLeft = b.offsetLeft - (cx.clientWidth - b.offsetWidth) / 2; }
 // ---------------------------------------------------------------- painel do comprador
 // fachadas dos chalés: azimute da normal da frente (garagem) e dos fundos (varandas), por bloco
 const azDe = (u, sinal) => ((Math.atan2(Math.cos(u.ang) * sinal, Math.sin(u.ang) * sinal) * 180 / Math.PI) + 360) % 360;
@@ -1162,5 +1175,5 @@ function laco() {
   renderer.render(cena, camera);
 }
 
-window.__tourApi = { THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, E, camera, andarAte, navChale, alturaEm, INST, TEMPO, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
+window.__tourApi = { THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, voar: (p, a, f) => voarOrbita(p, a, f, true), E, camera, andarAte, navChale, alturaEm, INST, TEMPO, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
 carregar().catch((e) => { console.error(e); $('.ct-erro').hidden = false; $('.ct-carga').classList.add('pronto'); });

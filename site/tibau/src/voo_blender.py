@@ -56,6 +56,8 @@ def hora(h):
 def look(loc, tgt, lens):
     cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam_d.lens = lens
 def rend(path, res):
+    if os.path.exists(path) and not os.environ.get('FORCE'): return
+    sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = int(os.environ.get('PCT', '100'))
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'; sc.render.image_settings.color_depth = '8'
     sc.render.filepath = path; bpy.ops.render.render(write_still=True); print('render', path, flush=True)
@@ -77,7 +79,7 @@ LAZ = {
  'piscina': ((14.5, -3.0, -1.65), (31, -13, -1.2), 20),
  'bar': (_bar_c, _bar_t, 22),
  'chales': ((24, -1, -5.0), (8.4, 3.3, -4.5), 20),
- 'portaria': ((-22.5, 35.0, -1.65), (-25.5, 24.5, -5), 20),
+ 'portaria': ((-29.5, 34.2, -1.65), (-22.6, 24.5, -3.4), 20),
 }
 # sacadas do pavimento superior de 4 chalés (lado voltado para dentro do condomínio)
 SACS = {3: 't', 8: 't', 17: 'f', 20: 't'}
