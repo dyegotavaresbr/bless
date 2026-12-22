@@ -108,7 +108,7 @@ elif JOB == 'sacada':
             look(*sac(uid)); rend(OUT + 's-%02d-%s.png' % (uid, h), (1600, 800))
 elif JOB.startswith('voo:'):
     # quadros entre as paradas: interpolação suave de posição e alvo (Catmull-Rom fechado)
-    h = JOB[4:]; hora(h); Q = int(os.environ.get('Q', '24')); sc.cycles.samples = int(os.environ.get('VS', '16'))
+    h = JOB[4:]; hora(h); Q = int(os.environ.get('Q', '48')); sc.cycles.samples = int(os.environ.get('VS', '16'))
     n = len(PARADAS); os.makedirs(OUT + 'voo-' + h, exist_ok=True)
     def cr(p0, p1, p2, p3, t):
         return tuple(.5*((2*b) + (-a+c)*t + (2*a-5*b+4*c-d)*t*t + (-a+3*b-3*c+d)*t**3) for a, b, c, d in zip(p0, p1, p2, p3))
@@ -120,4 +120,7 @@ elif JOB.startswith('voo:'):
         i, t = f // Q, (f % Q)/Q; t = t*t*(3 - 2*t)
         P = [PARADAS[(i + k) % n] for k in (-1, 0, 1, 2)]
         loc = cr(*[p[0] for p in P], t); tgt = cr(*[p[1] for p in P], t); lens = P[1][2] + (P[2][2]-P[1][2])*t
+        if i == 3:  # chalés -> portaria: contorna o lote por fora, a oeste, sem baixar sobre os telhados
+            (xa, ya, za), (xb, yb, zb) = P[1][0], P[2][0]; dx, dy = xb-xa, yb-ya; L_ = _m.hypot(dx, dy); k_ = _m.sin(_m.pi*t)**2
+            loc = (xa + dx*t - dy/L_*52*k_, ya + dy*t + dx/L_*52*k_, za + (zb-za)*t + 24*k_); tgt = tuple(a_ + (b_-a_)*t for a_, b_ in zip(P[1][1], P[2][1]))
         look(loc, tgt, lens); rend(fn, (1280, 720))
