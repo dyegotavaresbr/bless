@@ -8,7 +8,7 @@ CU, CV, M = SAT['cu'], SAT['cv'], SAT['mpp']; n = 2**18
 def fr(lon, lat): return (lon+180)/360*n, (1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
 cx, cy = map(int, fr(-37.25240031, -4.84146364)); r = 5
 px = lambda lon, lat: tuple((a-b+r)*256 for a, b in zip(fr(lon, lat), (cx, cy)))
-T, SH = math.radians(-1.127), (-.375, -.425)
+T, SH = math.radians(-6.3), (-1.0, -.6)
 def cena(p): x, y = (p[0]-CU)*M-SH[0], (CV-p[1])*M-SH[1]; return (x*math.cos(T)-y*math.sin(T), x*math.sin(T)+y*math.cos(T))
 P = []
 for b in json.load(open(S+'ov_building.json')):

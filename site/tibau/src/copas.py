@@ -28,7 +28,7 @@ def copa(nome, seed, sub, nt, tronco):
 for k in range(3): copa(f'copa_{k}', k+4, 2, 420, True)
 copa('copa_3', 12, 1, 90, False); copa('copa_longe', 9, 1, 26, False)
 import cv2, os
-S = A+'../'; im = cv2.imread(S+'sat/z18h.jpg'); SAT = json.load(open(S+'sat/sat.json')); esc_ = im.shape[0]/SAT['h']; T, SH = math.radians(1.127), (-.375, -.425); hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+S = A+'../'; im = cv2.imread(S+'sat/z18h.jpg'); SAT = json.load(open(S+'sat/sat.json')); esc_ = im.shape[0]/SAT['h']; T, SH = math.radians(6.3), (-1.0, -.6); hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
 def cor_em(X, Y):
     x, y = X*math.cos(T)-Y*math.sin(T)+SH[0], X*math.sin(T)+Y*math.cos(T)+SH[1]; u, v = int((SAT['cu']+x/SAT['mpp'])*esc_), int((SAT['cv']-y/SAT['mpp'])*esc_); return im[v-1:v+2, u-1:u+2].reshape(-1, 3).mean(0)[::-1], hsv[v, u]
 def dentro(p, P):

@@ -59,11 +59,17 @@ def GD(x, y):
     i = max(0, min(_DEM.shape[0]-2, i)); j = max(0, min(_DEM.shape[1]-2, j))
     d = _DEM[i, j]*(1-fx)*(1-fy) + _DEM[i, j+1]*fx*(1-fy) + _DEM[i+1, j]*(1-fx)*fy + _DEM[i+1, j+1]*fx*fy
     return max(d, -.5) - 33.0 + 2.6
-def HE(x, y):
+# alinhamento satélite x projeto: os quatro muros da quadra e os telhados já construídos, lidos na imagem (giro de 6,3°)
+_AT, _AS = math.radians(-6.3), (-1.0, -.6)
+def ALN(x, y):   # imagem -> cena
+    x, y = x - _AS[0], y - _AS[1]; return (x*math.cos(_AT) - y*math.sin(_AT), x*math.sin(_AT) + y*math.cos(_AT))
+def ALI(x, y):   # cena -> imagem
+    return (x*math.cos(_AT) + y*math.sin(_AT) + _AS[0], -x*math.sin(_AT) + y*math.cos(_AT) + _AS[1])
+def HE(x, y):    # cota do entorno, em coordenadas da cena
     r = math.hypot(x, y)
     if r < 75: return H(x, y)
     t = min(1, (r-75)/90); t = t*t*(3-2*t)
-    return H(x, y)*(1-t) + GD(x, y)*t
+    return H(x, y)*(1-t) + GD(*ALI(x, y))*t
 # ---------- materiais ----------
 def mat(name, col, rough=.6, metal=0, alpha=1, trans=0, ior=1.45, emis=None):
     m = bpy.data.materials.new(name)
@@ -469,15 +475,11 @@ def satmat(name, path):
 M['sat'] = satmat('satelite', S + '../sat/' + ('z18h.jpg' if GLB else 'z18m.jpg'))
 M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17m.jpg'))
 def UVs(x, y): return ((CU + x/MPP)/IW, 1 - (CV - y/MPP)/IH)
-# alinhamento fino satélite x projeto (ajuste pelos cantos do muro na imagem): gira 1,13° e desloca ~0,6 m
-_AT, _AS = math.radians(-1.127), (-.375, -.425)
-def ALN(x, y):
-    x, y = x - _AS[0], y - _AS[1]; return (x*math.cos(_AT) - y*math.sin(_AT), x*math.sin(_AT) + y*math.cos(_AT))
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); n = 90 if GLB else 160; V = {}
 X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
-        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - .15))
+        x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(*ALN(x, y)) - .15))
 # perto do lote a malha é 12x mais fina (1,5 m), para o chão encostar no muro e na calçada sem buracos
 FN = 12; _i = lambda v: int((v - X0s)/(X1s-X0s)*n); _j = lambda v: int((v - Y0s)/(Y1s-Y0s)*n); I0, I1, J0, J1 = _i(-75), _i(75)+1, _j(-75), _j(75)+1
 for i in range(n):
@@ -488,7 +490,7 @@ for i in range(n):
 VF = {}
 for a_ in range((I1-I0)*FN+1):
     for b_ in range((J1-J0)*FN+1):
-        gi, gj = I0 + a_/FN, J0 + b_/FN; x = X0s + (X1s-X0s)*gi/n; y = Y0s + (Y1s-Y0s)*gj/n; z = HE(x, y) - .15
+        gi, gj = I0 + a_/FN, J0 + b_/FN; x = X0s + (X1s-X0s)*gi/n; y = Y0s + (Y1s-Y0s)*gj/n; z = HE(*ALN(x, y)) - .15
         if gi in (I0, I1): k0 = min(int(gj), J1-1); z = V[int(gi), k0].co.z*(1-(gj-k0)) + V[int(gi), k0+1].co.z*(gj-k0)
         elif gj in (J0, J1): k0 = min(int(gi), I1-1); z = V[k0, int(gj)].co.z*(1-(gi-k0)) + V[k0+1, int(gj)].co.z*(gi-k0)
         VF[a_, b_] = bm.verts.new((x, y, z))
@@ -518,7 +520,7 @@ n17 = 110; V = {}
 x0, x1, y0, y1 = -C17[0]*M17, (S17-C17[0])*M17, -(S17-C17[1])*M17, C17[1]*M17
 for i in range(n17+1):
     for j in range(n17+1):
-        x = x0 + (x1-x0)*i/n17; y = y0 + (y1-y0)*j/n17; ins = X0s+30 < x < X1s-30 and Y0s+30 < y < Y1s-30; V[i, j] = bm.verts.new((x, y, HE(x, y) - (9 if ins else .8)))
+        x = x0 + (x1-x0)*i/n17; y = y0 + (y1-y0)*j/n17; ins = X0s+30 < x < X1s-30 and Y0s+30 < y < Y1s-30; V[i, j] = bm.verts.new((x, y, HE(*ALN(x, y)) - (9 if ins else .8)))
 for i in range(n17):
     for j in range(n17):
         f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
