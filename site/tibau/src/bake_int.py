@@ -39,6 +39,8 @@ for nome in ('dia', 'noite'):
         BG.inputs['Color'].default_value = (.004, .007, .016, 1); BG.inputs['Strength'].default_value = 1
         for o in bpy.data.objects:
             if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.energy = .03; o.data.color = (.62, .74, 1)
+        L = bpy.data.lights.new('garagem', 'AREA'); L.shape = 'SQUARE'; L.size = .5; L.energy = 30; L.color = (1, .85, .66)   # luminária da garagem, só à noite
+        gl = bpy.data.objects.new('garagem', L); gl.location = (2.29, -3.33, 2.62); sc.collection.objects.link(gl)
         for mn, s in (('led', 26), ('led_quente', 14), ('cupula', 7)):
             m = bpy.data.materials.get(mn)
             if m: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = s

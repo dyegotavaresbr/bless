@@ -351,11 +351,12 @@ function prepararExtras(g, arvores) {
     const abre = (n, srgb) => tx.load(`/modelos/carro_${n}.webp?v=${V}`, (q) => { q.flipY = false; q.anisotropy = 8; if (srgb) q.colorSpace = THREE.SRGBColorSpace; q.needsUpdate = true; E.sujo = true; });
     const casca = new THREE.MeshPhysicalMaterial({ name: 'carro', map: abre(t, true), roughnessMap: abre(`${t}_rm`), roughness: 1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.55 });
     casca.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 tx_ = texture2D( map, vMapUv ); diffuseColor.rgb *= tx_.rgb;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix( vec3( 1. ), vColor, tx_.a );'); naGaragem(sh); };
+    casca.userData.ei = 0.55; carroMats.push(casca);
     const matriz = (c) => _m.compose(B(...c.p), _q.setFromAxisAngle(CIMA, c.ang), _s.setScalar(c.on ? 1 : 1e-4));
     const c0 = instancias(G[`carro_${t}`][0].ge, casca, L, matriz);
     L.forEach((c, i) => c0.setColorAt(i, cor.setRGB(...COR_CARRO[c.c])));
     INST.carros.push({ im: c0, L });
-    for (const q of G[`carro_${t}_partes`]) { q.mat.envMapIntensity = 0.5; q.mat.onBeforeCompile = naGaragem; INST.carros.push({ im: instancias(q.ge, q.mat, L, matriz), L }); }
+    for (const q of G[`carro_${t}_partes`]) { q.mat.envMapIntensity = q.mat.userData.ei = 0.5; carroMats.push(q.mat); q.mat.onBeforeCompile = naGaragem; INST.carros.push({ im: instancias(q.ge, q.mat, L, matriz), L }); }
   }
 }
 // o carro fica dentro da garagem: a frente pega a luz da rua, o fundo escurece (o ambiente em tempo real não sabe do teto)
@@ -382,13 +383,25 @@ function prepararChale(g) {
     else if (n in BRILHO) m = new THREE.MeshStandardMaterial({ name: n, color: m0.color, roughness: BRILHO[n], metalness: 1, envMapIntensity: n === 'espelho' ? 1.6 : 1.1 });
     else if (/^tela_/.test(n)) { m = new THREE.MeshBasicMaterial({ name: n, map: m0.map }); if (m.map) m.map.anisotropy = 8; m.userData.tela = true; }
     else { m = new THREE.MeshBasicMaterial({ name: n, color: 0xffffff }); m.userData.lm = true; m.userData.lmg = o.userData.luz || (o.parent && o.parent.userData.luz) || 'int0'; }
-    o.material = m; intMats.push(m);
+    o.material = m; intMats.push(m); if (n in BRILHO && n !== 'espelho') brilhoMats.push(m);
     const t = (o.name || '').split('|')[0];
     o.userData.tag = t;
   });
 }
 
 // espelhos de verdade: um plano refletor por espelho; só o mais próximo da câmera reflete (custa outra passada da cena)
+// reflexo dos metais de dentro: um cômodo claro com o painel de luz no forro, em vez do céu lá fora
+let ENV_INT = null; const brilhoMats = [], carroMats = [];
+function reflexoInterno() {
+  if (!ENV_INT) {
+    const sc = new THREE.Scene(), c = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.BackSide });
+    sc.add(new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), [c(.62, .53, .41), c(.5, .43, .34), c(.8, .74, .64), c(.42, .37, .3), c(.7, .6, .47), c(.3, .27, .23)]));
+    for (const [x, z] of [[-1.4, -.6], [1.5, .9]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.9, .05, .9), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 8.2, 7) })); l.position.set(x, 1.45, z); sc.add(l); }
+    ENV_INT = pmrem.fromScene(sc, 0.03).texture;
+  }
+  for (const m of brilhoMats) { m.envMap = ENV_INT; m.envMapIntensity = E.noite ? 0.42 : 0.95; }
+  for (const m of carroMats) { const e = E.noite ? ENV_INT : null; if (m.envMap !== e) { m.envMap = e; m.needsUpdate = true; } m.envMapIntensity = E.noite ? 0.3 : m.userData.ei; }
+}
 const REFLETORES = [];
 const VIDRO_ESP = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace(/gl_FragColor = vec4\([^;]*;/, 'gl_FragColor = vec4( base.rgb * color, 1.0 );') };
 function prepararEspelhos(g) {
@@ -522,7 +535,7 @@ function definirSol() {
   if (envRT) { envRT.dispose(); envRT = null; }
   if (E.noite) { const sc = new THREE.Scene(); sc.background = new THREE.Color(0x141c30); envRT = pmrem.fromScene(sc, 0.04); }
   else envRT = pmrem.fromScene(cenaCeu, 0.04);
-  cena.environment = envRT.texture;
+  cena.environment = envRT.texture; reflexoInterno();
   posicionarSol();
   solHud();
   E.sujo = true;

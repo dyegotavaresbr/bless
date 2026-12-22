@@ -23,7 +23,7 @@ for f_, r_, a_ in (('oidnNewDevice', ctypes.c_void_p, None), ('oidnNewFilter', c
     ('oidnCommitFilter', None, [ctypes.c_void_p]), ('oidnExecuteFilter', None, [ctypes.c_void_p]), ('oidnGetDeviceError', None, [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)])):
     fn = getattr(L, f_); fn.restype = r_
     if a_: fn.argtypes = a_
-dev = L.oidnNewDevice(1); L.oidnCommitDevice(dev); LB = {}
+dev = L.oidnNewDevice(1); L.oidnCommitDevice(dev); LB = {}; LAB = {}
 def prox(m):   # índice do pixel válido mais próximo
     _, nx = cv2.distanceTransformWithLabels((~m).astype('u1'), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); yy, xx = np.nonzero(m); t = np.zeros((nx.max()+1, 2), 'i4'); t[nx[yy, xx]] = np.c_[yy, xx]; return t[nx]
 for f in sys.argv[3:]:
@@ -35,8 +35,15 @@ for f in sys.argv[3:]:
         V = [(y, x, ig(y, x)[..., None].astype('f4')) for y, x in ((0, 1), (0, -1), (1, 0), (-1, 0))]
         meio = np.minimum(*[cv2.erode(np.where(cob, lab, 0).astype('f4'), np.ones(k, 'u1')) for k in ((11, 11), (11, 11))]) == lab; larga = np.bincount(lab[meio & cob], minlength=lab.max()+1) > 0
         fina = (cob & ~larga[lab])[..., None].astype('f4'); cr = np.random.default_rng(1).uniform(.05, .95, (lab.max()+1, 3)).astype('f4'); pr = prox(cob); aux = np.ascontiguousarray(cr[lab[pr[..., 0], pr[..., 1]]])
-        LB[at] = (cob, alb, V, fina, pr, aux); print(at, 'ilhas', lab.max(), 'coberto', round(cob.mean(), 3), 'fino', round(fina.mean(), 3), flush=True)
+        LAB[at] = lab; LB[at] = (cob, alb, V, fina, pr, aux); print(at, 'ilhas', lab.max(), 'coberto', round(cob.mean(), 3), 'fino', round(fina.mean(), 3), flush=True)
     cob, alb, V, fina, pr, aux = LB[at]; m = cob[..., None].astype('f4'); al = np.maximum(alb, .02); lz = a/al*m
+    # faces escondidas dentro de outras peças têm luz zero e aparecem como risco preto nas frestas: recebem a luz visível mais próxima da mesma ilha (ou a mediana)
+    if at.startswith('int'):
+        dia = np.load(f'{D}/{at}-dia.npy').astype('f4')/al; lab_ = LAB[at]; oc = cob & (dia.mean(-1) < 2e-3)
+        fe = cv2.morphologyEx(oc.astype('u1'), cv2.MORPH_CLOSE, np.ones((5, 5), 'u1')) > 0; di = cv2.dilate(fe.astype('u1'), np.ones((5, 5), 'u1')) > 0; oc = cob & di
+        vi = cob & ~oc; so = np.bincount(lab_[vi], minlength=lab_.max()+1) == 0; oc &= ~so[lab_] | (cob & (dia.mean(-1) < 2e-3)); vi = cob & ~oc   # ilha fina toda na borda: fica como estava
+        w_ = cv2.GaussianBlur(vi.astype('f4'), (0, 0), 5); sv_ = cv2.GaussianBlur(lz*vi[..., None], (0, 0), 5)/np.maximum(w_, 1e-6)[..., None]
+        q = prox(vi); med = np.median(lz[vi], 0); cheio = np.where((lab_[q[..., 0], q[..., 1]] == lab_)[..., None], sv_[q[..., 0], q[..., 1]], med); lz = np.where(oc[..., None], cheio, lz); print('escondido', round(oc.mean(), 3))
     def difunde(q, n, peso):
         for _ in range(n):
             s_, w_ = q.copy(), np.ones_like(m)

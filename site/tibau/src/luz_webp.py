@@ -24,7 +24,7 @@ for f in sorted(glob.glob(S + 'bake/dn/int[01]-*.npy') + [f for g in ('ca', 'cb'
         v = cv2.GaussianBlur(mascara(c[:4], a.shape[0]), (0, 0), 1.5)[..., None]; b = a.copy(); b[..., 1] = np.minimum(a[..., 1], (a[..., 0]*.5 + a[..., 2]*.5)*1.005)
         verde = a[..., 1:2] > (a[..., 0:1]*.5 + a[..., 2:3]*.5)*1.03; y = b @ np.array([.3, .59, .11], 'f4'); n = y[..., None]*np.array([1.04, 1., .91], 'f4'); t = np.clip((a[..., 1:2]/np.maximum(a[..., 0:1], 1e-6) - .97)/.08, 0, 1)
         b = b*(1-t) + n*t; a = a*(1-v) + np.where(a > 0, b, 0)*v
-    m = a.max(-1); k = float(np.percentile(m[m > 0], 99.5))
+    m = a.max(-1); k = float(min(np.percentile(m[m > 0], 99.5), 4*np.percentile(m[m > 0], 95)))   # luminárias não roubam a escala das paredes
     x = np.clip(a / k, 0, 1)
     x = np.where(x <= .0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - .055)
     Image.fromarray((x * 255 + .5).astype('u1')).save(f'{DST}/luz-{c}.webp', quality=90, method=6)
