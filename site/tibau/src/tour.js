@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import PLANO from './plano.json';
 import COND from './condominio.json';
 
@@ -211,7 +212,7 @@ async function carregar() {
   ]);
   COND3 = c.scene; CHALE = i.scene;
   prepararCondominio(COND3); cena.add(COND3);
-  prepararChale(CHALE); cena.add(CHALE); CHALE.visible = false;
+  prepararChale(CHALE); prepararEspelhos(CHALE); cena.add(CHALE); CHALE.visible = false;
   prepararBairro(bairro.scene); prepararExtras(extras.scene, arvores);
   montarDom();
   ajustaTamanho();
@@ -385,6 +386,43 @@ function prepararChale(g) {
     const t = (o.name || '').split('|')[0];
     o.userData.tag = t;
   });
+}
+
+// espelhos de verdade: um plano refletor por espelho; só o mais próximo da câmera reflete (custa outra passada da cena)
+const REFLETORES = [];
+const VIDRO_ESP = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace(/gl_FragColor = vec4\([^;]*;/, 'gl_FragColor = vec4( base.rgb * color, 1.0 );') };
+function prepararEspelhos(g) {
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), Lp = [];
+  g.traverse((o) => {
+    if (!o.isMesh || o.material.name !== 'espelho') return;
+    M.multiplyMatrices(inv, o.matrixWorld); const P = o.geometry.attributes.position, I = o.geometry.index, N = I ? I.count : P.count, v = (k, t) => t.fromBufferAttribute(P, I ? I.getX(k) : k).applyMatrix4(M);
+    for (let k = 0; k < N; k += 3) {
+      v(k, a); v(k + 1, b); v(k + 2, c); n.subVectors(b, a).cross(c.clone().sub(a)); const ar = n.length() / 2; if (ar < 1e-6) continue; n.normalize();
+      const d = n.dot(a); let q = Lp.find((x) => x.n.dot(n) > 0.999 && Math.abs(x.d - d) < 0.004 && x.c.distanceTo(a) < 2.5);
+      if (!q) Lp.push(q = { n: n.clone(), d, c: a.clone(), ar: 0, t: [] });
+      q.ar += ar; q.t.push(a.clone(), b.clone(), c.clone());
+    }
+  });
+  // o verso do espelho fica encostado na parede: descarta (raio curto a partir do centro)
+  const rc = new THREE.Raycaster(), lados = intMats.map((x) => x.side); intMats.forEach((x) => { x.side = THREE.DoubleSide; });
+  const livre = (cx, q) => { rc.set(cx.clone().addScaledVector(q.n, 0.004).applyMatrix4(g.matrixWorld), q.n.clone().transformDirection(g.matrixWorld)); rc.far = 0.3; return !rc.intersectObject(g, true).length; };
+  const bons = Lp.filter((x) => x.ar > 0.12).filter((x) => livre(new THREE.Box3().setFromPoints(x.t).getCenter(new THREE.Vector3()), x)); intMats.forEach((x, k) => { x.side = lados[k]; });
+  for (const q of bons) {
+    const cx = new THREE.Box3().setFromPoints(q.t).getCenter(new THREE.Vector3()), R = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), q.n), Ri = R.clone().invert();
+    const geo = new THREE.BufferGeometry().setFromPoints(q.t.map((p) => p.clone().sub(cx).applyQuaternion(Ri)));
+    const e = TOQUE ? 512 : 1024, r = new Reflector(geo, { color: 0xf4f7f7, shader: VIDRO_ESP, textureWidth: e, textureHeight: e, clipBias: 0.002, multisample: 4 });
+    r.material.side = THREE.DoubleSide; r.position.copy(cx).addScaledVector(q.n, 0.002); r.quaternion.copy(R); r.visible = false; r.castShadow = false; g.add(r); REFLETORES.push(r);
+  }
+}
+const _pe = new THREE.Vector3(), _ne = new THREE.Vector3();
+function escolherEspelho() {
+  let m = null, dm = 6.5;
+  if (E.modo === 'dentro') for (const r of REFLETORES) {
+    _pe.setFromMatrixPosition(r.matrixWorld); const d = _pe.distanceTo(camera.position); if (d > dm || Math.abs(_pe.y - camera.position.y) > 1.6) continue;
+    _ne.set(0, 0, 1).transformDirection(r.matrixWorld); if (_ne.dot(_pe.sub(camera.position)) < 0) { m = r; dm = d; }
+  }
+  for (const r of REFLETORES) r.visible = r === m;
 }
 
 // ---------------------------------------------------------------- o chalé aberto: planta -> lugar do chalé no condomínio
@@ -1172,9 +1210,9 @@ function laco() {
   if (E.mais > 0) { E.mais--; E.sujo = true; }
   if (!E.sujo) return;
   E.sujo = false;
-  posicionarRotulos();
+  posicionarRotulos(); escolherEspelho();
   renderer.render(cena, camera);
 }
 
-window.__tourApi = { THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, voar: (p, a, f) => voarOrbita(p, a, f, true), E, camera, andarAte, navChale, alturaEm, INST, TEMPO, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
+window.__tourApi = { REFLETORES, THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, voar: (p, a, f) => voarOrbita(p, a, f, true), E, camera, andarAte, navChale, alturaEm, INST, TEMPO, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
 carregar().catch((e) => { console.error(e); $('.ct-erro').hidden = false; $('.ct-carga').classList.add('pronto'); });

@@ -7,6 +7,7 @@ b = bytearray(open(ent, 'rb').read()); n = struct.unpack('<I', b[12:16])[0]; j =
 def ac(i):
     a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t = np.dtype({5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}[a['componentType']]); k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
     return np.frombuffer(b, t, a['count']*k, base + v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
+CD = '/tmp/claude-0/s/896661208227/scratchpad/bake/cor/'; COB = lambda at: np.load(CD + at + '-cob.npy')   # pixels de fato assados
 P = {}; feito = set()
 for nd in j['nodes']:
     if 'mesh' in nd and nd.get('extras', {}).get('luz'):
@@ -26,10 +27,10 @@ for at, L in P.items():
     ar = np.zeros(k0); mn = np.full((k0, 2), 9.); mx = np.full((k0, 2), -9.)
     for p, uv, ix, isl in D:
         T = uv[ix].astype('f8'); e1, e2 = T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]; np.add.at(ar, isl[ix[:, 0]], np.abs(e1[:, 0]*e2[:, 1]-e1[:, 1]*e2[:, 0])/2); np.minimum.at(mn, isl, uv); np.maximum.at(mx, isl, uv)
-    larg = ar*RES/np.maximum((mx-mn).max(1), 1e-9); conf = np.zeros(k0, bool); conf[np.unique(lab[bom])] = True; conf &= larg >= 3.2
+    larg = ar*RES/np.maximum((mx-mn).max(1), 1e-9); conf = np.zeros(k0, bool); conf[np.unique(lab[bom | (COB(at) & (lab > 0))])] = True; conf &= larg >= 1.1
     for f in sys.argv[4:]:   # mapas prontos: não copiar de face escondida (preta)
         if at+'-' in f: a_ = np.load(f).astype('f4').max(-1); bom &= a_ > .004*np.percentile(a_, 99)
-    conf[np.setdiff1d(np.arange(k0), lab[bom])] = False
+    conf[0] = False
     mud = tot = 0
     for p, uv, ix, isl in D:
         pos = ac(p['attributes']['POSITION']); nor = ac(p['attributes']['NORMAL']); it = isl[ix[:, 0]]; tc = np.nonzero(conf[it])[0]; tot += len(ix); fino = np.unique(it[~conf[it]])

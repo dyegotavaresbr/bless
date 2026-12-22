@@ -47,6 +47,9 @@ json.dump({'units': [{'id': i + 1, 'p': u['p'], 'ang': u['ang'], 'm': u['m'], 'z
 print('glb', flush=True)
 k = {}
 if not SO_GLB:
+    for g, L in LM.items():
+        alvo = [o for o in L if o.data.materials[0].name not in SEM]
+        if not BL.pronto(OUT + f'cor/{g}.npy', alvo, RES) and not (os.path.exists(OUT + f'cor/{g}.uv') and open(OUT + f'cor/{g}.uv').read() == BL.marca_uv(alvo)): BL.cor(alvo, RES, OUT + f'cor/{g}'); print('cor', g, flush=True)
     for h in HB:
         hora_bake(h)
         for g, L in LM.items():

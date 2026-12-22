@@ -85,3 +85,17 @@ def pronto(caminho, objs, res):
     c = open(caminho + '.uv').read().strip(); ok = c in ('ok', marca_uv(objs)); print('retomada', os.path.basename(caminho), ok, flush=True); return ok
 
 def marcar(caminho, objs): open(caminho + '.uv', 'w').write(marca_uv(objs))
+
+def cor(objs, res, prefixo):
+    """albedo (sem ruído) e cobertura do mesmo atlas: o denoise.py filtra a luz separada da textura. Grava prefixo.npy e prefixo-cob.npy"""
+    sc = bpy.context.scene; sc.cycles.samples = 4; sc.cycles.use_adaptive_sampling = False; sc.cycles.use_denoising = False
+    img = bpy.data.images.new('cor', res, res, alpha=True, float_buffer=True)
+    for o in objs:
+        for m in o.data.materials:
+            nt = m.node_tree; n = nt.nodes.get('__luz') or nt.nodes.new('ShaderNodeTexImage'); n.name = '__luz'; n.image = img; nt.nodes.active = n; n.select = True
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, uv_layer='luz', margin=0, use_clear=True)
+    a = np.empty(res*res*4, np.float32); img.pixels.foreach_get(a); bpy.data.images.remove(img); a = a.reshape(res, res, 4)[::-1]; h = res//2
+    os.makedirs(os.path.dirname(prefixo), exist_ok=True); salvar(a, prefixo + '.npy'); np.save(prefixo + '-cob.npy', a[..., 3].reshape(h, 2, h, 2).mean(axis=(1, 3)) > 0); marcar(prefixo, objs)
