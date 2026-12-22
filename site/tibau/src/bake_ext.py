@@ -7,7 +7,8 @@ RES = int(sys.argv[1]); AM = int(sys.argv[2]); HB = sys.argv[3].split(','); SO_G
 sys.argv = ['voo.py', 'nada']
 exec(compile(open(S + 'bl3d/voo.py').read(), 'voo.py', 'exec'))
 import bake_lib as BL
-OUT = S + 'bake/'; os.makedirs(OUT, exist_ok=True)
+SO_G = os.environ.get('GRUPOS', 'ca,cb,lote').split(',')   # quais atlas assar (os demais só iluminam a cena)
+OUT = S + os.environ.get('SAIDA', 'bake/'); os.makedirs(OUT, exist_ok=True)
 ob = bpy.data.objects
 G = {'ca': {}, 'cb': {}, 'lote': {}}
 for o in list(ob):
@@ -27,7 +28,9 @@ for g, grupos in G.items():
     print('grupo', g, len(novos), flush=True)
 # horários: o sol de 21/12 em Tibau, como os renders
 def hora_bake(h):
-    if h in ('08h', '17h', 'noite'): hora(h)
+    if h in ('08h', '17h', 'noite'):
+        hora(h)
+        if h == 'noite': BG.inputs['Strength'].default_value = 1; sun.energy = .06   # o tour clareia a noite no navegador; os renders é que usam o céu mais forte
     else:
         hora('17h'); e, a = sunpos(2026, 12, 21, int(h[:2])); set_sun(max(e, 6), a)
 # GLB: chalés e lote com UV1, mais coqueiros, água, entorno de satélite (o 'entorno' fino perto, 'entorno17' longe)
@@ -48,11 +51,13 @@ print('glb', flush=True)
 k = {}
 if not SO_GLB:
     for g, L in LM.items():
+        if g not in SO_G: continue
         alvo = [o for o in L if o.data.materials[0].name not in SEM]
         if not BL.pronto(OUT + f'cor/{g}.npy', alvo, RES) and not (os.path.exists(OUT + f'cor/{g}.uv') and open(OUT + f'cor/{g}.uv').read() == BL.marca_uv(alvo)): BL.cor(alvo, RES, OUT + f'cor/{g}'); print('cor', g, flush=True)
     for h in HB:
         hora_bake(h)
         for g, L in LM.items():
+            if g not in SO_G: continue
             alvo = [o for o in L if o.data.materials[0].name not in SEM]
             if BL.pronto(OUT + f'{g}-{h}.npy', alvo, RES): continue
             a = BL.bake(alvo, RES, AM)

@@ -94,6 +94,18 @@ def ocoord(nt, scale=1.0):
     tc = nt.nodes.new('ShaderNodeTexCoord')
     if scale == 1.0: return tc.outputs['Object']
     mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale,)*3; nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); return mp.outputs['Vector']
+def vcoord(nt):  # coordenada que acompanha a face: paredes usam (comprimento, altura) em vez de (x, y), que esticava o desenho
+    g = nt.nodes.new('ShaderNodeNewGeometry'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['True Normal'], sp.inputs[0])
+    ng = nt.nodes.new('ShaderNodeMath'); ng.operation = 'MULTIPLY'; ng.inputs[1].default_value = -1; nt.links.new(sp.outputs['Y'], ng.inputs[0])
+    tg = nt.nodes.new('ShaderNodeCombineXYZ'); nt.links.new(ng.outputs[0], tg.inputs['X']); nt.links.new(sp.outputs['X'], tg.inputs['Y'])
+    P = ocoord(nt); d = nt.nodes.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; nt.links.new(P, d.inputs[0]); nt.links.new(tg.outputs[0], d.inputs[1])
+    pz_ = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(P, pz_.inputs[0])
+    uv = nt.nodes.new('ShaderNodeCombineXYZ'); nt.links.new(d.outputs['Value'], uv.inputs['X']); nt.links.new(pz_.outputs['Z'], uv.inputs['Y'])
+    ab = nt.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; nt.links.new(sp.outputs['Z'], ab.inputs[0])
+    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .5; nt.links.new(ab.outputs[0], gt.inputs[0])
+    mx_ = nt.nodes.new('ShaderNodeMix'); mx_.data_type = 'VECTOR'; nt.links.new(gt.outputs[0], mx_.inputs['Factor'])
+    ia = [i for i in mx_.inputs if i.name == 'A' and i.type == 'VECTOR'][0]; ib = [i for i in mx_.inputs if i.name == 'B' and i.type == 'VECTOR'][0]
+    nt.links.new(uv.outputs[0], ia); nt.links.new(P, ib); return [o for o in mx_.outputs if o.type == 'VECTOR'][0]
 def brick(nt, vec, c1, c2, mortar, w, h, msz=.004, bias=0):
     b = nt.nodes.new('ShaderNodeTexBrick'); nt.links.new(vec, b.inputs['Vector'])
     b.inputs['Color1'].default_value = (*c1, 1); b.inputs['Color2'].default_value = (*c2, 1); b.inputs['Mortar'].default_value = (*mortar, 1)
@@ -131,7 +143,7 @@ WALLC = [mat('casa%d' % i, srgb(c), .85) for i, c in enumerate(['f2ede3', 'efe2c
 GLB = 'glb' in sys.argv[-1]
 # ---------- materiais realistas (lazer) ----------
 def mosaic(name, c1, c2, base_rough=.15):
-    m = mat(name, c1, base_rough); nt, b = NT(m); v = ocoord(nt)
+    m = mat(name, c1, base_rough); nt, b = NT(m); v = vcoord(nt)
     br = brick(nt, v, c1, c2, srgb('d8e2e6'), .025, .025, .0015, .2)
     nz = noise(nt, v, .6, 3); col = mixc(nt, .25, br.outputs['Color'], nz.outputs['Color'])
     if not GLB: nt.links.new(col, b.inputs['Base Color']); nt.links.new(bump(nt, br.outputs['Fac'], .15, .01), b.inputs['Normal'])
@@ -180,10 +192,10 @@ if not GLB:
 M['cush'] = mat('almofada', srgb('2f6fa6'), .8)
 M['brick'] = mat('tijolo', srgb('9c4a2e'), .85)
 if not GLB:
-    nt, b = NT(M['brick']); br = brick(nt, ocoord(nt), srgb('a3502f'), srgb('8a3f26'), srgb('cfc6b8'), .23, .075, .008, .1)
+    nt, b = NT(M['brick']); br = brick(nt, vcoord(nt), srgb('a3502f'), srgb('8a3f26'), srgb('cfc6b8'), .23, .075, .008, .1)
     nt.links.new(br.outputs['Color'], b.inputs['Base Color']); nt.links.new(bump(nt, br.outputs['Fac'], .4, .01), b.inputs['Normal'])
     # muro em bloco (juntas leves)
-    nt, b = NT(M['wall']); br = brick(nt, ocoord(nt), srgb('dbd5c8'), srgb('d5cec0'), srgb('c6beaf'), .4, .2, .006, 0)
+    nt, b = NT(M['wall']); br = brick(nt, vcoord(nt), srgb('dbd5c8'), srgb('d5cec0'), srgb('c6beaf'), .4, .2, .006, 0)
     nt.links.new(br.outputs['Color'], b.inputs['Base Color']); nt.links.new(bump(nt, br.outputs['Fac'], .2, .01), b.inputs['Normal'])
     # folhas de coqueiro com textura e transparência
     nt, b = NT(M['leaf']); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(S + 'frond.png')
@@ -579,11 +591,17 @@ def walls(p, z0, z1, m):
     for k in range(len(p)):
         a0, a1 = p[k-1], p[k]; f = [PS.bm.verts.new((a0[0], a0[1], z0)), PS.bm.verts.new((a1[0], a1[1], z0)), PS.bm.verts.new((a1[0], a1[1], z1)), PS.bm.verts.new((a0[0], a0[1], z1))]
         PS.bm.faces.new(f).material_index = PS.mi(m)
-def coping(p, z0, z1, w=.35):
-    for k in range(len(p)):
-        a0, a1 = p[k], p[(k+1) % len(p)]
-        dx, dy = a1[0]-a0[0], a1[1]-a0[1]; L = math.hypot(dx, dy) or 1; nx, ny = dy/L*w, -dx/L*w
-        LZ.prism([a0, a1, (a1[0]+nx, a1[1]+ny), (a0[0]+nx, a0[1]+ny)], z0, z1, M['tile'])
+def coping(p, z0, z1, w=.35):  # borda contínua com cantos em meia-esquadria (sem peças sobrepostas), recortada na face interna do muro
+    p = [v for k, v in enumerate(p) if math.dist(v, p[k-1]) > .01]; n_ = len(p); out = []
+    for k in range(n_):
+        a0, a1, a2 = p[k-1], p[k], p[(k+1) % n_]
+        l1, l2 = math.dist(a0, a1), math.dist(a1, a2)
+        n1 = ((a1[1]-a0[1])/l1, -(a1[0]-a0[0])/l1); n2 = ((a2[1]-a1[1])/l2, -(a2[0]-a1[0])/l2)
+        q = max(1 + n1[0]*n2[0] + n1[1]*n2[1], .5)
+        out.append((a1[0] + (n1[0]+n2[0])/q*w, a1[1] + (n1[1]+n2[1])/q*w))
+    for k in range(n_):
+        q = clipW([p[k], p[(k+1) % n_], out[(k+1) % n_], out[k]], .1)
+        if q: LZ.prism(q, z0, z1, M['tile'])
 def inlot(x, y):
     lx, ly = Lw(x, y); return 21.5 < lx < 80.3 and 58.8 < ly < 117.6
 def clipW(p, m=.12):  # recorta a lâmina d'água no limite interno do muro (coordenadas locais do DXF)
@@ -607,20 +625,19 @@ def deckring(p, w, z):
         a0, a1, a2 = p[k-1], p[k], p[(k+1) % n_]
         e1 = (a1[1]-a0[1], -(a1[0]-a0[0])); e2 = (a2[1]-a1[1], -(a2[0]-a1[0]))
         l1 = math.hypot(*e1) or 1; l2 = math.hypot(*e2) or 1; nx, ny = e1[0]/l1 + e2[0]/l2, e1[1]/l1 + e2[1]/l2; ln = math.hypot(nx, ny) or 1
-        ww = w
-        while ww > .3 and not inlot(a1[0] + nx/ln*ww, a1[1] + ny/ln*ww): ww -= .3
-        out.append((a1[0] + nx/ln*ww, a1[1] + ny/ln*ww))
+        out.append((a1[0] + nx/ln*w, a1[1] + ny/ln*w))
     for k in range(n_):
-        q = [p[k-1], p[k], out[k], out[k-1]]
-        LZ.prism(q, min(H(*c) for c in q) - .4, z, M['deck'])
+        q = clipW([p[k-1], p[k], out[k], out[k-1]], .1)   # recorte na face interna do muro
+        if not q: continue
+        LZ.prism(q, min(H(*c) for c in q) - .4, z - (k*5 % 17)*.0004, M['deck'])   # desnível < 7 mm: onde o anel se cruza não há faces coincidentes
 _bx = [v[0] for v in pool]; _by = [v[1] for v in pool]   # fundo: retângulo sob todo o casco (paredes delimitam a área visível)
 PS.prism([(min(_bx)-.5, min(_by)-.5), (max(_bx)+.5, min(_by)-.5), (max(_bx)+.5, max(_by)+.5), (min(_bx)-.5, max(_by)+.5)], pz-1.55, pz-1.45, M['mos1'])                  # fundo (pastilha azul escura)
 walls(pool, pz-1.5, pz-.02, M['mos2']); coping(pool, pz-.3, pz+.03); deckring(pool, 2.8, pz-.02)
 WS.face(clipW(pool), zw, M['wsurf'])
-for p in D['polys'].get('pool2', []):                        # patamar raso (anel claro)
+for ip, p in enumerate(D['polys'].get('pool2', [])):                        # patamar raso (anel claro)
     p = ccw(p); pc = clipW(p, .05)
     if pc: PS.prism(ccw(pc), pz-1.5, pz-.62, M['mos3'])
-    if not any(inpoly(*v_, pool) for v_ in p): walls(p, pz-.7, pz-.02, M['mos3']); coping(p, pz-.3, pz+.03)
+    if not any(inpoly(*v_, pool) for v_ in p): walls(p, pz-.7, pz-.02, M['mos3']); coping(p, pz-.3, pz+.026 - ip*.004)
     WS.face(clipW(p), zw - (0 if not any(inpoly(*v_, pool) for v_ in p) else .003), M['wsurf'])  # todo patamar raso coberto de água
 for p in D['polys'].get('beachpool', []):                    # prainha
     p = ccw(p); pc = clipW(p, .05)
@@ -634,14 +651,17 @@ PS.done('casco_piscina', False).visible_shadow = False
 # gourmet: laje, pilares, fundo fechado, bancada de granito, churrasqueira de tijolo, mesas
 gp = sorted(D['polys'].get('gourmet', []), key=lambda p: -abs(area(p)))
 ux, uy = math.cos(ROT), math.sin(ROT); vx, vy = -uy, ux
+_cols = []
 for gi, p in enumerate(gp):
     p = ccw(p); xs = [v[0] for v in p]; ys = [v[1] for v in p]
     zt = 3.4 + gi*.15
-    LZ.prism(p, pz-.05, pz+.08, M['gran'])                  # piso
+    LZ.prism(p, pz-.05 - gi*.004, pz+.08 - gi*.004, M['gran'])                  # piso
     LZ.prism(p, pz+zt, pz+zt+.3, M['white'])                 # laje
     LZ.prism(p, pz+zt+.3, pz+zt+.32, M['white2'])
     for v in p[::max(1, len(p)//8)]:
         cx, cy = v[0]*.92 + sum(xs)/len(xs)*.08, v[1]*.92 + sum(ys)/len(ys)*.08
+        if any(math.dist((cx, cy), c_) < .8 for c_ in _cols): continue   # pilar repetido: faces coincidentes saíam pretas
+        _cols.append((cx, cy))
         LZ.box(cx-.15, cx+.15, cy-.15, cy+.15, pz, pz+zt, M['white'])
 gc = cen(ccw(gp[0])); us = [(v[0]-gc[0])*ux + (v[1]-gc[1])*uy for v in gp[0]]; vs = [(v[0]-gc[0])*vx + (v[1]-gc[1])*vy for v in gp[0]]
 GT = lambda a, b, z: (gc[0] + ux*a + vx*b, gc[1] + uy*a + vy*b, pz + z)
