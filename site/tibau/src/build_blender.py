@@ -483,12 +483,21 @@ for a_ in range((I1-I0)*FN+1):
 for a_ in range((I1-I0)*FN):
     for b_ in range((J1-J0)*FN):
         q_ = [VF[a_, b_], VF[a_+1, b_], VF[a_+1, b_+1], VF[a_, b_+1]]
-        if not GLB and any(inpool(v_.co.x, v_.co.y) for v_ in q_): continue
         f = bm.faces.new(q_)
         for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
 for v_ in [v_ for v_ in bm.verts if not v_.link_faces]: bm.verts.remove(v_)
 for v_ in bm.verts:
     X_, Y_ = ALN(v_.co.x, v_.co.y); v_.co = (X_, Y_, v_.co.z - (2.45 if inlot_m(X_, Y_, .6) else 0))
+if not GLB:  # encosta o chão no muro (no GLB quem faz é encosta.py): a primeira fileira sob o lote sobe e vai para o eixo do muro
+    _ux = Vector((D['lot'][1][0]-D['lot'][0][0], D['lot'][1][1]-D['lot'][0][1])).normalized(); _uy = Vector((-_ux.y, _ux.x)); _MX = 29.9; _af = {v_: inlot_m(v_.co.x, v_.co.y, .6) for v_ in bm.verts}
+    _bd = [v_ for v_ in bm.verts if _af[v_] and any(not _af[q_] for f_ in v_.link_faces for q_ in f_.verts)]; _bs = set(_bd)
+    for f_ in {f_ for v_ in _bd for f_ in v_.link_faces if all(_af[q_] for q_ in f_.verts)}: bm.faces.remove(f_)
+    for v_ in _bd:
+        a_, b_ = v_.co.xy @ _ux, v_.co.xy @ _uy
+        if abs(a_) >= abs(b_): a_ = math.copysign(_MX, a_); b_ = math.copysign(_MX, b_) if abs(b_) > _MX-1.1 else b_
+        else: b_ = math.copysign(_MX, b_); a_ = math.copysign(_MX, a_) if abs(a_) > _MX-1.1 else a_
+        p_ = _ux*a_ + _uy*b_; v_.co = (p_.x, p_.y, v_.co.z + 2.45); dx_, dy_ = p_.x*math.cos(_AT) + p_.y*math.sin(_AT), -p_.x*math.sin(_AT) + p_.y*math.cos(_AT)
+        for l in v_.link_loops: l[uvl].uv = UVs(dx_ + _AS[0], dy_ + _AS[1])
 obj('entorno', bm, [M['sat']])
 # imagem z17 (4 km, inclui o mar e a praia) por baixo
 C17 = (2768.6 + 37.5/1.1901, 2771.1 + 21.6/1.1901); M17 = 1.1901; S17 = 5376
