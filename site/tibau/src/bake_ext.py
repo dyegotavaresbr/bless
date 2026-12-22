@@ -30,16 +30,6 @@ def hora_bake(h):
     if h in ('08h', '17h', 'noite'): hora(h)
     else:
         hora('17h'); e, a = sunpos(2026, 12, 21, int(h[:2])); set_sun(max(e, 6), a)
-k = {}
-if not SO_GLB:
-    for h in HB:
-        hora_bake(h)
-        for g, L in LM.items():
-            alvo = [o for o in L if o.data.materials[0].name not in SEM]
-            a = BL.bake(alvo, RES, AM)
-            BL.salvar(a, OUT + f'{g}-{h}.npy'); print('bake', g, h, flush=True)
-BL.limpar_bake_nodes()
-if os.environ.get('SEM_GLB'): print('fim', flush=True); sys.exit(0)
 # GLB: chalés e lote com UV1, mais coqueiros, água, entorno de satélite (o 'entorno' fino perto, 'entorno17' longe)
 bpy.ops.object.select_all(action='DESELECT')
 sel = [o for L in LM.values() for o in L] + [ob[n] for n in ('agua_piscina', 'entorno', 'entorno17') if n in ob]
@@ -54,4 +44,14 @@ json.dump({'units': [{'id': i + 1, 'p': u['p'], 'ang': u['ang'], 'm': u['m'], 'z
            'laz': {k: [list(gz(v[0])), list(gz(v[1])), v[2]] for k, v in LAZ.items()}, 'paradas': [[list(a), list(b), c] for a, b, c in PARADAS],
            'bar': [list(TB(0, 0, zw)), list(TB(1, 0, zw))], 'hz': {f'{x},{y}': round(H(x, y), 3) for x in range(-60, 61, 2) for y in range(-60, 61, 2)}},
           open(OUT + 'condominio.json', 'w'))
+print('glb', flush=True)
+k = {}
+if not SO_GLB:
+    for h in HB:
+        hora_bake(h)
+        for g, L in LM.items():
+            alvo = [o for o in L if o.data.materials[0].name not in SEM]
+            if BL.pronto(OUT + f'{g}-{h}.npy', alvo, RES): continue
+            a = BL.bake(alvo, RES, AM)
+            BL.salvar(a, OUT + f'{g}-{h}.npy'); BL.marcar(OUT + f'{g}-{h}.npy', alvo); print('bake', g, h, flush=True)
 print('fim', flush=True)

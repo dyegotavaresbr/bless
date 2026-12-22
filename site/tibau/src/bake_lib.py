@@ -69,3 +69,19 @@ def salvar(a, caminho_npy):
 def limpar_bake_nodes():
     for m in bpy.data.materials:
         if m.node_tree and '__luz' in m.node_tree.nodes: m.node_tree.nodes.remove(m.node_tree.nodes['__luz'])
+
+def marca_uv(objs):
+    """impressão digital do desdobramento 'luz' (retomada segura depois de uma queda)"""
+    import hashlib
+    h = hashlib.md5()
+    for o in objs:
+        me = o.data; u = np.empty(len(me.loops)*2, 'f4'); me.uv_layers['luz'].data.foreach_get('uv', u); h.update(np.round(u, 3).astype('f4').tobytes())
+    return h.hexdigest()
+
+def pronto(caminho, objs, res):
+    """retomada: True se o mapa salvo tem o tamanho pedido e foi assado com este mesmo desdobramento UV"""
+    if not os.path.exists(caminho) or not os.path.exists(caminho + '.uv'): return False
+    if np.load(caminho, mmap_mode='r').shape[0] != res//2: return False
+    c = open(caminho + '.uv').read().strip(); ok = c in ('ok', marca_uv(objs)); print('retomada', os.path.basename(caminho), ok, flush=True); return ok
+
+def marcar(caminho, objs): open(caminho + '.uv', 'w').write(marca_uv(objs))

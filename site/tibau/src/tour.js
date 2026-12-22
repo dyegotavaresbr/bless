@@ -32,12 +32,12 @@ const area = (rs) => rs.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b), 0);
 const m2 = (v) => `${v.toFixed(2).replace('.', ',')} m²`;
 // cômodos da planta (x, z em metros; f = pavimento), com o ponto de entrada e para onde olhar
 const ENTRADA = {
-  garagem: [[2.2, 1.0], [2.2, 4.6]], servico: [[4.4, 1.15], [4.4, 0.2]], lavabo: [[4.0, 2.2], [5.2, 2.2]],
+  garagem: [[0.45, 0.75], [3.4, 3.3]], servico: [[4.4, 1.15], [4.4, 0.2]], lavabo: [[4.0, 2.2], [5.2, 2.2]],
   cozinha: [[8.2, 1.2], [5.2, 4.6]], jantar: [[8.3, 0.6], [6.4, 2.6]], estar: [[11.0, 3.0], [9.2, 0.2]],
-  escada: [[9.0, 4.4], [12.3, 4.4]], varanda: [[12.9, 2.9], [12.9, -3]],
-  quarto2: [[3.2, 4.8], [0.6, 2.2]], varq2: [[2.4, 1.2], [2.4, -3]], quarto3: [[5.0, 3.7], [5.0, 0.3]],
-  bsoc: [[7.2, 3.7], [7.6, 2.0]], bsui: [[8.3, 1.3], [6.8, 0.6]], suite: [[9.15, 2.75], [11.6, 0.35]],
-  varsui: [[12.9, 2.6], [16, 1.6]], circ: [[4.0, 4.6], [9.2, 4.6]],
+  escada: [[9.1, 3.8], [12.3, 3.8]], varanda: [[12.9, 2.9], [12.9, -3]],
+  quarto2: [[3.15, 4.6], [0.6, 2.4]], varq2: [[2.4, 1.2], [2.4, -3]], quarto3: [[5.0, 3.7], [5.0, 0.3]],
+  bsoc: [[7.2, 3.7], [7.6, 2.0]], bsui: [[8.3, 1.3], [6.8, 0.6]], suite: [[9.1, 2.8], [11.6, 0.35]],
+  varsui: [[12.9, 2.6], [16, 1.6]], circ: [[8.9, 4.7], [4.2, 4.65]],
 };
 const COMODOS = PLANO.ROOMS.map((r) => {
   const [p, o] = ENTRADA[r.k] || [[(r.rs[0][0] + r.rs[0][2]) / 2, (r.rs[0][1] + r.rs[0][3]) / 2], [r.rs[0][0], r.rs[0][1]]];
@@ -45,7 +45,7 @@ const COMODOS = PLANO.ROOMS.map((r) => {
   return { id: r.k, f: r.f, nome: r.n, curto: r.n.replace('Banheiro da suíte', 'Banho suíte').replace('Banheiro social', 'Banho social').replace('Varanda do quarto 2', 'Varanda Q2').replace('Varanda da suíte', 'Varanda suíte').replace('Área de serviço', 'Serviço').replace('Escada e adega', 'Escada').replace('Sala de estar', 'Estar'),
     area: m2(area(r.rs)), rs: r.rs, c: [(big[0] + big[2]) / 2, (big[1] + big[3]) / 2], ponto: p, olhar: o };
 });
-const CHIPS = ['estar', 'jantar', 'cozinha', 'varanda', 'suite', 'quarto2', 'quarto3', 'varsui', 'garagem'];
+const CHIPS = ['estar', 'jantar', 'cozinha', 'varanda', 'escada', 'suite', 'quarto2', 'quarto3', 'varsui', 'garagem'];
 // vistas do condomínio: as paradas do voo da home (mesmas câmeras do Blender)
 const P_ = COND.paradas;
 const VISTAS = {
@@ -58,7 +58,7 @@ const AREAS = {
   piscina: { nome: 'Piscina com ilha e prainha', ini: L.piscina[0], olhar: L.piscina[1] },
   bar: { nome: 'Bar molhado', ini: L.bar[0], olhar: L.bar[1] },
   jardim: { nome: 'Jardim dos coqueiros', ini: L.chales[0], olhar: L.chales[1] },
-  portaria: { nome: 'Portaria', ini: L.portaria[0], olhar: L.portaria[1] },
+  portaria: { nome: 'Portaria', ini: [-29.5, 34.2], olhar: [-22.6, 24.5] },
 };
 
 // ---------------------------------------------------------------- sol (NOAA, como o sunpos.py dos renders)
@@ -121,6 +121,7 @@ vec3 CustomToneMapping( vec3 color ) {
 renderer.toneMapping = THREE.CustomToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // sombra só quando o sol, o modo ou o chalé mudam
 renderer.localClippingEnabled = true;
 const cena = new THREE.Scene();
 cena.fog = new THREE.Fog(0xcfe0ec, 900, 5200);
@@ -151,8 +152,8 @@ window.__tour = E;
 // ---------------------------------------------------------------- carregamento
 const loader = new GLTFLoader();
 const barra = $('.ct-barra i'), pct = $('.ct-pct span');
-const prog = { c: 0, i: 0, l: 0 };
-function progresso() { const p = prog.c * 0.6 + prog.i * 0.2 + prog.l * 0.2; barra.style.transform = `scaleX(${p})`; pct.textContent = Math.round(p * 100); }
+const prog = { c: 0, i: 0, l: 0, b: 0 };
+function progresso() { const p = prog.c * 0.45 + prog.i * 0.15 + prog.l * 0.15 + prog.b * 0.25; barra.style.transform = `scaleX(${p})`; pct.textContent = Math.round(p * 100); }
 let COND3, CHALE;
 const chaleMeshes = {};          // 'chale_08' -> [malhas] (para esconder o chalé aberto)
 const coqueiros = [];
@@ -172,7 +173,7 @@ function horaLuz() {
 }
 async function carregarLuz() {
   LUZ.k = await fetch(`/modelos/luz.json?v=${V}`).then((r) => r.json());
-  const ini = Object.keys(LUZ.k).filter((c) => /-(17h|noite)$/.test(c) || /^int-/.test(c));
+  const ini = Object.keys(LUZ.k).filter((c) => /-17h$/.test(c) || /^int\d-dia/.test(c));
   let n = 0;
   await Promise.all(ini.map((c) => texLuz(c).then(() => { prog.l = ++n / ini.length; progresso(); })));
 }
@@ -186,9 +187,13 @@ function aplicarLuz() {
     if (m.lightMap !== t) { m.lightMap = t; m.needsUpdate = true; }
     m.lightMapIntensity = Math.PI * LUZ.k[c];
   }
-  const ci = E.noite ? 'int-noite' : 'int-dia', ti = LUZ.t[ci];
+  // chalé por dentro: um atlas por pavimento (int0 térreo, int1 superior e forros), dia e noite
+  const per = E.noite ? 'noite' : 'dia', faltaI = [`int0-${per}`, `int1-${per}`].filter((c) => LUZ.k[c] && !LUZ.t[c]);
+  if (faltaI.length) Promise.all(faltaI.map(texLuz)).then(() => { aplicarLuz(); E.sujo = true; });
   for (const m of intMats) {
     if (m.userData.acende) { m.color.copy(m.userData.cor).multiplyScalar(E.noite ? 2.4 : 1.2); continue; }
+    if (m.userData.tela) { m.color.setScalar(E.noite ? 0.34 : 0.62); continue; }
+    const ci = `${m.userData.lmg}-${per}`, ti = LUZ.t[ci];
     if (!m.userData.lm || !ti) continue;
     if (m.lightMap !== ti) { m.lightMap = ti; m.needsUpdate = true; }
     m.lightMapIntensity = Math.PI * LUZ.k[ci];
@@ -196,14 +201,18 @@ function aplicarLuz() {
   for (const m of janelaMats) { if (E.noite) { m.lightMap = null; m.color.setRGB(1.6, 0.95, 0.5); } else { m.color.setRGB(1, 1, 1); } m.needsUpdate = true; }
 }
 async function carregar() {
-  const [c, i] = await Promise.all([
+  const [c, i, bairro, extras, arvores] = await Promise.all([
     loader.loadAsync(`/modelos/condominio.glb?v=${V}`, (e) => { if (e.lengthComputable) { prog.c = e.loaded / e.total; progresso(); } }),
     loader.loadAsync(`/modelos/chale.glb?v=${V}`, (e) => { if (e.lengthComputable) { prog.i = e.loaded / e.total; progresso(); } }),
+    loader.loadAsync(`/modelos/bairro.glb?v=${V}`, (e) => { if (e.lengthComputable) { prog.b = e.loaded / e.total; progresso(); } }),
+    loader.loadAsync(`/modelos/extras.glb?v=${V}`),
+    fetch(`/modelos/arvores.json?v=${V}`).then((q) => q.json()),
     carregarLuz(),
   ]);
   COND3 = c.scene; CHALE = i.scene;
   prepararCondominio(COND3); cena.add(COND3);
   prepararChale(CHALE); cena.add(CHALE); CHALE.visible = false;
+  prepararBairro(bairro.scene); prepararExtras(extras.scene, arvores);
   montarDom();
   ajustaTamanho();
   definirSol();
@@ -221,7 +230,6 @@ function prepararCondominio(r) {
     const ud = o.userData, m0 = o.material, n = m0.name || '';
     const g = ud.grupo || (o.parent && o.parent.userData.grupo);
     if (g && /^chale_/.test(g)) (chaleMeshes[g] = chaleMeshes[g] || []).push(o);
-    if (/^coqueiros/.test(o.name) || /^coqueiros/.test(o.parent && o.parent.name || '')) coqueiros.push(o);
     const lmg = ud.luz || (o.parent && o.parent.userData.luz);
     let m;
     if (lmg && o.geometry.attributes.uv1 && !SEM_LUZ.test(n)) {
@@ -231,21 +239,123 @@ function prepararCondominio(r) {
       if (n === 'interior') janelaMats.push(m);
       o.castShadow = true; o.receiveShadow = false;
     } else if (/^satelite/.test(n)) {
-      m = new THREE.MeshBasicMaterial({ name: n, map: m0.map, color: 0xffffff }); if (m.map) m.map.anisotropy = 8;
-      satMats.push(m); o.castShadow = false; o.receiveShadow = false;
+      m = new THREE.MeshLambertMaterial({ name: n, map: m0.map, color: 0xffffff }); if (m.map) m.map.anisotropy = 16;
+      soloShader(m, n === 'satelite'); satMats.push(m); o.castShadow = false; o.receiveShadow = true;
     } else if (/^agua/.test(n)) {
       m = new THREE.MeshStandardMaterial({ name: n, color: 0x2aa7c9, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.88, envMapIntensity: 0.8 });
+      aguaShader(m);
       o.receiveShadow = true;
     } else if (/^vidro/.test(n)) {
       m = new THREE.MeshStandardMaterial({ name: n, color: 0x1d2a33, roughness: 0.05, metalness: 0.4, envMapIntensity: 1.6 });
-    } else if (/folha|tronco|coco/.test(n)) {
-      m = new THREE.MeshStandardMaterial({ name: n, color: m0.color, map: m0.map, roughness: 0.8, side: THREE.DoubleSide, alphaTest: m0.alphaTest || 0 });
-      folhaMats.push(m); o.castShadow = true; o.receiveShadow = true;
     } else {
       m = m0; o.castShadow = true; o.receiveShadow = true;
     }
     o.material = m;
   });
+}
+// ruído barato em coordenadas do mundo (grão do solo, ondas)
+const RUIDO = `
+float h21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
+float vn( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h21( i ), h21( i + vec2( 1, 0 ) ), f.x ), mix( h21( i + vec2( 0, 1 ) ), h21( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+float fbm( vec2 p ) { return .5 * vn( p ) + .27 * vn( p * 2.1 + 7. ) + .15 * vn( p * 4.3 + 3. ) + .08 * vn( p * 8.9 ); }`;
+const TEMPO = { value: 0 };
+function comMundo(sh) {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;').replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMundo;\n${RUIDO}`);
+}
+// chão de satélite: tom do Blender (menos saturado, mais escuro) e grão fino que aparece de perto
+function soloShader(m, perto) {
+  m.onBeforeCompile = (sh) => {
+    comMundo(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      float lm_ = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
+      diffuseColor.rgb = mix( vec3( lm_ ), diffuseColor.rgb, .86 ) * .70;
+      ${perto ? `float dc_ = length( vMundo - cameraPosition ), pf_ = 1. - smoothstep( 60., 420., dc_ );
+      float g1_ = fbm( vMundo.xz * .7 ), g2_ = fbm( vMundo.xz * 5.5 ) , g3_ = fbm( vMundo.xz * 26. );
+      diffuseColor.rgb *= mix( 1., .62 + .76 * g1_, .75 ) * mix( 1., .55 + .92 * g2_, pf_ * .8 ) * mix( 1., .55 + .9 * g3_, .8 * ( 1. - smoothstep( 8., 70., dc_ ) ) );` : ''}`);
+  };
+}
+function aguaShader(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.tempo = TEMPO; comMundo(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float tempo;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec2 q_ = vMundo.xz; float e_ = .06, t_ = tempo * .55;
+      #define OND(p) ( vn( (p) * 1.6 + vec2( t_, t_ * .7 ) ) + .6 * vn( (p) * 3.7 - vec2( t_ * 1.3, t_ * .4 ) ) )
+      float o0_ = OND( q_ ); vec3 nw_ = normalize( vec3( ( o0_ - OND( q_ + vec2( e_, 0. ) ) ) * 1.1, 1., ( o0_ - OND( q_ + vec2( 0., e_ ) ) ) * 1.1 ) );
+      normal = normalize( ( viewMatrix * vec4( nw_, 0. ) ).xyz );`);
+  };
+}
+// casas do bairro (pegadas reais extrudadas sobre o relevo), copas, coqueiros e carros
+function prepararBairro(g) {
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const m0 = o.material, telha = /telha/.test(m0.name);
+    if (m0.map) { m0.map.wrapS = m0.map.wrapT = THREE.RepeatWrapping; m0.map.anisotropy = 8; m0.map.needsUpdate = true; }
+    o.material = new THREE.MeshLambertMaterial({ name: m0.name, map: telha ? m0.map : null, vertexColors: true, side: THREE.DoubleSide });
+    o.castShadow = true; o.receiveShadow = true;
+  });
+  cena.add(g);
+}
+const INST = { carros: [], coqueiros: [], copas: [] };
+const COR_CARRO = { branco: [0.62, 0.62, 0.61], prata: [0.40, 0.42, 0.44], preto: [0.012, 0.012, 0.014], grafite: [0.075, 0.08, 0.088], vermelho: [0.33, 0.018, 0.016], azul: [0.022, 0.07, 0.19] };
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0);
+function instancias(geo, mat, itens, matriz) {
+  const im = new THREE.InstancedMesh(geo, mat, itens.length);
+  itens.forEach((q, i) => im.setMatrixAt(i, matriz(q, i)));
+  im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); cena.add(im); return im;
+}
+function prepararExtras(g, arvores) {
+  g.updateMatrixWorld(true);
+  const G = {};
+  // as malhas quantizadas trazem a escala no nó: aplica na geometria
+  g.traverse((o) => { if (!o.isMesh) return; const nome = [o.name, o.parent && o.parent.name].find((n) => /^(carro|coqueiro|copa)_/.test(n || '')); const ge = o.geometry.clone();
+    for (const k of ['position', 'normal']) { const a = ge.attributes[k], f = new Float32Array(a.count * 3), v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (k === 'position') v.applyMatrix4(o.matrixWorld); v.toArray(f, i * 3); } ge.setAttribute(k, new THREE.BufferAttribute(f, 3)); }
+    ge.computeBoundingSphere(); (G[nome.replace(/_\d+$/, (x) => (/^(coqueiro|copa)/.test(nome) ? x : ''))] = G[nome] || []).push({ ge, mat: o.material }); });
+  // coqueiros: folíolos de verdade, balançam com a brisa
+  const vento = (m, forca) => { m.onBeforeCompile = (sh) => { sh.uniforms.tempo = TEMPO;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float tempo;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 base_ = vec3( instanceMatrix[3][0], 0., instanceMatrix[3][2] ); float fase_ = dot( base_, vec3( .37, 0., .53 ) );
+      float alt_ = smoothstep( 1., 8., position.y ), ponta_ = clamp( length( position.xz ) - .5, 0., 4.5 ) * smoothstep( 3., 5.5, position.y );
+      float raj_ = .6 + .4 * sin( tempo * .37 + fase_ );
+      transformed.x += ${forca} * ( alt_ * .10 * sin( tempo * .9 + fase_ ) + ponta_ * .045 * raj_ * sin( tempo * 1.9 + fase_ + position.x * .9 + position.y * .6 ) );
+      transformed.y += ${forca} * ponta_ * .055 * raj_ * sin( tempo * 1.6 + fase_ * 1.7 + position.z * 1.1 );
+      transformed.z += ${forca} * ( alt_ * .07 * cos( tempo * .8 + fase_ ) + ponta_ * .04 * raj_ * cos( tempo * 2.2 + position.z * .8 ) );`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uTransl;').replace('#include <common>', '#include <common>\nuniform float uTransl;'); sh.uniforms.uTransl = TRANSL; }; return m; };
+  const mFolha = vento(new THREE.MeshStandardMaterial({ name: 'coqueiro', vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.55 }), '1.');
+  folhaMats.push(mFolha);
+  for (let k = 0; k < 3; k++) {
+    const L = COND.coq.filter((c) => c.k === k); if (!L.length) continue;
+    const im = instancias(G[`coqueiro_${k}`][0].ge, mFolha, L, (c) => _m.compose(B(...c.p), _q.setFromAxisAngle(CIMA, c.r), _s.setScalar(c.s)));
+    im.frustumCulled = false; coqueiros.push(im); INST.coqueiros.push(im);
+  }
+  // árvores e moitas do bairro: malha cheia perto do lote, simplificada longe (e menos no celular)
+  const mCopa = new THREE.MeshLambertMaterial({ name: 'copa', vertexColors: true, side: THREE.DoubleSide });
+  const dP = TOQUE ? 150 : 300, dM = TOQUE ? 620 : 1e9, grupos = {};
+  for (const a of arvores) { const d = Math.hypot(a[0], a[1]); if (d > dM) continue; const k = a[5] === 3 ? 'copa_3' : d < dP ? `copa_${a[5]}` : 'copa_longe'; const st = k === 'copa_longe' ? (a[0] > 0 ? 'E' : 'O') + (a[1] > 0 ? 'N' : 'S') : ''; (grupos[k + st] = grupos[k + st] || { k, L: [] }).L.push(a); }
+  const cor = new THREE.Color();
+  for (const { k, L } of Object.values(grupos)) {
+    const im = instancias(G[k][0].ge, mCopa, L, (a, i) => _m.compose(B(a[0], a[1], a[2]), _q.setFromAxisAngle(CIMA, i * 2.4), _s.set(a[3], a[4], a[3])));
+    L.forEach((a, i) => im.setColorAt(i, cor.setRGB((a[6][0] / 255) ** 2.2, (a[6][1] / 255) ** 2.2, (a[6][2] / 255) ** 2.2)));
+    INST.copas.push(im);
+  }
+  // carros: pintura com verniz; a máscara (alfa da textura) diz onde vai a cor da lataria
+  const tx = new THREE.TextureLoader();
+  for (const t of ['hatch', 'suv']) {
+    const L = COND.carros.filter((c) => c.t === t); if (!L.length) continue;
+    const abre = (n, srgb) => tx.load(`/modelos/carro_${n}.webp?v=${V}`, (q) => { q.flipY = false; q.anisotropy = 8; if (srgb) q.colorSpace = THREE.SRGBColorSpace; q.needsUpdate = true; E.sujo = true; });
+    const casca = new THREE.MeshPhysicalMaterial({ name: 'carro', map: abre(t, true), roughnessMap: abre(`${t}_rm`), roughness: 1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.7 });
+    casca.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 tx_ = texture2D( map, vMapUv ); diffuseColor.rgb *= tx_.rgb;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix( vec3( 1. ), vColor, tx_.a );'); };
+    const matriz = (c) => _m.compose(B(...c.p), _q.setFromAxisAngle(CIMA, c.ang), _s.setScalar(c.on ? 1 : 1e-4));
+    const c0 = instancias(G[`carro_${t}`][0].ge, casca, L, matriz);
+    L.forEach((c, i) => c0.setColorAt(i, cor.setRGB(...COR_CARRO[c.c])));
+    INST.carros.push({ im: c0, L });
+    for (const q of G[`carro_${t}_partes`]) { q.mat.envMapIntensity = 0.8; INST.carros.push({ im: instancias(q.ge, q.mat, L, matriz), L }); }
+  }
+}
+const TRANSL = { value: 0.1 };
+function carrosDo(i) { // o chalé aberto sempre mostra o carro dele na garagem
+  for (const { im, L } of INST.carros) { L.forEach((c, k) => im.setMatrixAt(k, _m.compose(B(...c.p), _q.setFromAxisAngle(CIMA, c.ang), _s.setScalar(c.on || c.id === i ? 1 : 1e-4)))); im.instanceMatrix.needsUpdate = true; }
 }
 const BRILHO = { espelho: 0.0, cromado: 0.08, dourado: 0.25, inox: 0.25, metal_preto: 0.35 };
 function prepararChale(g) {
@@ -257,7 +367,8 @@ function prepararChale(g) {
     if (n === 'vidro') m = new THREE.MeshStandardMaterial({ name: n, color: 0xd6eef7, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0, depthWrite: false, envMapIntensity: 1 });
     else if (n === 'led' || n === 'led_quente' || n === 'cupula') { m = new THREE.MeshBasicMaterial({ name: n }); m.userData.cor = new THREE.Color(n === 'led' ? 0xfff6ea : n === 'cupula' ? 0xffe0b0 : 0xffd29a); m.userData.acende = true; }
     else if (n in BRILHO) m = new THREE.MeshStandardMaterial({ name: n, color: m0.color, roughness: BRILHO[n], metalness: 1, envMapIntensity: n === 'espelho' ? 1.6 : 1.1 });
-    else { m = new THREE.MeshBasicMaterial({ name: n, color: 0xffffff }); m.userData.lm = true; }
+    else if (/^tela_/.test(n)) { m = new THREE.MeshBasicMaterial({ name: n, map: m0.map }); if (m.map) m.map.anisotropy = 8; m.userData.tela = true; }
+    else { m = new THREE.MeshBasicMaterial({ name: n, color: 0xffffff }); m.userData.lm = true; m.userData.lmg = o.userData.luz || (o.parent && o.parent.userData.luz) || 'int0'; }
     o.material = m; intMats.push(m);
     const t = (o.name || '').split('|')[0];
     o.userData.tag = t;
@@ -266,6 +377,7 @@ function prepararChale(g) {
 
 // ---------------------------------------------------------------- o chalé aberto: planta -> lugar do chalé no condomínio
 const matUn = new THREE.Matrix4();
+const matSombra = new THREE.MeshBasicMaterial({ name: 'sombra', colorWrite: false, depthWrite: false });
 function encaixe(i) {
   const u = UN[i - 1], a = u.ang, mm = u.m;
   const n = [Math.cos(a), Math.sin(a)], w = [-Math.sin(a) * mm, Math.cos(a) * mm];
@@ -275,19 +387,29 @@ function encaixe(i) {
   return new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o[0], u.z, -o[1]);
 }
 function abrirChale(i) {
-  for (const [g, L] of Object.entries(chaleMeshes)) { const on = g !== `chale_${nome2(i)}`; for (const o of L) o.visible = on; }
+  const dentro = E.modo === 'dentro';
+  for (const [g, L] of Object.entries(chaleMeshes)) { const on = g !== `chale_${nome2(i)}`; for (const o of L) { o.userData.mat ||= o.material; o.visible = on || dentro; o.material = on ? o.userData.mat : matSombra; } }
   matUn.copy(encaixe(i));
   CHALE.matrixAutoUpdate = false; CHALE.matrix.copy(matUn); CHALE.matrixWorldNeedsUpdate = true; CHALE.updateMatrixWorld(true);
 }
 function fecharChale() {
-  for (const L of Object.values(chaleMeshes)) for (const o of L) o.visible = true;
+  for (const L of Object.values(chaleMeshes)) for (const o of L) { o.visible = true; if (o.userData.mat) o.material = o.userData.mat; }
   CHALE.visible = false;
 }
 const pisoY = () => new THREE.Vector3().setFromMatrixPosition(matUn).y;
+// a casca do vizinho (e o chão do lote) não invadem o miolo do chalé aberto: recorta a caixa interna dele
+const planosMiolo = Array.from({ length: 6 }, () => new THREE.Plane());
+function atualizarMiolo() {
+  const cs = [[[-0.35, 0, 0], [-1, 0, 0]], [[14.5, 0, 0], [1, 0, 0]], [[0, -0.12, 0], [0, -1, 0]], [[0, 6.2, 0], [0, 1, 0]], [[0, 0, -0.10], [0, 0, -1]], [[0, 0, 5.30], [0, 0, 1]]];
+  cs.forEach(([p, n], i) => planosMiolo[i].setFromNormalAndCoplanarPoint(new THREE.Vector3(...n).transformDirection(matUn), new THREE.Vector3(...p).applyMatrix4(matUn)));
+}
 const planoCorte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
 function aplicarCorte() {
   const m = E.modo, corte = m === 'chale' || m === 'planta', dentro = m === 'dentro';
   if (corte || dentro) { abrirChale(E.chale); CHALE.visible = true; } else fecharChale();
+  if (corte || dentro) atualizarMiolo();
+  const aberto = corte || dentro; carrosDo(aberto ? E.chale : -1);
+  for (const x of assMats) if (!!x.clippingPlanes?.length !== aberto) { x.clippingPlanes = aberto ? planosMiolo : []; x.clipIntersection = aberto; x.needsUpdate = true; }
   for (const o of coqueiros) o.visible = !corte;   // no corte, os coqueiros não tapam a vista de cima
   planoCorte.constant = pisoY() + E.piso * FH + CORTE;
   for (const x of intMats) { x.clippingPlanes = corte ? [planoCorte] : []; if (!x.transparent) x.side = corte ? THREE.DoubleSide : THREE.FrontSide; x.needsUpdate = true; }
@@ -299,10 +421,10 @@ function ajustarSombra() {
   const c = sol3d.shadow.camera;
   let centro, r;
   if (E.modo === 'dentro' || E.modo === 'chale' || E.modo === 'planta') { centro = new THREE.Vector3().setFromMatrixPosition(matUn); r = 22; }
-  else if (E.modo === 'lazer') { centro = B(pc[0], pc[1], 0); r = 30; }
-  else { centro = new THREE.Vector3(0, 0, 0); r = 70; }
+  else if (E.modo === 'lazer') { centro = B(pc[0], pc[1], 0); r = 75; }
+  else { centro = new THREE.Vector3(0, 0, 0); r = TOQUE ? 160 : 230; }
   c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = 900; c.updateProjectionMatrix();
-  E.sombra = { centro, r };
+  E.sombra = { centro, r }; sol3d.shadow.normalBias = r > 100 ? 0.12 : 0.05;
   posicionarSol();
 }
 
@@ -311,7 +433,13 @@ function hoje() {
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return f.split('-').map(Number);
 }
-const EXPO = { '08h': -0.3, '12h': -0.45, '17h': -0.05, noite: 1.1 };
+const EXPO = { '08h': -0.95, '12h': -1.15, '17h': -0.6, noite: 1.0 };
+// irradiância direta normal do sol nos renders (céu + sol do Blender), por altura do sol
+const SOL_BL = [[-1, 0.2, 0.1, 0.05], [4, 5.5, 3.4, 1.8], [8, 9.7, 6.1, 3.2], [15, 13.7, 10.5, 6.7], [30, 16.2, 13.6, 11], [48, 17.2, 15.2, 12.6], [80, 17.8, 16, 13.8]];
+function curvaSol(el) {
+  const e = Math.max(-1, Math.min(80, el)); let k = 1; while (k < SOL_BL.length - 1 && SOL_BL[k][0] < e) k++;
+  const A = SOL_BL[k - 1], C = SOL_BL[k], t = (e - A[0]) / (C[0] - A[0]); return [1, 2, 3].map((i) => A[i] + (C[i] - A[i]) * t);
+}
 function definirSol() {
   const [a, m, d] = E.data;
   const s = sol(a, m, d, E.min);
@@ -323,21 +451,23 @@ function definirSol() {
   u.sunPosition.value.copy(sp); ue.sunPosition.value.copy(sp);
   for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) ue[k].value = u[k].value;
   const dia = THREE.MathUtils.smoothstep(el, -4, 8);
-  const dourado = 1 - THREE.MathUtils.smoothstep(el, 4, 22);
-  sol3d.intensity = el > -1 ? THREE.MathUtils.lerp(0.4, 3.2, THREE.MathUtils.smoothstep(el, -1, 25)) : 0.1;
-  sol3d.color.setHSL(0.09, 0.25 + 0.6 * dourado, 0.62 + 0.3 * (1 - dourado));
-  hemi.intensity = E.noite ? 0.15 : 0.25 + 0.6 * dia;
-  hemi.color.set(E.noite ? 0x4a5a8a : 0xdfeaf5); hemi.groundColor.set(E.noite ? 0x2a2420 : 0x9a8466);
-  E.dirSol = direcaoSol(Math.max(el, 4), s.az);
-  if (E.noite) { E.dirSol = direcaoSol(55, 40); sol3d.intensity = 0.06; sol3d.color.set(0x9fb4ff); }
+  // luz em tempo real (bairro, coqueiros, carros) na mesma escala da luz assada no Cycles
+  const hl0 = horaLuz(), hAss = { '08h': 480, '12h': 720, '17h': 990 }[hl0];
+  const sl = hAss && Math.abs(hAss - E.min) <= 50 ? sol(a, m, d, hAss) : s, es = Math.max(sl.el, 4);   // perto do horário assado, as sombras batem com as dele
+  const [cr, cg, cb] = curvaSol(sl.el), mx = Math.max(cr, cg, cb), ceuK = 0.35 + 0.65 * THREE.MathUtils.smoothstep(el, -4, 30);
+  sol3d.intensity = mx; sol3d.color.setRGB(cr / mx, cg / mx, cb / mx);
+  const chaoE = (cg * Math.sin(es * Math.PI / 180) + 1.2);
+  hemi.intensity = 1; hemi.color.setRGB(1.0 * ceuK, 1.4 * ceuK, 2.0 * ceuK); hemi.groundColor.setRGB(0.30 * chaoE * ceuK, 0.24 * chaoE * ceuK, 0.18 * chaoE * ceuK);
+  E.dirSol = direcaoSol(es, sl.az);
+  if (E.noite) { hemi.color.setRGB(0.02, 0.03, 0.07); hemi.groundColor.setRGB(0.012, 0.012, 0.015); E.dirSol = direcaoSol(55, 40); sol3d.intensity = 0.06; sol3d.color.set(0x9fb4ff); }
   aplicarLuz();
   const hl = horaLuz();
   renderer.toneMappingExposure = Math.pow(2, EXPO[hl] ?? -0.2) * (E.modo === 'dentro' ? 1.35 : 1);
   ceu.visible = !E.noite;
   cena.background = E.noite ? new THREE.Color(0x070d1c) : null;
   cena.fog.color.set(E.noite ? 0x0d1424 : el < 12 ? 0xe9c3a2 : 0xd6e6f0);
-  for (const x of satMats) x.color.setScalar(E.noite ? 0.035 : 0.25 + 0.75 * dia);
-  for (const x of folhaMats) x.envMapIntensity = E.noite ? 0.1 : 1;
+  TRANSL.value = E.noite ? 0.002 : 0.3 * Math.min(1, sol3d.intensity / 14);
+  for (const x of folhaMats) x.envMapIntensity = E.noite ? 0.02 : 0.25;
   if (envRT) { envRT.dispose(); envRT = null; }
   if (E.noite) { const sc = new THREE.Scene(); sc.background = new THREE.Color(0x141c30); envRT = pmrem.fromScene(sc, 0.04); }
   else envRT = pmrem.fromScene(cenaCeu, 0.04);
@@ -352,6 +482,7 @@ function posicionarSol() {
   sol3d.target.position.copy(centro);
   sol3d.position.copy(centro).addScaledVector(E.dirSol, 400);
   sol3d.target.updateMatrixWorld(); sol3d.updateMatrixWorld();
+  renderer.shadowMap.needsUpdate = true;
 }
 
 // ---------------------------------------------------------------- vistas e voos da câmera de órbita
@@ -475,11 +606,29 @@ function criarNav(x0, z0, x1, z1, livre, raio = 0.24, cel = 0.05) {
 const distSeg = (x, z, s) => { const [a, b, c, d] = s, dx = c - a, dz = d - b, L2 = dx * dx + dz * dz || 1e-9; const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / L2)); return Math.hypot(x - a - t * dx, z - b - t * dz); };
 const distRet = (x, z, r) => Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3]));
 const NAVS = {};
+// escada em U: 1º lance sobe junto à suíte, patamar no fundo, 2º lance volta para o corredor
+const ES = PLANO.ESC, ESPELHO = FH / ES.n, D1 = Math.round((ES.x1 - ES.x0) / ES.p) + 1, ZM = (ES.zb + ES.zc) / 2;
+const naEscada = (x, z) => x > ES.x0 - 0.12 && x < ES.x2 + 0.1 && z > ES.za - 0.1 && z < ES.zd + 0.1;
+function alturaEm(p, f) {
+  const [x, z] = p; if (!naEscada(x, z)) return f * FH;
+  if (x > ES.x1) return D1 * ESPELHO;
+  const c = (v) => Math.max(0, Math.min(D1, v));
+  return z < ZM ? c((x - ES.x0) / ES.p + 0.5) * ESPELHO : Math.min(FH, (D1 + Math.min(ES.n - D1, c((ES.x1 - x) / ES.p + 0.5))) * ESPELHO);
+}
+// no patamar, a metade em que se pisa diz em qual lance (e pavimento) a pessoa está
+function pavimentoEm(p, f) { return naEscada(p[0], p[1]) && p[0] > ES.x1 ? (p[1] < ZM ? 0 : 1) : f; }
+function conferirPavimento() {
+  if (E.modo !== 'dentro') return;
+  const f = pavimentoEm(E.p, E.f); if (f === E.f) return;
+  E.f = f; E.piso = f; marcar('.ct-pisos', String(f)); avisar(f ? 'Subindo para o 1º andar' : 'Descendo para o térreo'); atualizarHud();
+}
 function navChale(f) {
   if (NAVS[f]) return NAVS[f];
-  const pisos = PLANO.ROOMS.filter((r) => r.f === f).flatMap((r) => r.rs);
+  const lance = f ? [ES.x0 - 0.2, ES.zc - 0.05, ES.x1 + 0.1, ES.zd + 0.07] : [ES.x0 - 0.2, ES.za - 0.07, ES.x1 + 0.1, ES.zb + 0.06];
+  const pisos = [...PLANO.ROOMS.filter((r) => r.f === f && r.k !== 'escada').flatMap((r) => r.rs), lance, [ES.x1 - 0.1, ES.za - 0.07, ES.x2 + 0.07, ES.zd + 0.07]];
   const paredes = PLANO.WALLS[f];
   const moveis = PLANO.FURN[f].filter((q) => q[4] > 0.1).map((q) => [q[0], q[1], q[2], q[3]]);
+  if (!f) moveis.push([0.45, 2.0, 4.5, 3.85]);   // o carro na garagem
   NAVS[f] = criarNav(-0.1, -0.1, 14.4, 5.3, (x, z, r) => {
     if (!pisos.some((q) => x > q[0] && x < q[2] && z > q[1] && z < q[3])) return false;
     if (paredes.some((s) => distSeg(x, z, s) < r * 0.75 + 0.07)) return false;
@@ -499,9 +648,15 @@ function navLazer() {
   if (NAV_LAZER) return NAV_LAZER;
   const lote = COND.lot, xs = lote.map((v) => v[0]), ys = lote.map((v) => v[1]);
   const guar = COND.polys.guarita[0];
-  NAV_LAZER = criarNav(Math.min(...xs), -Math.max(...ys), Math.max(...xs), -Math.min(...ys), (x, z, r) => {
+  const [g0, g1] = COND.gate, gm = [(g0[0] + g1[0]) / 2, (g0[1] + g1[1]) / 2];
+  const noPortao = (X, Y) => distSeg(X, Y, [...g0, ...g1]) < 1.6 && Math.hypot(X - gm[0], Y - gm[1]) < Math.hypot(g0[0] - gm[0], g0[1] - gm[1]) - 0.4;
+  NAV_LAZER = criarNav(Math.min(...xs), -(Math.max(...ys, gm[1] + 15)), Math.max(...xs), -Math.min(...ys), (x, z, r) => {
     const X = x, Y = -z;
-    if (!dentroPoli(X, Y, lote)) return false;
+    // a calçada em frente à portaria também é andável; entra-se pelo portão
+    if (!noPortao(X, Y)) {
+      if (!dentroPoli(X, Y, lote) && Math.hypot(X - gm[0], Y - gm[1]) > 14) return false;
+      if (lote.some((a, i) => { const b = lote[(i + 1) % lote.length]; return distSeg(X, Y, [a[0], a[1], b[0], b[1]]) < 0.35; })) return false;
+    }
     if (dentroPoli(X, Y, POOL) && !dentroPoli(X, Y, COND.polys.beachpool[0])) return false;
     if (dentroPoli(X, Y, guar)) return false;
     return !CASAS.some((P) => dentroPoli(X, Y, P));
@@ -522,7 +677,7 @@ function chao(X, Y) {
 // por dentro, a posição fica na planta (x, z) e vai para a cena pela matriz do chalé; no lazer, é o plano do Blender (x, -y)
 function paraCena(p, olho = OLHO) {
   if (E.modo === 'lazer') { const X = p[0], Y = -p[1]; let h = chao(X, Y); if (dentroPoli(X, Y, POOL)) h = COND.zw - 0.25; return new THREE.Vector3(X, h + olho, -Y); }
-  return daPlanta(p[0], E.f * FH + olho, p[1]);
+  return daPlanta(p[0], alturaEm(p, p[2] ?? E.f) + olho, p[1]);
 }
 function daCena(v) {
   if (E.modo === 'lazer') return [v.x, v.z];
@@ -546,12 +701,20 @@ function entrarPe(ponto, olhar, pitch = -0.04, alturaOlhar = null) {
   controles.enabled = false;
   E.sujo = true;
 }
-function andarAte(alvo) {
-  const pts = navAtual().caminho(E.p, alvo);
+function rota(alvo, f) {
+  if (E.modo !== 'dentro' || f === E.f) { const c = navAtual().caminho(E.p, alvo); return c && c.map((q) => [q[0], q[1], E.f]); }
+  // muda de pavimento pela escada: até o patamar num, do patamar em diante no outro
+  const xp = (ES.x1 + ES.x2) / 2, z0 = (ES.za + ES.zb) / 2, z1 = (ES.zc + ES.zd) / 2;
+  const meio = [[xp, z0], [xp, z1]]; if (E.f === 1) meio.reverse();
+  const a = navChale(E.f).caminho(E.p, meio[0]), b = navChale(f).caminho(meio[1], alvo);
+  return a && b && [...a.map((q) => [q[0], q[1], E.f]), ...b.map((q) => [q[0], q[1], f])];
+}
+function andarAte(alvo, f = E.f) {
+  const pts = rota(alvo, f);
   if (!pts) { avisar('Não dá para chegar aí.'); return; }
   let total = 0; for (let k = 1; k < pts.length; k++) total += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-  if (REDUZ || total < 0.05) { E.p = pts[pts.length - 1]; posicionarCameraPe(); E.sujo = true; return; }
-  E.anim = { tipo: 'andar', t0: performance.now(), dur: Math.min(9000, Math.max(600, total / 1.5 * 1000)), pts, total };
+  if (REDUZ || total < 0.05) { const u = pts[pts.length - 1]; E.p = [u[0], u[1]]; if (E.modo === 'dentro' && u[2] !== E.f) { E.f = E.piso = u[2]; marcar('.ct-pisos', String(E.f)); } posicionarCameraPe(); E.sujo = true; return; }
+  E.anim = { tipo: 'andar', t0: performance.now(), dur: Math.min(f !== E.f ? 14000 : 9000, Math.max(600, total / (f !== E.f ? 1.25 : 1.5) * 1000)), pts, total };
 }
 function passoAnim(agora) {
   const a = E.anim, t = Math.min(1, (agora - a.t0) / a.dur), k = suave(t);
@@ -572,10 +735,11 @@ function passoAnim(agora) {
     }
     acc += s;
   }
-  E.p = p;
+  E.p = p; conferirPavimento();
+  if (E.modo === 'dentro' && dir) { const sobe = naEscada(p[0], p[1]) && p[0] < ES.x1 ? (paraCena([dir[1][0], dir[1][1], E.f], 0).y - paraCena([dir[0][0], dir[0][1], E.f], 0).y) : 0; E.pitch += ((Math.abs(sobe) < 0.05 ? -0.05 : sobe > 0 ? 0.16 : -0.42) - E.pitch) * 0.05; }
   if (dir && t < 0.92) {
     const w0 = paraCena(dir[0], 0), w1 = paraCena(dir[1], 0);
-    if (w0.distanceTo(w1) > 1e-3) { const alvoYaw = yawPara(w0, w1); E.yaw += Math.atan2(Math.sin(alvoYaw - E.yaw), Math.cos(alvoYaw - E.yaw)) * 0.08; }
+    if (Math.hypot(w0.x - w1.x, w0.z - w1.z) > 1e-3) { const alvoYaw = yawPara(w0, w1); E.yaw += Math.atan2(Math.sin(alvoYaw - E.yaw), Math.cos(alvoYaw - E.yaw)) * 0.08; }
   }
   posicionarCameraPe();
   if (t >= 1) { E.anim = null; if (E.modo === 'dentro') marcarComodo(comodoEm(E.p)); }
@@ -600,14 +764,14 @@ function passoTeclado(dt) {
   E.vel.x += (ax - E.vel.x) * ka; E.vel.y += (az - E.vel.y) * ka;
   const aqui = paraCena(E.p);
   const ali = daCena(aqui.clone().add(new THREE.Vector3(E.vel.x * dt, 0, E.vel.y * dt)));
-  E.p = navAtual().mover(E.p, ali[0] - E.p[0], ali[1] - E.p[1]);
+  E.p = navAtual().mover(E.p, ali[0] - E.p[0], ali[1] - E.p[1]); conferirPavimento();
   posicionarCameraPe();
   if (E.modo === 'dentro') { const c = comodoEm(E.p); if (c && c !== E.comodo) marcarComodo(c); }
   return true;
 }
 function comodoEm(p) {
   const r = PLANO.ROOMS.find((q) => q.f === E.f && q.rs.some((s) => p[0] >= s[0] && p[0] <= s[2] && p[1] >= s[1] && p[1] <= s[3]));
-  return r ? r.k : E.comodo;
+  return naEscada(p[0], p[1]) ? 'escada' : r ? r.k : E.comodo;
 }
 
 // ---------------------------------------------------------------- modos
@@ -661,8 +825,8 @@ function trocarChale(n) {
 }
 function trocarPiso(f) {
   if (f === E.piso) return;
+  if (E.modo === 'dentro') { andarAte(f ? ENTRADA.circ[0] : ENTRADA.escada[0], f); return; }   // sobe ou desce andando pela escada
   E.piso = f; marcar('.ct-pisos', String(f));
-  if (E.modo === 'dentro') { definirModo('dentro', { comodo: f ? 'suite' : 'estar' }); return; }
   aplicarCorte();
   if (E.modo === 'chale') enquadrarChale(); else if (E.modo === 'planta') { rotulos(true); enquadrarPlanta(); }
   atualizarHud();
@@ -925,7 +1089,12 @@ function montarDom() {
     } else if (aPe()) {
       const r = canvas.getBoundingClientRect();
       raio.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const yChao = E.modo === 'lazer' ? camera.position.y - OLHO : pisoY() + E.f * FH;
+      if (E.modo === 'dentro') { // clique nos degraus (ou no que se vê do outro pavimento pela escada): sobe ou desce
+        const h = raio.intersectObject(CHALE, true).find((q) => q.object.material.name !== 'vidro');
+        if (h) { const l = h.point.clone().applyMatrix4(matUn.clone().invert()), y = l.y - E.f * FH;
+          if (naEscada(l.x, l.z) && l.x > ES.x0 + 0.05 && (E.f ? y < -0.08 : y > 0.08 && l.z < ES.zd - 0.03 && l.y < FH - 0.05)) { trocarPiso(E.f ? 0 : 1); return; } }
+      }
+      const yChao = E.modo === 'lazer' ? camera.position.y - OLHO : pisoY() + alturaEm(E.p, E.f);
       const pt = raio.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -yChao), new THREE.Vector3());
       if (pt && pt.distanceTo(camera.position) < 60) andarAte(daCena(pt));
     } else if (E.modo === 'chale') {
@@ -968,6 +1137,7 @@ function ajustaTamanho() {
   E.sujo = true;
 }
 addEventListener('resize', ajustaTamanho);
+const vento = { t: 0, media: 33, n: 0, lento: false };
 let rodando = false, ultimo = performance.now();
 function laco() {
   if (!rodando) return;
@@ -980,6 +1150,11 @@ function laco() {
   if ((E.modo === 'dentro' || E.modo === 'lazer') && passoTeclado(dt)) mexeu = true;
   if (controles.enabled && !E.voo) { if (controles.update()) mexeu = true; }
   if (mexeu) E.sujo = true;
+  // brisa nos coqueiros e água: ~30 quadros/s só quando estão à vista; desliga sozinha em aparelho lento
+  if (!REDUZ && !vento.lento && (E.modo === 'condominio' || E.modo === 'lazer') && agora - vento.t > 31) {
+    if (!mexeu && vento.t && agora - vento.t < 1000) { vento.media = vento.media * 0.95 + (agora - vento.t) * 0.05; if (++vento.n > 90 && vento.media > 75) vento.lento = true; }
+    vento.t = agora; TEMPO.value = agora / 1000; E.sujo = true;
+  }
   if (E.mais > 0) { E.mais--; E.sujo = true; }
   if (!E.sujo) return;
   E.sujo = false;
@@ -987,5 +1162,5 @@ function laco() {
   renderer.render(cena, camera);
 }
 
-window.__tourApi = { THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, E, camera, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
+window.__tourApi = { THREE, cena, sol3d, renderer, definirModo, trocarChale, trocarPiso, irVista, E, camera, andarAte, navChale, alturaEm, INST, TEMPO, definirSol: (d, m) => { if (d) E.data = d; if (m != null) E.min = m; definirSol(); } };
 carregar().catch((e) => { console.error(e); $('.ct-erro').hidden = false; $('.ct-carga').classList.add('pronto'); });

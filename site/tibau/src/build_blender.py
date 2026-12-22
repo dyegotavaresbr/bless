@@ -466,13 +466,29 @@ X0s, X1s = -CU*MPP, (IW-CU)*MPP; Y0s, Y1s = -(IH-CV)*MPP, CV*MPP
 for i in range(n+1):
     for j in range(n+1):
         x = X0s + (X1s-X0s)*i/n; y = Y0s + (Y1s-Y0s)*j/n; V[i, j] = bm.verts.new((x, y, HE(x, y) - .15))
+# perto do lote a malha é 12x mais fina (1,5 m), para o chão encostar no muro e na calçada sem buracos
+FN = 12; _i = lambda v: int((v - X0s)/(X1s-X0s)*n); _j = lambda v: int((v - Y0s)/(Y1s-Y0s)*n); I0, I1, J0, J1 = _i(-75), _i(75)+1, _j(-75), _j(75)+1
 for i in range(n):
     for j in range(n):
-        if not GLB and any(inpool(V[a, c].co.x, V[a, c].co.y) for a, c in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))): continue
+        if I0 <= i < I1 and J0 <= j < J1: continue
         f = bm.faces.new([V[i, j], V[i+1, j], V[i+1, j+1], V[i, j+1]])
         for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
+VF = {}
+for a_ in range((I1-I0)*FN+1):
+    for b_ in range((J1-J0)*FN+1):
+        gi, gj = I0 + a_/FN, J0 + b_/FN; x = X0s + (X1s-X0s)*gi/n; y = Y0s + (Y1s-Y0s)*gj/n; z = HE(x, y) - .15
+        if gi in (I0, I1): k0 = min(int(gj), J1-1); z = V[int(gi), k0].co.z*(1-(gj-k0)) + V[int(gi), k0+1].co.z*(gj-k0)
+        elif gj in (J0, J1): k0 = min(int(gi), I1-1); z = V[k0, int(gj)].co.z*(1-(gi-k0)) + V[k0+1, int(gj)].co.z*(gi-k0)
+        VF[a_, b_] = bm.verts.new((x, y, z))
+for a_ in range((I1-I0)*FN):
+    for b_ in range((J1-J0)*FN):
+        q_ = [VF[a_, b_], VF[a_+1, b_], VF[a_+1, b_+1], VF[a_, b_+1]]
+        if not GLB and any(inpool(v_.co.x, v_.co.y) for v_ in q_): continue
+        f = bm.faces.new(q_)
+        for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
+for v_ in [v_ for v_ in bm.verts if not v_.link_faces]: bm.verts.remove(v_)
 for v_ in bm.verts:
-    X_, Y_ = ALN(v_.co.x, v_.co.y); v_.co = (X_, Y_, v_.co.z - (2.45 if inlot_m(X_, Y_, 2.0) else 0))
+    X_, Y_ = ALN(v_.co.x, v_.co.y); v_.co = (X_, Y_, v_.co.z - (2.45 if inlot_m(X_, Y_, .6) else 0))
 obj('entorno', bm, [M['sat']])
 # imagem z17 (4 km, inclui o mar e a praia) por baixo
 C17 = (2768.6 + 37.5/1.1901, 2771.1 + 21.6/1.1901); M17 = 1.1901; S17 = 5376
