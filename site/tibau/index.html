@@ -14,7 +14,7 @@
 <meta property="og:title" content="Tibau Paradise em 3D realista">
 <meta property="og:description" content="Escolha a vista e o drone voa até lá: os chalés de manhã, no fim da tarde e à noite, a vista da sacada e o lazer com bar molhado.">
 <meta property="og:image" content="/m/og.jpg?v=abd30dd4b1">
-<link rel="icon" href="/img/logo.png">
+<link rel="icon" type="image/png" href="/img/icone.png?v=ff2cead4">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/m/paradas/0-17h.webp?v=abd30dd4b1" as="image">
 <style>
@@ -66,7 +66,7 @@ h2{font-size:clamp(34px,5vw,58px)}
 .hdr.cheio{background:rgba(10,38,56,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .hdr-in{display:flex;align-items:center;gap:18px}
 .hdr .logo{flex:none;display:block}
-.hdr .logo img{height:54px;width:auto;max-width:none;aspect-ratio:179/151;object-fit:contain;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.hdr .logo img{height:66px;width:auto;max-width:none;aspect-ratio:878/744;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
 .hdr .estudo{margin:0 auto 0 0;font-size:13px;color:#dbe7ee}
 .hdr .btn{padding:10px 18px;font-size:14px}
 #prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--ol);transform-origin:0 50%;transform:scaleX(0);z-index:30}
@@ -104,7 +104,7 @@ h2{font-size:clamp(34px,5vw,58px)}
 .recolher svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .voo.limpo .sobre,.voo.limpo .veu,.voo.limpo .vistas>p,.voo.limpo .rumo{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 @media (max-width:899px){
-  .hdr .estudo{visibility:hidden}.hdr .btn span{font-size:13px}.hdr .btn{padding:9px 14px}.hdr .logo img{height:46px}
+  .hdr .estudo{visibility:hidden}.hdr .btn span{font-size:13px}.hdr .btn{padding:9px 14px}.hdr .logo img{height:56px}
   .voo{height:calc(var(--n) * 70vh + 100vh)}
   .veu{background:linear-gradient(0deg,rgba(8,30,46,.85) 0%,rgba(8,30,46,.3) 50%,rgba(8,30,46,.5) 100%)}
   .sobre{justify-content:flex-start;padding-top:100px}
@@ -202,7 +202,7 @@ input[type=range]{width:100%;accent-color:var(--ol)}
 <div id="prog" aria-hidden="true"></div>
 <header class="hdr">
   <div class="wrap hdr-in">
-    <a class="logo" href="#voo" aria-label="Tibau Paradise, início"><img src="/img/logo.png" alt="Tibau Paradise" width="64" height="54"></a>
+    <a class="logo" href="#voo" aria-label="Tibau Paradise, início"><img src="/img/logo.svg?v=ff2cead4" alt="Tibau Paradise" width="78" height="66"></a>
     <p class="estudo">22 chalés duplex · Tibau, RN</p>
     <a class="btn btn--cr" href="/3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.3V9.7Zm8 10v-6.6l6-3.4v6.7l-6 3.3Z"/></svg><span>Explorar em 3D</span></a>
   </div>
@@ -373,7 +373,7 @@ input[type=range]{width:100%;accent-color:var(--ol)}
 <footer class="rodape">
   <div class="wrap">
     <div class="rod-grid">
-      <div><img src="/img/logo.png" alt="Tibau Paradise" width="107" height="90" style="height:90px;width:auto;margin-bottom:14px" loading="lazy"><p style="max-width:26em;margin:0">Tibau Paradise, condomínio fechado com 22 chalés duplex perto da praia e do centro de Tibau, RN.</p>
+      <div><img src="/img/logo.svg?v=ff2cead4" alt="Tibau Paradise" width="130" height="110" style="height:110px;width:auto;margin-bottom:14px" loading="lazy"><p style="max-width:26em;margin:0">Tibau Paradise, condomínio fechado com 22 chalés duplex perto da praia e do centro de Tibau, RN.</p>
         <p style="margin:18px 0 4px;font-size:13px">Realização</p>
         <div class="rz"><span><img src="/img/rz-primos.png" alt="Primos" width="146" height="56" loading="lazy"></span><span><img src="/img/rz-ceb.png" alt="CEB Construtora" width="51" height="56" loading="lazy"></span><span><img src="/img/rz-tome.png" alt="Tomé" width="43" height="56" loading="lazy"></span></div>
       </div>
@@ -386,6 +386,6 @@ input[type=range]{width:100%;accent-color:var(--ol)}
 <button type="button" class="topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
 
 <script type="application/json" id="dados">{"base": "/m", "mv": "abd30dd4b1", "zap": "558421425316", "voo": {"fps": 24, "q": 48, "horas": ["08h", "17h"]}, "vistas": [{"nome": "Visão geral", "frase": "As duas fileiras curvas de chalés, o jardim de coqueiros no meio e o lazer no canto, na parte alta de Tibau."}, {"nome": "Rumo ao mar", "frase": "O condomínio a poucas quadras da praia: Tibau inteira entre os chalés e o mar."}, {"nome": "Lazer", "frase": "Piscina com ilha e prainha, bar molhado, deck e a área gourmet coberta."}, {"nome": "Os chalés", "frase": "22 chalés duplex de 111 m², cada um com garagem na porta e sacadas no superior."}, {"nome": "Portaria", "frase": "Uma só entrada, com guarita elevada e muro em todo o terreno."}, {"nome": "Acima de Tibau", "frase": "Do alto: o bairro, as avenidas e a orla logo ali."}], "sacadas": [{"id": "03", "nome": "Chalé 03 · Bloco A", "frase": "Da sacada dos fundos, o jardim de coqueiros e as fachadas do Bloco B."}, {"id": "08", "nome": "Chalé 08 · Bloco A", "frase": "No meio da fileira: a rua interna, os coqueiros e o céu aberto de Tibau."}, {"id": "17", "nome": "Chalé 17 · Bloco B", "frase": "Da sacada da suíte, o jardim e os fundos do Bloco A, com as varandas e as poltronas."}, {"id": "20", "nome": "Chalé 20 · Bloco B", "frase": "Perto do lazer: a piscina, a ilha e a área gourmet logo abaixo da sacada."}], "lazer": [{"id": "piscina", "nome": "Piscina", "frase": "A piscina redonda com ilha de coqueiros, prainha e deck, e a área gourmet ao fundo."}, {"id": "bar", "nome": "Bar molhado", "frase": "O balcão dentro d'água, com bancos submersos e pergolado de madeira, junto da área gourmet."}, {"id": "chales", "nome": "Jardim", "frase": "O jardim dos fundos, com coqueiros, gramado e as varandas térreas de cada chalé."}, {"id": "portaria", "nome": "Portaria", "frase": "O pórtico de entrada com a guarita elevada e o muro em todo o terreno."}], "dentro": [{"id": "sala", "nome": "Sala", "frase": "Sala de estar e jantar integradas, abertas para a varanda e o jardim."}, {"id": "cozinha", "nome": "Cozinha", "frase": "Cozinha americana aberta para a sala, com área de serviço separada."}, {"id": "suite1", "nome": "Suíte", "frase": "A suíte nos fundos do superior, com varanda e banheiro privativo."}, {"id": "suite2", "nome": "Suíte, da varanda", "frase": "A suíte vista da porta da varanda: cama de casal, espelho e armário."}, {"id": "suite3", "nome": "Suíte, a cama", "frase": "A cabeceira e a luz da tarde que entra pela porta-janela."}, {"id": "quarto", "nome": "Quarto 2", "frase": "O quarto 2, também com varanda, na frente do superior."}], "sol": {"cima": 14, "datas": [{"id": "2026-12-21", "nome": "Verão", "dia": "21/12", "desc": "Solstício de dezembro: o sol mais ao sul do ano e o dia mais longo.", "q": [[6, 9.5, 113.0], [7, 23.3, 113.4], [8, 36.9, 115.8], [9, 50.1, 121.3], [10, 62.0, 133.7], [11, 70.3, 161.4], [12, 69.8, 202.5], [13, 60.9, 228.1], [14, 48.7, 239.5], [15, 35.5, 244.6], [16, 21.8, 246.7], [17, 8.1, 247.0]]}, {"id": "2026-03-20", "nome": "Equinócio", "dia": "20/03", "desc": "Equinócio: o sol nasce no leste, se põe no oeste e passa quase a pino ao meio-dia.", "q": [[6, 5.7, 90.1], [7, 20.7, 88.8], [8, 35.6, 87.2], [9, 50.5, 84.9], [10, 65.3, 80.6], [11, 79.7, 65.1], [12, 82.8, 307.4], [13, 68.9, 281.4], [14, 54.1, 276.0], [15, 39.2, 273.4], [16, 24.2, 271.7], [17, 9.3, 270.4]]}, {"id": "2026-06-21", "nome": "Inverno", "dia": "21/06", "desc": "Solstício de junho: o sol mais ao norte do ano e o dia mais curto.", "q": [[6, 4.9, 65.9], [7, 18.4, 63.3], [8, 31.5, 58.7], [9, 43.7, 50.7], [10, 54.1, 37.0], [11, 60.8, 14.3], [12, 60.8, 346.0], [13, 54.2, 323.2], [14, 43.8, 309.4], [15, 31.6, 301.4], [16, 18.5, 296.7], [17, 5.0, 294.1]]}]}}</script>
-<script src="/js/tibau-r.js?v=202612222139" defer></script>
+<script src="/js/tibau-r.js?v=202612222247" defer></script>
 </body>
 </html>
