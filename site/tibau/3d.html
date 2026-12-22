@@ -11,7 +11,7 @@
 <meta property="og:image" content="/m/og.jpg">
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/tour.css?v=202612220215">
+<link rel="stylesheet" href="/css/tour.css?v=202612220328">
 </head>
 <body>
 <main class="ct" data-modo="condominio">
@@ -47,7 +47,7 @@
           <input class="ct-andar-range" type="range" min="1" max="22" step="1" value="8" aria-label="Escolher o chalé"></div>
         <button type="button" class="ct-mais" aria-label="Próximo chalé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
       </div>
-      <nav class="ct-trilho ct-pisos" data-para="chale planta" aria-label="Pavimento">
+      <nav class="ct-trilho ct-pisos" data-para="chale planta dentro" aria-label="Pavimento">
         <button type="button" data-v="0" aria-pressed="true">Térreo</button><button type="button" data-v="1" aria-pressed="false">Superior</button>
       </nav>
       <div class="ct-comodos" data-para="dentro planta" role="group" aria-label="Ir para o cômodo"></div>
@@ -58,8 +58,10 @@
       <p class="ct-dica" data-para="condominio" data-quando="toque">Toque num chalé para ver qual é; toque de novo para abrir.</p>
       <p class="ct-dica" data-para="chale">O chalé cortado a 1,3 m do piso, no lugar dele no condomínio. Arraste para girar.</p>
       <p class="ct-dica" data-para="planta">Toque num cômodo para entrar nele.</p>
-      <p class="ct-dica" data-para="dentro lazer" data-quando="mouse">W A S D ou setas para andar · arraste para olhar · clique no chão para ir até lá</p>
-      <p class="ct-dica" data-para="dentro lazer" data-quando="toque">Controle para andar · arraste para olhar · toque no chão</p>
+      <p class="ct-dica" data-para="dentro" data-quando="mouse">W A S D ou setas para andar · arraste para olhar · clique no chão para ir até lá, nos degraus para subir</p>
+      <p class="ct-dica" data-para="lazer" data-quando="mouse">W A S D ou setas para andar · arraste para olhar · clique no chão para ir até lá</p>
+      <p class="ct-dica" data-para="dentro" data-quando="toque">Controle para andar · arraste para olhar · toque no chão ou nos degraus</p>
+      <p class="ct-dica" data-para="lazer" data-quando="toque">Controle para andar · arraste para olhar · toque no chão</p>
     </div>
     <div class="ct-barra-dock">
       <nav class="ct-modos" aria-label="Modo do tour">
@@ -100,6 +102,6 @@
   <footer class="ct-rodape"><p>Estudo ilustrativo a partir da implantação e da planta do chalé. Luz calculada no Blender (Cycles). Medidas e acabamentos podem variar.</p></footer>
   <p class="ct-erro" hidden>Não foi possível abrir o tour 3D neste aparelho.</p>
 </main>
-<script type="module" src="/js/tour.js?v=202612220215"></script>
+<script type="module" src="/js/tour.js?v=202612220328"></script>
 </body>
 </html>
