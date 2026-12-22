@@ -43,14 +43,14 @@ def hora(h):
     if noite:
         for l in list(WN.links):
             if l.to_node == BG: WN.links.remove(l)
-        BG.inputs['Color'].default_value = (.006, .011, .026, 1); BG.inputs['Strength'].default_value = 1
-        set_sun(55, 40); sun.energy = .06; sun.color = (.62, .74, 1)
+        BG.inputs['Color'].default_value = (.006, .011, .026, 1); BG.inputs['Strength'].default_value = 2.2
+        set_sun(55, 40); sun.energy = .16; sun.color = (.62, .74, 1)
         sc.view_settings.exposure = 1.1
     else:
         if not any(l.to_node == BG for l in WN.links): WN.links.new(sky.outputs['Color'], BG.inputs['Color'])
         BG.inputs['Strength'].default_value = .09; sun.energy = 3.2; sun.color = (1, 1, 1)
         e, a = sunpos(2026, 12, 21, 8 if h == '08h' else 16.5)
-        set_sun(max(e, 6), a); sc.view_settings.exposure = -.3 if h == '08h' else -.05
+        set_sun(max(e, 6), a); sc.view_settings.exposure = -.55 if h == '08h' else -.05
     sc.cycles.samples = int(os.environ.get('SN' if noite else 'SD', '64' if noite else '32'))
 
 def look(loc, tgt, lens):

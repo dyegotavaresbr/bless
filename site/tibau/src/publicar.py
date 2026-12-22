@@ -1,7 +1,7 @@
 # Converte os renders de site_r/ para site/tibau/m/ (webp) — pula o que falta.
 import os, sys, glob, subprocess
 from PIL import Image
-R = '/tmp/claude-0/s/896661208227/scratchpad/bl3d/site_r/'
+R = '/tmp/claude-0/s/896661208227/scratchpad/ren/'
 B = '/tmp/claude-0/s/896661208227/scratchpad/bl3d/'
 M = '/home/user/bless/site/tibau/m/'
 def sv(src, dst, size=None, q=80, bg=None):

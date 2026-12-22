@@ -454,8 +454,8 @@ def satmat(name, path):
     bcA = [i for i in bc.inputs if i.name == 'A' and i.type == 'RGBA'][0]; bcB = [i for i in bc.inputs if i.name == 'B' and i.type == 'RGBA'][0]; nt.links.new(mr.outputs['Result'], bcB); nt.links.new(bump(nt, n1.outputs['Fac'], .5, .12), b_.inputs['Normal'])
     nt.links.new(t.outputs['Color'], hs.inputs['Color']); nt.links.new(hs.outputs['Color'], bcA); nt.links.new([o for o in bc.outputs if o.type == 'RGBA'][0], b_.inputs['Base Color'])
     return m
-M['sat'] = satmat('satelite', S + '../sat/' + ('z18h.jpg'))
-M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17c.jpg'))
+M['sat'] = satmat('satelite', S + '../sat/' + ('z18h.jpg' if GLB else 'z18m.jpg'))
+M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17m.jpg'))
 def UVs(x, y): return ((CU + x/MPP)/IW, 1 - (CV - y/MPP)/IH)
 # alinhamento fino satélite x projeto (ajuste pelos cantos do muro na imagem): gira 1,13° e desloca ~0,6 m
 _AT, _AS = math.radians(-1.127), (-.375, -.425)
@@ -513,6 +513,12 @@ for i in range(n17):
         for l in f.loops: l[uvl].uv = ((l.vert.co.x - x0)/(x1-x0), (l.vert.co.y - y0)/(y1-y0))
 for v_ in bm.verts: v_.co = (*ALN(v_.co.x, v_.co.y), v_.co.z)
 obj('entorno17', bm, [M['sat17']])
+if not GLB:  # mar aberto além da imagem de satélite, até o horizonte, clareando com a distância
+    m_ = bpy.data.materials.new('mar_aberto'); nt = m_.node_tree; b_ = nt.nodes['Principled BSDF']; b_.inputs['Roughness'].default_value = .9
+    cd_ = nt.nodes.new('ShaderNodeCameraData'); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 2500; mr.inputs['From Max'].default_value = 26000; mr.interpolation_type = 'SMOOTHSTEP'
+    nt.links.new(cd_.outputs['View Distance'], mr.inputs['Value']); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(mr.outputs['Result'], mx.inputs['Factor'])
+    a_, c_ = [i for i in mx.inputs if i.type == 'RGBA']; a_.default_value = (.013, .058, .09, 1); c_.default_value = (.22, .33, .42, 1); nt.links.new([o for o in mx.outputs if o.type == 'RGBA'][0], b_.inputs['Base Color'])
+    bm = bmesh.new(); R_ = 45000; bm.faces.new([bm.verts.new((sx*R_, sy*R_, -34)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); obj('mar_aberto', bm, [m_])
 
 # ---------- calçadas, ruas e muros ----------
 EX = MB([M['paver']])
@@ -846,7 +852,7 @@ sc.cycles.samples = int(sys.argv[-2]) if len(sys.argv) > 2 and sys.argv[-2].isdi
 sc.cycles.use_denoising = True; sc.cycles.max_bounces = 12; sc.cycles.transmission_bounces = 12
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.3
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 90
-cam_d = bpy.data.cameras.new('cam'); cam_d.clip_end = 30000; cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
+cam_d = bpy.data.cameras.new('cam'); cam_d.clip_end = 90000; cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 def shot(name, loc, target, lens=28, res=(1600, 900), sun=None):
     if sun: set_sun(*sun)
     if len(loc) == 2 or loc[2] < 0: loc = (loc[0], loc[1], H(loc[0], loc[1]) + (-loc[2] if len(loc) == 3 else 1.7))

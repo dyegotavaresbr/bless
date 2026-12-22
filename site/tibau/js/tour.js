@@ -3813,7 +3813,7 @@ ${zv}`)}function kv(s,e){s.onBeforeCompile=t=>{a2(t),t.fragmentShader=t.fragment
       float lm_ = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
       diffuseColor.rgb = mix( vec3( lm_ ), diffuseColor.rgb, .86 ) * .70;
       // mar: a imagem tem emendas entre passagens do sat\xE9lite; abaixo da cota da praia, cor cont\xEDnua que escurece para o fundo
-      { float mar_ = ( 1. - smoothstep( -30.2, -29.4, vMundo.y ) ) * smoothstep( .04, .22, 1. - diffuseColor.r / max( .002, max( diffuseColor.g, diffuseColor.b ) ) );
+      { float mar_ = max( 1. - smoothstep( -30.2, -29.4, vMundo.y ), ( 1. - smoothstep( -23.4, -19.4, vMundo.y ) ) * smoothstep( .5, .8, diffuseColor.b / max( .002, diffuseColor.g ) ) ) * smoothstep( .04, .22, 1. - diffuseColor.r / max( .002, max( diffuseColor.g, diffuseColor.b ) ) );
       float far_ = smoothstep( 700., 2600., length( vMundo.xz ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .035, .115, .125 ), vec3( .012, .055, .085 ), far_ ) * ( .85 + .3 * fbm( vMundo.xz * .012 ) ), mar_ ); }
       ${e?`float dc_ = length( vMundo - cameraPosition ), pf_ = 1. - smoothstep( 60., 420., dc_ );

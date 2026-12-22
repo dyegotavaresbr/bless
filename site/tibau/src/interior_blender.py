@@ -190,7 +190,10 @@ def vpanel(tag, x0, z0, x1, z1, y0, y1, th, m, shape='rect', bev=0, name='pan'):
     for k in range(n): bm.faces.new([f0[k], f0[(k+1) % n], f1[(k+1) % n], f1[k]])
     bm.faces.new(f0); bm.faces.new(list(reversed(f1)))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return mkobj(name, bm, m, tag, bev, True)
+    o = mkobj(name, bm, m, tag, bev, True)
+    for p in o.data.polygons:
+        if len(p.vertices) > 4 or shape == 'rect': p.use_smooth = False   # frente plana: com normal suavizada o espelho refletia deformado
+    return o
 def curtain(tag, x0, z0, x1, z1, y0, y1, m, waves=None, depth=.06, name='cortina'):
     L = math.hypot(x1-x0, z1-z0); ux, uz = (x1-x0)/L, (z1-z0)/L; nx, nz = -uz, ux
     nw = waves or max(4, int(L/.12)); nu = nw*6; bm = bmesh.new(); V = {}
@@ -285,12 +288,12 @@ for f in (0, 1):
                 h = x0+.06 if ini else x1-.06; box(tg + '_mov', h-.018, min(z0, z0+sg*L), h+.018, max(z0, z0+sg*L), y0+.01, y0+2.1, M['woodl'], .003, 'porta')
                 for q in (-.022, .022): cyl(tg + '_mov', h+q*1.9, z0+sg*(L-.08), .016, y0+1.0, y0+1.03, M['chrome'], 12)
                 for xx in (x0, x1-.04): box(tg + '_paredes', xx, z0-.085, xx+.04, z0+.085, y0, y0+2.15, M['woodl'], 0, 'batente')
-                box(tg + '_paredes', x0, z0-.085, x1, z0+.085, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
+                box(tg + '_paredes', x0+.04, z0-.085, x1-.04, z0+.085, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
             else:
                 h = z0+.06 if ini else z1-.06; box(tg + '_mov', min(x0, x0+sg*L), h-.018, max(x0, x0+sg*L), h+.018, y0+.01, y0+2.1, M['woodl'], .003, 'porta')
                 for q in (-.022, .022): cyl(tg + '_mov', x0+sg*(L-.08), h+q*1.9, .016, y0+1.0, y0+1.03, M['chrome'], 12)
                 for zz in (z0, z1-.04): box(tg + '_paredes', x0-.085, zz, x0+.085, zz+.04, y0, y0+2.15, M['woodl'], 0, 'batente')
-                box(tg + '_paredes', x0-.085, z0, x0+.085, z1, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
+                box(tg + '_paredes', x0-.085, z0+.04, x0+.085, z1-.04, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
     # pisos por ambiente
     for r in P['ROOMS']:
         if r['f'] != f: continue
