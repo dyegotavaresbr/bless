@@ -43,8 +43,17 @@ for f in sys.argv[3:]:
         dia = np.load(ref).astype('f4')/al; lab_ = LAB[at]; oc = cob & (dia.mean(-1) < 2e-3)
         fe = cv2.morphologyEx(oc.astype('u1'), cv2.MORPH_CLOSE, np.ones((5, 5), 'u1')) > 0; di = cv2.dilate(fe.astype('u1'), np.ones((5, 5), 'u1')) > 0; oc = cob & di
         vi = cob & ~oc; so = np.bincount(lab_[vi], minlength=lab_.max()+1) == 0; oc &= ~so[lab_] | (cob & (dia.mean(-1) < 2e-3)); vi = cob & ~oc   # ilha fina toda na borda: fica como estava
-        w_ = cv2.GaussianBlur(vi.astype('f4'), (0, 0), 5); sv_ = cv2.GaussianBlur(lz*vi[..., None], (0, 0), 5)/np.maximum(w_, 1e-6)[..., None]
-        q = prox(vi); med = np.median(lz[vi], 0); cheio = np.where((lab_[q[..., 0], q[..., 1]] == lab_)[..., None], sv_[q[..., 0], q[..., 1]], med); lz = np.where(oc[..., None], cheio, lz); print('escondido', round(oc.mean(), 3))
+        vo = vi & (cv2.morphologyEx(vi.astype('u1'), cv2.MORPH_OPEN, np.ones((7, 7), 'u1')) > 0); tem = np.bincount(lab_[vo], minlength=lab_.max()+1) > 0   # farelos visíveis no meio do escondido não contam
+        perto = cv2.dilate(oc.astype('u1'), np.ones((9, 9), 'u1')) > 0; fa = vi & ~vo & tem[lab_] & perto; oc |= fa; vi &= ~fa
+        vf = vi[..., None].astype('f4'); num, den = lz*vf, vf.copy()   # média só dentro da própria ilha
+        for _ in range(30):
+            a_, b_ = num.copy(), den.copy()
+            for y, x, v in V: a_ += np.roll(num, (y, x), (0, 1))*v; b_ += np.roll(den, (y, x), (0, 1))*v
+            num, den = a_/5, b_/5
+        sv_ = num/np.maximum(den, 1e-9)
+        from scipy.ndimage import median as medl; ly = lz.mean(-1); mi = np.nan_to_num(medl(ly, np.where(vi, lab_, -1), np.arange(lab_.max()+1)), nan=0.)   # fita de LED atrás do painel não vaza: teto na mediana da ilha
+        sv_ *= np.minimum(1, 1.15*mi[lab_]/np.maximum(sv_.mean(-1), 1e-6))[..., None]
+        q = prox(vi); med = np.median(lz[vi], 0)*.5; cheio = np.where((lab_[q[..., 0], q[..., 1]] == lab_)[..., None], sv_[q[..., 0], q[..., 1]], med); lz = np.where(oc[..., None], cheio, lz); print('escondido', round(oc.mean(), 3))
     def difunde(q, n, peso):
         for _ in range(n):
             s_, w_ = q.copy(), np.ones_like(m)

@@ -806,7 +806,13 @@ function passoAnim(agora) {
     if (Math.hypot(w0.x - w1.x, w0.z - w1.z) > 1e-3) { const alvoYaw = yawPara(w0, w1); E.yaw += Math.atan2(Math.sin(alvoYaw - E.yaw), Math.cos(alvoYaw - E.yaw)) * 0.08; }
   }
   posicionarCameraPe();
-  if (t >= 1) { E.anim = null; if (E.modo === 'dentro') marcarComodo(comodoEm(E.p)); }
+  if (t >= 1) {
+    E.anim = null;
+    if (E.modo === 'dentro') {
+      const id = comodoEm(E.p), c = COMODOS.find((x) => x.id === id); marcarComodo(id);
+      if (a.pts[0][2] !== E.f && c && Math.hypot(c.ponto[0] - E.p[0], c.ponto[1] - E.p[1]) < 1.5) entrarPe(E.p, c.olhar, -0.06);   // chegou de outro pavimento: olha para o cômodo, não para a parede
+    }
+  }
 }
 function passoTeclado(dt) {
   let frente = 0, lado = 0, giro = 0; const k = E.teclas;
