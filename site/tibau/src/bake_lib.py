@@ -43,10 +43,10 @@ def uv_luz(objs, margem=0.0015):
     except TypeError: bpy.ops.uv.pack_islands(rotate=True, margin=margem)
     bpy.ops.object.mode_set(mode='OBJECT')
 
-def bake(objs, res, amostras, margem_px=16):
+def bake(objs, res, amostras, margem_px=0):   # margem 0: o Blender aplica a margem peça a peça e pinta por cima das ilhas vizinhas; a borda é preenchida no denoise.py
     sc = bpy.context.scene; sc.cycles.samples = amostras; sc.cycles.use_adaptive_sampling = False
     sc.cycles.use_denoising = False
-    img = bpy.data.images.new('luz_bake', res, res, alpha=False, float_buffer=True)
+    img = bpy.data.images.new('luz_bake', res, res, alpha=True, float_buffer=True)
     for o in objs:
         for m in o.data.materials:
             nt = m.node_tree; n = nt.nodes.get('__luz') or nt.nodes.new('ShaderNodeTexImage'); n.name = '__luz'; n.image = img
@@ -58,12 +58,12 @@ def bake(objs, res, amostras, margem_px=16):
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT', 'COLOR'}, uv_layer='luz', margin=margem_px, use_clear=True)
     a = np.empty(res * res * 4, np.float32); img.pixels.foreach_get(a)
     bpy.data.images.remove(img)
-    return a.reshape(res, res, 4)[::-1, :, :3]   # de cima para baixo (convenção de imagem; glTF com flipY=false)
+    return a.reshape(res, res, 4)[::-1]   # de cima para baixo (convenção de imagem; glTF com flipY=false)
 
 def salvar(a, caminho_npy):
-    """reduz 2x (média 2x2) e salva float16"""
-    h = a.shape[0] // 2
-    r = a.reshape(h, 2, h, 2, 3).mean(axis=(1, 3)).astype(np.float16)
+    """reduz 2x (média só dos pixels assados, pelo alfa) e salva float16"""
+    h = a.shape[0] // 2; w = (a[..., 3:] > .5).astype(np.float32)
+    r = ((a[..., :3]*w).reshape(h, 2, h, 2, 3).sum(axis=(1, 3)) / np.maximum(w.reshape(h, 2, h, 2, 1).sum(axis=(1, 3)), 1)).astype(np.float16)
     np.save(caminho_npy, r); return caminho_npy
 
 def limpar_bake_nodes():

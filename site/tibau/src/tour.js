@@ -35,8 +35,8 @@ const ENTRADA = {
   garagem: [[0.4, 1.3], [3.2, 4.1]], servico: [[4.4, 1.15], [4.4, 0.2]], lavabo: [[4.0, 2.2], [5.2, 2.2]],
   cozinha: [[8.2, 1.2], [5.2, 4.6]], jantar: [[8.3, 0.6], [6.4, 2.6]], estar: [[11.0, 3.0], [9.2, 0.2]],
   escada: [[9.1, 3.8], [12.3, 3.8]], varanda: [[12.9, 2.9], [12.9, -3]],
-  quarto2: [[3.15, 4.6], [0.6, 2.4]], varq2: [[2.4, 1.2], [2.4, -3]], quarto3: [[5.0, 3.7], [5.0, 0.3]],
-  bsoc: [[7.2, 3.7], [7.6, 2.0]], bsui: [[8.3, 1.3], [6.8, 0.6]], suite: [[9.1, 2.8], [11.6, 0.35]],
+  quarto2: [[3.0, 3.6], [0.3, 3.4]], varq2: [[2.4, 1.2], [2.4, -3]], quarto3: [[5.0, 3.7], [5.0, 0.3]],
+  bsoc: [[7.2, 3.7], [7.6, 2.0]], bsui: [[8.3, 1.3], [6.8, 0.6]], suite: [[9.9, 2.45], [11.9, 0.6]],
   varsui: [[12.9, 2.6], [16, 1.6]], circ: [[8.9, 4.7], [4.2, 4.65]],
 };
 const COMODOS = PLANO.ROOMS.map((r) => {
@@ -246,7 +246,7 @@ function prepararCondominio(r) {
       aguaShader(m);
       o.receiveShadow = true;
     } else if (/^vidro/.test(n)) {
-      m = new THREE.MeshStandardMaterial({ name: n, color: 0x1d2a33, roughness: 0.05, metalness: 0.4, envMapIntensity: 1.6 });
+      m = new THREE.MeshStandardMaterial({ name: n, color: 0x1d2a33, roughness: 0.05, metalness: 0.4, envMapIntensity: 1.6 }); vidroMats.push(m);
     } else {
       m = m0; o.castShadow = true; o.receiveShadow = true;
     }
@@ -388,6 +388,7 @@ function prepararChale(g) {
 }
 
 // ---------------------------------------------------------------- o chalé aberto: planta -> lugar do chalé no condomínio
+const vidroMats = [];
 const matUn = new THREE.Matrix4();
 const matSombra = new THREE.MeshBasicMaterial({ name: 'sombra', colorWrite: false, depthWrite: false });
 function encaixe(i) {
@@ -421,7 +422,7 @@ function aplicarCorte() {
   if (corte || dentro) { abrirChale(E.chale); CHALE.visible = true; } else fecharChale();
   if (corte || dentro) atualizarMiolo();
   const aberto = corte || dentro; carrosDo(aberto ? E.chale : -1);
-  for (const x of assMats) if (!!x.clippingPlanes?.length !== aberto) { x.clippingPlanes = aberto ? planosMiolo : []; x.clipIntersection = aberto; x.needsUpdate = true; }
+  for (const x of [...assMats, ...vidroMats]) if (!!x.clippingPlanes?.length !== aberto) { x.clippingPlanes = aberto ? planosMiolo : []; x.clipIntersection = aberto; x.needsUpdate = true; }
   for (const o of coqueiros) o.visible = !corte;   // no corte, os coqueiros não tapam a vista de cima
   planoCorte.constant = pisoY() + E.piso * FH + CORTE;
   for (const x of intMats) { x.clippingPlanes = corte ? [planoCorte] : []; if (!x.transparent) x.side = corte ? THREE.DoubleSide : THREE.FrontSide; x.needsUpdate = true; }
