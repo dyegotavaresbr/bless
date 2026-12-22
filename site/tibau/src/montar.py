@@ -3,7 +3,7 @@
 # e do chalé decorado (src/interior_blender.py, src/sol_blender.py), sol real de Tibau. Situação dos chalés FICTÍCIA.
 import json, os, html
 AQUI = os.path.dirname(os.path.abspath(__file__))
-import time
+import time, hashlib, re, glob
 V = time.strftime('%Y%m%d%H%M')
 
 VISTAS = [
@@ -43,7 +43,10 @@ SOL = {'cima': 14, 'datas': [
      'q': [[6, 4.9, 65.9], [7, 18.4, 63.3], [8, 31.5, 58.7], [9, 43.7, 50.7], [10, 54.1, 37.0], [11, 60.8, 14.3], [12, 60.8, 346.0], [13, 54.2, 323.2], [14, 43.8, 309.4], [15, 31.6, 301.4], [16, 18.5, 296.7], [17, 5.0, 294.1]]},
 ]}
 HORAS_VIDEO = [h for h in ('08h', '17h', 'noite') if os.path.exists(os.path.join(AQUI, '..', 'm', 'voo', h, 'voo.mp4'))]
-DADOS = {'base': '/m', 'zap': '558421425316', 'voo': {'fps': 24, 'q': 48, 'horas': HORAS_VIDEO},
+_h = hashlib.sha256()
+for _f in sorted(glob.glob(os.path.join(AQUI, '..', 'm', '**', '*.*'), recursive=True)): _h.update(os.path.relpath(_f, AQUI).encode() + open(_f, 'rb').read())
+MV = _h.hexdigest()[:10]   # muda só quando alguma mídia muda
+DADOS = {'base': '/m', 'mv': MV, 'zap': '558421425316', 'voo': {'fps': 24, 'q': 48, 'horas': HORAS_VIDEO},
          'vistas': VISTAS, 'sacadas': SACADAS, 'lazer': LAZER, 'dentro': DENTRO, 'sol': SOL}
 
 def e(s): return html.escape(s, quote=True)
@@ -63,6 +66,7 @@ for k, v in {'{{V}}': V, '{{CARDS}}': cards, '{{RUMO}}': rumo, '{{N}}': str(len(
              '{{L0}}': e(LAZER[0]['frase']), '{{D0}}': e(DENTRO[0]['frase']),
              '{{DADOS}}': json.dumps(DADOS, ensure_ascii=False).replace('</', '<\\/')}.items():
     T = T.replace(k, v)
+T = re.sub(r'(/m/[\w/-]+\.(?:webp|mp4|jpg))', r'\1?v=' + MV, T)
 assert '{{' not in T, T[T.index('{{'):T.index('{{')+40]
 open(os.path.join(AQUI, '..', 'index.html'), 'w', encoding='utf-8').write(T)
 print('index.html ok', len(T), 'bytes; vídeo:', HORAS_VIDEO)

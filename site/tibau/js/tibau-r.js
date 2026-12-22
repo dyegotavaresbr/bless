@@ -97,6 +97,7 @@
   $$('[data-zap]').forEach(function (a) { a.href = zap(a.getAttribute('data-zap')); });
 
   /* ================================================================== 1. o voo */
+  var MV = D.mv ? '?v=' + D.mv : ''; // versão das imagens e vídeos (o cache do navegador é longo)
   var V = D.voo || {}, VISTAS = D.vistas || [];
   var FPS = V.fps || 24, Q = V.q || 48, N = VISTAS.length || 6, T = N * Q;
   var HORAS_VIDEO = V.horas || [];
@@ -109,8 +110,8 @@
   function tempo(el, p) { return ((el === ida ? p : T - 1 - p) + .5) / FPS; }
   function posDe(el) { var j = Math.min(T - 1, Math.max(0, Math.floor(el.currentTime * FPS + .001))); return el === ida ? j : T - 1 - j; }
   function resto(p) { return dir > 0 ? (alvo - p + T) % T : (p - alvo + T) % T; }
-  function srcStill(i) { return (D.base || '/m') + '/paradas/' + i + '-' + hora + '.webp'; }
-  function srcVideo(volta_) { return (D.base || '/m') + '/voo/' + hora + '/voo' + (volta_ ? '-volta' : '') + '.mp4'; }
+  function srcStill(i) { return (D.base || '/m') + '/paradas/' + i + '-' + hora + '.webp' + MV; }
+  function srcVideo(volta_) { return (D.base || '/m') + '/voo/' + hora + '/voo' + (volta_ ? '-volta' : '') + '.mp4' + MV; }
   function foto() { trocarImgFilme(srcStill(vista)); }
   function trocarImgFilme(src) {
     var velha = $$('img.still', filme).pop();
@@ -254,7 +255,7 @@
 
   /* ================================================================== 2. da sacada */
   var SAC = D.sacadas || [], sc = { id: SAC[0] && SAC[0].id, hora: '17h' }, qS2 = $('#q-sac');
-  function arqS(id, h) { return (D.base || '/m') + '/sacada/' + id + '-' + h + '.webp'; }
+  function arqS(id, h) { return (D.base || '/m') + '/sacada/' + id + '-' + h + '.webp' + MV; }
   function mostrarSacada() {
     var a = null; SAC.forEach(function (x) { if (x.id === sc.id) a = x; }); if (!a || !qS2) return;
     trocarImg(qS2, arqS(a.id, sc.hora), 'Vista da sacada do chalé ' + a.id + ', ' + (sc.hora === 'noite' ? 'à noite' : 'às ' + HT[sc.hora]) + ' (imagem renderizada, ilustrativa)');
@@ -272,7 +273,7 @@
   var qS = $('#q-sol'), fH = $('#r-hora'), oH = $('#o-hora'), gSol = $('.bussola .sol');
   var PONTOS = ['norte', 'nor-nordeste', 'nordeste', 'lés-nordeste', 'leste', 'lés-sudeste', 'sudeste', 'su-sudeste', 'sul', 'su-sudoeste', 'sudoeste', 'oés-sudoeste', 'oeste', 'oés-noroeste', 'noroeste', 'nor-noroeste'];
   function rumoTxt(az) { return PONTOS[Math.round(az / 22.5) % 16]; }
-  function arqSol(p, d, h) { return (D.base || '/m') + '/sol/' + p + '-' + d + '-' + (h < 10 ? '0' : '') + h + '.webp'; }
+  function arqSol(p, d, h) { return (D.base || '/m') + '/sol/' + p + '-' + d + '-' + (h < 10 ? '0' : '') + h + '.webp' + MV; }
   function mostrarSol() {
     var dt = (SOL.datas || [])[sEst.d]; if (!dt || !qS) return;
     var q = null; dt.q.forEach(function (x) { if (x[0] === sEst.h) q = x; });
@@ -299,10 +300,10 @@
   var LZ = D.lazer || [], lEst = { a: LZ[0] && LZ[0].id, h: '17h' }, qL = $('#q-laz');
   function mostrarLazer() {
     var a = null; LZ.forEach(function (x) { if (x.id === lEst.a) a = x; }); if (!a || !qL) return;
-    trocarImg(qL, (D.base || '/m') + '/lazer/' + a.id + '-' + lEst.h + '.webp', a.nome + ' ' + (lEst.h === 'noite' ? 'à noite' : 'às ' + HT[lEst.h]) + ' (imagem renderizada, ilustrativa)');
+    trocarImg(qL, (D.base || '/m') + '/lazer/' + a.id + '-' + lEst.h + '.webp' + MV, a.nome + ' ' + (lEst.h === 'noite' ? 'à noite' : 'às ' + HT[lEst.h]) + ' (imagem renderizada, ilustrativa)');
     $('.rot', qL).textContent = a.nome + ' · ' + HT[lEst.h];
     $('#laz-txt').textContent = a.frase;
-    $$('#lazer .aba img').forEach(function (im) { im.src = (D.base || '/m') + '/lazer/' + im.parentNode.getAttribute('data-v') + '-' + lEst.h + '-t.webp'; });
+    $$('#lazer .aba img').forEach(function (im) { im.src = (D.base || '/m') + '/lazer/' + im.parentNode.getAttribute('data-v') + '-' + lEst.h + '-t.webp' + MV; });
   }
   if (qL) {
     grupo('area', function (v) { lEst.a = v; mostrarLazer(); });
@@ -313,7 +314,7 @@
   var AMB = D.dentro || [], qD = $('#q-den');
   if (qD) grupo('amb', function (v) {
     var a = null; AMB.forEach(function (x) { if (x.id === v) a = x; }); if (!a) return;
-    trocarImg(qD, (D.base || '/m') + '/dentro/' + a.id + '.webp', a.nome + ' do chalé decorado (imagem renderizada, ilustrativa)');
+    trocarImg(qD, (D.base || '/m') + '/dentro/' + a.id + '.webp' + MV, a.nome + ' do chalé decorado (imagem renderizada, ilustrativa)');
     $('.rot', qD).textContent = a.nome; $('#den-txt').textContent = a.frase;
   });
 
