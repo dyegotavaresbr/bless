@@ -42,14 +42,14 @@ BL.limpar_bake_nodes()
 if os.environ.get('SEM_GLB'): print('fim', flush=True); sys.exit(0)
 # GLB: chalés e lote com UV1, mais coqueiros, água, entorno de satélite (o 'entorno' fino perto, 'entorno17' longe)
 bpy.ops.object.select_all(action='DESELECT')
-sel = [o for L in LM.values() for o in L] + [ob[n] for n in ('coqueiros', 'agua_piscina', 'entorno', 'entorno17') if n in ob]
+sel = [o for L in LM.values() for o in L] + [ob[n] for n in ('agua_piscina', 'entorno', 'entorno17') if n in ob]
 for o in sel: o.hide_viewport = False; o.select_set(True)
 bpy.context.view_layer.objects.active = sel[0]
 bpy.ops.export_scene.gltf(filepath=OUT + 'condominio.glb', export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
                           export_texcoords=True, export_normals=True, export_extras=True, export_materials='EXPORT', export_image_format='WEBP')
 # medidas para o site: chalés (posição, ângulo, espelho), piscina, portaria, coqueiros
 json.dump({'units': [{'id': i + 1, 'p': u['p'], 'ang': u['ang'], 'm': u['m'], 'z': u['z']} for i, u in enumerate(D['units'])],
-           'pool': [list(v) for v in pool], 'zw': zw, 'pz': pz, 'G0': list(G0), 'G1': list(G1), 'zg': _zg, 'palms': D['palms'],
+           'pool': [list(v) for v in pool], 'zw': zw, 'pz': pz, 'G0': list(G0), 'G1': list(G1), 'zg': _zg, 'palms': D['palms'], 'coq': COQ, 'carros': CARROS,
            'polys': {k: D['polys'][k] for k in ('beachpool', 'gourmet', 'guarita', 'grass')}, 'lot': D['lot'], 'outer': D['outer'], 'gate': D['gate'],
            'laz': {k: [list(gz(v[0])), list(gz(v[1])), v[2]] for k, v in LAZ.items()}, 'paradas': [[list(a), list(b), c] for a, b, c in PARADAS],
            'bar': [list(TB(0, 0, zw)), list(TB(1, 0, zw))], 'hz': {f'{x},{y}': round(H(x, y), 3) for x in range(-60, 61, 2) for y in range(-60, 61, 2)}},

@@ -5,7 +5,7 @@ S = '/tmp/claude-0/s/896661208227/scratchpad/'
 DST = sys.argv[1]
 os.makedirs(DST, exist_ok=True)
 K = {}
-for f in sorted(glob.glob(S + 'bl3d/bake/dn/*.npy') + glob.glob(S + 'bake/dn/int-*.npy')):
+for f in sorted(glob.glob(S + 'bl3d/bake/dn/*.npy') + glob.glob(S + 'bake/dn/int[01]-*.npy')):
     c = os.path.basename(f)[:-4]
     a = np.load(f).astype('f4')
     m = a.max(-1); k = float(np.percentile(m[m > 0], 99.5))

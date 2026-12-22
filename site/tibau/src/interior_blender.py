@@ -108,7 +108,7 @@ def stone(name):
     return m
 
 M = {
- 'wall': paint('parede', srgb('ecd8ad')), 'wallb': paint('parede_branca', srgb('efe9df')), 'ceil': paint('forro', srgb('f3f0ea'), .95),
+ 'wall': paint('parede', srgb('dfd3bd')), 'wallb': paint('parede_branca', srgb('e3ddd3')), 'ceil': paint('forro', srgb('e8e5de'), .95),
  'floor': tiles('porcelanato', srgb('ddd2bf'), srgb('d6cab5'), .9, .22, srgb('c3b7a2')), 'floorg': tiles('piso_garagem', srgb('b9b3a9'), srgb('b1aba0'), .6, .6),
  'btile': tiles('revest_banho', srgb('ece7de'), srgb('e6e0d5'), .3, .15), 'slab': mat('laje', srgb('d9d4cb'), .8),
  'wood': wood('freijo', srgb('7a5a3e'), srgb('987553')), 'woodd': wood('madeira_esc', srgb('6e4a2e'), srgb('8a6040'), 1.2), 'woodl': wood('carvalho', srgb('a88a69'), srgb('bfa283'), .8),
@@ -217,32 +217,80 @@ def wall_seg(tag, x0, z0, x1, z1, y0, y1, m=None, name='parede', ext=True):
     e = WT/2 - .006 if ext else .03; t = WT/2 if ext else WT/2 - .003
     if abs(z1-z0) < 1e-6: box(tag, min(x0, x1)-e, z0-t, max(x0, x1)+e, z0+t, y0, y1, m, 0, name)
     else: box(tag, x0-t, min(z0, z1)-e, x0+t, max(z0, z1)+e, y0, y1, m, 0, name)
+def paredes_unidas(tag, segs, y0, y1):
+    """união das paredes numa malha só: sem faces sobrepostas (que saíam pretas nos encontros)"""
+    e = WT/2; R_ = [(min(a, c)-e, min(b, d)-e, max(a, c)+e, max(b, d)+e) if (a, b) != (c, d) else None for a, b, c, d in segs]; R_ = [r for r in R_ if r]
+    # pontas que encostam num vão terminam no batente, não passam dele
+    R_ = [(x0+e if x1-x0 > z1-z0 and abs(z1-z0-WT) < 1e-6 and not enc((x0+e, (z0+z1)/2), i, segs) else x0, z0+e if z1-z0 > x1-x0 and not enc(((x0+x1)/2, z0+e), i, segs) else z0,
+           x1-e if x1-x0 > z1-z0 and not enc((x1-e, (z0+z1)/2), i, segs) else x1, z1-e if z1-z0 > x1-x0 and not enc(((x0+x1)/2, z1-e), i, segs) else z1) for i, (x0, z0, x1, z1) in enumerate(R_)]
+    def un(v):
+        o = []
+        for q in sorted(v):
+            if not o or q-o[-1] > 1e-4: o.append(q)
+        return o
+    X = un([r[k] for r in R_ for k in (0, 2)]); Z = un([r[k] for r in R_ for k in (1, 3)])
+    on = [[any(r[0] < (X[i]+X[i+1])/2 < r[2] and r[1] < (Z[j]+Z[j+1])/2 < r[3] for r in R_) for j in range(len(Z)-1)] for i in range(len(X)-1)]
+    ok = lambda i, j: 0 <= i < len(X)-1 and 0 <= j < len(Z)-1 and on[i][j]
+    bm = bmesh.new(); V = {}
+    def v(i, j, h):
+        if (i, j, h) not in V: V[i, j, h] = bm.verts.new(W(X[i], Z[j], y1 if h else y0))
+        return V[i, j, h]
+    for i in range(len(X)-1):
+        for j in range(len(Z)-1):
+            if not on[i][j]: continue
+            for h in (0, 1): bm.faces.new([v(i, j, h), v(i+1, j, h), v(i+1, j+1, h), v(i, j+1, h)])
+            for di, dj, p, q in ((-1, 0, (i, j), (i, j+1)), (1, 0, (i+1, j), (i+1, j+1)), (0, -1, (i, j), (i+1, j)), (0, 1, (i, j+1), (i+1, j+1))):
+                if not ok(i+di, j+dj): bm.faces.new([v(*p, 0), v(*q, 0), v(*q, 1), v(*p, 1)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=.01, verts=bm.verts[:], edges=bm.edges[:])
+    return mkobj('parede', bm, M['wall'], tag, 0, False)
+def enc(pt, i, segs):
+    """a ponta toca outra parede?"""
+    k = [s for s in segs if (s[0], s[1]) != (s[2], s[3])]
+    return any(n != i and min(s[0], s[2])-.08 <= pt[0] <= max(s[0], s[2])+.08 and min(s[1], s[3])-.08 <= pt[1] <= max(s[1], s[3])+.08 for n, s in enumerate(k))
 BATH = {'lavabo', 'bsoc', 'bsui', 'servico'}
 def room_of(f, x, z):
     for r in P['ROOMS']:
         if r['f'] == f and any(a <= x <= c and b <= z <= d for a, b, c, d in r['rs']): return r['k']
+# portas: (pavimento, x0, z0) -> (dobradiça no início do vão?, sentido da folha aberta)
+PORTAS = {(0, 5.33, .3): (False, -1), (0, 5.33, 1.75): (True, -1), (1, 3.45, .6): (False, -1), (1, 5.8, 4.04): (False, -1), (1, 7.6, 4.04): (False, -1),
+          (1, 8.6, 1): (True, -1), (1, 3.55, 4.2): (True, -1), (1, 8.72, 3.2): (True, -1)}
 for f in (0, 1):
     y0 = f*FH; tg = 'T' if f == 0 else 'S'
-    for x0, z0, x1, z1 in P['WALLS'][f]:
-        mx, mz = (x0+x1)/2, (z0+z1)/2
-        wall_seg(tg + '_paredes', x0, z0, x1, z1, y0, y0+WH)
+    paredes_unidas(tg + '_paredes', P['WALLS'][f], y0, y0+WH)
     for x0, z0, x1, z1, t in P['OPEN'][f]:
         if t == 'n': continue
-        wall_seg(tg + '_paredes', x0, z0, x1, z1, y0+2.15, y0+WH, ext=False)                       # verga
+        wall_seg(tg + '_paredes', x0, z0, x1, z1, y0+2.15, y0+WH-.002, ext=False)                       # verga
         if t == 'j': wall_seg(tg + '_paredes', x0, z0, x1, z1, y0, y0+1.1, ext=False)                  # peitoril
+        hz = abs(z1-z0) < 1e-6
         if t in 'vj':                                                                     # caixilho + vidro
             gy0 = y0 + (1.1 if t == 'j' else 0)
-            if abs(z1-z0) < 1e-6: box(tg + '_vidros', x0, z0-.01, x1, z0+.01, gy0, y0+2.15, M['glass'], 0, 'vidro'); [box(tg + '_esq', xx-.025, z0-.03, xx+.025, z0+.03, gy0, y0+2.15, M['metal'], 0, 'caixilho') for xx in (x0, (x0+x1)/2, x1)]
-            else: box(tg + '_vidros', x0-.01, z0, x0+.01, z1, gy0, y0+2.15, M['glass'], 0, 'vidro'); [box(tg + '_esq', x0-.03, zz-.025, x0+.03, zz+.025, gy0, y0+2.15, M['metal'], 0, 'caixilho') for zz in (z0, (z0+z1)/2, z1)]
-            if abs(z1-z0) < 1e-6: box(tg + '_esq', x0, z0-.03, x1, z0+.03, y0+2.1, y0+2.15, M['metal'], 0, 'caixilho')
-            else: box(tg + '_esq', x0-.03, z0, x0+.03, z1, y0+2.1, y0+2.15, M['metal'], 0, 'caixilho')
-        if t == 'd':  # porta de madeira (folha fechada) + batentes
-            if abs(z1-z0) < 1e-6:
-                box(tg + '_paredes', x0+.04, z0-.02, x1-.04, z0+.02, y0, y0+2.1, M['woodl'], 0, 'porta')
-                box(tg + '_paredes', x0, z0-.08, x0+.04, z0+.08, y0, y0+2.15, M['woodl']); box(tg + '_paredes', x1-.04, z0-.08, x1, z0+.08, y0, y0+2.15, M['woodl'])
+            if hz: box(tg + '_vidros', x0, z0-.01, x1, z0+.01, gy0, y0+2.15, M['glass'], 0, 'vidro'); [box(tg + '_esq', xx-.025, z0-.03, xx+.025, z0+.03, gy0, y0+2.15, M['metal'], 0, 'caixilho') for xx in (x0, (x0+x1)/2, x1)]
             else:
-                box(tg + '_paredes', x0-.02, z0+.04, x0+.02, z1-.04, y0, y0+2.1, M['woodl'], 0, 'porta')
-                box(tg + '_paredes', x0-.08, z0, x0+.08, z0+.04, y0, y0+2.15, M['woodl']); box(tg + '_paredes', x0-.08, z1-.04, x0+.08, z1, y0, y0+2.15, M['woodl'])
+                zm = (z0+z1)/2
+                if t == 'v':                                                              # porta de correr aberta: as duas folhas do mesmo lado, passagem livre
+                    for dx, zz0, zz1 in ((-.018, z0, zm), (.018, z0+.05, zm+.05)):
+                        box(tg + '_vidros', x0+dx-.006, zz0, x0+dx+.006, zz1, gy0+.04, y0+2.1, M['glass'], 0, 'vidro')
+                        for zz in (zz0+.02, zz1-.02): box(tg + '_esq', x0+dx-.014, zz-.02, x0+dx+.014, zz+.02, gy0, y0+2.1, M['metal'], 0, 'caixilho')
+                        box(tg + '_esq', x0+dx-.014, zz0, x0+dx+.014, zz1, gy0, gy0+.05, M['metal'], 0, 'caixilho')
+                    for zz in (z0+.015, z1-.015): box(tg + '_esq', x0-.04, zz-.015, x0+.04, zz+.015, gy0, y0+2.15, M['metal'], 0, 'caixilho')
+                else:
+                    box(tg + '_vidros', x0-.01, z0, x0+.01, z1, gy0, y0+2.15, M['glass'], 0, 'vidro'); [box(tg + '_esq', x0-.03, zz-.025, x0+.03, zz+.025, gy0, y0+2.15, M['metal'], 0, 'caixilho') for zz in (z0, zm, z1)]
+            if hz: box(tg + '_esq', x0, z0-.03, x1, z0+.03, y0+2.1, y0+2.15, M['metal'], 0, 'caixilho')
+            else: box(tg + '_esq', x0-.04, z0, x0+.04, z1, y0+2.1, y0+2.15, M['metal'], 0, 'caixilho')
+        if t == 'd':  # porta de madeira ABERTA (o tour anda pela casa) + batentes e alizares
+            lado = PORTAS[(f, x0, z0)]                                                    # (dobradiça no início/fim do vão, para que lado abre)
+            ini, sg = lado; L = (x1-x0 if hz else z1-z0) - .08
+            if hz:
+                h = x0+.06 if ini else x1-.06; box(tg + '_mov', h-.018, min(z0, z0+sg*L), h+.018, max(z0, z0+sg*L), y0+.01, y0+2.1, M['woodl'], .003, 'porta')
+                for q in (-.022, .022): cyl(tg + '_mov', h+q*1.9, z0+sg*(L-.08), .016, y0+1.0, y0+1.03, M['chrome'], 12)
+                for xx in (x0, x1-.04): box(tg + '_paredes', xx, z0-.085, xx+.04, z0+.085, y0, y0+2.15, M['woodl'], 0, 'batente')
+                box(tg + '_paredes', x0, z0-.085, x1, z0+.085, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
+            else:
+                h = z0+.06 if ini else z1-.06; box(tg + '_mov', min(x0, x0+sg*L), h-.018, max(x0, x0+sg*L), h+.018, y0+.01, y0+2.1, M['woodl'], .003, 'porta')
+                for q in (-.022, .022): cyl(tg + '_mov', x0+sg*(L-.08), h+q*1.9, .016, y0+1.0, y0+1.03, M['chrome'], 12)
+                for zz in (z0, z1-.04): box(tg + '_paredes', x0-.085, zz, x0+.085, zz+.04, y0, y0+2.15, M['woodl'], 0, 'batente')
+                box(tg + '_paredes', x0-.085, z0, x0+.085, z1, y0+2.11, y0+2.15, M['woodl'], 0, 'batente')
     # pisos por ambiente
     for r in P['ROOMS']:
         if r['f'] != f: continue
@@ -251,9 +299,12 @@ for f in (0, 1):
         for a, b, c, d in r['rs']: box(tg + '_piso', a, b, c, d, y0-.02, y0+.005, m, 0, 'piso')
     # forro (escondido nos cortes) e laje do superior
     for r in P['ROOMS']:
-        if r['f'] != f or r['k'] in ('garagem',) and f == 1: continue
+        if r['f'] != f or r['k'] in ('garagem',) and f == 1 or r['k'] == 'escada': continue
         for a, b, c, d in r['rs']: box('C_forro', a, b, c, d, y0+WH, y0+WH+.03, M['ceil'], 0, 'forro')
     # rodapé claro
+box('C_forro', 9.42, 3.2, 12.7, 5.2, FH+WH+.004, FH+WH+.03, M['ceil'], 0, 'forro')
+for a, b, c, d in ((9.44, 3.12, 12.72, 3.279), (9.44, 5.121, 12.72, 5.27), (12.571, 3.2, 12.77, 5.2), (9.415, 3.29, 9.585, 5.19)): box('T_paredes', a, b, c, d, WH-.03, FH-(.022 if c < 9.6 else -.002), M['wall'], 0, 'faixa')
+box('S_piso', 9.48, 4.27, 9.6, 5.2, FH-.02, FH+.005, M['floor'], 0, 'piso')
 # laje térreo/superior (vista de baixo na garagem e varanda)
 for a, b, c, d in [[0, 1.35, 9.5, DW], [1.45, 0, 9.5, 1.35], [9.5, 0, 12.7, 3.2], [12.7, 0, 14.3, 3.2]]: box('S_laje', a, b, c, d, FH-.17, FH-.025, M['slab'], 0, 'laje')
 for a, b, c, d in [[0, 0, LEN, DW]]: box('T_base', a, b, c, d, -.3, -.02, M['slab'], 0, 'base')
@@ -273,7 +324,7 @@ metalon(1.45, 0, 3.45, 0); metalon(14.3, 0, 14.3, 3.2); metalon(12.7, 3.2, 14.3,
 
 # ---------- iluminação embutida: painéis LED por ambiente ----------
 LIGHTS = []
-def ceiling_light(f, cx, cz, size=.5, power=60, temp='fff1dd'):
+def ceiling_light(f, cx, cz, size=.5, power=60, temp='fff4e6'):
     y = f*FH + WH - .005
     box('C_led', cx-size/2, cz-size/2, cx+size/2, cz+size/2, y-.012, y, M['led'], 0, 'led')
     if not GLB:
@@ -283,7 +334,7 @@ def ceiling_light(f, cx, cz, size=.5, power=60, temp='fff1dd'):
 for r in P['ROOMS']:
     a, b, c, d = r['rs'][0]
     if r['k'] in ('garagem',): continue
-    ceiling_light(r['f'], (a+c)/2, (b+d)/2, .5 if (c-a)*(d-b) > 4 else .3, 70 if (c-a)*(d-b) > 4 else 25)
+    ceiling_light(1 if r['k'] == 'escada' else r['f'], (a+c)/2, (b+d)/2, .5 if (c-a)*(d-b) > 4 else .3, 48 if (c-a)*(d-b) > 4 else 18)
 
 # ================= MOBILIÁRIO =================
 T_, S_ = 'T_mov', 'S_mov'
@@ -325,13 +376,30 @@ box(S_, 10.55, 3.04, 11.8, 3.06, y1+1.0, y1+1.77, M['black'], 0)
 box(S_, 8.68, .08, 9.68, .68, y1, y1+2.6, M['woodd'], .008, 'armario')
 for k in range(5): box(S_, 8.68 + k*.2, .68, 8.7 + k*.2, .69, y1+.05, y1+2.55, M['wood'])
 # espelho orgânico com moldura de madeira na parede da porta (x=8,6)
-vpanel(S_, 8.70, 2.05, 8.70, 2.85, y1+.35, y1+2.05, .03, M['wood'], 'blob', 0, 'moldura')
-vpanel(S_, 8.735, 2.1, 8.735, 2.8, y1+.42, y1+1.98, .01, M['mirror'], 'blob', 0, 'espelho')
+vpanel(S_, 8.70, 1.7, 8.70, 2.4, y1+.35, y1+2.05, .03, M['wood'], 'blob', 0, 'moldura')
+vpanel(S_, 8.735, 1.75, 8.735, 2.35, y1+.42, y1+1.98, .01, M['mirror'], 'blob', 0, 'espelho')
 # vaso com capim-dos-pampas, quadro, cortinas de linho na porta da varanda
-curtain(S_, 12.6, .45, 12.6, 1.3, y1+.02, y1+2.6, M['curt']); curtain(S_, 12.6, 1.85, 12.6, 2.7, y1+.02, y1+2.6, M['curt'])
-box(S_, 12.55, .4, 12.6, 2.75, y1+2.6, y1+2.63, M['metal'])
-vpanel(S_, 9.0, 3.125, 9.55, 3.125, y1+1.3, y1+2.0, -.025, M['wood'])
-vpanel(S_, 9.04, 3.1, 9.51, 3.1, y1+1.34, y1+1.96, -.005, M['paintg'])
+curtain(S_, 12.57, .14, 12.57, .72, y1+.02, y1+2.6, M['curt']); curtain(S_, 12.57, 2.42, 12.57, 3.08, y1+.02, y1+2.6, M['curt'])
+box(S_, 12.545, .1, 12.595, 3.12, y1+2.6, y1+2.63, M['metal'])
+def tela(tag, eixo, fixo, a0, a1, y0, y1_, lado, img):
+    """quadro na parede: eixo 'x' (corre em x, parede z=fixo) ou 'z'; lado = sentido para dentro do cômodo"""
+    m = bpy.data.materials.get('tela_' + img)
+    if not m:
+        m = mat('tela_' + img, (1, 1, 1), .8); nt, b = NT(m); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(S + 'bl3d/q_%s.png' % img); nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    e = .035; p0, p1 = sorted((fixo, fixo + lado*.03))
+    if eixo == 'x': box(tag, a0-e, p0, a1+e, p1, y0-e, y1_+e, M['wood'], .004, 'moldura')
+    else: box(tag, p0, a0-e, p1, a1+e, y0-e, y1_+e, M['wood'], .004, 'moldura')
+    f_ = fixo + lado*.033; bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    P4 = [(a0, y0), (a1, y0), (a1, y1_), (a0, y1_)]; UV = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    esp = (eixo == 'x') == (lado < 0)                                                      # espelha para a arte não ficar invertida
+    vs = [bm.verts.new(W(u, f_, v) if eixo == 'x' else W(f_, u, v)) for u, v in P4]; fc = bm.faces.new(vs)
+    bm.normal_update(); alvo = Vector(W(0, lado, 0)) if eixo == 'x' else Vector(W(lado, 0, 0))
+    if fc.normal.dot(alvo) < 0: fc.normal_flip()
+    for l in fc.loops:
+        k = vs.index(l.vert); u, v = UV[k]; l[uvl].uv = (u if esp else 1-u, v)
+    return mkobj('tela', bm, m, tag, 0, False)
+tela(S_, 'x', 5.13, 4.75, 5.3, y1+1.2, y1+1.96, -1, 'dunas'); tela(S_, 'x', 5.13, 5.55, 6.1, y1+1.2, y1+1.96, -1, 'folhas')     # hall do superior
+tela('T_mov', 'x', 5.13, 7.95, 9.15, 1.05, 1.85, -1, 'mar')                                                                  # estar/jantar, parede inteira dos fundos
 # varanda da suíte: 2 poltronas de rattan + mesinha
 def armchair(tag, cx, cz, ang, y0):
     ca, sa = math.cos(ang), math.sin(ang)
@@ -373,23 +441,22 @@ cyl(S_, 2.4, 3.9, .7, y1+.005, y1+.02, M['jute'], 64, 0, 'tapete')
 vpanel(S_, 3.475, 2.22, 3.475, 2.88, y1+.4, y1+2.0, -.03, M['wood'], 'blob'); vpanel(S_, 3.44, 2.27, 3.44, 2.83, y1+.47, y1+1.93, -.01, M['mirror'], 'blob', 0, 'espelho')  # parede cega ao lado do armário
 curtain(S_, .1, 1.95, .1, 4.65, y1+1.0, y1+2.55, M['curt'])
 # ---------- BANHEIROS (suíte e social) ----------
-def bathroom(tag, x0, z0, x1, z1, y0, flip=False):
-    # bancada de madeira com cuba, espelho redondo, vaso, box de vidro
-    bz0, bz1 = (z0+.08, z0+.58)
-    box(tag, x0+.1, bz0, x0+1.0, bz1, y0+.5, y0+.85, M['wood'], .01, 'gabinete')
-    box(tag, x0+.08, bz0, x0+1.02, bz1+.02, y0+.85, y0+.88, M['gran'], .005, 'tampo')
-    rrect(tag, x0+.55, bz0+.25, .42, .32, .12, y0+.88, y0+1.0, M['ceram'], .01, 'cuba')
-    cyl(tag, x0+.55, bz0+.05, .012, y0+.88, y0+1.12, M['chrome'], 8)
-    vpanel(tag, x0+.25, z0+.075, x0+.85, z0+.075, y0+1.15, y0+1.95, .02, M['gold'], 'blob'); vpanel(tag, x0+.28, z0+.095, x0+.82, z0+.095, y0+1.2, y0+1.9, .005, M['mirror'], 'blob')
-    rrect(tag, x0+1.45, z0+.36, .38, .55, .15, y0, y0+.42, M['ceram'], .02, 'vaso'); box(tag, x0+1.27, z0+.08, x0+1.63, z0+.24, y0, y0+.8, M['ceram'], .02, 'caixa')
-    box(tag, x1-.95, z1-.02, x1-.93, z1-.95, y0, y0+2.0, M['glass'], 0, 'box_vidro') if False else box(tag, x1-.96, z0+.02, x1-.94, z1-.02, y0+.02, y0+2.0, M['glass'], 0, 'box_vidro')
-    cyl(tag, x1-.45, (z0+z1)/2, .1, y0+2.1, y0+2.12, M['chrome'], 16)
-    box(tag, x1-.93, z0+.02, x1-.02, z1-.02, y0+.005, y0+.02, M['stone'], 0, 'piso_box')
-    box(tag, x1-.06, z0+.02, x1-.02, z1-.02, y0+.02, y0+2.2, M['stone'], 0, 'parede_box')
-bathroom(S_, 6.6, 0, 8.55, 1.92, y1); bathroom(S_, 6.6, 1.99, 8.55, 4.0, y1)
+def bathroom(tag, z0, z1, y0, vaso):
+    x0, x1 = 6.62, 8.53; xb = 7.52
+    box(tag, 7.62, z0+.07, 8.5, z0+.55, y0+.5, y0+.85, M['wood'], .01, 'gabinete')
+    box(tag, 7.6, z0+.07, 8.52, z0+.57, y0+.85, y0+.88, M['gran'], .005, 'tampo')
+    rrect(tag, 8.06, z0+.32, .42, .32, .12, y0+.88, y0+1.0, M['ceram'], .01, 'cuba')
+    cyl(tag, 8.06, z0+.13, .012, y0+.88, y0+1.12, M['chrome'], 8); box(tag, 8.05, z0+.13, 8.07, z0+.27, y0+1.1, y0+1.12, M['chrome'])
+    vpanel(tag, 7.76, z0+.073, 8.36, z0+.073, y0+1.15, y0+1.95, .02, M['gold'], 'blob'); vpanel(tag, 7.79, z0+.095, 8.33, z0+.095, y0+1.2, y0+1.9, .005, M['mirror'], 'blob')
+    if vaso == 'z': rrect(tag, 7.86, z1-.42, .37, .5, .16, y0, y0+.41, M['ceram'], .02, 'vaso'); box(tag, 7.67, z1-.24, 8.05, z1-.07, y0, y0+.78, M['ceram'], .02, 'caixa')
+    else: rrect(tag, 8.2, 3.05, .5, .37, .16, y0, y0+.41, M['ceram'], .02, 'vaso'); box(tag, 8.36, 2.86, 8.53, 3.24, y0, y0+.78, M['ceram'], .02, 'caixa')
+    box(tag, xb-.005, z0+.07, xb+.005, z1-.75, y0+.02, y0+2.0, M['glass'], 0, 'box_vidro'); box(tag, xb-.012, z0+.07, xb+.012, z1-.75, y0+2.0, y0+2.02, M['chrome'])
+    cyl(tag, 7.05, (z0+z1)/2, .11, y0+2.12, y0+2.135, M['chrome'], 24); cyl(tag, 7.05, (z0+z1)/2, .012, y0+2.135, y0+WH, M['chrome'], 8)
+    box(tag, x0, z0+.07, xb, z1-.07, y0+.005, y0+.02, M['stone'], 0, 'piso_box'); box(tag, x0, z0+.07, x0+.03, z1-.07, y0+.02, y0+2.3, M['stone'], 0, 'parede_box')
+bathroom(S_, 0, 1.95, y1, 'z'); bathroom(S_, 1.95, 4.04, y1, 'x')
 # lavabo térreo
 box(T_, 3.5, 1.5, 3.92, 2.05, .8, .84, M['gran'], .005); rrect(T_, 3.71, 1.78, .3, .26, .1, .84, .95, M['ceram'], .01)
-box(T_, 3.5, 1.5, 3.92, 2.05, .5, .8, M['woodd'], .01); rrect(T_, 4.9, 2.4, .36, .5, .14, 0, .42, M['ceram'], .02)
+box(T_, 3.5, 1.5, 3.92, 2.05, .5, .8, M['woodd'], .01); rrect(T_, 4.78, 2.42, .36, .5, .14, 0, .42, M['ceram'], .02)
 vpanel(T_, 3.47, 1.55, 3.47, 2.0, 1.1, 1.9, .02, M['mirror'], 'blob')
 # área de serviço
 box(T_, 4.75, .1, 5.28, .66, 0, .88, M['ceram'], .02, 'lavadora'); cyl(T_, 5.0, .67, .17, .35, .55, M['glass'], 24)
@@ -413,18 +480,31 @@ cyl(T_, 9.95, 1.7, .32, .38, .4, M['stone'], 48)
 # luminária pendente de rattan
 cyl(T_, 9.95, 1.7, .005, 1.9, WH, M['black'], 6); sphere(T_, 9.95, 1.7, 1.75, .3, M['rattan'], .6, 'pendente')
 # quadro grande apoiado (barcos) e cortina da porta de vidro
-vpanel(T_, 11.2, 1.0, 11.2, 2.3, .02, 1.6, -.04, M['wood']); vpanel(T_, 11.155, 1.05, 11.155, 2.25, .07, 1.55, -.005, M['paintg'])
-curtain(T_, 11.2, .25, 11.2, .85, .02, WH-.05, M['curt']); curtain(T_, 11.2, 2.45, 11.2, 3.2, .02, WH-.05, M['curt'])
+curtain(T_, 11.17, .16, 11.17, .82, .02, WH-.05, M['curt']); curtain(T_, 11.17, 2.52, 11.17, 3.2, .02, WH-.05, M['curt'])
 # ---------- ESCADA em U e adega ----------
-rs = FH/17
-for i in range(8): box(T_, 9.6 + i*.27, 4.3, 9.87 + i*.27, 5.15, (i+1)*rs - .04, (i+1)*rs, M['wood'], .005, 'degrau')
-for i in range(8): box(T_, 9.6 + i*.27, 4.3, 9.87 + i*.27, 5.15, 0, (i+1)*rs - .04, M['wallb'])
-box(T_, 11.76, 3.35, 12.6, 5.15, 9*rs - .05, 9*rs, M['wood'], .005, 'patamar'); box(T_, 11.76, 3.35, 12.6, 5.15, 0, 9*rs-.05, M['wallb'])
-for i in range(8): box(T_, 11.76 - (i+1)*.27, 3.35, 11.76 - i*.27, 4.25, (10+i)*rs - .04, (10+i)*rs, M['wood'], .005, 'degrau')
-for i in range(8): box(T_, 11.76 - (i+1)*.27, 3.35, 11.76 - i*.27, 4.25, (10+i)*rs - .2, (10+i)*rs - .04, M['wallb'])
-box(T_, 9.6, 4.27, 11.76, 4.3, .9, 1.0, M['glass']); box(T_, 9.6, 3.33, 11.76, 3.35, FH*.6+.9, FH*.6+1.0, M['glass'])
+rs = FH/17; E_ = P['ESC']; XE, pp = E_['x0'], E_['p']
+def degrau(x0, x1, z0, z1, y, base):
+    box(T_, x0-.02, z0, x1, z1, y-.04, y, M['wood'], .006, 'degrau'); box(T_, x0, z0+.005, x1, z1-.005, base, y-.04, M['wallb'], 0, 'espelho_degrau')
+for i in range(8): degrau(XE+i*pp, XE+(i+1)*pp, E_['za'], E_['zb'], (i+1)*rs, 0)
+degrau(E_['x1'], E_['x2'], E_['za']-.02, E_['zd'], 9*rs, 0)
+for i in range(8): degrau(E_['x1']-(i+1)*pp, E_['x1']-i*pp, E_['zc'], E_['zd'], (10+i)*rs, max(0, (10+i)*rs - .32))
+def corrimao(z, x0, y0, x1, y1, h=.92, n=5, tag=T_):   # guarda-corpo inclinado: montantes, travessas e corrimão de madeira
+    def barra(dy, r, m, seg=10):
+        a_, b_ = Vector(W(x0, z, y0+dy)), Vector(W(x1, z, y1+dy)); d = b_-a_; bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=d.length, matrix=Matrix.Translation((a_+b_)/2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()); mkobj('corrimao', bm, m, tag, 0, True)
+    barra(h, .024, M['wood'], 14)
+    for k in range(1, 4): barra(h*k/4, .008, M['metal'])
+    for k in range(n):
+        t = k/(n-1); cyl(tag, x0+(x1-x0)*t, z, .012, y0+(y1-y0)*t-.02, y0+(y1-y0)*t+h, M['metal'], 10)
+corrimao(3.345, XE+.05, rs, E_['x1']-.05, 8.6*rs)                                        # 1º lance, lado aberto para o estar
+corrimao(4.25, E_['x1']-.45, 11.6*rs, XE+.02, FH, .92, 5, S_)                              # 2º lance, sobre a parede central
+corrimao(9.52, 3.36, FH, 4.2, FH) if False else None
+for k, (h, r, m) in enumerate(((.98, .024, M['wood']), (.25, .008, M['metal']), (.5, .008, M['metal']), (.75, .008, M['metal']))):   # hall: guarda-corpo na borda do vão
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=r, radius2=r, depth=.92, matrix=Matrix.Translation(W(9.53, 3.78, FH+h)) @ Matrix.Rotation(math.pi/2, 4, 'X')); mkobj('guarda', bm, m, S_, 0, True)
+for zz in (3.35, 3.78, 4.22): cyl(S_, 9.53, zz, .014, FH, FH+.98, M['metal'], 10)
 for i in range(6):  # adega sob o 2º lance
-    box(T_, 9.7 + i*.3, 3.4, 9.95 + i*.3, 4.2, .1, 1.4, M['woodd'], .005); [cyl(T_, 9.825 + i*.3, 3.6 + j*.18, .035, .2 + j*.22, .25 + j*.22, M['glass'], 10) for j in range(4)]
+    if i < 5: box(T_, 9.72 + i*.33, 4.62, 10.03 + i*.33, 5.1, .06, 1.38 - max(0, i-3)*.1, M['woodd'], .005, 'adega')
+    if i < 5: [cyl(T_, 9.8 + i*.33 + q*.15, 4.6, .036, .2 + j*.27, .22 + j*.27, M['black'], 12) for j in range(4) for q in (0, 1)]
 # ---------- JANTAR (mesa 6,45–7,4 x 1,35–3,2) ----------
 box(T_, 6.4, 1.3, 7.45, 3.25, .72, .77, M['wood'], .01, 'mesa'); box(T_, 6.85, 1.5, 7.0, 3.05, 0, .72, M['woodd'], .01)
 def chair(tag, cx, cz, ang, y0=0):
@@ -457,13 +537,9 @@ plant(T_, 11.6, .35, 0, 1.0, .3); plant(T_, 14.0, 3.0, 0, .7, .25)
 for k, cc in enumerate((M['wood'], M['woodl'])):  # remos decorativos na parede
     box(T_, 12.1 + k*.25, 3.24, 12.14 + k*.25, 3.27, .6, 2.1, cc); rrect(T_, 12.12 + k*.25, 3.25, .14, .02, .05, 2.1, 2.45, M['paintg'])
 # ---------- GARAGEM: carro ----------
-rrect(T_, 2.15, 3.35, 4.2, 1.78, .35, .22, .78, M['car'], .06, 'carro'); rrect(T_, 2.35, 3.35, 2.2, 1.6, .4, .78, 1.3, M['car'], .08, 'cabine')
-box(T_, 1.4, 2.55, 3.3, 4.15, .85, 1.25, M['glass'], .02)
-for xx in (.9, 3.4):
-    for zz in (2.5, 4.2): cyl(T_, xx, zz, .32, .0, .64, M['black'], 24) if False else None
-for xx in (.9, 3.4):
-    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=.32, radius2=.32, depth=1.62, matrix=Matrix.Translation(W(xx, 3.35, .32)) @ Matrix.Rotation(math.pi/2, 4, 'X'))
-    mkobj('rodas', bm, M['black'], T_, 0, True)
+rrect('X', 2.44, 2.89, 4.1, 1.7, .3, .24, .8, M['car'], .06, 'carro'); rrect('X', 2.7, 2.89, 2.3, 1.4, .3, .8, 1.35, M['car'], .08, 'cabine')
+for xx in (1.13, 3.69):
+    for zz in (2.12, 3.66): rrect('X', xx, zz, .5, .2, .05, 0, .3, M['black'], 0, 'roda')
 # chão externo (grama) e céu
 if not GLB:
     box('X', -30, -30, 50, 40, -.35, -.31, M['grass'])
@@ -497,6 +573,12 @@ SAMP = int(ARGS[0]) if ARGS and ARGS[0].isdigit() else 64
 sc.cycles.samples = SAMP
 # loc/tgt = (x, y altura, z)
 SHOTS = {
+ 'd_esc0': ((9.0, 1.6, 2.6), (12.0, 1.3, 4.0), 15, (1200, 800), lambda t, o: False, .4),
+ 'd_esc1': ((12.15, 9*FH/17+1.6, 4.75), (9.0, FH+1.0, 4.8), 15, (1200, 800), lambda t, o: False, .4),
+ 'd_hall': ((9.3, FH+1.6, 4.7), (4.0, FH+1.2, 4.6), 15, (1200, 800), lambda t, o: False, .4),
+ 'd_suite': ((9.1, FH+1.6, 3.7), (11.2, FH+.8, 1.0), 14, (1200, 800), lambda t, o: False, .4),
+ 'd_estar': ((9.2, 1.6, .9), (8.7, 1.2, 5.2), 14, (1200, 800), lambda t, o: False, .4),
+ 'd_topo': ((9.6, FH+14, 2.6), (9.601, FH, 2.601), 34, (1500, 700), lambda t, o: t.startswith('C_'), .4),
  'suite1': ((9.15, FH+1.4, 2.75), (11.6, FH+.8, .35), 14, (1600, 1000), lambda t, o: t.startswith('C_') and False, .55),
  'suite2': ((12.45, FH+1.5, 3.0), (9.3, FH+.85, .7), 14, (1600, 1000), lambda t, o: False, .55),
  'suite3': ((11.1, FH+1.35, 3.05), (11.1, FH+.95, 0), 14, (1600, 1000), lambda t, o: False, .55),
@@ -523,6 +605,6 @@ if GLB:
     bpy.ops.export_scene.gltf(filepath=S + 'bl3d/chale_int.glb', export_format='GLB', use_selection=True, export_apply=True, export_yup=True)
     print('glb ok')
 else:
-    for k in (ARGS[1].split(',') if len(ARGS) > 1 else []):
+    for k in ([q for q in ARGS[1].split(',') if q in SHOTS] if len(ARGS) > 1 else []):
         l, t, lens, res, hide, exp = SHOTS[k]; shot(k, l, t, lens, res, hide, exp)
     bpy.ops.wm.save_as_mainfile(filepath=S + 'bl3d/interior.blend')

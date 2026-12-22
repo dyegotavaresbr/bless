@@ -17,9 +17,12 @@ for o in OBJS:
     grupos.setdefault(t, []).append(o)
 novos = BL.juntar(grupos)
 print('malhas', len(novos), flush=True)
-BL.uv_luz(novos, .0012)
+AT = {'int0': [o for o in novos if o['grupo'].startswith('T')], 'int1': [o for o in novos if not o['grupo'].startswith('T')]}   # um atlas por pavimento
+for g, L in AT.items():
+    for o in L: o['luz'] = g
+    BL.uv_luz(L, .0012)
 SEM = {'vidro', 'espelho', 'led', 'led_quente', 'cupula', 'cromado', 'dourado', 'inox', 'metal_preto'}
-alvo = [o for o in novos if o.data.materials[0].name not in SEM]
+usa = lambda o: o.data.materials[0].name not in SEM and not o.data.materials[0].name.startswith('tela_')
 # dia: o céu e o sol dos renders, luzes do teto acesas como nas fotos
 wd = sc.world; BG = wd.node_tree.nodes['Background']
 k = {}
@@ -33,13 +36,14 @@ for nome in ('dia', 'noite'):
         for mn, s in (('led', 26), ('led_quente', 14), ('cupula', 7)):
             m = bpy.data.materials.get(mn)
             if m: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = s
-    a = BL.bake(alvo, RES, AM)
-    BL.salvar(a, OUT + f'int-{nome}.npy'); print('bake', nome, flush=True)
+    for g, L in AT.items():
+        a = BL.bake([o for o in L if usa(o)], RES, AM)
+        BL.salvar(a, OUT + f'{g}-{nome}.npy'); print('bake', g, nome, flush=True)
 BL.limpar_bake_nodes()
 bpy.ops.object.select_all(action='DESELECT')
 for o in novos: o.hide_viewport = False; o.select_set(True)
 bpy.context.view_layer.objects.active = novos[0]
 bpy.ops.export_scene.gltf(filepath=OUT + 'chale.glb', export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
-                          export_texcoords=True, export_normals=True, export_extras=True, export_materials='EXPORT')
+                          export_texcoords=True, export_normals=True, export_extras=True, export_materials='EXPORT', export_image_format='WEBP')
 json.dump({'semluz': sorted(SEM)}, open(OUT + 'chale.json', 'w'))
 print('fim', flush=True)

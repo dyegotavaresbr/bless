@@ -1,5 +1,5 @@
 # Tibau Paradise — cena fiel ao DXF (implantação + guarita), renderizada no Cycles
-import bpy, bmesh, json, math, random, sys, addon_utils
+import os, bpy, bmesh, json, math, random, sys, addon_utils
 from mathutils import Vector, Matrix
 S = '/tmp/claude-0/s/896661208227/scratchpad/bl3d/'
 D = json.load(open(S + 'scene.json'))
@@ -104,7 +104,7 @@ def bump(nt, h, strength=.3, dist=.02):
 def noise(nt, vec, scale, detail=4):
     n = nt.nodes.new('ShaderNodeTexNoise'); nt.links.new(vec, n.inputs['Vector']); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; return n
 M = {
- 'white': mat('branco', srgb('ebe8e1'), .55), 'white2': mat('branco2', srgb('e6e3dc'), .6),
+ 'white': mat('branco', srgb('dcd8cf'), .62), 'white2': mat('branco2', srgb('d3cfc6'), .7),
  'slab': mat('laje', srgb('d9d6cf'), .7), 'glass': mat('vidro', srgb('1d2a33'), .06, 0, 1, 0),
  'rail': mat('guarda', srgb('aab4b8'), .15, 0, 1, .85, 1.5), 'railm': mat('metalon_branco', srgb('eeeeec'), .3, .35), 'cobo': mat('cobogo', srgb('e9e6e0'), .8), 'metal': mat('metal', srgb('2a2c2e'), .35, .8),
  'door': mat('porta', srgb('6b4a32'), .5), 'paver': mat('piso', srgb('b9b2a6'), .85),
@@ -118,7 +118,7 @@ M = {
  'grassg': mat('grama', srgb('5f8f37'), .9), 'car_r': mat('car_r', srgb('a41d1d'), .25, .3),
  'car_w': mat('car_w', srgb('dcdcdc'), .25, .3), 'car_k': mat('car_k', srgb('222428'), .25, .3),
  'car_y': mat('car_y', srgb('e0b21c'), .25, .3), 'tire': mat('pneu', srgb('111111'), .8),
- 'wall': mat('muro', srgb('ece6da'), .8), 'umb': mat('ombrelone', srgb('f3efe6'), .7),
+ 'wall': mat('muro', srgb('dbd5c8'), .8), 'umb': mat('ombrelone', srgb('f3efe6'), .7),
 }
 # chão do bairro: areia + mato ralo (ruído)
 _nt = M['scrub'].node_tree; _n = _nt.nodes.new('ShaderNodeTexNoise'); _n.inputs['Scale'].default_value = .03
@@ -183,7 +183,7 @@ if not GLB:
     nt, b = NT(M['brick']); br = brick(nt, ocoord(nt), srgb('a3502f'), srgb('8a3f26'), srgb('cfc6b8'), .23, .075, .008, .1)
     nt.links.new(br.outputs['Color'], b.inputs['Base Color']); nt.links.new(bump(nt, br.outputs['Fac'], .4, .01), b.inputs['Normal'])
     # muro em bloco (juntas leves)
-    nt, b = NT(M['wall']); br = brick(nt, ocoord(nt), srgb('ece6da'), srgb('e6dfd2'), srgb('d8d0c2'), .4, .2, .006, 0)
+    nt, b = NT(M['wall']); br = brick(nt, ocoord(nt), srgb('dbd5c8'), srgb('d5cec0'), srgb('c6beaf'), .4, .2, .006, 0)
     nt.links.new(br.outputs['Color'], b.inputs['Base Color']); nt.links.new(bump(nt, br.outputs['Fac'], .2, .01), b.inputs['Normal'])
     # folhas de coqueiro com textura e transparência
     nt, b = NT(M['leaf']); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(S + 'frond.png')
@@ -287,10 +287,39 @@ def car2(name, T, n0, w0, col, L=4.25, Wd=1.78):
             rb = bmesh.new(); bmesh.ops.create_cone(rb, cap_ends=True, segments=20, radius1=.21, radius2=.21, depth=ax.length+.012, matrix=Matrix.Translation(Vector(c)) @ rot)
             orr = obj(name + '_aro', rb, [M['rim']]); orr.data.shade_smooth()
 
+def uniao(CX):
+    """casca externa da união de caixas alinhadas aos eixos: sem faces internas nem coplanares (que queimavam/manchavam a luz assada)"""
+    import numpy as np
+    ax = [sorted({round(v, 4) for c in CX for v in c[2*k:2*k+2]}) for k in range(3)]; ix = [{v: i for i, v in enumerate(a)} for a in ax]
+    M_ = np.zeros([len(a)+1 for a in ax], bool)
+    for c in CX: q = [ix[k//2][round(c[k], 4)] for k in range(6)]; M_[q[0]+1:q[1]+1, q[2]+1:q[3]+1, q[4]+1:q[5]+1] = True
+    out = []
+    for k in range(3):
+        a, b = [i for i in range(3) if i != k]
+        for i in range(M_.shape[k]):
+            j = min(i+1, M_.shape[k]-1); A = np.take(M_, i, k); B = np.take(M_, j, k) if i+1 < M_.shape[k] else np.zeros_like(A)
+            for lado, F in ((1, A & ~B), (-1, B & ~A)):
+                F = F.copy()
+                for p in range(F.shape[0]):
+                    for q in range(F.shape[1]):
+                        if not F[p, q]: continue
+                        q1 = q
+                        while q1+1 < F.shape[1] and F[p, q1+1]: q1 += 1
+                        p1 = p
+                        while p1+1 < F.shape[0] and F[p1+1, q:q1+1].all(): p1 += 1
+                        F[p:p1+1, q:q1+1] = False; P = []
+                        for u_, v_ in ((p-1, q-1), (p1, q-1), (p1, q1), (p-1, q1)): t = [0, 0, 0]; t[k] = ax[k][i]; t[a] = ax[a][u_]; t[b] = ax[b][v_]; P.append(tuple(t))
+                        out.append((P, k, lado))
+    return out
+import sys as _s; _s.path.insert(0, S.rstrip('/')); import carro_bl, palmeira_bl
+CARROS = []
 W0, W1 = -1.92, 2.83
 for u in D['units']:
     CH = MB([M['white']])
-    T = unit_T(u); b = CH.box
+    T = unit_T(u); CAIXAS = []
+    def b(x0, x1, y0, y1, z0, z1, m, T_=None, solta=False):
+        if m is M['white'] and not solta: CAIXAS.append((x0, x1, y0, y1, z0, z1))
+        else: CH.box(x0, x1, y0, y1, z0, z1, m, T_)
     wt, gl, sl = M['white'], M['glass'], M['slab']
     # térreo — recuado sob o superior nos fundos, como nas fotos
     b(-3.0, 1.3, W0, W1, 0, 2.95, wt, T)                  # corpo térreo (sala/cozinha)
@@ -323,8 +352,8 @@ for u in D['units']:
         cw = (w1-w0)*.22
         for c0, c1 in ((w0+.05, w0+.05+cw), (w1-.05-cw, w1-.05)): b(*N(.012, .03), c0, c1, z0+.05, z1-.06, M['curt'], T)   # cortinas
         b(*N(.045, .055), w0, w1, z0, z1, gl, T)                             # vidro
-        for ww in (w0, w1-.05, (w0+w1)/2-.025): b(*N(.012, .075), ww, ww+.05, z0, z1, M['white'], T)   # caixilho
-        b(*N(.012, .075), w0, w1, z0, z0+.05, M['white'], T); b(*N(.012, .075), w0, w1, z1-.05, z1, M['white'], T)
+        for ww in (w0, w1-.05, (w0+w1)/2-.025): b(*N(.012, .075), ww, ww+.05, z0, z1, M['white'], T, True)   # caixilho
+        b(*N(.012, .075), w0, w1, z0, z0+.05, M['white'], T, True); b(*N(.012, .075), w0, w1, z1-.05, z1, M['white'], T, True)
         if sill: b(*N(0, .12), w0-.05, w1+.05, z0-.04, z0, M['white2'], T)
     win(5.6, -1.1, 2.3, 3.1, 5.35, 1)                     # porta-janela da suíte (frente)
     b(6.4, 6.44, -1.65, -.8, 0, 2.2, M['door'], T)        # porta social
@@ -348,9 +377,16 @@ for u in D['units']:
             b(tn-.28, tn+.28, tw+dw-.28, tw+dw+.28, .62, .7, M['cush'], T); b(tn-.32, tn-.24, tw+dw-.28, tw+dw+.28, .7, 1.15, M['cush'], T)
             for a_ in (-.25, .25):
                 for c_ in (-.25, .25): b(tn+a_-.02, tn+a_+.02, tw+dw+c_-.02, tw+dw+c_+.02, .22, .62, M['metal'], T)
-    # carro na garagem (metade das unidades)
-    if rnd.random() < .8: car2('chale_%02d_carro' % u['id'], T, 2.25, -.15, cars[u['id'] % len(cars)])
-    CH.done('chale_%02d' % u['id'])
+    bmesh.ops.recalc_face_normals(CH.bm, faces=CH.bm.faces[:])
+    for P_, k_, l_ in uniao(CAIXAS):
+        f_ = CH.bm.faces.new([CH.bm.verts.new(T(*q_)) for q_ in P_]); f_.material_index = 0; f_.normal_update()
+        n_ = [0, 0, 0]; n_[k_] = l_; o_ = Vector(T(0, 0, 0)); d_ = Vector(T(*n_)) - o_
+        if f_.normal.dot(d_) < 0: f_.normal_flip()
+    # carro na garagem (~80% das casas): malhas compartilhadas de carro.py
+    ca_ = {'id': u['id'], 'on': rnd.random() < .8, 't': 'suv' if (u['id']*7) % 5 in (0, 2) else 'hatch', 'c': ('branco', 'prata', 'grafite', 'preto', 'branco', 'vermelho', 'prata', 'azul')[(u['id']*3) % 8]}
+    pc_ = T(4.33 + rnd.uniform(-.08, .06), .78 + rnd.uniform(-.05, .05), .08); ca_['p'] = [round(v, 3) for v in pc_]; ca_['ang'] = round(u['ang'] + rnd.uniform(-.02, .02), 4); CARROS.append(ca_)
+    if ca_['on']: carro_bl.por('carro_%02d' % u['id'], ca_['t'], ca_['c'], Matrix.Translation(pc_) @ Matrix.Rotation(ca_['ang'], 4, 'Z'))
+    CH.done('chale_%02d' % u['id'], False)
 
 # ---------- piso do condomínio (textura gerada do DXF) + terreno ----------
 G = json.load(open(S + 'ground.json')); X0, Y0, SZ = G['X0'], G['Y0'], G['SZ']
@@ -411,11 +447,14 @@ SAT = json.load(open(S + '../sat/sat.json')); CU, CV, MPP, IW, IH = SAT['cu'], S
 def satmat(name, path):
     m = bpy.data.materials.new(name); nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
     t.extension = 'EXTEND'; b_ = nt.nodes['Principled BSDF']; b_.inputs['Roughness'].default_value = .9
-    hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.12; hs.inputs['Value'].default_value = .78
-    bc = nt.nodes.new('ShaderNodeBrightContrast'); bc.inputs['Contrast'].default_value = .12
-    nt.links.new(t.outputs['Color'], hs.inputs['Color']); nt.links.new(hs.outputs['Color'], bc.inputs['Color']); nt.links.new(bc.outputs['Color'], b_.inputs['Base Color'])
+    hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .86; hs.inputs['Value'].default_value = .66
+    bc = nt.nodes.new('ShaderNodeMix'); bc.data_type = 'RGBA'; bc.blend_type = 'MULTIPLY'; bc.inputs['Factor'].default_value = 1   # grão do solo: quebra o borrão da imagem de perto
+    n1, n2 = noise(nt, ocoord(nt), 2.2, 6), noise(nt, ocoord(nt), .35, 3); mr = nt.nodes.new('ShaderNodeMapRange'); md = nt.nodes.new('ShaderNodeMath'); md.operation = 'ADD'; nt.links.new(n1.outputs['Fac'], md.inputs[0]); nt.links.new(n2.outputs['Fac'], md.inputs[1])
+    nt.links.new(md.outputs[0], mr.inputs['Value']); mr.inputs['From Min'].default_value = .70; mr.inputs['From Max'].default_value = 1.3; mr.inputs['To Min'].default_value = .62; mr.inputs['To Max'].default_value = 1.30
+    bcA = [i for i in bc.inputs if i.name == 'A' and i.type == 'RGBA'][0]; bcB = [i for i in bc.inputs if i.name == 'B' and i.type == 'RGBA'][0]; nt.links.new(mr.outputs['Result'], bcB); nt.links.new(bump(nt, n1.outputs['Fac'], .5, .12), b_.inputs['Normal'])
+    nt.links.new(t.outputs['Color'], hs.inputs['Color']); nt.links.new(hs.outputs['Color'], bcA); nt.links.new([o for o in bc.outputs if o.type == 'RGBA'][0], b_.inputs['Base Color'])
     return m
-M['sat'] = satmat('satelite', S + '../sat/' + ('z18g.jpg' if GLB else 'z18b.jpg'))
+M['sat'] = satmat('satelite', S + '../sat/' + ('z18h.jpg'))
 M['sat17'] = satmat('satelite17', S + '../sat/' + ('z17g.jpg' if GLB else 'z17c.jpg'))
 def UVs(x, y): return ((CU + x/MPP)/IW, 1 - (CV - y/MPP)/IH)
 # alinhamento fino satélite x projeto (ajuste pelos cantos do muro na imagem): gira 1,13° e desloca ~0,6 m
@@ -704,10 +743,14 @@ def palm(x, y, h, seed):
         for v in r_['verts']:
             for f in v.link_faces: f.material_index = PL.mi(M['coco'])
 _gm = lerp(G0, G1, .5)
+COQ = []
 for i, (x, y) in enumerate(D['palms']):
     h_ = rnd.uniform(6.5, 9.5)
     if math.dist((x, y), _gm) < 12: continue   # sem coqueiros junto da guarita
-    palm(x, y, h_, i)
+    k_ = (i*5+1) % 3; tp_ = palmeira_bl.np.load(palmeira_bl.AT + f'coqueiro_{k_}.npz')['topo']; s_ = .70 + (h_-6.5)/3*.22
+    pr_ = min(D['units'], key=lambda u: math.dist(unit_T(u)(1, .45, 0)[:2], (x, y))); cu_ = unit_T(pr_)(1, .45, 0); fuga = math.atan2(y - cu_[1], x - cu_[0])   # inclina para longe das casas
+    ro_ = fuga - math.atan2(tp_[1], tp_[0]) + rnd.uniform(-.7, .7); q_ = {'p': [round(x, 3), round(y, 3), round(H(x, y) - .06, 3)], 'k': k_, 's': round(s_, 3), 'r': round(ro_, 3)}; COQ.append(q_)
+    palmeira_bl.por(f'coqueiro_{i:02d}', k_, Matrix.Translation(q_['p']) @ Matrix.Rotation(ro_, 4, 'Z') @ Matrix.Scale(s_, 4))
 # coqueiros e cajueiros no bairro
 M['tree'] = granite('copa', srgb('4f7a2e'), 3) if not GLB else mat('copa', srgb('4d7a2c'), .6); TR = MB([M['tree']])
 def tree(x, y, s):
@@ -717,34 +760,40 @@ def tree(x, y, s):
         for v in r_['verts']: v.co += Vector((rnd.uniform(-.2, .2), rnd.uniform(-.2, .2), rnd.uniform(-.15, .1)))*s
     for v in r_['verts']:
         for f in v.link_faces: f.material_index = TR.mi(M['tree'])
-PL.done('coqueiros')
+PL.bm.free()
 
-# ---------- vizinhança real: telhados extrudados da imagem de satélite ----------
-TW = MB(WALLC + [M['sat']]); uvl = TW.bm.loops.layers.uv.new(); si = TW.mi(M['sat'])
-RB = 0  # entorno: apenas a imagem de satélite (sem extrusão)
-nb = 0
-for B_ in SAT['b']:
-    p = ccw([tuple(v) for v in B_['p']])
-    cx = sum(v[0] for v in p)/len(p); cy = sum(v[1] for v in p)/len(p)
-    if math.hypot(cx, cy) > RB: continue
-    a_ = B_['a']; hh = (6.2 if (B_['k'] == 'w' and a_ > 260) or a_ > 420 else 3.1) + rnd.uniform(0, .5)
-    z0 = min(H(*v) for v in p) - .2; wc = WALLC[rnd.randrange(len(WALLC))]; wi = TW.mi(wc)
-    bv = [TW.bm.verts.new((x, y, z0)) for x, y in p]; tv = [TW.bm.verts.new((x, y, z0 + .2 + hh)) for x, y in p]
-    for k in range(len(p)):
-        f = TW.bm.faces.new([bv[k], bv[(k+1) % len(p)], tv[(k+1) % len(p)], tv[k]]); f.material_index = wi
-        for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
-    try:
-        f = TW.bm.faces.new(tv); f.material_index = si
-        for l in f.loops: l[uvl].uv = UVs(l.vert.co.x, l.vert.co.y)
-    except ValueError: pass
-    nb += 1
-TW.done('bairro')
-nt_ = 0
-for x, y, r in SAT['t']:
-    continue  # entorno sem árvores extrudadas
-    tree(x, y, max(2.2, r*1.6)); nt_ += 1
-TR.done('arvores')
-print('prédios', nb, 'árvores', nt_)
+# ---------- bairro real extrudado sobre o relevo (entorno_prep.py + tb/bairro.mjs) e copas das árvores ----------
+import numpy as _np
+_AV = S + '../ativos/'
+def _matb(nome, tex):
+    m = bpy.data.materials.new(nome); nt = m.node_tree; b_ = nt.nodes['Principled BSDF']; b_.inputs['Roughness'].default_value = .88; vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Cor'; src = vc.outputs['Color']
+    if tex:
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(_AV + 'telha.png'); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
+        ia = [i for i in mx.inputs if i.name == 'A' and i.type == 'RGBA'][0]; ib = [i for i in mx.inputs if i.name == 'B' and i.type == 'RGBA'][0]; nt.links.new(src, ia); nt.links.new(t.outputs['Color'], ib); src = [o for o in mx.outputs if o.type == 'RGBA'][0]
+        nt.links.new(bump(nt, t.outputs['Color'], .4, .03), b_.inputs['Normal'])
+    nt.links.new(src, b_.inputs['Base Color']); return m
+if os.path.exists(_AV + 'b_grupos.json') and not GLB:
+    _mc, _mt = _matb('bairro_casa', False), _matb('bairro_telha', True)
+    for g_ in json.load(open(_AV + 'b_grupos.json')):
+        L_ = {q: _np.fromfile(f'{_AV}b_{g_}.{q}.bin', 'u4' if q == 'i' else 'f4') for q in ('p', 'c', 'uv', 'i')}
+        if not len(L_['i']): continue
+        P_ = L_['p'].reshape(-1, 3); P_ = _np.c_[P_[:, 0], -P_[:, 2], P_[:, 1]]; me = bpy.data.meshes.new('bairro_' + g_); me.from_pydata(P_.tolist(), [], L_['i'].reshape(-1, 3).tolist())
+        ca_ = me.color_attributes.new('Cor', 'FLOAT_COLOR', 'POINT'); ca_.data.foreach_set('color', _np.c_[L_['c'].reshape(-1, 3), _np.ones(len(P_))].astype('f4').ravel())
+        ul_ = me.uv_layers.new(name='UVMap'); ul_.data.foreach_set('uv', L_['uv'].reshape(-1, 2)[L_['i']].ravel()); me.materials.append(_mt if g_.startswith('telhas') else _mc)
+        sc.collection.objects.link(bpy.data.objects.new('bairro_' + g_, me))
+    _ar = json.load(open(_AV + 'arvores.json')); _cp = []
+    for k_ in range(4):
+        Z_ = _np.load(_AV + f'copa_{k_}.npz'); me = bpy.data.meshes.new(f'copa_{k_}'); me.from_pydata(Z_['v'].tolist(), [], Z_['f'].tolist()); ca_ = me.color_attributes.new('Cor', 'FLOAT_COLOR', 'POINT'); ca_.data.foreach_set('color', _np.c_[Z_['c'], _np.ones(len(Z_['c']))].astype('f4').ravel())
+        me.shade_smooth(); me.normals_split_custom_set_from_vertices(Z_['n'].tolist()); _cp.append(me)
+    _mk = {}
+    for i_, (x, y, z, r_, hh_, k_, c_) in enumerate(_ar):
+        o_ = bpy.data.objects.new(f'copa_{i_}', _cp[k_]); sc.collection.objects.link(o_); o_.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(i_*2.4, 4, 'Z') @ Matrix.Diagonal((r_, r_, hh_, 1))
+        q_ = tuple(c_)
+        if q_ not in _mk:
+            m = _matb(f'copa_m{len(_mk)}', False); nt = m.node_tree; b_ = nt.nodes['Principled BSDF']; src = b_.inputs['Base Color'].links[0].from_socket; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
+            ia = [i for i in mx.inputs if i.name == 'A' and i.type == 'RGBA'][0]; ib = [i for i in mx.inputs if i.name == 'B' and i.type == 'RGBA'][0]; nt.links.new(src, ia); ib.default_value = (*[(v/255)**2.2 for v in q_], 1); nt.links.new([o for o in mx.outputs if o.type == 'RGBA'][0], b_.inputs['Base Color']); _mk[q_] = m
+        if not o_.data.materials: o_.data.materials.append(None)
+        o_.material_slots[0].link = 'OBJECT'; o_.material_slots[0].material = _mk[q_]
 
 # ---------- luz, céu, render ----------
 wd = bpy.data.worlds.new('ceu'); sc.world = wd; nt = wd.node_tree
