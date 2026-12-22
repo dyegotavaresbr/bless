@@ -3,7 +3,7 @@
 # uso: ./bl/bin/python bl3d/bake_ext.py RES AMOSTRAS horas(08h,12h,17h,noite) [so_glb]
 import sys, os, json
 S = '/tmp/claude-0/s/896661208227/scratchpad/'
-RES = int(sys.argv[1]); AM = int(sys.argv[2]); HORAS = sys.argv[3].split(','); SO_GLB = len(sys.argv) > 4
+RES = int(sys.argv[1]); AM = int(sys.argv[2]); HB = sys.argv[3].split(','); SO_GLB = len(sys.argv) > 4
 sys.argv = ['voo.py', 'nada']
 exec(compile(open(S + 'bl3d/voo.py').read(), 'voo.py', 'exec'))
 import bake_lib as BL
@@ -32,13 +32,14 @@ def hora_bake(h):
         hora('17h'); e, a = sunpos(2026, 12, 21, int(h[:2])); set_sun(max(e, 6), a)
 k = {}
 if not SO_GLB:
-    for h in HORAS:
+    for h in HB:
         hora_bake(h)
         for g, L in LM.items():
             alvo = [o for o in L if o.data.materials[0].name not in SEM]
             a = BL.bake(alvo, RES, AM)
             BL.salvar(a, OUT + f'{g}-{h}.npy'); print('bake', g, h, flush=True)
 BL.limpar_bake_nodes()
+if os.environ.get('SEM_GLB'): print('fim', flush=True); sys.exit(0)
 # GLB: chalés e lote com UV1, mais coqueiros, água, entorno de satélite (o 'entorno' fino perto, 'entorno17' longe)
 bpy.ops.object.select_all(action='DESELECT')
 sel = [o for L in LM.values() for o in L] + [ob[n] for n in ('coqueiros', 'agua_piscina', 'entorno', 'entorno17') if n in ob]
