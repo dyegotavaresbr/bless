@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Explorar em 3D | Tibau Paradise</title>
+<meta name="description" content="Tour 3D do Tibau Paradise: os 22 chalés duplex, o chalé cortado com a planta, o chalé por dentro e o lazer, com a luz do render e o sol real de Tibau.">
+<meta name="theme-color" content="#0f3550">
+<meta property="og:title" content="Explorar em 3D | Tibau Paradise">
+<meta property="og:image" content="/m/og.jpg">
+<link rel="icon" type="image/png" href="/img/icone.png?v=ff2cead4">
+<link rel="preload" href="/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tour.css?v=202612230044">
+</head>
+<body>
+<main class="ct" data-modo="condominio">
+  <canvas class="ct-cena" aria-label="Tibau Paradise em 3D. No condomínio: arraste para girar, use a pinça ou a roda para aproximar e passe o mouse num chalé para ver o que dá para abrir. Por dentro: W, A, S, D ou setas para andar, arraste para olhar, clique no chão para ir até lá."></canvas>
+  <div class="ct-rotulos" aria-label="Cômodos do chalé"></div>
+  <div class="ct-tag" aria-hidden="true"><b></b><span></span></div>
+
+  <div class="ct-carga" role="status" aria-live="polite"><div class="ct-carga-in">
+    <img src="/img/logo.svg?v=ff2cead4" alt="Tibau Paradise" class="ct-carga-logo" width="230" height="195">
+    <p class="ct-carga-tit">Montando o tour em 3D</p>
+    <div class="ct-barra" aria-hidden="true"><i></i></div><p class="ct-pct"><span>0</span>%</p>
+  </div></div>
+
+  <button type="button" class="ct-recolher" aria-pressed="false" aria-label="Recolher os menus" title="Recolher os menus (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ab" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fe" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Recolher menus</span></button>
+  <header class="ct-topo">
+    <a class="ct-voltar" href="/" aria-label="Voltar para a visualização realista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></a>
+    <div class="ct-torres" role="group" aria-label="Bloco">
+      <button type="button" data-t="A" aria-pressed="true">Bloco A</button><button type="button" data-t="B" aria-pressed="false">Bloco B</button>
+      <button type="button" class="ct-bt-sol" aria-haspopup="dialog" aria-expanded="false" aria-controls="ct-sol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5a9 9 0 0118 0" stroke-dasharray="2.2 2.6"/><circle cx="15.4" cy="11" r="2.7" fill="currentColor" stroke="none"/><path d="M2 21h20"/></svg><span class="ct-bt-txt"><small>Rota do sol</small><b class="ct-bt-sol-h">17h · 21/12</b></span></button>
+    </div>
+  </header>
+
+  <p class="ct-onde" aria-live="polite"></p>
+
+  <section class="ct-dock" aria-label="Controles do tour">
+    <div class="ct-n2" id="ct-n2" role="group" aria-label="Opções do modo">
+      <nav class="ct-trilho ct-vistas" data-para="condominio" aria-label="Vistas do condomínio">
+        <button type="button" data-v="aerea" aria-pressed="true">Aérea</button><button type="button" data-v="mar" aria-pressed="false">Rumo ao mar</button><button type="button" data-v="lazer" aria-pressed="false">Lazer</button><button type="button" data-v="chales" aria-pressed="false">Chalés</button><button type="button" data-v="portaria" aria-pressed="false">Portaria</button><button type="button" data-v="bairro" aria-pressed="false">Tibau</button>
+      </nav>
+      <div class="ct-andar" data-para="chale planta dentro" role="group" aria-label="Chalé">
+        <button type="button" class="ct-menos" aria-label="Chalé anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <div class="ct-andar-meio"><p><b class="ct-andar-n">Chalé 08</b><span class="ct-andar-alt">Bloco A</span></p>
+          <input class="ct-andar-range" type="range" min="1" max="22" step="1" value="8" aria-label="Escolher o chalé"></div>
+        <button type="button" class="ct-mais" aria-label="Próximo chalé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+      <nav class="ct-trilho ct-pisos" data-para="chale planta dentro" aria-label="Pavimento">
+        <button type="button" data-v="0" aria-pressed="true">Térreo</button><button type="button" data-v="1" aria-pressed="false">Superior</button>
+      </nav>
+      <div class="ct-comodos" data-para="dentro planta" role="group" aria-label="Ir para o cômodo"></div>
+      <nav class="ct-trilho ct-areas" data-para="lazer" aria-label="Áreas comuns">
+        <button type="button" data-v="piscina" aria-pressed="true">Piscina</button><button type="button" data-v="bar" aria-pressed="false">Bar molhado</button><button type="button" data-v="jardim" aria-pressed="false">Jardim</button><button type="button" data-v="portaria" aria-pressed="false">Portaria</button>
+      </nav>
+      <p class="ct-dica" data-para="condominio" data-quando="mouse">Passe o mouse nos chalés: cada um acende. Clique para abrir o chalé.</p>
+      <p class="ct-dica" data-para="condominio" data-quando="toque">Toque num chalé para ver qual é; toque de novo para abrir.</p>
+      <p class="ct-dica" data-para="chale">O chalé cortado a 1,3 m do piso, no lugar dele no condomínio. Arraste para girar.</p>
+      <p class="ct-dica" data-para="planta">Toque num cômodo para entrar nele.</p>
+      <p class="ct-dica" data-para="dentro" data-quando="mouse">W A S D ou setas para andar · arraste para olhar · clique no chão para ir até lá, nos degraus para subir</p>
+      <p class="ct-dica" data-para="lazer" data-quando="mouse">W A S D ou setas para andar · arraste para olhar · clique no chão para ir até lá</p>
+      <p class="ct-dica" data-para="dentro" data-quando="toque">Controle para andar · arraste para olhar · toque no chão ou nos degraus</p>
+      <p class="ct-dica" data-para="lazer" data-quando="toque">Controle para andar · arraste para olhar · toque no chão</p>
+    </div>
+    <div class="ct-barra-dock">
+      <nav class="ct-modos" aria-label="Modo do tour">
+        <button type="button" data-v="condominio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M4.5 20.5v-8l4-3 4 3v8M12.5 20.5v-8l4-3 4 3v8M7 15h3M15 15h3"/></svg><span>Condomínio</span></button>
+        <button type="button" data-v="chale" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 4.6L12 12.7 3.5 8.1 12 3.5zM3.5 12.2l8.5 4.6 8.5-4.6M3.5 16.2l8.5 4.6 8.5-4.6"/></svg><span>Chalé</span></button>
+        <button type="button" data-v="planta" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h6.5v8M10.5 4v4.5M14.5 12H20M14.5 12v3"/></svg><span>Planta</span></button>
+        <button type="button" data-v="dentro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6.5 21V3.5h8.5V21M15 5.5l3.5 1.2V21M12 12.2v.6"/></svg><span>Por dentro</span></button>
+        <button type="button" data-v="lazer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0M8 15V6a2 2 0 014 0M14 15V6a2 2 0 00-2-2M8 9h6M8 12.5h6"/></svg><span>Lazer</span></button>
+      </nav>
+      <button type="button" class="ct-bt-painel cx-abrir" aria-haspopup="dialog" aria-expanded="false" aria-controls="cx-painel" aria-label="Abrir o painel do comprador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7M17 15l3 3-3 3"/></svg><span class="ct-bt-txt"><small>Painel do</small><b>Comprador</b></span></button>
+    </div>
+  </section>
+
+  <div class="cx-veu" hidden></div>
+  <div class="cx-folha" id="cx-painel" role="dialog" aria-modal="true" aria-labelledby="cx-painel-tit" hidden>
+    <header class="cx-cab"><div><h2 class="cx-tit" id="cx-painel-tit">Painel do comprador</h2></div>
+      <button type="button" class="cx-fechar" aria-label="Fechar o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="cx-abas" role="tablist" aria-label="Assuntos do painel">
+      <button type="button" role="tab" data-v="sol" aria-selected="true">Sol</button><button type="button" role="tab" data-v="chale" aria-selected="false">Chalé</button><button type="button" role="tab" data-v="etapas" aria-selected="false">Etapas</button>
+    </div>
+    <div class="cx-corpo"></div>
+  </div>
+
+  <div class="cs-cartao" id="ct-sol" role="dialog" aria-labelledby="cs-tit" hidden>
+    <header class="cs-cab"><div><p class="cs-olho">Rota do sol · Tibau</p><h2 class="cs-tit" id="cs-tit"></h2></div>
+      <button type="button" class="cs-fechar" aria-label="Fechar a rota do sol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <svg class="cs-arco" viewBox="0 0 320 120" aria-hidden="true"><path class="cs-chao" d="M10 104H310"/><path class="cs-traj"/><circle class="cs-sol" r="7"/></svg>
+    <div class="cs-epocas" role="group" aria-label="Época do ano">
+      <button type="button" data-d="12-21" aria-pressed="true">21 dez<small>verão</small></button><button type="button" data-d="03-20" aria-pressed="false">20 mar<small>outono</small></button><button type="button" data-d="06-21" aria-pressed="false">21 jun<small>inverno</small></button><button type="button" data-d="hoje" aria-pressed="false">Hoje<small></small></button>
+    </div>
+    <div class="cs-hora"><button type="button" class="cs-play" aria-label="Passar o dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <input type="range" min="300" max="1260" step="5" value="1020" aria-label="Hora do dia"><output>17:00</output></div>
+    <p class="cs-info"></p>
+  </div>
+
+  <div class="ct-joy" aria-hidden="true"><i></i></div>
+  <p class="ct-aviso" role="status" aria-live="polite"></p>
+  <p class="ct-erro" hidden>Não foi possível abrir o tour 3D neste aparelho.</p>
+</main>
+<script type="module" src="/js/tour.js?v=202612230044"></script>
+</body>
+</html>
