@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const WA = '5584996555447';
+const WA = '5584988840328';
 const MIN = 20;
 const DEMO = location.pathname.startsWith('/deli/');
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -11,66 +11,42 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const CATS = [
   { id: 'vulcao', n: 'Bolos Vulcão 1kg', d: 'Para comemorar: massa fofinha, recheio cremoso e cobertura escorrendo pelas bordas.' },
-  { id: 'mini', n: 'Mini bolos', d: 'O vulcão em versão individual, do jeitinho certo para uma pessoa.' },
   { id: 'brownie', n: 'Brownies', d: 'Casquinha crocante por fora, molhadinho por dentro.' },
-  { id: 'copo', n: 'Copo da Felicidade', d: 'Camadas de brigadeiro, mousse, brownie e frutas num copo só.' },
-  { id: 'afogadinho', n: 'Afogadinhos', d: 'Potinhos recheados até a borda, para comer de colher.' },
-  { id: 'pote', n: 'Bolos no pote e pavês', d: 'Bolo esfarelado, brigadeiro cremoso e caldinha em camadas.' },
+  { id: 'copo', n: 'Copos da Felicidade', d: 'Camadas de brigadeiro, mousse, bolo e frutas num copo só.' },
+  { id: 'pote', n: 'Bolos no pote', d: 'Bolo, brigadeiro cremoso e calda em camadas, para comer de colher.' },
   { id: 'bebidas', n: 'Bebidas', d: 'Para acompanhar o doce.' }
 ];
 
 const ITEMS = [
-  { id: 'vulcao-ninho-morango', c: 'vulcao', n: 'Bolo Vulcão Ninho com Morango e Nutella', p: 49.99, img: 'vulcao-ninho-morango', d: 'Bolo de chocolate de 1kg coberto com brigadeiro de Ninho e Nutella escorrendo, finalizado com morangos frescos.', tag: 'Mais pedido', flavor: 'ninho-morango' },
-  { id: 'vulcao-dois-amores', c: 'vulcao', n: 'Bolo Vulcão Dois Amores', p: 49.99, img: 'vulcao-dois-amores', d: 'Bolo de chocolate de 1kg com brigadeiro de chocolate e brigadeiro de Ninho escorrendo juntos.', flavor: 'dois-amores' },
-  { id: 'vulcao-ferrero', c: 'vulcao', n: 'Bolo Vulcão Ferrero Rocher', p: 49.99, img: 'vulcao-ferrero', d: 'Bolo de chocolate de 1kg com cobertura de chocolate, amendoim triturado e bombons Ferrero Rocher.', flavor: 'ferrero' },
-  { id: 'vulcao-choco-morango', c: 'vulcao', n: 'Bolo Vulcão Chocolate com Morangos', p: 49.99, img: 'vulcao-choco-morango', d: 'Bolo de chocolate de 1kg com brigadeiro de chocolate escorrendo e morangos frescos por cima.', flavor: 'choco-morango' },
+  { id: 'vulcao-ninho-morango', c: 'vulcao', n: 'Bolo Vulcão Branco com Morango', p: 54.9, img: 'vulcao-ninho-morango', d: 'Bolo de chocolate de 1kg com brigadeiro branco e creme de avelã escorrendo, finalizado com morangos frescos.', tag: 'Mais pedido', flavor: 'ninho-morango' },
+  { id: 'vulcao-dois-amores', c: 'vulcao', n: 'Bolo Vulcão Dois Amores', p: 54.9, img: 'vulcao-dois-amores', d: 'Bolo de chocolate de 1kg com brigadeiro preto e brigadeiro branco escorrendo juntos, com granulado.', flavor: 'dois-amores' },
+  { id: 'vulcao-ferrero', c: 'vulcao', n: 'Bolo Vulcão Avelã Crocante', p: 59.9, img: 'vulcao-ferrero', d: 'Bolo de chocolate de 1kg com cobertura de chocolate, castanhas tostadas e bombons de avelã.', flavor: 'ferrero' },
+  { id: 'vulcao-choco-morango', c: 'vulcao', n: 'Bolo Vulcão Chocolate com Morangos', p: 54.9, img: 'vulcao-choco-morango', d: 'Bolo de chocolate de 1kg com brigadeiro meio amargo escorrendo, granulado e morangos frescos por cima.', flavor: 'choco-morango' },
 
-  { id: 'mini-ferrero', c: 'mini', n: 'Mini bolo Ferrero Rocher', p: 16, img: 'mini-ferrero', d: 'Mini vulcão de chocolate com cobertura de chocolate e amendoim triturado.', tag: 'Queridinho' },
-  { id: 'mini-chocolatudo', c: 'mini', n: 'Mini bolo Chocolatudo', p: 15, img: 'mini-chocolatudo', d: 'Massa de chocolate fofinha, recheada com brigadeiro cremoso de chocolate e granulado.' },
-  { id: 'mini-ninho', c: 'mini', n: 'Mini Vulcão Ninho', p: 17.5, img: 'mini-ninho', d: 'Mini vulcão coberto com brigadeiro cremoso de leite Ninho.' },
-  { id: 'mini-ninho-morango', c: 'mini', n: 'Mini Vulcão Ninho com Morango', p: 17.5, img: 'mini-ninho-morango', d: 'Massa de chocolate recheada com morangos in natura e brigadeiro cremoso de Ninho, finalizado com morangos.' },
-  { id: 'mini-cenoura', c: 'mini', n: 'Mini Vulcão Cenoura com Chocolate', p: 16, img: 'mini-cenoura', d: 'Massa de cenoura fofinha recheada com brigadeiro cremoso de chocolate e granulado ao leite.' },
+  { id: 'brownie-supremo', c: 'brownie', n: 'Brownie Supremo', p: 26.9, img: 'brownie-supremo', d: 'Brownie inteiro com brigadeiro branco, fio de creme de avelã e morangos colocados na hora do pedido.', tag: 'Mais pedido' },
+  { id: 'brownie-avela', c: 'brownie', n: 'Brownie de Avelã', p: 18.9, img: 'brownie-avela', d: 'Brownie com rosetas de creme de avelã, castanhas tostadas e um bombom dourado no centro.', tag: 'Novo' },
+  { id: 'brownie-recheado', c: 'brownie', n: 'Brownie Recheado', p: 14.9, img: 'brownie-recheado', d: 'Duas camadas de brownie com recheio cremoso de brigadeiro branco e fio de chocolate.' },
+  { id: 'brownie-tradicional', c: 'brownie', n: 'Brownie Tradicional', p: 9.9, img: 'brownie-tradicional', d: 'O clássico da casa: chocolate meio amargo, casquinha crocante e castanhas por cima.' },
 
-  { id: 'supreme-morango', c: 'brownie', n: 'Brownie Supreme Morango', p: 27, img: 'supreme-morango', d: 'Brownie com brigadeiro de Ninho, Nutella e morangos frescos colocados na hora do pedido. O mais pedido da casa!', tag: 'Mais pedido' },
-  { id: 'supreme', c: 'brownie', n: 'Brownie Supreme', p: 24, img: 'supreme', d: 'Brownie generoso com brigadeiro de Ninho e cobertura de Nutella.' },
-  { id: 'brownie-ninho-nutella', c: 'brownie', n: 'Brownie Ninho com Nutella', p: 10, img: 'brownie-ninho-nutella', d: 'Sanduíche de brownie recheado com brigadeiro de Ninho e Nutella.' },
-  { id: 'brownie-ninho', c: 'brownie', n: 'Brownie Ninho', p: 9, img: 'brownie-ninho', d: 'Sanduíche de brownie recheado com brigadeiro cremoso de Ninho.' },
-  { id: 'brownie-chocolate', c: 'brownie', n: 'Brownie Chocolate', p: 9, img: 'brownie-chocolate', d: 'Sanduíche de brownie recheado com brigadeiro de chocolate 50%.' },
-  { id: 'fondue', c: 'brownie', n: 'Fondue de Brownie', p: 18, img: 'fondue', d: 'Pedacinhos de brownie para mergulhar no brigadeiro de Ninho com Nutella.' },
-  { id: 'esc-ninho', c: 'brownie', n: 'Escondidinho de Brownie Ninho', p: 16, img: 'esc-ninho', d: 'Camadas de brownie, brigadeiro de Ninho, Nutella e morangos.' },
-  { id: 'esc-chocolate', c: 'brownie', n: 'Escondidinho de Brownie Chocolate', p: 16, img: 'esc-chocolate', d: 'Camadas de brownie e brigadeiro de chocolate com granulado e morangos.' },
+  { id: 'copo-morango', c: 'copo', n: 'Copo da Felicidade Morango', p: 19.9, img: 'copo-morango', d: 'Mousse de chocolate, creme branco, bolo, creme de morango e chantilly com morango fresco.', tag: 'Mais pedido' },
+  { id: 'copo-avela', c: 'copo', n: 'Copo da Felicidade Avelã', p: 21.9, img: 'copo-avela', d: 'Creme de avelã, mousse de chocolate, bolo, castanhas e bombom dourado por cima.' },
+  { id: 'copo-chocolate', c: 'copo', n: 'Copo da Felicidade Chocolatudo', p: 19.9, img: 'copo-chocolate', d: 'Para quem ama chocolate: brigadeiro, mousse, bolo e granulado.' },
+  { id: 'copo-cookies', c: 'copo', n: 'Copo da Felicidade Cookies', p: 19.9, img: 'copo-cookies', d: 'Creme branco e biscoito de chocolate triturado em camadas, com chantilly.' },
 
-  { id: 'copo-ferrero', c: 'copo', n: 'Copo da Felicidade Ferrero Rocher', p: 18, img: 'copo-ferrero', d: 'Brigadeiro de chocolate, mousse de chocolate, brownie, amendoim triturado, Nutella e chantininho.', tag: 'Mais pedido' },
-  { id: 'copo-kinder', c: 'copo', n: 'Copo da Felicidade Kinder', p: 18, img: 'copo-kinder', d: 'Camadas cremosas de chocolate e Ninho com brownie e Kinder.' },
-  { id: 'copo-morango', c: 'copo', n: 'Copo da Felicidade Morango', p: 18, img: 'copo-morango', d: 'Creme de Ninho, brigadeiro, brownie e morangos frescos em camadas.' },
-  { id: 'copo-brownie-morango', c: 'copo', n: 'Copo da Felicidade Brownie com Morango', p: 18, img: 'copo-brownie-morango', d: 'Brownie, morangos, creme de Ninho e chantininho com raspas de chocolate.' },
-  { id: 'copo-chocolatudo', c: 'copo', n: 'Copo da Felicidade Chocolatudo', p: 18, img: 'copo-chocolatudo', d: 'Para quem ama chocolate: brigadeiro, mousse, brownie e chantininho.' },
-  { id: 'copo-oreo', c: 'copo', n: 'Copo da Felicidade Oreo', p: 20, img: 'copo-oreo', d: 'Camadas de creme e biscoito Oreo triturado.' },
-  { id: 'copo-morango-duplo', c: 'copo', n: 'Copo da Felicidade Morango Duplo', p: 20, img: 'copo-morango-duplo', d: 'Dose dupla de morangos com creme de Ninho e chantininho.' },
+  { id: 'pote-dois-amores', c: 'pote', n: 'Bolo no pote Dois Amores', p: 14.9, img: 'pote-dois-amores', d: 'Bolo de chocolate, brigadeiro preto e brigadeiro branco em camadas.' },
+  { id: 'pote-branco', c: 'pote', n: 'Bolo no pote Brigadeiro Branco', p: 14.9, img: 'pote-branco', d: 'Massa molhadinha com calda de leite e camadas de brigadeiro branco.' },
+  { id: 'pote-chocolate', c: 'pote', n: 'Bolo no pote Chocolate', p: 14.9, img: 'pote-chocolate', d: 'Bolo de chocolate, brigadeiro cremoso e mousse em camadas.' },
 
-  { id: 'afog-kinder', c: 'afogadinho', n: 'Afogadinho Kinder 150ml', p: 10, img: 'afog-kinder', d: 'Brigadeiro cremoso, brownie, Nutella, brigadeiro de Ninho e um pedaço de Kinder Bueno.' },
-  { id: 'afog-morango', c: 'afogadinho', n: 'Afogadinho Morango 150ml', p: 10, img: 'afog-morango', d: 'Brigadeiro de Ninho, brownie, morangos selecionados e brigadeiro de chocolate.' },
-  { id: 'afog-ninho-nutella', c: 'afogadinho', n: 'Afogadinho Ninho com Nutella 150ml', p: 10, img: 'afog-ninho-nutella', d: 'Brigadeiro de Ninho, brownie e Nutella por cima.' },
-  { id: 'afog-duo', c: 'afogadinho', n: 'Afogadinho Duo Morango 220ml', p: 14.5, img: 'afog-duo', d: 'Potinho de 220ml com brigadeiro de Ninho, brownie, morangos e brigadeiro de chocolate.' },
-
-  { id: 'pote-ninho-nutella', c: 'pote', n: 'Bolo no pote Ninho com Nutella', p: 13, img: 'pote-ninho-nutella', d: 'Brigadeiro cremoso de Ninho, bolo de chocolate esfarelado e creme de avelã.' },
-  { id: 'pote-dois-amores', c: 'pote', n: 'Bolo no pote Dois Amores', p: 13, img: 'pote-dois-amores', d: 'Massa amanteigada de chocolate com brigadeiro de chocolate e brigadeiro de Ninho.' },
-  { id: 'pote-ninho-trufado', c: 'pote', n: 'Bolo no pote Ninho Trufado', p: 13, img: 'pote-ninho-trufado', d: 'Brigadeiro de Ninho, massa branca molhada com calda de leite condensado e leite Ninho por cima.' },
-  { id: 'pote-chocolate', c: 'pote', n: 'Bolo no pote Chocolate', p: 13, img: 'pote-chocolate', d: 'Brigadeiro cremoso de chocolate, bolo de chocolate esfarelado e granulado.' },
-  { id: 'pave-nutella', c: 'pote', n: 'Pavê Ninho com Nutella 250g', p: 15, img: 'pave-nutella', d: 'Nutella, mousse de Ninho, brigadeiro de Ninho e bolacha maisena.' },
-  { id: 'pave-morango', c: 'pote', n: 'Pavê Ninho com Morango 250g', p: 15, img: 'pave-morango', d: 'Chantininho, bolachas e creme de Ninho, finalizado com morangos in natura.' },
-
-  { id: 'coca-lata', c: 'bebidas', n: 'Coca-Cola lata 350ml', p: 6, img: 'coca-lata', d: 'Gelada.' },
-  { id: 'coca-zero', c: 'bebidas', n: 'Coca-Cola Zero lata 350ml', p: 6, img: 'coca-zero', d: 'Gelada, sem açúcar.' },
-  { id: 'coca-1l', c: 'bebidas', n: 'Coca-Cola 1 litro', p: 10, img: 'coca-1l', d: 'Garrafa de 1 litro.' },
-  { id: 'agua', c: 'bebidas', n: 'Água mineral', p: 2.5, d: 'Garrafinha sem gás.' }
+  { id: 'suco-laranja', c: 'bebidas', n: 'Suco de laranja 300ml', p: 9.9, img: 'suco-laranja', d: 'Natural, feito na hora.', tag: 'Feito na hora' },
+  { id: 'refri-lata', c: 'bebidas', n: 'Refrigerante lata 350ml', p: 6, img: 'refri-lata', d: 'Gelado. Pergunte os sabores do dia.' },
+  { id: 'agua', c: 'bebidas', n: 'Água mineral 500ml', p: 3.5, img: 'agua', d: 'Sem gás, gelada.' }
 ];
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const src = i => i.img ? `/deli/demo/img/${i.img}.webp` : '/deli/demo/img/logo.png';
+const src = i => `/deli/demo/img/${i.img}.webp`;
 
-/* ---------- aberto / fechado (horário de Mossoró) ---------- */
+/* ---------- aberto / fechado (horário de Brasília) ---------- */
 function status() {
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Fortaleza' }));
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
   const h = now.getHours() + now.getMinutes() / 60;
   const open = h >= 10 && h < 18;
   $$('[data-status]').forEach(el => {
@@ -129,7 +105,7 @@ const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 $$('.rv').forEach(el => rv.observe(el));
 
 /* ---------- carrossel 3D "mais pedidos" ---------- */
-const FEAT = ['supreme-morango', 'vulcao-ninho-morango', 'copo-ferrero', 'mini-ferrero', 'afog-kinder', 'esc-ninho', 'vulcao-ferrero', 'copo-morango'];
+const FEAT = ['brownie-supremo', 'vulcao-ninho-morango', 'copo-morango', 'brownie-avela', 'copo-avela', 'vulcao-ferrero', 'pote-dois-amores', 'copo-cookies'];
 const ring = $('#ring');
 ring.innerHTML = FEAT.map((id, k) => { const i = byId[id]; return `<figure class="slide" data-k="${k}"><button data-open="${id}" aria-label="Ver ${esc(i.n)}"><img src="${src(i)}" alt="" width="360" height="360" draggable="false"></button><figcaption><b>${esc(i.n)}</b><span>${brl(i.p)}</span></figcaption></figure>`; }).join('');
 const slides = $$('.slide', ring);
@@ -195,12 +171,13 @@ document.addEventListener('pn:flavor', e => {
   t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
   $('#hero-name').textContent = i.n.replace('Bolo Vulcão ', '');
   $('#hero-add').dataset.add = i.id;
+  $('#hero-add').textContent = `Adicionar · ${brl(i.p)}`;
 });
 
 /* ---------- carrinho ---------- */
 let cart = [];
-try { cart = JSON.parse(localStorage.getItem('pn-cart') || '[]').filter(l => byId[l.id]); } catch {}
-const save = () => { try { localStorage.setItem('pn-cart', JSON.stringify(cart)); } catch {} };
+try { cart = JSON.parse(localStorage.getItem('deli-cart') || '[]').filter(l => byId[l.id]); } catch {}
+const save = () => { try { localStorage.setItem('deli-cart', JSON.stringify(cart)); } catch {} };
 const total = () => cart.reduce((s, l) => s + byId[l.id].p * l.q, 0);
 const count = () => cart.reduce((s, l) => s + l.q, 0);
 
@@ -277,8 +254,11 @@ function openItem(id, fromImg) {
   };
   if (document.startViewTransition && fromImg && !reduce && !sheetDlg.open) {
     fromImg.style.viewTransitionName = 'pn-photo';
-    const vt = document.startViewTransition(() => { fromImg.style.viewTransitionName = 'none'; $('#s-img').style.viewTransitionName = 'pn-photo'; fill(); });
+    let done = false;
+    const vt = document.startViewTransition(() => { done = true; fromImg.style.viewTransitionName = 'none'; $('#s-img').style.viewTransitionName = 'pn-photo'; fill(); });
     vt.finished.finally(() => { $('#s-img').style.viewTransitionName = 'none'; });
+    // se o navegador não chegar a rodar a transição (aba em segundo plano, iframe), abre assim mesmo
+    setTimeout(() => { if (!done) { vt.skipTransition(); fromImg.style.viewTransitionName = 'none'; fill(); } }, 400);
   } else fill();
 }
 const setQ = q => { sheetQ = Math.max(1, Math.min(30, q)); $('#s-q').textContent = sheetQ; $('#s-add').innerHTML = `Adicionar · ${brl(sheetItem.p * sheetQ)}`; };
@@ -314,21 +294,21 @@ const sync = () => {
   $('#fee').textContent = mode === 'entrega' ? 'a confirmar pelo bairro' : 'grátis (retirada)';
 };
 form.addEventListener('change', sync);
-try { const saved = JSON.parse(localStorage.getItem('pn-cli') || '{}'); ['nome', 'rua', 'num', 'bairro', 'ref'].forEach(k => saved[k] && (form[k].value = saved[k])); } catch {}
+try { const saved = JSON.parse(localStorage.getItem('deli-cli') || '{}'); ['nome', 'rua', 'num', 'bairro', 'ref'].forEach(k => saved[k] && (form[k].value = saved[k])); } catch {}
 sync();
 
 form.addEventListener('submit', e => {
   e.preventDefault();
   if (!cart.length || total() < MIN) return;
   const f = Object.fromEntries(new FormData(form));
-  try { localStorage.setItem('pn-cli', JSON.stringify({ nome: f.nome, rua: f.rua, num: f.num, bairro: f.bairro, ref: f.ref })); } catch {}
+  try { localStorage.setItem('deli-cli', JSON.stringify({ nome: f.nome, rua: f.rua, num: f.num, bairro: f.bairro, ref: f.ref })); } catch {}
   const L = [];
-  L.push('*Novo pedido · PN Doceria* 🍫', '');
+  L.push('*Novo pedido · Doce Ateliê* 🍫', '');
   cart.forEach(l => { const i = byId[l.id]; L.push(`${l.q}x ${i.n} — ${brl(i.p * l.q)}`); if (l.obs) L.push(`   _Obs.: ${l.obs}_`); });
   L.push('', `*Subtotal:* ${brl(total())}`);
   if (f.modo === 'entrega') {
     L.push('*Entrega:* taxa conforme o bairro', `*Endereço:* ${f.rua}, ${f.num} — ${f.bairro}${f.ref ? ` (${f.ref})` : ''}`);
-  } else L.push('*Retirada* na loja: Rua Francisco Hipólito, 946 — Abolição');
+  } else L.push('*Retirada* na loja: Rua das Flores, 120 — Centro');
   L.push(`*Pagamento:* ${f.pag}${f.pag === 'Dinheiro' && f.troco ? ` (troco para R$ ${f.troco})` : ''}`);
   if (f.quando) L.push(`*Para:* ${f.quando}`);
   L.push(`*Nome:* ${f.nome}`);
