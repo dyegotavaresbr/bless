@@ -165,15 +165,17 @@
     const hIni = periodos.length ? periodos[0].inicio : null;
     const hFim = periodos.length ? periodos.reduce((a, p) => (p.fim > a ? p.fim : a), periodos[0].fim) : null;
     const taxas = (tf && tf.taxas) || {};
+    // taxas do período da noite de entrada (tabelas antigas guardam as taxas da época); sem isso, as atuais
+    const taxasDe = (d, roupas) => { const t = tarifa(d), p = (t && t.p) || {}; return (p.limpeza ?? taxas.limpeza ?? 0) + (roupas ? p.roupas ?? taxas.roupas ?? 0 : 0); };
     for (const r of reservas) {
       let total = 0, ok = r.noites > 0;
       for (let d = r.entrada; d < r.saida; d = soma(d, 1)) { const t = tarifa(d); if (!t) { ok = false; break; } total += t.valor; }
       r.diarias = ok ? total : null;
-      r.padrao = ok ? total + (taxas.limpeza || 0) + (r.roupas ? taxas.roupas || 0 : 0) : null;
+      r.padrao = ok ? total + taxasDe(r.entrada, r.roupas) : null;
       r.estimado = r.valor != null ? r.valor : r.padrao; // valor do contrato manda; sem ele, a tabela
       r.temp = temporadaDe(r.entrada);
     }
-    return { reservas, porId, noite, saida, tarifa, hIni, hFim, taxas, periodos };
+    return { reservas, porId, noite, saida, tarifa, hIni, hFim, taxas, taxasDe, periodos };
   }
 
   const ocupadas = (a, b) => { let n = 0; for (let d = a; d < b; d = soma(d, 1)) if (M.noite.has(d)) n++; return n; };
@@ -715,7 +717,7 @@
         const o = m.noite.get(d); if (o) conf.set(o.id, o);
         const t = m.tarifa(d); if (t) { total += t.valor; minimo = Math.max(minimo, t.p.minimo || 0); } else falta = true;
       }
-      const taxas = (m.taxas.limpeza || 0);
+      const taxas = m.taxasDe(e, false);
       const livre = !conf.size;
       return `<article class="disp-item vidro ${livre ? "ok" : "nao"}" style="--cor:${corCasa(c.slug)}">
         <div><h3>${esc(c.nome)}</h3>
@@ -841,7 +843,7 @@
         const t = M.tarifa(d); if (t) { total += t.valor; minimo = Math.max(minimo, t.p.minimo); } else falta = true;
         const o = M.noite.get(d); if (o && o.id !== r.id && !conflito) conflito = o;
       }
-      const taxas = (M.taxas.limpeza || 0) + (f.roupas.checked ? M.taxas.roupas || 0 : 0);
+      const taxas = M.taxasDe(e, f.roupas.checked);
       padrao = falta ? null : total + taxas;
       if (!manual) f.valor.value = padrao != null ? padrao : "";
       const v = f.valor.value === "" ? null : +f.valor.value;

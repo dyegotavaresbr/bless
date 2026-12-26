@@ -128,8 +128,32 @@ try {
                 foreach (['semana', 'fds'] as $k) if (array_key_exists($k, $p)) $tf['periodos'][$i][$k] = $num($p[$k]) ?? 0;
                 if (array_key_exists('minimo', $p)) $tf['periodos'][$i]['minimo'] = (int)($num($p['minimo']) ?? 0);
             }
+            // tabela nova: troca os períodos que começam em `desde` ou depois; os anteriores guardam as taxas da época
+            if (isset($b['tabela_nova']) && is_array($b['tabela_nova'])) {
+                $desde = (string)($b['tabela_nova']['desde'] ?? '');
+                if (!vm_data_ok($desde)) throw new InvalidArgumentException('data inicial da tabela inválida');
+                $novos = [];
+                foreach ((array)($b['tabela_nova']['periodos'] ?? []) as $p) {
+                    $ini = (string)($p['inicio'] ?? ''); $fim = (string)($p['fim'] ?? '');
+                    if (!vm_data_ok($ini) || !vm_data_ok($fim) || $fim < $ini || $ini < $desde) throw new InvalidArgumentException('período com datas inválidas: ' . mb_substr((string)($p['nome'] ?? ''), 0, 40));
+                    $novos[] = ['nome' => mb_substr(trim((string)($p['nome'] ?? '')), 0, 60), 'inicio' => $ini, 'fim' => $fim,
+                        'minimo' => (int)($num($p['minimo'] ?? 0) ?? 0), 'semana' => $num($p['semana'] ?? null) ?? 0, 'fds' => $num($p['fds'] ?? null) ?? 0, 'feriado' => !empty($p['feriado'])];
+                }
+                if (!$novos) throw new InvalidArgumentException('a tabela nova está vazia');
+                $antigos = [];
+                foreach ($tf['periodos'] as $p) {
+                    if ($p['inicio'] >= $desde) continue;
+                    if ($p['fim'] > $desde) $p['fim'] = $desde; // não sobrepõe a tabela nova
+                    $p['limpeza'] = $p['limpeza'] ?? ($tf['taxas']['limpeza'] ?? 0);
+                    $p['roupas'] = $p['roupas'] ?? ($tf['taxas']['roupas'] ?? 0);
+                    $antigos[] = $p;
+                }
+                $tf['periodos'] = array_merge($antigos, $novos);
+                usort($tf['periodos'], fn($x, $y) => strcmp($x['inicio'], $y['inicio']));
+                foreach (['limpeza', 'roupas'] as $k) if (isset($b['tabela_nova']['taxas'][$k])) $tf['taxas'][$k] = $num($b['tabela_nova']['taxas'][$k]) ?? 0;
+            }
             vm_db()->prepare('UPDATE casas SET tarifas = ? WHERE slug = ?')->execute([json_encode($tf, JSON_UNESCAPED_UNICODE), $c['slug']]);
-            vm_log($c['slug'], 'painel', 'alterou os valores padrão');
+            vm_log($c['slug'], 'painel', isset($b['tabela_nova']) ? 'cadastrou tabela de tarifas a partir de ' . $b['tabela_nova']['desde'] : 'alterou os valores padrão');
             vm_json(['ok' => true, 'tarifas' => $tf]);
 
         case 'link_airbnb':
