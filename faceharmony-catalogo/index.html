@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#5e1029">
 <meta property="og:title" content="Face Harmony · Catálogo profissional">
 <meta property="og:description" content="Monte seu pedido e envie pelo WhatsApp.">
-<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/cormorant-garamond-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cat.css">
+<link rel="stylesheet" href="/cat.css">
 </head>
 <body>
 <header class="hero">
@@ -30,6 +30,11 @@
       <li>Pedido pelo WhatsApp</li>
       <li>Para profissionais habilitados</li>
     </ul>
+    <div class="show" aria-hidden="true">
+      <img src="/img/sculptra.webp" alt="" width="300" height="300">
+      <img src="/img/belotero.webp" alt="" width="300" height="300">
+      <img src="/img/botox.webp" alt="" width="300" height="300">
+    </div>
   </div>
 </header>
 
@@ -39,6 +44,14 @@
     <div class="chips" id="cats" role="group" aria-label="Categoria"></div>
   </div>
   <div id="list" aria-live="polite"><p class="state">Carregando o catálogo…</p></div>
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">Como pedir</h2>
+    <ol>
+      <li><b>1</b><div><h3>Escolha os produtos</h3><p>Toque em Adicionar e ajuste as quantidades.</p></div></li>
+      <li><b>2</b><div><h3>Informe seu registro</h3><p>Nome e registro profissional para validar a compra.</p></div></li>
+      <li><b>3</b><div><h3>Envie pelo WhatsApp</h3><p>O pedido chega pronto. A equipe confirma valores e entrega.</p></div></li>
+    </ol>
+  </section>
   <p class="notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional.</p>
 </main>
 
@@ -73,6 +86,6 @@
     </form>
   </section>
 </div>
-<script src="cat.js"></script>
+<script src="/cat.js"></script>
 </body>
 </html>
