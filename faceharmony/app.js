@@ -790,7 +790,7 @@ function prodForm(p) {
     ${field('Nome', inp('nome', p.nome, 'required'))}${field('Marca / linha', inp('linha', p.linha))}
     ${field('Categoria', `<select class="inp" name="cat">${opts(Object.entries(CAT).map(([k, v]) => [k, v[0]]), p.cat)}</select>`)}${field('Apresentação', inp('apres', p.apres, 'placeholder="1 mL, 200 UI…"'))}
     ${field('Valor de compra (R$)', money('custo', p.custo, 'required data-calc'))}${field('Valor de venda (R$)', money('venda', p.venda, 'required data-calc'))}
-    ${field('Comissão do vendedor (%)', inp('com', nf(p.com, 1), 'inputmode="decimal" data-calc'))}${field('Estoque mínimo', inp('min', p.min, 'type="number" min="0"'))}
+    ${field('Comissão do vendedor', '<input class="inp" name="com" value="1" readonly data-calc><small class="muted">Fixa em 1% para todos os produtos</small>')}${field('Estoque mínimo', inp('min', p.min, 'type="number" min="0"'))}
     ${field('Unidade de aplicação', `<select class="inp" name="usoUn">${opts([['UI', 'UI (toxina)'], ['seringa', 'Seringa'], ['frasco', 'Frasco'], ['mL', 'mL'], ['un', 'Unidade']], p.uso.un)}</select>`)}${field('Quantas por embalagem', inp('usoPor', p.uso.por, 'type="number" min="1"'))}
     ${field('Registro ANVISA', inp('anvisa', p.anvisa, 'placeholder="Opcional"'))}<label class="check" style="align-self:end"><input type="checkbox" name="ativo" ${p.ativo !== false ? 'checked' : ''}> Ativo no catálogo</label>
     <div class="calc" id="pcalc"></div>
@@ -869,7 +869,7 @@ PAGES.comissoes = () => {
   const m = UI.com.mes, [a, b] = mesRange(m);
   const adm = ADM(), ks = S.comissoes.filter(k => inRange(k.data, a, b) && (adm || !ME.equipeId || k.pessoaId === ME.equipeId));
   const pessoas = adm ? S.equipe.filter(e => ks.some(k => k.pessoaId === e.id) || e.meta > 0) : S.equipe.filter(e => e.id === ME.equipeId);
-  return `<section class="phead"><div><span class="eyebrow">${adm ? 'Gestão' : 'Vendas'}</span><h1>${adm ? 'Comissões' : 'Minhas comissões'}</h1><p>A comissão de cada venda é o percentual do produto sobre o valor vendido, já com o desconto.${adm ? ' Ajuste o percentual em <a href="#produtos">Produtos e preços</a> e o da profissional em <a href="#equipe">Equipe</a>.' : ''}</p></div></section>
+  return `<section class="phead"><div><span class="eyebrow">${adm ? 'Gestão' : 'Vendas'}</span><h1>${adm ? 'Comissões' : 'Minhas comissões'}</h1><p>A comissão do vendedor é fixa em 1% do valor vendido, já com o desconto.${adm ? ' A comissão da profissional nos procedimentos fica em <a href="#equipe">Equipe</a>.' : ''}</p></div></section>
   <div class="toolbar"><button class="iconbtn" data-act="com-mes" data-d="-1" aria-label="Mês anterior">${ic('left')}</button><h2 style="min-width:190px;text-align:center">${mesNome(m)}</h2><button class="iconbtn" data-act="com-mes" data-d="1" aria-label="Próximo mês">${ic('right')}</button></div>
   ${(() => { const s2 = [{ name: 'Pago', color: 'var(--s1)' }, { name: 'Pendente', color: 'var(--s2)' }]; const ms = mesesAte(6, m), rows = ms.map(mm => { const [x, y] = mesRange(mm), kk = S.comissoes.filter(k => inRange(k.data, x, y) && (adm || k.pessoaId === ME.equipeId)); const pg = sum(kk.filter(k => k.pago), k => k.valor), pe = sum(kk.filter(k => !k.pago), k => k.valor); return { l: mesCurto(mm), v: [pg, pe], tip: `${mesNome(mm)}\nPago: ${brl(pg)}\nPendente: ${brl(pe)}` }; }); return cardChart(adm ? 'Comissões por mês' : 'Minhas comissões por mês', legend(s2) + chart({ rows, series: s2, h: 200, every: 1, label: 'Comissões pagas e pendentes por mês' }), '<span class="note">6 meses até o mês escolhido</span>'); })()}
   <section class="grid g3">${pessoas.map(e => {
@@ -1043,7 +1043,7 @@ const ACT = {
   ajuste: ajusteForm,
   'prod-lotes': el => prodLotes(el.dataset.id),
   prod: el => prodForm(findBy(S.produtos, el.dataset.id)),
-  'prod-novo': () => prodForm({ nome: '', linha: '', cat: 'preenchedor', apres: '', custo: 0, venda: 0, com: 5, min: 2, uso: { un: 'seringa', por: 1 }, anvisa: '' }),
+  'prod-novo': () => prodForm({ nome: '', linha: '', cat: 'preenchedor', apres: '', custo: 0, venda: 0, com: 1, min: 2, uso: { un: 'seringa', por: 1 }, anvisa: '' }),
   'prod-del': el => { const p = findBy(S.produtos, el.dataset.id); if (S.vendas.some(v => v.itens.some(i => i.prodId === p.id)) || estoque(p.id) > 0) return toast('Produto com vendas ou estoque: desmarque “Ativo” em vez de excluir.'); if (confirm('Excluir ' + p.nome + '?')) { S.produtos = S.produtos.filter(x => x !== p); save(); closeModal(); render(); } },
   'usar-sug': () => { const f = $('[data-form=prod]'); const s = +f.dataset.sug; if (s) { f.venda.value = nf(Math.ceil(s), 2); calcProd(); } },
   forn: el => fornForm(findBy(S.fornecedores, el.dataset.id)), 'forn-novo': () => fornForm({}),
@@ -1166,7 +1166,7 @@ const FORMS = {
   },
   prod(d, f) {
     const p = f.dataset.id ? findBy(S.produtos, f.dataset.id) : { id: uid('x'), img: '' };
-    Object.assign(p, { nome: d.nome.trim(), linha: d.linha, cat: d.cat, apres: d.apres, custo: num(d.custo), venda: num(d.venda), com: num(d.com), min: +d.min || 0, uso: { un: d.usoUn, por: +d.usoPor || 1 }, anvisa: d.anvisa, ativo: !!d.ativo });
+    Object.assign(p, { nome: d.nome.trim(), linha: d.linha, cat: d.cat, apres: d.apres, custo: num(d.custo), venda: num(d.venda), com: 1, min: +d.min || 0, uso: { un: d.usoUn, por: +d.usoPor || 1 }, anvisa: d.anvisa, ativo: !!d.ativo });
     if (!f.dataset.id) S.produtos.push(p); save(); closeModal(); render(); toast('Produto salvo.');
   },
   forn(d, f) { const x = f.dataset.id ? findBy(S.fornecedores, f.dataset.id) : { id: uid('f') }; Object.assign(x, d); if (!f.dataset.id) S.fornecedores.push(x); save(); closeModal(); render(); },
