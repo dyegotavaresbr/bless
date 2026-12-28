@@ -160,3 +160,13 @@ body.has-cart .fab{bottom:calc(86px + env(safe-area-inset-bottom))}
 .orc__more{text-align:center;color:var(--wine);font-weight:600;font-size:14px;text-decoration:none;padding:6px}
 .foot__cat{display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;border:1px solid rgb(226 189 123/.5);color:var(--gold-l);text-decoration:none;font-weight:600;font-size:14px}
 @media(min-width:720px){.foot__cat{justify-self:end}}
+[data-instalar][hidden]{display:none!important}
+.top__acts{display:flex;align-items:center;gap:8px}
+button.top__wa{font:inherit;font-weight:500;font-size:13.5px;cursor:pointer}
+.top__wa svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button.foot__wa{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;opacity:.9}
+button.top__wa{white-space:nowrap}
+.top__wa svg{flex:none}
+@media(max-width:400px){.top__tag{font-size:10px}}
+.top__tag{min-width:0}.top__acts{flex:none}
+@media(max-width:480px){.top__inst span{display:none}.top__inst{padding:8px 10px}}

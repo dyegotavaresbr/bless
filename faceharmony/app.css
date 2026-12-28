@@ -397,3 +397,7 @@ body.auth .shell{display:none}
 .login__demo b{font-size:14px;color:var(--accent)}
 .login__demo small{font-size:12px;color:var(--muted)}
 .login__note a{color:var(--accent)}
+[data-instalar][hidden]{display:none!important}
+.inst-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.login__box .inst-btn{width:100%}
+@media(max-width:560px){.top .inst-btn span{display:none}.top .inst-btn{padding:7px}}
