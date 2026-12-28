@@ -15,9 +15,9 @@ const COLS = {
   equipe: 'id nome cargo tel com_proc meta cor',
   clientes: 'id tipo nome prof conselho uf cidade reg tel email verificado verificado_em nasc obs',
   procedimentos: 'id nome preco dur cor insumos',
-  lotes: 'id prod_id lote validade qtd inicial custo entrada forn_id',
-  vendas: 'id num data cliente_id vendedor_id itens desconto total forma parc taxa status',
-  agenda: 'id data hora dur paciente_id proc_id prof_id valor status forma parc taxa insumos obs',
+  lotes: 'id prod_id lote validade qtd inicial custo entrada forn_id unidade',
+  vendas: 'id num data cliente_id vendedor_id itens desconto total forma parc taxa status unidade',
+  agenda: 'id data hora dur paciente_id proc_id prof_id valor status forma parc taxa insumos obs unidade',
   movs: 'id data prod_id lote_id tipo qtd obs',
   lanc: 'id tipo cat descricao valor data venc pago data_pag ref forn_id',
   comissoes: 'id ref origem pessoa_id data base valor pago data_pag'
@@ -70,7 +70,8 @@ async function loadData() {
     if (cat.error) throw cat.error; if (mv.error) throw mv.error;
     Object.assign(N, { equipe: eq, clientes: cli, comissoes: ks, fornecedores: [], procedimentos: [], agenda: [], movs: [], lanc: [] });
     N.produtos = cat.data.map(r => Object.assign(fromDb(r), { custo: 0 }));
-    N.lotes = cat.data.filter(r => r.estoque > 0).map(r => ({ id: 'v' + r.id, prodId: r.id, lote: '', qtd: +r.estoque, custo: 0, validade: '9999-12-31' }));
+    N.lotes = cat.data.flatMap(r => r.por_unidade ? Object.entries(r.por_unidade).filter(([, q]) => +q > 0).map(([un, q]) => ({ id: 'v' + r.id + '-' + un, prodId: r.id, lote: '', qtd: +q, custo: 0, validade: '9999-12-31', unidade: un }))
+      : r.estoque > 0 ? [{ id: 'v' + r.id, prodId: r.id, lote: '', qtd: +r.estoque, custo: 0, validade: '9999-12-31' }] : []);
     N.vendas = mv.data.map(fromDb);
   }
   N.cfg.taxas = N.cfg.taxas || {};
@@ -147,16 +148,24 @@ const PR = id => S.procedimentos.find(p => p.id === id) || { nome: '(removido)',
 const F = id => S.fornecedores.find(f => f.id === id) || { nome: '—' };
 const CAT = { preenchedor: ['Preenchedores', 'Ácido hialurônico'], bioestimulador: ['Bioestimuladores', 'Estímulo de colágeno'], toxina: ['Toxina botulínica', 'Relaxamento muscular'], outro: ['Outros', 'Insumos e acessórios'] };
 const FORMA = { pix: 'Pix', debito: 'Débito', credito: 'Crédito', dinheiro: 'Dinheiro' };
+const UNS = () => (S.cfg.unidades && S.cfg.unidades.length ? S.cfg.unidades : [{ id: '', nome: 'Estoque' }]);
+const MULTI = () => UNS().length > 1;
+const unDe = l => l.unidade || UNS()[0].id;
+const UN = id => (UNS().find(u => u.id === id) || { nome: id || '—' }).nome;
+const naUn = (l, un) => !un || unDe(l) === un;
+const valKey = l => l.validade || '9999-12-31';
+const valChip = (v, t) => { if (!v) return '<span class="chip chip--warn">a informar</span>'; const dv = diffD(v, t); return `<span class="chip ${dv < 0 ? 'chip--bad' : dv <= 90 ? 'chip--warn' : ''}">${fdl(v)}${dv < 0 ? ' · vencido' : dv <= 90 ? ' · ' + dv + ' dias' : ''}</span>`; };
+const unSeg = (cur, act, todas = true) => MULTI() ? `<div class="seg" role="group" aria-label="Unidade">${[...(todas ? [['', 'Todas']] : []), ...UNS().map(u => [u.id, u.nome])].map(([v, l]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${esc(l)}</button>`).join('')}</div>` : '';
 const taxaPct = (forma, parc) => { const t = S.cfg.taxas; return forma === 'credito' ? (parc <= 1 ? t.credito1 : parc <= 6 ? t.credito6 : t.credito12) : (t[forma] || 0); };
 const imgTag = (p, cls = 'thumb') => p.img ? `<img class="${cls}" src="img/${esc(p.img)}.webp" alt="" loading="lazy">` : `<span class="${cls}" style="display:grid;place-items:center;font:700 16px Cormorant,serif;color:var(--accent)">${esc((p.nome || '?').slice(0, 2))}</span>`;
 
 /* ============ estoque ============ */
-const estoque = pid => r4(sum(S.lotes.filter(l => l.prodId === pid), l => l.qtd));
+const estoque = (pid, un) => r4(sum(S.lotes.filter(l => l.prodId === pid && naUn(l, un)), l => l.qtd));
 const fmtQtd = (p, q) => { const s = nf(q, q % 1 ? 2 : 0) + (q === 1 ? ' un.' : ' un.'); return p.uso && p.uso.un === 'UI' ? s + ' · ' + nf(q * p.uso.por) + ' UI' : (p.uso && p.uso.por > 1 ? s + ' · ' + nf(q * p.uso.por, 0) + ' ' + p.uso.un + 's' : s); };
-const proxVenc = pid => S.lotes.filter(l => l.prodId === pid && l.qtd > 0).map(l => l.validade).sort()[0] || '';
-function baixar(pid, qtd, tipo, obs, data) {
+const proxVenc = (pid, un) => S.lotes.filter(l => l.prodId === pid && l.qtd > 0 && l.validade && naUn(l, un)).map(l => l.validade).sort()[0] || '';
+function baixar(pid, qtd, tipo, obs, data, un) {
   let rest = r4(qtd); const used = [];
-  const ls = S.lotes.filter(l => l.prodId === pid && l.qtd > 0).sort((a, b) => a.validade < b.validade ? -1 : 1);
+  const ls = S.lotes.filter(l => l.prodId === pid && l.qtd > 0 && naUn(l, un)).sort((a, b) => valKey(a) < valKey(b) ? -1 : 1);
   for (const l of ls) {
     if (rest <= 0) break;
     const t = r4(Math.min(l.qtd, rest)); l.qtd = r4(l.qtd - t); rest = r4(rest - t);
@@ -165,12 +174,12 @@ function baixar(pid, qtd, tipo, obs, data) {
   }
   return used;
 }
-function devolver(pid, qtd, used, obs) {
+function devolver(pid, qtd, used, obs, un) {
   if (used && used.length) used.forEach(u => { const l = S.lotes.find(x => x.id === u.loteId); if (l) { l.qtd = r4(l.qtd + u.qtd); S.movs.unshift({ id: uid('m'), data: nowISO(), prodId: pid, loteId: l.id, tipo: 'estorno', qtd: u.qtd, obs }); } });
-  else { const l = S.lotes.filter(x => x.prodId === pid).sort((a, b) => a.validade < b.validade ? 1 : -1)[0]; if (l) { l.qtd = r4(l.qtd + qtd); S.movs.unshift({ id: uid('m'), data: nowISO(), prodId: pid, loteId: l.id, tipo: 'estorno', qtd, obs }); } }
+  else { const l = S.lotes.filter(x => x.prodId === pid && naUn(x, un)).sort((a, b) => valKey(a) < valKey(b) ? 1 : -1)[0]; if (l) { l.qtd = r4(l.qtd + qtd); S.movs.unshift({ id: uid('m'), data: nowISO(), prodId: pid, loteId: l.id, tipo: 'estorno', qtd, obs }); } }
 }
 const alertasEstoque = () => S.produtos.filter(p => p.ativo !== false && estoque(p.id) < p.min);
-const lotesVencendo = (dias = 90) => S.lotes.filter(l => l.qtd > 0 && diffD(l.validade, today()) <= dias).sort((a, b) => a.validade < b.validade ? -1 : 1);
+const lotesVencendo = (dias = 90, un) => S.lotes.filter(l => l.qtd > 0 && l.validade && naUn(l, un) && diffD(l.validade, today()) <= dias).sort((a, b) => a.validade < b.validade ? -1 : 1);
 
 /* ============ números ============ */
 const minha = v => ADM() || !ME || !ME.equipeId || v.vendedorId === ME.equipeId;
@@ -252,10 +261,10 @@ function renderNav(cur) {
 
 /* ============ UI state ============ */
 const UI = {
-  pdv: { cart: {}, cliente: '', vendedor: 'e2', forma: 'pix', parc: 1, desc: 0, cat: 'todos', q: '' },
+  pdv: { cart: {}, cliente: '', vendedor: 'e2', forma: 'pix', parc: 1, desc: 0, cat: 'todos', q: '', un: localStorage.getItem('fh-pdv-un') || '' },
   vendas: { dias: '30', vend: '', forma: '', q: '' },
   ag: { week: 0 },
-  est: { tab: 'produtos', q: '' },
+  est: { tab: 'produtos', q: '', un: localStorage.getItem('fh-est-un') || '' },
   fin: { tab: 'geral', mes: today().slice(0, 7) },
   com: { mes: today().slice(0, 7) },
   cli: { tab: 'prof', q: '' },
@@ -393,17 +402,18 @@ function cartCalc() {
   const custo = sum(it, x => x.q * x.p.custo), com = sum(it, x => x.q * x.p.venda * f * x.p.com / 100), imp = total * S.cfg.imposto / 100;
   return { it, sub, desc, total, taxa, custo, com, imp, lucro: total - taxa - custo - com - imp };
 }
+const pdvUn = () => { const u = UI.pdv; if (!MULTI()) return ''; if (!UNS().some(x => x.id === u.un)) u.un = UNS()[0].id; return u.un; };
 PAGES.pdv = () => {
-  const u = UI.pdv, q = u.q.toLowerCase();
+  const u = UI.pdv, q = u.q.toLowerCase(); pdvUn();
   const prods = S.produtos.filter(p => p.ativo !== false && (u.cat === 'todos' || p.cat === u.cat) && (!q || (p.nome + ' ' + p.linha).toLowerCase().includes(q)));
   const cats = [...new Set(prods.map(p => p.cat))];
   return `
-  <section class="phead"><div><span class="eyebrow">Catálogo profissional</span><h1>Vender</h1><p>Marque os produtos, ajuste as quantidades e feche a venda. O estoque baixa pelo lote que vence primeiro, o valor entra no financeiro e a comissão vai para o vendedor.</p></div></section>
+  <section class="phead"><div><span class="eyebrow">Catálogo profissional</span><h1>Vender${u.un ? ' · ' + esc(UN(u.un)) : ''}</h1><p>Marque os produtos, ajuste as quantidades e feche a venda. O estoque baixa pelo lote que vence primeiro${MULTI() ? ' na unidade escolhida' : ''}, o valor entra no financeiro e a comissão vai para o vendedor.</p></div>${MULTI() ? `<div class="phead__act">${unSeg(u.un, 'pdv-un', false)}</div>` : ''}</section>
   <div class="pdv">
     <div>
       <div class="toolbar" style="margin-bottom:8px">
         <label class="search">${ic('search')}<span class="sr">Buscar produto</span><input class="inp" type="search" placeholder="Buscar produto ou marca" value="${esc(u.q)}" data-in="pdv-q"></label>
-        <div class="seg" role="group" aria-label="Categoria">${[['todos', 'Todos'], ['preenchedor', 'Preenchedores'], ['bioestimulador', 'Bioestimuladores'], ['toxina', 'Toxinas']].map(([v, l]) => `<button type="button" data-act="pdv-cat" data-v="${v}" aria-pressed="${u.cat === v}">${l}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Categoria">${[['todos', 'Todos'], ['preenchedor', 'Preenchedores'], ['bioestimulador', 'Bioestimuladores'], ['toxina', 'Toxinas'], ...(S.produtos.some(p => p.cat === 'outro' && p.ativo !== false) ? [['outro', 'Outros']] : [])].map(([v, l]) => `<button type="button" data-act="pdv-cat" data-v="${v}" aria-pressed="${u.cat === v}">${l}</button>`).join('')}</div>
       </div>
       ${cats.map(c => `<div class="cat-head"><h2>${CAT[c][0]}</h2><span>${CAT[c][1]}</span></div><div class="pgrid">${prods.filter(p => p.cat === c).map(pcard).join('')}</div>`).join('') || '<div class="card empty">Nenhum produto encontrado.</div>'}
     </div>
@@ -411,7 +421,7 @@ PAGES.pdv = () => {
   </div>`;
 };
 function pcard(p) {
-  const q = UI.pdv.cart[p.id] || 0, e = estoque(p.id);
+  const q = UI.pdv.cart[p.id] || 0, e = estoque(p.id, pdvUn());
   return `<article class="pc" data-on="${q > 0}" data-pc="${p.id}">
     <div class="pc__img">${p.img ? `<img src="img/${esc(p.img)}.webp" alt="Embalagem ${esc(p.nome)}" loading="lazy">` : `<span class="serif" style="font-size:30px;color:var(--accent)">${esc(p.nome)}</span>`}</div>
     <div><h3>${esc(p.nome)}</h3><small>${esc(p.apres)} · ${esc(p.linha)}</small></div>
@@ -450,8 +460,8 @@ function refreshCart() { const el = $('#cart'); if (el) { const f = document.act
 let vendendo = false;
 function fecharVendaLocal(u, k) {
   S.seq = S.seq || { venda: 1001 };
-  const v = { id: uid('v'), num: S.seq.venda++, data: nowISO(), clienteId: u.cliente, vendedorId: u.vendedor, itens: [], desconto: k.desc, total: k.total, forma: u.forma, parc: u.forma === 'credito' ? +u.parc : 1, taxa: k.taxa, status: 'ok' };
-  k.it.forEach(x => v.itens.push({ prodId: x.p.id, qtd: x.q, preco: x.p.venda, custo: x.p.custo, com: x.p.com, lotes: baixar(x.p.id, x.q, 'venda', 'Venda #' + v.num, v.data) }));
+  const v = { id: uid('v'), num: S.seq.venda++, data: nowISO(), clienteId: u.cliente, vendedorId: u.vendedor, itens: [], desconto: k.desc, total: k.total, forma: u.forma, parc: u.forma === 'credito' ? +u.parc : 1, taxa: k.taxa, status: 'ok', unidade: pdvUn() };
+  k.it.forEach(x => v.itens.push({ prodId: x.p.id, qtd: x.q, preco: x.p.venda, custo: x.p.custo, com: x.p.com, lotes: baixar(x.p.id, x.q, 'venda', 'Venda #' + v.num, v.data, v.unidade) }));
   S.vendas.push(v);
   lancarReceita(v.total, v.taxa, v.forma, v.parc, 'Venda de produtos', 'Venda #' + v.num, v.id, v.data.slice(0, 10));
   S.comissoes.push({ id: uid('k'), ref: v.id, origem: 'venda', pessoaId: v.vendedorId, data: v.data.slice(0, 10), base: v.total, valor: r2(k.com), pago: false, dataPag: '' });
@@ -460,13 +470,14 @@ function fecharVendaLocal(u, k) {
 }
 async function fecharVenda() {
   const u = UI.pdv, k = cartCalc();
-  for (const x of k.it) if (estoque(x.p.id) < x.q) return toast(`Estoque insuficiente de ${x.p.nome}: ${nf(estoque(x.p.id), 1)} un.`);
+  const un = pdvUn();
+  for (const x of k.it) if (estoque(x.p.id, un) < x.q) return toast(`Estoque insuficiente de ${x.p.nome}${un ? ' em ' + UN(un) : ''}: ${nf(estoque(x.p.id, un), 1)} un.`);
   if (DEMO) return fecharVendaLocal(u, k);
   if (vendendo) return; vendendo = true;
   const btn = $('[data-act=pdv-fechar]'); if (btn) { btn.disabled = true; btn.textContent = 'Registrando venda…'; }
   try {
     await flush();
-    const { data, error } = await sb.rpc('registrar_venda', { p_cliente: u.cliente, p_vendedor: ADM() ? u.vendedor : ME.equipeId, p_itens: k.it.map(x => ({ prodId: x.p.id, qtd: x.q })), p_desconto: k.desc, p_forma: u.forma, p_parc: u.forma === 'credito' ? +u.parc : 1 });
+    const { data, error } = await sb.rpc('registrar_venda', { p_cliente: u.cliente, p_vendedor: ADM() ? u.vendedor : ME.equipeId, p_itens: k.it.map(x => ({ prodId: x.p.id, qtd: x.q })), p_desconto: k.desc, p_forma: u.forma, p_parc: u.forma === 'credito' ? +u.parc : 1, p_unidade: un || null });
     if (error) throw error;
     UI.pdv = Object.assign(UI.pdv, { cart: {}, desc: 0, parc: 1 });
     await loadData(); render();
@@ -488,7 +499,7 @@ function msgVenda(v, titulo) {
 function reciboModal(v) {
   const cli = C(v.clienteId);
   modal('Venda #' + v.num + (v.status === 'cancelada' ? ' · cancelada' : ''), `
-    <div class="receipt"><h3>${esc(S.cfg.empresa)}</h3><p class="small muted">${fdt(v.data)} · vendedor ${esc(E(v.vendedorId).nome)}</p>
+    <div class="receipt"><h3>${esc(S.cfg.empresa)}</h3><p class="small muted">${fdt(v.data)} · vendedor ${esc(E(v.vendedorId).nome)}${MULTI() && v.unidade ? ' · ' + esc(UN(v.unidade)) : ''}</p>
     <p style="margin:8px 0"><b>${esc(cli.nome)}</b>${cli.reg ? ` · ${esc(cli.conselho)}-${esc(cli.uf)} ${esc(cli.reg)}` : ''}</p>
     <div class="tbl-wrap"><table><thead><tr><th>Produto</th><th class="r">Qtd</th><th class="r">Preço</th><th class="r">Subtotal</th></tr></thead><tbody>
     ${v.itens.map(i => `<tr><td>${esc(P(i.prodId).nome)}<br><small class="muted">${(i.lotes || []).map(u => (S.lotes.find(l => l.id === u.loteId) || {}).lote).filter(Boolean).map(x => 'lote ' + esc(x)).join(', ')}</small></td><td class="r">${i.qtd}</td><td class="r">${brl(i.preco)}</td><td class="r">${brl(i.qtd * i.preco)}</td></tr>`).join('')}
@@ -521,11 +532,11 @@ PAGES.vendas = () => {
     ${adm ? `<select class="inp" style="width:auto" data-in="v-vend" aria-label="Vendedor">${opts([['', 'Todos os vendedores'], ...S.equipe.filter(e => e.meta > 0).map(e => [e.id, e.nome])], u.vend)}</select>` : ''}
     <select class="inp" style="width:auto" data-in="v-forma" aria-label="Forma de pagamento">${opts([['', 'Todas as formas'], ...Object.entries(FORMA)], u.forma)}</select></div>
   <div class="tbl-wrap"><table><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Itens</th><th>Pagamento</th><th class="r">Total</th>${adm ? '<th class="r">Lucro bruto</th>' : ''}</tr></thead><tbody>
-  ${vs.slice(0, 300).map(v => `<tr data-act="venda" data-id="${v.id}"${v.status !== 'ok' ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td class="num">#${v.num}</td><td class="num">${fdt(v.data)}</td><td>${esc(C(v.clienteId).nome)}</td><td>${esc(first(E(v.vendedorId).nome))}</td><td>${v.itens.map(i => i.qtd + '× ' + esc(P(i.prodId).nome)).join(', ')}</td><td>${FORMA[v.forma]}${v.forma === 'credito' ? ' ' + v.parc + 'x' : ''}</td><td class="r">${brl(v.total)}</td>${adm ? `<td class="r">${brl(v.total - custoVenda(v))}</td>` : ''}</tr>`).join('') || '<tr><td colspan="8" class="empty">Nenhuma venda no filtro.</td></tr>'}
+  ${vs.slice(0, 300).map(v => `<tr data-act="venda" data-id="${v.id}"${v.status !== 'ok' ? ' style="opacity:.5;text-decoration:line-through"' : ''}><td class="num">#${v.num}</td><td class="num">${fdt(v.data)}</td><td>${esc(C(v.clienteId).nome)}</td><td>${esc(first(E(v.vendedorId).nome))}${MULTI() && v.unidade ? `<br><small class="muted">${esc(UN(v.unidade))}</small>` : ''}</td><td>${v.itens.map(i => i.qtd + '× ' + esc(P(i.prodId).nome)).join(', ')}</td><td>${FORMA[v.forma]}${v.forma === 'credito' ? ' ' + v.parc + 'x' : ''}</td><td class="r">${brl(v.total)}</td>${adm ? `<td class="r">${brl(v.total - custoVenda(v))}</td>` : ''}</tr>`).join('') || '<tr><td colspan="8" class="empty">Nenhuma venda no filtro.</td></tr>'}
   </tbody></table></div></div>`;
 };
 function cancelarVenda(v) {
-  v.itens.forEach(i => devolver(i.prodId, i.qtd, i.lotes, 'Cancelamento venda #' + v.num));
+  v.itens.forEach(i => devolver(i.prodId, i.qtd, i.lotes, 'Cancelamento venda #' + v.num, v.unidade));
   v.status = 'cancelada';
   S.lanc = S.lanc.filter(l => l.ref !== v.id);
   S.comissoes = S.comissoes.filter(k => k.ref !== v.id || k.pago);
@@ -607,7 +618,7 @@ function agConcluir(a) {
     ${field('Valor cobrado (R$)', money('valor', a.valor, 'required'))}
     ${field('Forma de pagamento', `<select class="inp" name="forma">${opts(Object.entries(FORMA), 'pix')}</select>`)}
     ${field('Parcelas (crédito)', `<select class="inp" name="parc">${opts(Array.from({ length: 12 }, (_, i) => [i + 1, (i + 1) + 'x']), 1)}</select>`)}
-    <span></span>
+    ${MULTI() ? field('Insumos saem de', `<select class="inp" name="unidade">${opts(UNS().map(x => [x.id, x.nome]), a.unidade || UI.est.un || UNS()[0].id)}</select>`) : '<span></span>'}
     <div class="full"><b class="small">Insumos usados</b><p class="note">Ajuste a quantidade real aplicada. Toxinas em UI; preenchedores em seringas.</p></div>
     <div class="full" id="insRows" style="display:grid;gap:8px">${pr.insumos.map(insRow).join('')}</div>
     <button class="link full" type="button" data-act="ins-add" style="justify-self:start">+ Adicionar insumo</button>
@@ -678,20 +689,22 @@ function clienteForm(c) {
 /* ---------- Estoque ---------- */
 PAGES.estoque = () => {
   const u = UI.est, t = today();
-  const custo = sum(S.lotes, l => l.qtd * l.custo), venda = sum(S.lotes, l => l.qtd * P(l.prodId).venda);
-  const baixo = alertasEstoque(), venc = lotesVencendo(90);
+  if (u.un && !UNS().some(x => x.id === u.un)) u.un = '';
+  const LS = S.lotes.filter(l => naUn(l, u.un)), multi = MULTI(), cols = multi && !u.un;
+  const custo = sum(LS, l => l.qtd * l.custo), venda = sum(LS, l => l.qtd * P(l.prodId).venda);
+  const baixo = alertasEstoque(), venc = lotesVencendo(90, u.un), semVal = LS.filter(l => l.qtd > 0 && !l.validade).length;
   let body;
-  if (u.tab === 'produtos') body = `<table><thead><tr><th>Produto</th><th class="r">Em estoque</th><th class="r">Mínimo</th><th>Situação</th><th>Próx. validade</th><th class="r">Valor a custo</th></tr></thead><tbody>${S.produtos.map(p => { const e = estoque(p.id), pv = proxVenc(p.id), dv = pv ? diffD(pv, t) : 999; return `<tr data-act="prod-lotes" data-id="${p.id}"><td><div class="pcell">${imgTag(p)}<div><b>${esc(p.nome)}</b><small>${esc(p.apres)} · ${esc(CAT[p.cat][0])}</small></div></div></td><td class="r">${fmtQtd(p, e)}</td><td class="r">${p.min}</td><td>${e < 1 ? '<span class="chip chip--bad">Sem estoque</span>' : e < p.min ? '<span class="chip chip--warn">Abaixo do mínimo</span>' : '<span class="chip chip--good">OK</span>'}</td><td>${pv ? `<span class="chip ${dv < 0 ? 'chip--bad' : dv <= 90 ? 'chip--warn' : ''}">${fdl(pv)}</span>` : '—'}</td><td class="r">${brl(sum(S.lotes.filter(l => l.prodId === p.id), l => l.qtd * l.custo))}</td></tr>`; }).join('')}</tbody></table>`;
-  else if (u.tab === 'lotes') body = `<table><thead><tr><th>Lote</th><th>Produto</th><th>Validade</th><th class="r">Qtd</th><th>Fornecedor</th><th>Entrada</th><th class="r">Custo un.</th></tr></thead><tbody>${S.lotes.filter(l => l.qtd > 0).sort((a, b) => a.validade < b.validade ? -1 : 1).map(l => { const dv = diffD(l.validade, t); return `<tr data-act="prod-lotes" data-id="${l.prodId}"><td class="num"><b>${esc(l.lote)}</b></td><td>${esc(P(l.prodId).nome)}</td><td><span class="chip ${dv < 0 ? 'chip--bad' : dv <= 90 ? 'chip--warn' : ''}">${fdl(l.validade)}${dv < 0 ? ' · vencido' : dv <= 90 ? ' · ' + dv + ' dias' : ''}</span></td><td class="r">${nf(l.qtd, l.qtd % 1 ? 2 : 0)}</td><td>${esc(F(l.fornId).nome)}</td><td class="num">${fdl(l.entrada)}</td><td class="r">${brl(l.custo)}</td></tr>`; }).join('')}</tbody></table>`;
-  else body = `<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="r">Qtd</th><th>Lote</th><th>Origem</th></tr></thead><tbody>${S.movs.slice(0, 200).map(m => `<tr><td class="num">${fdt(m.data)}</td><td>${esc(P(m.prodId).nome)}</td><td><span class="chip ${m.qtd > 0 ? 'chip--good' : m.tipo === 'perda' ? 'chip--bad' : 'chip--wine'}">${m.tipo}</span></td><td class="r ${m.qtd > 0 ? 'up' : ''}">${m.qtd > 0 ? '+' : ''}${nf(m.qtd, m.qtd % 1 ? 2 : 0)}</td><td class="num">${esc((S.lotes.find(l => l.id === m.loteId) || {}).lote || '—')}</td><td>${esc(m.obs || '')}</td></tr>`).join('')}</tbody></table>`;
-  return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Estoque e lotes</h1><p>Cada frasco e seringa tem lote e validade. Vendas e atendimentos baixam primeiro o lote que vence antes (PEPS por validade), e toxinas mostram o saldo em UI.</p></div>
-    <div class="phead__act"><button class="btn" data-act="ajuste">Ajuste ou perda</button><button class="btn btn--primary" data-act="entrada">${ic('plus')}Entrada de mercadoria</button></div></section>
-  <section class="kpis"><div class="kpi kpi--hero"><span>Estoque a custo</span><b>${brl(custo)}</b><small>${nf(sum(S.lotes, l => l.qtd), 0)} unidades em ${S.lotes.filter(l => l.qtd > 0).length} lotes</small></div>
+  if (u.tab === 'produtos') body = `<table><thead><tr><th>Produto</th>${cols ? UNS().map(x => `<th class="r">${esc(x.nome)}</th>`).join('') : ''}<th class="r">${cols ? 'Total' : 'Em estoque'}</th><th class="r">Mínimo</th><th>Situação</th><th>Próx. validade</th><th class="r">Valor a custo</th></tr></thead><tbody>${S.produtos.map(p => { const e = estoque(p.id, u.un), pv = proxVenc(p.id, u.un), dv = pv ? diffD(pv, t) : 999; return `<tr data-act="prod-lotes" data-id="${p.id}"><td><div class="pcell">${imgTag(p)}<div><b>${esc(p.nome)}</b><small>${esc(p.apres)} · ${esc(CAT[p.cat][0])}</small></div></div></td>${cols ? UNS().map(x => { const q = estoque(p.id, x.id); return `<td class="r">${q ? nf(q, q % 1 ? 2 : 0) : '<span class="muted">—</span>'}</td>`; }).join('') : ''}<td class="r">${fmtQtd(p, e)}</td><td class="r">${p.min}</td><td>${e < 1 ? '<span class="chip chip--bad">Sem estoque</span>' : e < p.min ? '<span class="chip chip--warn">Abaixo do mínimo</span>' : '<span class="chip chip--good">OK</span>'}</td><td>${pv ? `<span class="chip ${dv < 0 ? 'chip--bad' : dv <= 90 ? 'chip--warn' : ''}">${fdl(pv)}</span>` : '—'}</td><td class="r">${brl(sum(LS.filter(l => l.prodId === p.id), l => l.qtd * l.custo))}</td></tr>`; }).join('')}</tbody></table>`;
+  else if (u.tab === 'lotes') body = `<table><thead><tr><th>Lote</th><th>Produto</th>${multi ? '<th>Unidade</th>' : ''}<th>Validade</th><th class="r">Qtd</th><th>Fornecedor</th><th>Entrada</th><th class="r">Custo un.</th></tr></thead><tbody>${LS.filter(l => l.qtd > 0).sort((a, b) => valKey(a) < valKey(b) ? -1 : 1).map(l => `<tr data-act="lote-edit" data-id="${l.id}"><td class="num"><b>${esc(l.lote)}</b></td><td>${esc(P(l.prodId).nome)}</td>${multi ? `<td>${esc(UN(unDe(l)))}</td>` : ''}<td>${valChip(l.validade, t)}</td><td class="r">${nf(l.qtd, l.qtd % 1 ? 2 : 0)}</td><td>${esc(F(l.fornId).nome)}</td><td class="num">${fdl(l.entrada)}</td><td class="r">${brl(l.custo)}</td></tr>`).join('')}</tbody></table>`;
+  else body = `<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="r">Qtd</th><th>Lote</th>${multi ? '<th>Unidade</th>' : ''}<th>Origem</th></tr></thead><tbody>${S.movs.map(m => [m, S.lotes.find(l => l.id === m.loteId)]).filter(([, l]) => !u.un || (l && naUn(l, u.un))).slice(0, 200).map(([m, l]) => `<tr><td class="num">${fdt(m.data)}</td><td>${esc(P(m.prodId).nome)}</td><td><span class="chip ${m.qtd > 0 ? 'chip--good' : m.tipo === 'perda' ? 'chip--bad' : 'chip--wine'}">${m.tipo}</span></td><td class="r ${m.qtd > 0 ? 'up' : ''}">${m.qtd > 0 ? '+' : ''}${nf(m.qtd, m.qtd % 1 ? 2 : 0)}</td><td class="num">${esc((l || {}).lote || '—')}</td>${multi ? `<td>${l ? esc(UN(unDe(l))) : '—'}</td>` : ''}<td>${esc(m.obs || '')}</td></tr>`).join('')}</tbody></table>`;
+  return `<section class="phead"><div><span class="eyebrow">Estoque</span><h1>Estoque e lotes${u.un ? ' · ' + esc(UN(u.un)) : ''}</h1><p>Cada frasco e seringa tem lote e validade${multi ? ', separados por unidade' : ''}. Vendas e atendimentos baixam primeiro o lote que vence antes (PEPS por validade), e toxinas mostram o saldo em UI.</p></div>
+    <div class="phead__act">${unSeg(u.un, 'est-un')}<button class="btn" data-act="ajuste">Ajuste ou perda</button>${multi ? '<button class="btn" data-act="transf">Transferir entre unidades</button>' : ''}<button class="btn btn--primary" data-act="entrada">${ic('plus')}Entrada de mercadoria</button></div></section>
+  <section class="kpis"><div class="kpi kpi--hero"><span>Estoque a custo</span><b>${brl(custo)}</b><small>${nf(sum(LS, l => l.qtd), 0)} unidades em ${LS.filter(l => l.qtd > 0).length} lotes</small></div>
     <div class="kpi"><span>Valor a preço de venda</span><b>${brl(venda)}</b><small>Lucro bruto potencial ${brl(venda - custo)}</small></div>
     <div class="kpi"><span>Abaixo do mínimo</span><b>${baixo.length} ${baixo.length === 1 ? 'produto' : 'produtos'}</b><small>${baixo.map(p => esc(p.nome)).join(', ') || 'Nenhum'}</small></div>
-    <div class="kpi"><span>Vencem em 90 dias</span><b>${venc.length} ${venc.length === 1 ? 'lote' : 'lotes'}</b><small>${brl(sum(venc, l => l.qtd * l.custo))} a custo · priorize na venda</small></div></section>
-  ${(() => { const s2 = [{ name: 'Em estoque', color: 'var(--s1)' }, { name: 'Mínimo', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const e = estoque(p.id); return { l: p.nome, v: [e, p.min], tip: `${p.nome}\nEm estoque: ${nf(e, e % 1 ? 1 : 0)} un.\nMínimo: ${p.min} un.` }; });
-    const cats = Object.keys(CAT).map(c => { const ls = S.lotes.filter(l => P(l.prodId).cat === c); return { l: CAT[c][0], v: [sum(ls, l => l.qtd * l.custo)], tip: `${CAT[c][0]}: ${brl(sum(ls, l => l.qtd * l.custo))} a custo` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]);
+    <div class="kpi"><span>Vencem em 90 dias</span><b>${venc.length} ${venc.length === 1 ? 'lote' : 'lotes'}</b><small>${brl(sum(venc, l => l.qtd * l.custo))} a custo · priorize na venda${semVal ? ` · <span class="down">${semVal} ${semVal === 1 ? 'lote' : 'lotes'} sem validade</span>` : ''}</small></div></section>
+  ${(() => { const s2 = [{ name: 'Em estoque', color: 'var(--s1)' }, { name: 'Mínimo', color: 'var(--s2)' }]; const rows = S.produtos.filter(p => p.ativo !== false).map(p => { const e = estoque(p.id, u.un); return { l: p.nome, v: [e, p.min], tip: `${p.nome}\nEm estoque: ${nf(e, e % 1 ? 1 : 0)} un.\nMínimo: ${p.min} un.` }; });
+    const cats = Object.keys(CAT).map(c => { const ls = LS.filter(l => P(l.prodId).cat === c); return { l: CAT[c][0], v: [sum(ls, l => l.qtd * l.custo)], tip: `${CAT[c][0]}: ${brl(sum(ls, l => l.qtd * l.custo))} a custo` }; }).filter(x => x.v[0] > 0).sort((a, b) => b.v[0] - a.v[0]);
     return `<section class="grid g-main">${cardChart('Estoque × mínimo (unidades)', legend(s2) + hb(rows, s2, v => nf(v, v % 1 ? 1 : 0) + ' un.'))}${cardChart('Valor a custo por categoria', hb(cats, [{ color: 'var(--s1)' }], brl, 'Sem estoque.'))}</section>`; })()}
   <div class="card"><div class="tabs" role="tablist">${[['produtos', 'Por produto'], ['lotes', 'Lotes e validade'], ['movs', 'Movimentações']].map(([v, l]) => `<button role="tab" aria-selected="${u.tab === v}" data-act="est-tab" data-v="${v}">${l}</button>`).join('')}</div><div class="tbl-wrap">${body}</div></div>`;
 };
@@ -699,6 +712,7 @@ function entradaForm(pid) {
   const p = P(pid || S.produtos[0].id);
   modal('Entrada de mercadoria', `<form class="form" data-form="entrada">
     ${field('Produto', `<select class="inp" name="prodId" data-in="ent-prod">${opts(S.produtos.map(x => [x.id, x.nome + ' · ' + x.apres]), p.id)}</select>`, 'full')}
+    ${MULTI() ? field('Unidade', `<select class="inp" name="unidade">${opts(UNS().map(x => [x.id, x.nome]), UI.est.un || UNS()[0].id)}</select>`, 'full') : ''}
     ${field('Fornecedor', `<select class="inp" name="fornId">${opts(S.fornecedores.map(f => [f.id, f.nome]), '')}</select>`, 'full')}
     ${field('Nº do lote', inp('lote', '', 'required'))}${field('Validade', inp('validade', addD(today(), 540), 'type="date" required'))}
     ${field('Quantidade (caixas/frascos)', inp('qtd', '', 'type="number" min="1" step="1" required'))}${field('Custo unitário (R$)', money('custo', p.custo, 'required'))}
@@ -717,13 +731,32 @@ function ajusteForm() {
     ${field('Motivo', inp('obs', '', 'required placeholder="Ex.: frasco quebrou no transporte"'), 'full')}
     <div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Registrar</button></div></form>`);
 }
-const lotesOpts = pid => opts(S.lotes.filter(l => l.prodId === pid).sort((a, b) => b.qtd - a.qtd).map(l => [l.id, `${l.lote} · val. ${fdl(l.validade)} · ${nf(l.qtd, l.qtd % 1 ? 2 : 0)} un.`]), '');
+const lotesOpts = (pid, so) => opts(S.lotes.filter(l => l.prodId === pid && (!so || l.qtd > 0)).sort((a, b) => b.qtd - a.qtd).map(l => [l.id, `${MULTI() ? UN(unDe(l)) + ' · ' : ''}${l.lote} · val. ${l.validade ? fdl(l.validade) : 'a informar'} · ${nf(l.qtd, l.qtd % 1 ? 2 : 0)} un.`]), '');
+function transfForm(pid) {
+  pid = pid || (S.lotes.find(l => l.qtd > 0) || S.produtos[0]).prodId || S.produtos[0].id;
+  modal('Transferir entre unidades', `<form class="form" data-form="transf">
+    ${field('Produto', `<select class="inp" name="prodId" data-in="tr-prod">${opts(S.produtos.filter(p => estoque(p.id) > 0).map(x => [x.id, x.nome]), pid)}</select>`, 'full')}
+    ${field('Sai do lote', `<select class="inp" name="loteId" id="trLote">${lotesOpts(pid, true)}</select>`, 'full')}
+    ${field('Vai para', `<select class="inp" name="destino">${opts(UNS().map(x => [x.id, x.nome]), '')}</select>`)}
+    ${field('Quantidade', inp('qtd', '', 'inputmode="decimal" required'))}
+    ${field('Observação', inp('obs', '', 'placeholder="Opcional"'), 'full')}
+    <div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Transferir</button></div></form>`);
+}
+function loteForm(l) {
+  modal('Lote · ' + P(l.prodId).nome, `<form class="form" data-form="lote" data-id="${l.id}">
+    <p class="full small muted">${MULTI() ? esc(UN(unDe(l))) + ' · ' : ''}${nf(l.qtd, l.qtd % 1 ? 2 : 0)} un. em estoque · entrada ${fdl(l.entrada) || '—'}</p>
+    ${field('Nº do lote', inp('lote', l.lote, 'required'))}${field('Validade', inp('validade', l.validade, 'type="date"'))}
+    ${field('Custo unitário (R$)', money('custo', l.custo))}
+    <div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar lote</button></div></form>`);
+}
 function prodLotes(pid) {
-  const p = P(pid), ls = S.lotes.filter(l => l.prodId === pid).sort((a, b) => a.validade < b.validade ? -1 : 1), ms = S.movs.filter(m => m.prodId === pid).slice(0, 12);
-  modal(p.nome, `<div class="pcell">${imgTag(p)}<div><b>${esc(p.apres)} · ${esc(p.linha)}</b><small>${fmtQtd(p, estoque(pid))} em estoque · mínimo ${p.min}</small></div></div>
-    <div class="tbl-wrap"><table><thead><tr><th>Lote</th><th>Validade</th><th class="r">Qtd</th><th>Fornecedor</th></tr></thead><tbody>${ls.map(l => `<tr${l.qtd <= 0 ? ' style="opacity:.5"' : ''}><td class="num">${esc(l.lote)}</td><td>${fdl(l.validade)}</td><td class="r">${nf(l.qtd, l.qtd % 1 ? 2 : 0)}</td><td>${esc(F(l.fornId).nome)}</td></tr>`).join('')}</tbody></table></div>
+  const p = P(pid), ls = S.lotes.filter(l => l.prodId === pid).sort((a, b) => unDe(a) < unDe(b) ? -1 : unDe(a) > unDe(b) ? 1 : valKey(a) < valKey(b) ? -1 : 1), ms = S.movs.filter(m => m.prodId === pid).slice(0, 12);
+  const multi = MULTI();
+  modal(p.nome, `<div class="pcell">${imgTag(p)}<div><b>${esc(p.apres)} · ${esc(p.linha)}</b><small>${fmtQtd(p, estoque(pid))} em estoque${multi ? ' (' + UNS().map(x => esc(x.nome) + ' ' + nf(estoque(pid, x.id), 0)).join(' · ') + ')' : ''} · mínimo ${p.min}</small></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Lote</th>${multi ? '<th>Unidade</th>' : ''}<th>Validade</th><th class="r">Qtd</th><th>Fornecedor</th></tr></thead><tbody>${ls.map(l => `<tr data-act="lote-edit" data-id="${l.id}"${l.qtd <= 0 ? ' style="opacity:.5"' : ''}><td class="num">${esc(l.lote)}</td>${multi ? `<td>${esc(UN(unDe(l)))}</td>` : ''}<td>${valChip(l.validade, today())}</td><td class="r">${nf(l.qtd, l.qtd % 1 ? 2 : 0)}</td><td>${esc(F(l.fornId).nome)}</td></tr>`).join('')}</tbody></table></div>
     <b class="small">Últimas movimentações</b><ul class="alerts">${ms.map(m => `<li><span class="num" style="width:90px">${fdt(m.data)}</span><span style="flex:1">${esc(m.obs || m.tipo)}</span><b class="num ${m.qtd > 0 ? 'up' : ''}">${m.qtd > 0 ? '+' : ''}${nf(m.qtd, m.qtd % 1 ? 2 : 0)}</b></li>`).join('') || '<li class="muted">Sem movimentações.</li>'}</ul>
-    <div class="form__foot"><button class="btn" data-act="prod" data-id="${pid}">Editar produto</button><button class="btn btn--primary" data-act="entrada" data-id="${pid}">${ic('plus')}Entrada</button></div>`, { wide: true });
+    <p class="note">Toque num lote para corrigir número, validade ou custo.</p>
+    <div class="form__foot"><button class="btn" data-act="prod" data-id="${pid}">Editar produto</button>${multi ? `<button class="btn" data-act="transf" data-id="${pid}">Transferir</button>` : ''}<button class="btn btn--primary" data-act="entrada" data-id="${pid}">${ic('plus')}Entrada</button></div>`, { wide: true });
 }
 
 /* ---------- Produtos e preços ---------- */
@@ -955,7 +988,7 @@ const ACT = {
   backup: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'face-harmony-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'csv-vendas': () => { const rows = [['numero', 'data', 'cliente', 'registro', 'vendedor', 'itens', 'forma', 'parcelas', 'desconto', 'total', 'taxa', 'custo', 'status']].concat(S.vendas.map(v => { const c = C(v.clienteId); return [v.num, v.data, c.nome, (c.conselho || '') + ' ' + (c.reg || ''), E(v.vendedorId).nome, v.itens.map(i => i.qtd + 'x ' + P(i.prodId).nome).join(' + '), v.forma, v.parc, v.desconto, v.total, v.taxa, r2(custoVenda(v)), v.status]; })); const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'vendas-' + today() + '.csv'; a.click(); },
   // PDV
-  qty: el => { const id = el.dataset.id, q = Math.max(0, (UI.pdv.cart[id] || 0) + +el.dataset.d); if (q > estoque(id)) return toast('Só há ' + nf(estoque(id), 1) + ' un. em estoque.'); UI.pdv.cart[id] = q; const c = el.closest('.pc'); c.dataset.on = q > 0; c.querySelector('output').textContent = q; refreshCart(); },
+  qty: el => { const id = el.dataset.id, q = Math.max(0, (UI.pdv.cart[id] || 0) + +el.dataset.d), un = pdvUn(); if (q > estoque(id, un)) return toast('Só há ' + nf(estoque(id, un), 1) + ' un. em estoque' + (un ? ' em ' + UN(un) : '') + '.'); UI.pdv.cart[id] = q; const c = el.closest('.pc'); c.dataset.on = q > 0; c.querySelector('output').textContent = q; refreshCart(); },
   'pdv-cat': el => { UI.pdv.cat = el.dataset.v; render(); },
   'pdv-forma': el => { UI.pdv.forma = el.dataset.v; if (el.dataset.v !== 'credito') UI.pdv.parc = 1; refreshCart(); },
   'pdv-clear': () => { UI.pdv.cart = {}; UI.pdv.desc = 0; render(); },
@@ -985,6 +1018,10 @@ const ACT = {
   'proc-del': el => { if (confirm('Excluir procedimento?')) { S.procedimentos = S.procedimentos.filter(p => p.id !== el.dataset.id); save(); closeModal(); render(); } },
   // estoque
   'est-tab': el => { UI.est.tab = el.dataset.v; render(); },
+  'est-un': el => { UI.est.un = el.dataset.v; localStorage.setItem('fh-est-un', UI.est.un); render(); },
+  'pdv-un': el => { UI.pdv.un = el.dataset.v; localStorage.setItem('fh-pdv-un', UI.pdv.un); const un = UI.pdv.un; Object.keys(UI.pdv.cart).forEach(id => { UI.pdv.cart[id] = Math.min(UI.pdv.cart[id], Math.floor(estoque(id, un))); }); render(); },
+  transf: el => transfForm(el.dataset.id),
+  'lote-edit': el => { const l = findBy(S.lotes, el.dataset.id); if (l && ADM() && !l.id.startsWith('v')) loteForm(l); },
   entrada: el => entradaForm(el.dataset.id),
   ajuste: ajusteForm,
   'prod-lotes': el => prodLotes(el.dataset.id),
@@ -1030,6 +1067,7 @@ const IN = {
   'ag-proc': el => { const p = PR(el.value), f = el.form; f.dur.value = p.dur; f.valor.value = nf(p.preco, 2); },
   'ent-prod': el => { el.form.custo.value = nf(P(el.value).custo, 2); },
   'aj-prod': el => { $('#ajLote').innerHTML = lotesOpts(el.value); },
+  'tr-prod': el => { $('#trLote').innerHTML = lotesOpts(el.value, true); },
   import: el => { const f = el.files[0]; if (!f || !DEMO) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.v !== 1 || !d.produtos) throw 0; S = d; save(); render(); toast('Cópia importada.'); } catch (x) { toast('Arquivo inválido.'); } }; r.readAsText(f); }
 };
 function rerenderKeep(el) { const k = el.dataset.in, pos = el.selectionStart; render(); const n = $(`[data-in="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
@@ -1051,10 +1089,11 @@ const FORMS = {
   },
   concluir(d, f) {
     const a = findBy(S.agenda, f.dataset.id), ins = readIns(f);
-    for (const i of ins) { const p = P(i.prodId); if (estoque(p.id) * p.uso.por < i.qtd - 1e-6) return toast(`Estoque insuficiente de ${p.nome}: ${nf(estoque(p.id) * p.uso.por)} ${p.uso.un}.`); }
+    const un = MULTI() ? d.unidade : '';
+    for (const i of ins) { const p = P(i.prodId); if (estoque(p.id, un) * p.uso.por < i.qtd - 1e-6) return toast(`Estoque insuficiente de ${p.nome}${un ? ' em ' + UN(un) : ''}: ${nf(estoque(p.id, un) * p.uso.por)} ${p.uso.un}.`); }
     const valor = num(d.valor), parc = d.forma === 'credito' ? +d.parc : 1, taxa = r2(valor * taxaPct(d.forma, parc) / 100), pr = PR(a.procId);
-    a.insumos = ins.map(i => { const p = P(i.prodId); baixar(p.id, i.qtd / p.uso.por, 'procedimento', pr.nome + ' · ' + C(a.pacienteId).nome, a.data + 'T' + a.hora); return { prodId: p.id, qtd: i.qtd, custo: r2(p.custo * i.qtd / p.uso.por) }; });
-    Object.assign(a, { status: 'concluido', valor, forma: d.forma, parc, taxa });
+    a.insumos = ins.map(i => { const p = P(i.prodId); baixar(p.id, i.qtd / p.uso.por, 'procedimento', pr.nome + ' · ' + C(a.pacienteId).nome, a.data + 'T' + a.hora, un); return { prodId: p.id, qtd: i.qtd, custo: r2(p.custo * i.qtd / p.uso.por) }; });
+    Object.assign(a, { status: 'concluido', valor, forma: d.forma, parc, taxa, unidade: un });
     if (valor > 0) lancarReceita(valor, taxa, d.forma, parc, 'Procedimentos', pr.nome + ' · ' + C(a.pacienteId).nome, a.id, a.data);
     const prof = E(a.profId); if (prof.comProc > 0 && valor > 0) S.comissoes.push({ id: uid('k'), ref: a.id, origem: 'procedimento', pessoaId: prof.id, data: a.data, base: valor, valor: r2(valor * prof.comProc / 100), pago: false, dataPag: '' });
     save(); closeModal(); render(); toast('Atendimento concluído: ' + brl(valor) + ' e insumos baixados.');
@@ -1076,11 +1115,29 @@ const FORMS = {
   entrada(d) {
     const p = P(d.prodId), qtd = +d.qtd, custo = num(d.custo);
     if (!qtd || !custo) return toast('Informe quantidade e custo.');
-    const L = { id: uid('l'), prodId: p.id, lote: d.lote.trim().toUpperCase(), validade: d.validade, qtd, inicial: qtd, custo, entrada: today(), fornId: d.fornId };
+    const L = { id: uid('l'), prodId: p.id, lote: d.lote.trim().toUpperCase(), validade: d.validade, qtd, inicial: qtd, custo, entrada: today(), fornId: d.fornId, unidade: MULTI() ? d.unidade : '' };
     S.lotes.push(L); S.movs.unshift({ id: uid('m'), data: nowISO(), prodId: p.id, loteId: L.id, tipo: 'entrada', qtd, obs: 'Compra' + (d.nf ? ' · NF ' + d.nf : '') + ' · ' + F(d.fornId).nome });
     if (d.atualiza) p.custo = custo;
     S.lanc.push({ id: uid('t'), tipo: 'despesa', cat: 'Compra de mercadoria', desc: p.nome + ' · lote ' + L.lote + (d.nf ? ' · NF ' + d.nf : ''), valor: r2(qtd * custo), data: today(), venc: d.venc || today(), pago: !!d.pago, dataPag: d.pago ? today() : '', fornId: d.fornId });
-    save(); closeModal(); render(); toast(`Entrada de ${qtd} un. de ${p.nome} registrada.`);
+    save(); closeModal(); render(); toast(`Entrada de ${qtd} un. de ${p.nome} registrada${L.unidade ? ' em ' + UN(L.unidade) : ''}.`);
+  },
+  transf(d) {
+    const l = findBy(S.lotes, d.loteId); if (!l) return toast('Escolha o lote.');
+    const q = num(d.qtd), de = unDe(l); if (!q) return toast('Informe a quantidade.');
+    if (d.destino === de) return toast('O lote já está em ' + UN(de) + '.');
+    if (q > l.qtd + 1e-6) return toast('O lote só tem ' + nf(l.qtd, l.qtd % 1 ? 2 : 0) + ' un.');
+    let alvo = S.lotes.find(x => x.prodId === l.prodId && unDe(x) === d.destino && x.lote === l.lote && x.validade === l.validade && x.custo === l.custo);
+    if (!alvo) { alvo = { id: uid('l'), prodId: l.prodId, lote: l.lote, validade: l.validade, qtd: 0, inicial: q, custo: l.custo, entrada: today(), fornId: l.fornId, unidade: d.destino }; S.lotes.push(alvo); }
+    l.qtd = r4(l.qtd - q); alvo.qtd = r4(alvo.qtd + q);
+    const obs = 'Transferência ' + UN(de) + ' → ' + UN(d.destino) + (d.obs ? ' · ' + d.obs : ''), dt = nowISO();
+    S.movs.unshift({ id: uid('m'), data: dt, prodId: l.prodId, loteId: l.id, tipo: 'transferência', qtd: -q, obs });
+    S.movs.unshift({ id: uid('m'), data: dt, prodId: l.prodId, loteId: alvo.id, tipo: 'transferência', qtd: q, obs });
+    save(); closeModal(); render(); toast(`${nf(q, q % 1 ? 2 : 0)} un. de ${P(l.prodId).nome} transferidas para ${UN(d.destino)}.`);
+  },
+  lote(d, f) {
+    const l = findBy(S.lotes, f.dataset.id); if (!l) return;
+    Object.assign(l, { lote: d.lote.trim().toUpperCase(), validade: d.validade || '', custo: num(d.custo) });
+    save(); closeModal(); render(); toast('Lote atualizado.');
   },
   ajuste(d) {
     const l = findBy(S.lotes, d.loteId); if (!l) return toast('Escolha o lote.');
