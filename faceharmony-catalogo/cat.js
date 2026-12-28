@@ -33,7 +33,7 @@ function renderList() {
 }
 function renderBar() {
   const it = itens(), n = it.reduce((a, x) => a + x.n, 0), tot = it.reduce((a, x) => a + x.n * x.p.preco, 0);
-  $('#cartbar').hidden = !n;
+  $('#cartbar').hidden = !n; document.body.classList.toggle('has-cart', !!n);
   $('#cartInfo').textContent = n + (n === 1 ? ' item · ' : ' itens · ') + brl(tot);
   if (!$('#sheet').hidden) renderSheet();
 }
@@ -79,7 +79,8 @@ $('#form').addEventListener('submit', e => {
     if (!r.ok) throw new Error(r.status);
     D = await r.json(); D.produtos = D.produtos || [];
   } catch (e) { console.error(e); }
-  $('#waFoot').href = waUrl('Olá! Vim pelo catálogo da Face Harmony.');
+  const oi = waUrl('Olá! Vim pelo catálogo da Face Harmony.');
+  ['#waFoot', '#waTop', '#waFab'].forEach(s => { $(s).href = oi; });
   renderCats(); renderList(); renderBar();
 })();
 })();
