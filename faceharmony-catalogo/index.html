@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Face Harmony · Catálogo profissional</title>
+<meta name="description" content="Catálogo da Face Harmony: preenchedores, bioestimuladores e toxinas para profissionais habilitados. Monte o pedido e envie pelo WhatsApp.">
+<meta name="theme-color" content="#5e1029">
+<meta property="og:title" content="Face Harmony · Catálogo profissional">
+<meta property="og:description" content="Monte seu pedido e envie pelo WhatsApp.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/cormorant-garamond-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cat.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand__swoosh" viewBox="0 0 160 22" aria-hidden="true"><defs><linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#e9cf9a" stop-opacity=".2"/><stop offset=".5" stop-color="#e2bd7b"/><stop offset="1" stop-color="#b98a4e"/></linearGradient></defs><path d="M6 18C50 4 104 2 154 6" fill="none" stroke="url(#gs)" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Face Harmony</b>
+      <small>Produtos injetáveis estéticos</small>
+    </div>
+    <h1>Catálogo profissional</h1>
+    <p>Escolha os produtos e as quantidades. O pedido sai pronto no WhatsApp, e nossa equipe confirma disponibilidade, entrega e pagamento.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bar" id="bar">
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar produto</span><input type="search" id="q" placeholder="Buscar produto ou marca" autocomplete="off"></label>
+    <div class="chips" id="cats" role="group" aria-label="Categoria"></div>
+  </div>
+  <div id="list" aria-live="polite"><p class="state">Carregando o catálogo…</p></div>
+  <p class="notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional.</p>
+</main>
+
+<footer class="foot wrap"><span>Face Harmony</span><a id="waFoot" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></footer>
+
+<div class="cartbar" id="cartbar" hidden>
+  <button type="button" class="cartbar__btn" id="openCart"><span id="cartInfo"></span><b>Revisar pedido</b></button>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__bg" data-close></div>
+  <section class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet__head"><h2 id="sheetTitle">Seu pedido</h2><button type="button" class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <ul class="items" id="items"></ul>
+    <div class="total"><span>Total estimado</span><b id="total"></b></div>
+    <form id="form" class="form" novalidate>
+      <label>Seu nome<input name="nome" required autocomplete="name"></label>
+      <label>Registro profissional<input name="reg" required placeholder="Ex.: CRBM-CE 1234"></label>
+      <label>Cidade<input name="cidade" autocomplete="address-level2" placeholder="Opcional"></label>
+      <label>Observação<textarea name="obs" rows="2" placeholder="Opcional"></textarea></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="wa" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.6-1-2-2l1-1-1-2z"/></svg>Enviar pedido no WhatsApp</button>
+      <p class="small">Os valores são de referência. A equipe confirma o pedido antes do pagamento.</p>
+    </form>
+  </section>
+</div>
+<script src="cat.js"></script>
+</body>
+</html>
