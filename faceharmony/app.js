@@ -1237,7 +1237,33 @@ function showLogin(msg) {
   const f = $('#loginForm'); f.querySelector('button').disabled = false; f.querySelector('button').textContent = 'Entrar';
   $('#loginMsg').textContent = msg || ''; f.email.focus();
 }
+function pedirSenha(session) {
+  showLogin(); const box = $('#loginForm'); box.style.display = 'none';
+  let f = $('#senhaForm');
+  if (!f) {
+    f = document.createElement('form'); f.id = 'senhaForm'; f.className = 'login__box'; f.autocomplete = 'on';
+    f.innerHTML = `<h1>LE CLINIC</h1><p class="login__sub">Primeiro acesso: crie a sua senha</p>
+      <input type="email" name="email" autocomplete="username" hidden>
+      <label>Nova senha<input class="inp" name="s1" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Repita a senha<input class="inp" name="s2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="login__msg" role="alert"></p>
+      <button class="btn btn--primary" type="submit">Salvar senha e entrar</button>
+      <p class="login__note">Mínimo de 8 caracteres. A senha provisória deixa de valer.</p>`;
+    box.after(f);
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); const m = f.querySelector('.login__msg'), bt = f.querySelector('button');
+      if (f.s1.value.length < 8) return void (m.textContent = 'Use pelo menos 8 caracteres.');
+      if (f.s1.value !== f.s2.value) return void (m.textContent = 'As duas senhas não são iguais.');
+      bt.disabled = true; bt.textContent = 'Salvando…'; m.textContent = '';
+      const { data, error } = await sb.auth.updateUser({ password: f.s1.value, data: { trocar_senha: false } });
+      if (error) { bt.disabled = false; bt.textContent = 'Salvar senha e entrar'; m.textContent = /different|same/i.test(error.message) ? 'Escolha uma senha diferente da provisória.' : error.message; return; }
+      f.remove(); box.style.display = ''; start({ ...session, user: data.user });
+    });
+  }
+  f.email.value = session.user.email || ''; f.s1.focus();
+}
 async function start(session) {
+  if (session.user.user_metadata && session.user.user_metadata.trocar_senha) return pedirSenha(session);
   USER = session.user;
   LG.hidden = true; document.body.classList.remove('auth');
   $('#view').innerHTML = '<div class="card empty">Carregando dados…</div>';
