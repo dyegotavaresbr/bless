@@ -448,7 +448,7 @@ function cartHTML() {
     </div>
     <div class="sum" id="cartSum">${cartSum(k)}</div>
     <button class="btn btn--primary" type="button" data-act="pdv-fechar" ${bloqueio ? 'disabled' : ''}>${bloqueio || 'Finalizar venda · ' + brl(k.total)}</button>
-    <button class="btn btn--wa" type="button" data-act="pdv-orc" ${k.it.length ? '' : 'disabled'}>${ic('wa')}Enviar orçamento no WhatsApp</button>
+    <button class="btn btn--wa" type="button" data-act="pdv-orc" ${k.it.length ? '' : 'disabled'}>${ic('wa')}Enviar link do orçamento</button>
     <div class="notice">${ic('shield')}<span>Venda exclusiva para profissionais legalmente habilitados, mediante comprovação de registro profissional.</span></div>`;
 }
 const cartSum = k => `<div><span class="muted">Subtotal</span><span class="num">${brl(k.sub)}</span></div>${k.desc ? `<div><span class="muted">Desconto</span><span class="num">− ${brl(k.desc)}</span></div>` : ''}
@@ -509,7 +509,23 @@ function reciboModal(v) {
     ${ADM() ? `<div class="small"><span class="muted">Custo da mercadoria</span><span class="muted">${brl(custoVenda(v))}</span></div>
     <div class="small"><span class="muted">Lucro bruto</span><b>${brl(v.total - custoVenda(v))}</b></div>` : ''}</div></div>
     <div class="form__foot">${v.status === 'ok' && ADM() ? `<button class="btn btn--danger btn--ghost grow" type="button" data-act="venda-cancelar" data-id="${v.id}">Cancelar venda</button>` : ''}
-    <a class="btn btn--wa" href="${waLink(cli.tel, msgVenda(v, 'Recibo'))}" target="_blank" rel="noopener">${ic('wa')}Enviar recibo</a><button class="btn btn--primary" type="button" data-act="modal-close">Concluir</button></div>`);
+    <button class="btn btn--wa" type="button" data-act="venda-link" data-id="${v.id}">${ic('wa')}Enviar pedido</button><button class="btn btn--primary" type="button" data-act="modal-close">Concluir</button></div>`);
+}
+/* Link público do orçamento ou pedido: faceharmony.com.br/orcamento-<cliente>-<dd-mm-aaaa> */
+const LINK_BASE = 'https://faceharmony.com.br/';
+async function enviarLink(v, pedido) {
+  const cli = v.clienteId ? C(v.clienteId) : { nome: '', tel: '' };
+  if (DEMO) { window.open(waLink(cli.tel || '', msgVenda(v, pedido ? 'Recibo' : 'Orçamento')), '_blank', 'noopener'); return; }
+  const w = window.open('', '_blank');
+  try {
+    const { data, error } = await sb.rpc('criar_orcamento', { p_cliente: v.clienteId || null, p_itens: v.itens.map(i => ({ prodId: i.prodId, qtd: i.qtd, preco: i.preco })), p_desconto: v.desconto || 0, p_forma: v.forma || null, p_parc: v.parc || 1, p_venda: pedido ? v.id : null });
+    if (error) throw error;
+    const url = LINK_BASE + data, nome = (cli.nome || '').trim().split(/\s+/)[0];
+    const txt = `*${S.cfg.empresa} · ${pedido ? 'Pedido #' + v.num : 'Orçamento'}*\n\nOlá${nome ? ', ' + nome : ''}! ${pedido ? 'Aqui está o resumo do seu pedido' : 'Preparamos o seu orçamento'}:\n${url}\n\n*Total: ${brl(v.total)}*${pedido ? '' : '\nVálido por 7 dias.'}`;
+    const wa = waLink(cli.tel || '', txt);
+    if (w) { w.opener = null; w.location.href = wa; } else window.open(wa, '_blank', 'noopener');
+    try { await navigator.clipboard.writeText(url); toast('Link copiado: ' + url.replace('https://', '')); } catch (e) { toast('Link criado: ' + url.replace('https://', '')); }
+  } catch (e) { if (w) w.close(); toast('Não foi possível criar o link. ' + (e.message || '')); }
 }
 
 /* ---------- Vendas ---------- */
@@ -993,7 +1009,8 @@ const ACT = {
   'pdv-forma': el => { UI.pdv.forma = el.dataset.v; if (el.dataset.v !== 'credito') UI.pdv.parc = 1; refreshCart(); },
   'pdv-clear': () => { UI.pdv.cart = {}; UI.pdv.desc = 0; render(); },
   'pdv-fechar': fecharVenda,
-  'pdv-orc': () => { const k = cartCalc(), cli = UI.pdv.cliente ? C(UI.pdv.cliente) : { nome: 'a definir' }; const v = { clienteId: UI.pdv.cliente, itens: k.it.map(x => ({ prodId: x.p.id, qtd: x.q, preco: x.p.venda })), desconto: k.desc, total: k.total, forma: UI.pdv.forma, parc: UI.pdv.parc }; window.open(waLink(cli.tel || '', msgVenda(v, 'Orçamento')), '_blank', 'noopener'); },
+  'pdv-orc': () => { const k = cartCalc(); const v = { clienteId: UI.pdv.cliente, itens: k.it.map(x => ({ prodId: x.p.id, qtd: x.q, preco: x.p.venda })), desconto: k.desc, total: k.total, forma: UI.pdv.forma, parc: UI.pdv.parc }; enviarLink(v, false); },
+  'venda-link': el => enviarLink(findBy(S.vendas, el.dataset.id), true),
   venda: el => reciboModal(findBy(S.vendas, el.dataset.id)),
   'venda-cancelar': el => { const v = findBy(S.vendas, el.dataset.id); if (confirm('Cancelar a venda #' + v.num + '? O estoque volta para os lotes e os lançamentos em aberto são removidos.')) cancelarVenda(v); },
   // clientes

@@ -17,19 +17,20 @@ const waUrl = txt => 'https://wa.me/' + String(D.whats || '').replace(/\D/g, '')
 
 const qtyHTML = (id, n, nome) => `<span class="qty"><button type="button" data-q="${id}" data-d="-1" aria-label="Menos ${esc(nome)}">−</button><output aria-live="polite">${n}</output><button type="button" data-q="${id}" data-d="1" aria-label="Mais ${esc(nome)}">+</button></span>`;
 const card = p => { const n = cart[p.id] || 0; return `<article class="pc" data-on="${n > 0}" data-id="${p.id}">
-  <div class="pc__img">${p.img ? `<img src="img/${esc(p.img)}.webp" alt="Embalagem ${esc(p.nome)}" loading="lazy" width="300" height="300">` : `<span>${esc(p.nome)}</span>`}</div>
-  <div><small>${esc(p.linha)}</small><h3>${esc(p.nome)}</h3><small>${esc(p.apres)}</small></div>
-  <div class="pc__foot"><span class="price">${brl(p.preco)}</span>${n > 0 ? qtyHTML(p.id, n, p.nome) : `<button type="button" class="add" data-q="${p.id}" data-d="1">Adicionar</button>`}</div></article>`; };
+  <div class="pc__img">${p.img ? `<img src="/img/${esc(p.img)}.webp" alt="Embalagem ${esc(p.nome)}" loading="lazy" width="300" height="300">` : `<span>${esc(p.nome)}</span>`}${n > 0 ? `<em class="pc__badge">${n} no pedido</em>` : ''}</div>
+  <div class="pc__body"><small class="pc__brand">${esc(p.linha)}</small><h3>${esc(p.nome)}</h3><small>${esc(p.apres)}</small></div>
+  <div class="pc__foot"><span class="price">${brl(p.preco)}</span>${n > 0 ? qtyHTML(p.id, n, p.nome) : `<button type="button" class="add" data-q="${p.id}" data-d="1" aria-label="Adicionar ${esc(p.nome)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>`}</div></article>`; };
 
 function renderCats() {
   const cs = ORDEM.filter(c => D.produtos.some(p => p.cat === c));
-  $('#cats').innerHTML = [['todos', 'Todos'], ...cs.map(c => [c, CAT[c][0]])].map(([v, l]) => `<button type="button" data-cat="${v}" aria-pressed="${cat === v}">${l}</button>`).join('');
+  const cnt = c => D.produtos.filter(p => c === 'todos' || p.cat === c).length;
+  $('#cats').innerHTML = [['todos', 'Todos'], ...cs.map(c => [c, CAT[c][0]])].map(([v, l]) => `<button type="button" data-cat="${v}" aria-pressed="${cat === v}">${l}<i>${cnt(v)}</i></button>`).join('');
 }
 function renderList() {
   const t = q.trim().toLowerCase();
   const ps = D.produtos.filter(p => (cat === 'todos' || p.cat === cat) && (!t || (p.nome + ' ' + p.linha).toLowerCase().includes(t)));
   if (!ps.length) { $('#list').innerHTML = `<p class="state">${D.produtos.length ? 'Nenhum produto encontrado.' : 'Catálogo indisponível no momento.'}</p>`; return; }
-  $('#list').innerHTML = ORDEM.filter(c => ps.some(p => p.cat === c)).map(c => `<div class="cat"><h2>${CAT[c][0]}</h2><span>${CAT[c][1]}</span></div><div class="grid">${ps.filter(p => p.cat === c).map(card).join('')}</div>`).join('');
+  $('#list').innerHTML = ORDEM.filter(c => ps.some(p => p.cat === c)).map((c, i) => `<div class="cat"><b>${String(ORDEM.indexOf(c) + 1).padStart(2, '0')}</b><div><h2>${CAT[c][0]}</h2><span>${CAT[c][1]} · ${ps.filter(p => p.cat === c).length} ${ps.filter(p => p.cat === c).length === 1 ? 'produto' : 'produtos'}</span></div></div><div class="grid">${ps.filter(p => p.cat === c).map(card).join('')}</div>`).join('');
 }
 function renderBar() {
   const it = itens(), n = it.reduce((a, x) => a + x.n, 0), tot = it.reduce((a, x) => a + x.n * x.p.preco, 0);
