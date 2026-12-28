@@ -10,6 +10,12 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LE CLINIC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body class="auth">
 <section class="login" id="login">
@@ -20,6 +26,7 @@
     <label>Senha<input class="inp" name="senha" type="password" autocomplete="current-password" required></label>
     <p class="login__msg" id="loginMsg" role="alert"></p>
     <button class="btn btn--primary" type="submit">Entrar</button>
+    <button class="btn btn--ghost inst-btn" type="button" data-instalar hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Instalar o app</span></button>
     <p class="login__note">Venda exclusiva para profissionais legalmente habilitados.</p>
   </form>
 </section>
@@ -40,6 +47,7 @@
       <span class="chip chip--gold" id="today"></span>
       <span class="sync" id="sync" role="status" aria-live="polite"></span>
       <div class="top__right">
+        <button class="btn btn--ghost btn--sm inst-btn" type="button" data-instalar hidden aria-label="Instalar o app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Instalar app</span></button>
         <div class="seg" role="group" aria-label="Tema">
           <button type="button" data-act="theme" data-v="light">Dia</button>
           <button type="button" data-act="theme" data-v="dark">Noite</button>
@@ -62,5 +70,6 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="vendor/supabase.js"></script>
 <script src="app.js"></script>
+<script src="instalar.js"></script>
 </body>
 </html>
