@@ -19,7 +19,7 @@ const COLS = {
   vendas: 'id num data cliente_id vendedor_id itens desconto total forma parc taxa status unidade',
   agenda: 'id data hora dur paciente_id proc_id prof_id valor status forma parc taxa insumos obs unidade',
   movs: 'id data prod_id lote_id tipo qtd obs',
-  lanc: 'id tipo cat descricao valor data venc pago data_pag ref forn_id',
+  lanc: 'id tipo cat descricao valor data venc pago data_pag ref forn_id caixa',
   comissoes: 'id ref origem pessoa_id data base valor pago data_pag'
 };
 const JSONB = { uso: 1, itens: 1, insumos: 1 };
@@ -186,15 +186,20 @@ const minha = v => ADM() || !ME || !ME.equipeId || v.vendedorId === ME.equipeId;
 const vendasOk = () => S.vendas.filter(v => v.status === 'ok' && minha(v));
 const custoVenda = v => sum(v.itens, i => i.qtd * (i.custo || 0));
 const inRange = (d, a, b) => d >= a && d <= b;
-function resumo(a, b) {
-  const vs = vendasOk().filter(v => inRange(v.data.slice(0, 10), a, b));
-  const ag = S.agenda.filter(x => x.status === 'concluido' && inRange(x.data, a, b));
+/* caixas: FaceHarmony recebe a venda de produtos; LE CLINIC, os procedimentos. Despesa: o caixa escolhido. */
+const CAIXAS = { leclinic: 'LE CLINIC', faceharmony: 'FaceHarmony' };
+const cxOf = l => l.caixa || (['Venda de produtos', 'Compra de mercadoria'].includes(l.cat) ? 'faceharmony' : 'leclinic');
+const noCx = (l, cx) => !cx || cxOf(l) === cx;
+const cxCom = k => k.origem === 'venda' ? 'faceharmony' : 'leclinic';
+function resumo(a, b, cx = '') {
+  const vs = cx === 'leclinic' ? [] : vendasOk().filter(v => inRange(v.data.slice(0, 10), a, b));
+  const ag = cx === 'faceharmony' ? [] : S.agenda.filter(x => x.status === 'concluido' && inRange(x.data, a, b));
   const prod = sum(vs, v => v.total), proc = sum(ag, x => x.valor);
   const cmv = sum(vs, custoVenda), insumos = sum(ag, x => sum(x.insumos || [], i => i.custo));
   const taxas = sum(vs, v => v.taxa) + sum(ag, x => x.taxa || 0);
-  const com = sum(S.comissoes.filter(k => inRange(k.data, a, b)), k => k.valor);
+  const com = sum(S.comissoes.filter(k => inRange(k.data, a, b) && (!cx || cxCom(k) === cx)), k => k.valor);
   const imp = (prod + proc) * S.cfg.imposto / 100;
-  const fixasL = S.lanc.filter(l => l.tipo === 'despesa' && !['Compra de mercadoria', 'Comissões', 'Impostos'].includes(l.cat) && inRange(l.venc, a, b));
+  const fixasL = S.lanc.filter(l => l.tipo === 'despesa' && noCx(l, cx) && !['Compra de mercadoria', 'Comissões', 'Impostos'].includes(l.cat) && inRange(l.venc, a, b));
   const fixas = sum(fixasL, l => l.valor);
   const mc = prod + proc - imp - taxas - cmv - insumos - com;
   return { vs, ag, prod, proc, receita: prod + proc, cmv, insumos, taxas, com, imp, fixas, fixasL, mc, lucro: mc - fixas, nV: vs.length, nA: ag.length };
@@ -265,7 +270,7 @@ const UI = {
   vendas: { dias: '30', vend: '', forma: '', q: '' },
   ag: { week: 0 },
   est: { tab: 'produtos', q: '', un: localStorage.getItem('fh-est-un') || '' },
-  fin: { tab: 'geral', mes: today().slice(0, 7) },
+  fin: { tab: 'geral', mes: today().slice(0, 7), cx: '' },
   com: { mes: today().slice(0, 7) },
   cli: { tab: 'prof', q: '' },
   rel: { dias: 90 }
@@ -487,8 +492,8 @@ async function fecharVenda() {
 }
 function lancarReceita(total, taxa, forma, parc, cat, desc, ref, data) {
   const t = today();
-  if (forma === 'credito') { const vp = r2((total - taxa) / parc); for (let p = 1; p <= parc; p++) { const venc = addD(data, 30 * p); S.lanc.push({ id: uid('t'), tipo: 'receita', cat, desc: desc + ' · crédito ' + p + '/' + parc, valor: vp, data, venc, pago: venc <= t, dataPag: venc <= t ? venc : '', ref }); } }
-  else { const venc = forma === 'debito' ? addD(data, 1) : data; S.lanc.push({ id: uid('t'), tipo: 'receita', cat, desc: desc + ' · ' + FORMA[forma], valor: r2(total - taxa), data, venc, pago: venc <= t, dataPag: venc <= t ? venc : '', ref }); }
+  if (forma === 'credito') { const vp = r2((total - taxa) / parc); for (let p = 1; p <= parc; p++) { const venc = addD(data, 30 * p); S.lanc.push({ id: uid('t'), tipo: 'receita', caixa: cat === 'Venda de produtos' ? 'faceharmony' : 'leclinic', cat, desc: desc + ' · crédito ' + p + '/' + parc, valor: vp, data, venc, pago: venc <= t, dataPag: venc <= t ? venc : '', ref }); } }
+  else { const venc = forma === 'debito' ? addD(data, 1) : data; S.lanc.push({ id: uid('t'), tipo: 'receita', caixa: cat === 'Venda de produtos' ? 'faceharmony' : 'leclinic', cat, desc: desc + ' · ' + FORMA[forma], valor: r2(total - taxa), data, venc, pago: venc <= t, dataPag: venc <= t ? venc : '', ref }); }
 }
 function msgVenda(v, titulo) {
   const cli = C(v.clienteId);
@@ -818,20 +823,20 @@ const fornForm = f => modal(f.id ? f.nome : 'Novo fornecedor', `<form class="for
 
 /* ---------- Financeiro ---------- */
 PAGES.financeiro = () => {
-  const u = UI.fin, m = u.mes, [a, b] = mesRange(m), t = today();
-  const rec = S.lanc.filter(l => l.tipo === 'receita'), des = S.lanc.filter(l => l.tipo === 'despesa');
+  const u = UI.fin, m = u.mes, [a, b] = mesRange(m), t = today(), cx = u.cx, LS = S.lanc.filter(l => noCx(l, cx));
+  const rec = LS.filter(l => l.tipo === 'receita'), des = LS.filter(l => l.tipo === 'despesa');
   const entr = sum(rec.filter(l => l.pago && inRange(l.dataPag, a, b)), l => l.valor), sai = sum(des.filter(l => l.pago && inRange(l.dataPag, a, b)), l => l.valor);
   const aRec = rec.filter(l => !l.pago && l.venc <= addD(t, 30)), aPag = des.filter(l => !l.pago && l.venc <= addD(t, 30)), atras = des.filter(l => !l.pago && l.venc < t);
-  const r = resumo(a, b > t ? t : b);
+  const r = resumo(a, b > t ? t : b, cx);
   let body = '';
   if (u.tab === 'geral') {
     const meses = Array.from({ length: 6 }, (_, i) => addM(m, i - 5));
-    const rows = meses.map(mm => { const [x, y] = mesRange(mm); const rr = resumo(x, y > t ? t : y); return { l: MES[+mm.slice(5, 7) - 1].slice(0, 3), v: [Math.max(0, rr.lucro)], hl: mm === m, tip: `${mesNome(mm)}\nReceita: ${brl(rr.receita)}\nLucro líquido: ${brl(rr.lucro)}` }; });
+    const rows = meses.map(mm => { const [x, y] = mesRange(mm); const rr = resumo(x, y > t ? t : y, cx); return { l: MES[+mm.slice(5, 7) - 1].slice(0, 3), v: [Math.max(0, rr.lucro)], hl: mm === m, tip: `${mesNome(mm)}\nReceita: ${brl(rr.receita)}\nLucro líquido: ${brl(rr.lucro)}` }; });
     const linha = (l, v, cls = '', strong) => { const t = (v < 0 ? '− ' : '') + brl(Math.abs(v)); return `<tr class="${cls}"><td>${strong ? '<b>' + l + '</b>' : l}</td><td class="r">${strong ? '<b>' + t + '</b>' : t}</td><td class="r muted">${r.receita ? pct(v / r.receita * 100) : '—'}</td></tr>`; };
     const porCat = {}; r.fixasL.forEach(l => porCat[l.cat] = (porCat[l.cat] || 0) + l.valor);
     body = `<div class="grid g2"><div><h2 style="margin:6px 0 10px">Resultado de ${mesNome(m)}${b > t ? ' (até hoje)' : ''}</h2><div class="tbl-wrap"><table><tbody>
-      ${linha('Venda de produtos', r.prod)}${linha('Procedimentos', r.proc)}${linha('Receita bruta', r.receita, '', true)}
-      ${linha('(−) Impostos (' + pct(S.cfg.imposto, 0) + ')', -r.imp)}${linha('(−) Taxas de cartão', -r.taxas)}${linha('(−) Custo da mercadoria vendida', -r.cmv)}${linha('(−) Insumos dos procedimentos', -r.insumos)}${linha('(−) Comissões', -r.com)}
+      ${cx !== 'leclinic' ? linha('Venda de produtos', r.prod) : ''}${cx !== 'faceharmony' ? linha('Procedimentos', r.proc) : ''}${linha('Receita bruta', r.receita, '', true)}
+      ${linha('(−) Impostos (' + pct(S.cfg.imposto, 0) + ')', -r.imp)}${linha('(−) Taxas de cartão', -r.taxas)}${cx !== 'leclinic' ? linha('(−) Custo da mercadoria vendida', -r.cmv) : ''}${cx !== 'faceharmony' ? linha('(−) Insumos dos procedimentos', -r.insumos) : ''}${linha('(−) Comissões', -r.com)}
       ${linha('Margem de contribuição', r.mc, '', true)}
       ${Object.entries(porCat).map(([c, v]) => linha('(−) ' + esc(c), -v)).join('')}
       ${linha('Lucro líquido', r.lucro, '', true)}</tbody></table></div></div>
@@ -842,13 +847,13 @@ PAGES.financeiro = () => {
       </div>`;
   } else {
     const tipo = u.tab === 'receber' ? 'receita' : u.tab === 'pagar' ? 'despesa' : null;
-    let ls = tipo ? S.lanc.filter(l => l.tipo === tipo && (!l.pago || inRange(l.venc, a, b))).filter(l => !l.pago ? l.venc <= b || inRange(l.venc, a, b) : true) : S.lanc.filter(l => inRange(l.venc, a, b));
+    let ls = tipo ? LS.filter(l => l.tipo === tipo && (!l.pago || inRange(l.venc, a, b))).filter(l => !l.pago ? l.venc <= b || inRange(l.venc, a, b) : true) : LS.filter(l => inRange(l.venc, a, b));
     ls = ls.sort((x, y) => (x.pago - y.pago) || (x.venc < y.venc ? -1 : 1)).slice(0, 400);
-    body = `<div class="tbl-wrap"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th>Situação</th><th></th></tr></thead><tbody>${ls.map(l => { const d = diffD(l.venc, t); return `<tr><td class="num">${fdl(l.venc)}</td><td>${esc(l.desc)}</td><td>${esc(l.cat)}</td><td class="r ${l.tipo === 'receita' ? 'up' : ''}">${l.tipo === 'despesa' ? '− ' : ''}${brl(l.valor)}</td><td>${l.pago ? `<span class="chip chip--good">${l.tipo === 'receita' ? 'Recebido' : 'Pago'} ${fd(l.dataPag)}</span>` : d < 0 ? `<span class="chip chip--bad">Atrasado ${-d}d</span>` : `<span class="chip chip--warn">Em aberto</span>`}</td><td class="r">${l.pago ? '' : `<button class="btn btn--sm" data-act="pay" data-id="${l.id}">${l.tipo === 'receita' ? 'Receber' : 'Pagar'}</button>`}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Nada por aqui.</td></tr>'}</tbody></table></div>`;
+    body = `<div class="tbl-wrap"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Caixa</th><th class="r">Valor</th><th>Situação</th><th></th></tr></thead><tbody>${ls.map(l => { const d = diffD(l.venc, t); return `<tr><td class="num">${fdl(l.venc)}</td><td>${esc(l.desc)}</td><td>${esc(l.cat)}</td><td><span class="chip">${CAIXAS[cxOf(l)]}</span></td><td class="r ${l.tipo === 'receita' ? 'up' : ''}">${l.tipo === 'despesa' ? '− ' : ''}${brl(l.valor)}</td><td>${l.pago ? `<span class="chip chip--good">${l.tipo === 'receita' ? 'Recebido' : 'Pago'} ${fd(l.dataPag)}</span>` : d < 0 ? `<span class="chip chip--bad">Atrasado ${-d}d</span>` : `<span class="chip chip--warn">Em aberto</span>`}</td><td class="r">${l.pago ? '' : `<button class="btn btn--sm" data-act="pay" data-id="${l.id}">${l.tipo === 'receita' ? 'Receber' : 'Pagar'}</button>`}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Nada por aqui.</td></tr>'}</tbody></table></div>`;
   }
-  return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Financeiro</h1><p>Caixa, contas a pagar e a receber e o resultado do mês. Vendas e atendimentos entram sozinhos; cartão de crédito vira recebível a cada 30 dias, já sem a taxa.</p></div>
-    <div class="phead__act"><button class="btn" data-act="lanc-novo" data-v="receita">Nova receita</button><button class="btn btn--primary" data-act="lanc-novo" data-v="despesa">${ic('plus')}Nova despesa</button></div></section>
-  <section class="kpis"><div class="kpi kpi--hero"><span>Saldo de caixa no mês</span><b>${brl(entr - sai)}</b><small>Entrou ${brl(entr)} · saiu ${brl(sai)}</small></div>
+  return `<section class="phead"><div><span class="eyebrow">Gestão</span><h1>Financeiro${cx ? ' · ' + CAIXAS[cx] : ''}</h1><p>Dois caixas: a venda de produtos entra no caixa FaceHarmony e os procedimentos no caixa LE CLINIC. Cada despesa sai do caixa que você escolher. Cartão de crédito vira recebível a cada 30 dias, já sem a taxa.</p></div>
+    <div class="phead__act"><div class="seg" role="group" aria-label="Caixa">${[['', 'Todos'], ['leclinic', 'LE CLINIC'], ['faceharmony', 'FaceHarmony']].map(([v, l]) => `<button type="button" data-act="fin-cx" data-v="${v}" aria-pressed="${cx === v}">${l}</button>`).join('')}</div><button class="btn" data-act="lanc-novo" data-v="receita">Nova receita</button><button class="btn btn--primary" data-act="lanc-novo" data-v="despesa">${ic('plus')}Nova despesa</button></div></section>
+  <section class="kpis"><div class="kpi kpi--hero"><span>Saldo ${cx ? 'do caixa ' + CAIXAS[cx] : 'dos dois caixas'} no mês</span><b>${brl(entr - sai)}</b><small>Entrou ${brl(entr)} · saiu ${brl(sai)}</small></div>
     <div class="kpi"><span>A receber em 30 dias</span><b>${brl(sum(aRec, l => l.valor))}</b><small>${aRec.length} recebíveis de cartão e parcelas</small></div>
     <div class="kpi"><span>A pagar em 30 dias</span><b>${brl(sum(aPag, l => l.valor))}</b><small>${atras.length ? `<span class="down">${atras.length} em atraso (${brl(sum(atras, l => l.valor))})</span>` : 'Nada em atraso'}</small></div>
     <div class="kpi"><span>Lucro líquido do mês</span><b class="${r.lucro >= 0 ? '' : 'down'}">${brl(r.lucro)}</b><small>${pct(r.receita ? r.lucro / r.receita * 100 : 0)} da receita</small></div></section>
@@ -859,7 +864,7 @@ function lancForm(tipo) {
   const cats = tipo === 'despesa' ? ['Ocupação', 'Pessoal', 'Serviços', 'Marketing', 'Impostos', 'Compra de mercadoria', 'Outros'] : ['Venda de produtos', 'Procedimentos', 'Outros'];
   modal(tipo === 'despesa' ? 'Nova despesa' : 'Nova receita', `<form class="form" data-form="lanc" data-tipo="${tipo}">
     ${field('Descrição', inp('desc', '', 'required'), 'full')}${field('Categoria', `<select class="inp" name="cat">${opts(cats.map(c => [c, c]), cats[0])}</select>`)}${field('Valor (R$)', money('valor', '', 'required'))}
-    ${field('Vencimento', inp('venc', today(), 'type="date" required'))}${field('Repetir por (meses)', inp('rep', 1, 'type="number" min="1" max="24"'))}
+    ${field('Caixa', `<select class="inp" name="caixa">${opts([['leclinic', 'LE CLINIC'], ['faceharmony', 'FaceHarmony']], UI.fin.cx || (tipo === 'despesa' ? 'leclinic' : 'faceharmony'))}</select>`)}${field('Vencimento', inp('venc', today(), 'type="date" required'))}${field('Repetir por (meses)', inp('rep', 1, 'type="number" min="1" max="24"'))}
     <label class="check full"><input type="checkbox" name="pago"> Já ${tipo === 'despesa' ? 'paga' : 'recebida'}</label>
     <div class="form__foot"><button class="btn" type="button" data-act="modal-close">Cancelar</button><button class="btn btn--primary">Salvar</button></div></form>`);
 }
@@ -1049,12 +1054,13 @@ const ACT = {
   forn: el => fornForm(findBy(S.fornecedores, el.dataset.id)), 'forn-novo': () => fornForm({}),
   // financeiro
   'fin-tab': el => { UI.fin.tab = el.dataset.v; render(); },
+  'fin-cx': el => { UI.fin.cx = el.dataset.v; render(); },
   'fin-mes': el => { UI.fin.mes = addM(UI.fin.mes, +el.dataset.d); render(); },
   'lanc-novo': el => lancForm(el.dataset.v),
   pay: el => { const l = findBy(S.lanc, el.dataset.id); l.pago = true; l.dataPag = today(); save(); render(); toast((l.tipo === 'receita' ? 'Recebido: ' : 'Pago: ') + l.desc + ' · ' + brl(l.valor)); },
   // comissões e equipe
   'com-mes': el => { UI.com.mes = addM(UI.com.mes, +el.dataset.d); render(); },
-  'com-pagar': el => { const [, b] = mesRange(UI.com.mes), e = E(el.dataset.id); const ks = S.comissoes.filter(k => k.pessoaId === e.id && !k.pago && k.data <= b); const tot = r2(sum(ks, k => k.valor)); if (!confirm(`Pagar ${brl(tot)} de comissão para ${e.nome}?`)) return; ks.forEach(k => { k.pago = true; k.dataPag = today(); }); S.lanc.push({ id: uid('t'), tipo: 'despesa', cat: 'Comissões', desc: 'Comissão · ' + e.nome, valor: tot, data: today(), venc: today(), pago: true, dataPag: today() }); save(); render(); toast('Comissão paga e lançada no financeiro.'); },
+  'com-pagar': el => { const [, b] = mesRange(UI.com.mes), e = E(el.dataset.id); const ks = S.comissoes.filter(k => k.pessoaId === e.id && !k.pago && k.data <= b); const tot = r2(sum(ks, k => k.valor)); if (!confirm(`Pagar ${brl(tot)} de comissão para ${e.nome}?`)) return; ks.forEach(k => { k.pago = true; k.dataPag = today(); }); ['faceharmony', 'leclinic'].forEach(c => { const v = r2(sum(ks.filter(k => cxCom(k) === c), k => k.valor)); if (v) S.lanc.push({ id: uid('t'), tipo: 'despesa', caixa: c, cat: 'Comissões', desc: 'Comissão · ' + e.nome, valor: v, data: today(), venc: today(), pago: true, dataPag: today() }); }); save(); render(); toast('Comissão paga e lançada no financeiro.'); },
   eq: el => eqForm(findBy(S.equipe, el.dataset.id)), 'eq-novo': () => eqForm({}),
   'acesso-novo': acessoForm,
   'acesso-senha': async el => { const u = ACESSOS.find(x => x.user_id === el.dataset.id); const senha = prompt('Nova senha para ' + u.nome + ' (mínimo 8 caracteres):'); if (!senha) return; if (senha.length < 8) return toast('A senha precisa de 8 caracteres ou mais.'); try { await fnUsuarios({ acao: 'senha', user_id: u.user_id, senha }); toast('Senha alterada.'); } catch (e) { toast(e.message); } },
@@ -1135,7 +1141,7 @@ const FORMS = {
     const L = { id: uid('l'), prodId: p.id, lote: d.lote.trim().toUpperCase(), validade: d.validade, qtd, inicial: qtd, custo, entrada: today(), fornId: d.fornId, unidade: MULTI() ? d.unidade : '' };
     S.lotes.push(L); S.movs.unshift({ id: uid('m'), data: nowISO(), prodId: p.id, loteId: L.id, tipo: 'entrada', qtd, obs: 'Compra' + (d.nf ? ' · NF ' + d.nf : '') + ' · ' + F(d.fornId).nome });
     if (d.atualiza) p.custo = custo;
-    S.lanc.push({ id: uid('t'), tipo: 'despesa', cat: 'Compra de mercadoria', desc: p.nome + ' · lote ' + L.lote + (d.nf ? ' · NF ' + d.nf : ''), valor: r2(qtd * custo), data: today(), venc: d.venc || today(), pago: !!d.pago, dataPag: d.pago ? today() : '', fornId: d.fornId });
+    S.lanc.push({ id: uid('t'), tipo: 'despesa', caixa: 'faceharmony', cat: 'Compra de mercadoria', desc: p.nome + ' · lote ' + L.lote + (d.nf ? ' · NF ' + d.nf : ''), valor: r2(qtd * custo), data: today(), venc: d.venc || today(), pago: !!d.pago, dataPag: d.pago ? today() : '', fornId: d.fornId });
     save(); closeModal(); render(); toast(`Entrada de ${qtd} un. de ${p.nome} registrada${L.unidade ? ' em ' + UN(L.unidade) : ''}.`);
   },
   transf(d) {
@@ -1172,7 +1178,7 @@ const FORMS = {
   forn(d, f) { const x = f.dataset.id ? findBy(S.fornecedores, f.dataset.id) : { id: uid('f') }; Object.assign(x, d); if (!f.dataset.id) S.fornecedores.push(x); save(); closeModal(); render(); },
   lanc(d, f) {
     const v = num(d.valor), n = Math.max(1, +d.rep || 1); if (!v) return toast('Informe o valor.');
-    for (let i = 0; i < n; i++) { const venc = i ? ymd(new Date(+d.venc.slice(0, 4), +d.venc.slice(5, 7) - 1 + i, +d.venc.slice(8, 10))) : d.venc; S.lanc.push({ id: uid('t'), tipo: f.dataset.tipo, cat: d.cat, desc: d.desc + (n > 1 ? ` (${i + 1}/${n})` : ''), valor: v, data: today(), venc, pago: !!d.pago && i === 0, dataPag: d.pago && i === 0 ? today() : '' }); }
+    for (let i = 0; i < n; i++) { const venc = i ? ymd(new Date(+d.venc.slice(0, 4), +d.venc.slice(5, 7) - 1 + i, +d.venc.slice(8, 10))) : d.venc; S.lanc.push({ id: uid('t'), tipo: f.dataset.tipo, caixa: d.caixa || 'leclinic', cat: d.cat, desc: d.desc + (n > 1 ? ` (${i + 1}/${n})` : ''), valor: v, data: today(), venc, pago: !!d.pago && i === 0, dataPag: d.pago && i === 0 ? today() : '' }); }
     save(); closeModal(); render(); toast('Lançamento salvo.');
   },
   eq(d, f) { const e = f.dataset.id ? findBy(S.equipe, f.dataset.id) : { id: uid('e') }; Object.assign(e, { nome: d.nome.trim(), cargo: d.cargo, tel: onlyDigits(d.tel) ? '55' + onlyDigits(d.tel).replace(/^55/, '') : '', meta: num(d.meta), comProc: num(d.comProc) }); if (!f.dataset.id) S.equipe.push(e); save(); closeModal(); render(); },
